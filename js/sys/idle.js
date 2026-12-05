@@ -38,13 +38,15 @@ const Idle=(()=>{
   if(s.kind=='chant'||s.kind=='read'){const id=s.kind=='chant'?(Arts.inner()||{}).id:spiritArt();if(id){const job=G.p.job||'',bonus=(s.kind=='chant'&&/武僧|狂僧/.test(job))||(s.kind=='read'&&/童生/.test(job))?1.5:1;const v=Arts.rate(id,s.room)*h*.2*bonus;Arts.gain(id,v);s.g.xp+=v;s.g.xpId=id}}
   if(s.kind=='peiyuan'){const id=s.art;if(id){const v=500*min/(36*SH);Arts.gain(id,v);s.g.xp+=v}}
   if(s.kind=='skill'||s.kind=='outer'){const v=-10*min/SH;Pl.stamina(v);s.g.stam+=v}
+  /* 挖礦、念經、讀書、出力打工：每時辰 20 體力，照分鐘連續扣（中途停下也照比例扣） */
+  if(s.kind=='mine'||s.kind=='chant'||s.kind=='read'||(s.kind=='work'&&Work.tires(s))){const v=-20*min/SH;Pl.stamina(v);s.g.stam+=v}
   if(s.kind=='retreat')retreatStep(s,min)}
  const spiritArt=()=>{const a=Arts.list().find(a=>a.d.spirit);return a&&a.id};
  /* 整輪（每個時辰）的收穫：挖礦一輪、念經一輪、遭遇判定 */
  function round(s){
-  if(s.kind=='mine'){const r=Mine.round(s.spot,s.ore,s.cave);s.g.exp+=r.exp;s.g.ore+=r.ore;s.g.hits+=r.hits;s.g.stam+=r.stam}
+  if(s.kind=='mine'){const r=Mine.round(s.spot,s.ore,s.cave);s.g.exp+=r.exp;s.g.ore+=r.ore;s.g.hits+=r.hits}
   if(s.kind=='work')Work.round(s);
-  if(s.kind=='chant'||s.kind=='read'){const r=Recite.round(s,1);s.g.exp+=r.exp;s.g.stam+=r.stam}
+  if(s.kind=='chant'||s.kind=='read'){const r=Recite.round(s,1);s.g.exp+=r.exp}
   if(s.kind=='chant'){G.daily.chant=(G.daily.chant||0)+1;G.p.chants=(G.p.chants||0)+1;if((G.daily.chantK||0)<3){G.daily.chantK=(G.daily.chantK||0)+1;G.p.karma+=1;s.g.karma++}}
   if(s.kind=='read'){G.daily.read=(G.daily.read||0)+1;G.p.reads=(G.p.reads||0)+1;if(G.p.reads%10==0)(s.g.notes=s.g.notes||[]).push('讀書滿 10 輪：可以找先生答一次悟性題')}
   /* 野外、礦洞的遭遇判定（培元丹、閉關室、住處不會） */
@@ -60,7 +62,7 @@ const Idle=(()=>{
  function finish(reason){const s=cur();if(!s)return;G.idle=null;UI.idleHide();
   if(s.kind=='work'){const fr=s.acc/SH-s.round;if(fr>0.05)Work.round(s,fr);Work.end(s)}
   if(s.kind=='mine'){const fr=s.acc/SH-s.round;if(fr>0.01){const r=Mine.part(s.spot,s.ore,s.cave,fr);s.g.exp+=r.exp;s.g.ore+=r.ore;s.g.hits+=r.hits}}
-  if(s.kind=='chant'||s.kind=='read'){const fr=s.acc/SH-s.round;if(fr>0.01){const r=Recite.round(s,fr);s.g.exp+=r.exp;s.g.stam+=r.stam}}
+  if(s.kind=='chant'||s.kind=='read'){const fr=s.acc/SH-s.round;if(fr>0.01){const r=Recite.round(s,fr);s.g.exp+=r.exp}}
   if(reason=='cap_inner'){Pl.stamina(100);G.daily.slept=1}
   const g=s.g,L=[];L.push(`${s.title}：經過 ${(s.done/SH).toFixed(1)} 個時辰`);
   if(g.hits)L.push(`鑿擊 ${g.hits} 下`);if(g.exp)L.push(`經驗 +${Math.round(g.exp)}`);if(g.ore)L.push(`${(DB.T.item[s.ore]||{}).name||'礦石'} +${g.ore} ${(DB.T.item[s.ore]||{}).unit||''}`);
@@ -72,16 +74,16 @@ const Idle=(()=>{
  return{start,step,stop,left,cultCap,innerCap,NAME,SH,get on(){return!!cur()},get cur(){return cur()}}})();
 
 /* ═══ 念經、讀書 Recite ═══（設計書 6.2「念經、讀書經驗」，使用者定案）
-   和挖礦對稱：每時辰經驗＝(60＋精神×2)×經書倍率×地點倍率（經堂、課堂、藏書樓 ×2，住處 ×1）；每輪體力 −20。
+   和挖礦對稱：每時辰經驗＝(60＋精神×2)×經書倍率×地點倍率（經堂、課堂、藏書樓 ×2，住處 ×1）；每時辰體力 −20（照分鐘連續扣）。
    經書倍率照礦種排：入門 1、中階 4、高階 300、上乘 400、秘傳 500、至寶 2000。
    開始：Idle.start({kind:'chant'|'read', tier:經書倍率, hall:是否在經堂／書院, book:'經書名', min, title}) */
 const Recite={
  TIER:{入門:1,中階:3,高階:6,上乘:10,秘傳:25,至寶:60},
  perHour(tier,hall){return Math.round((60+Pl.st('spi')*2)*(tier||1)*(hall?2:1))},
- round(s,fr){const exp=Math.round(this.perHour(s.tier,s.hall)*fr);Pl.gainExp(exp,s.kind=='chant'?'念經':'讀書');const st=-20*fr;Pl.stamina(st);return{exp,stam:st}}};
+ round(s,fr){const exp=Math.round(this.perHour(s.tier,s.hall)*fr);Pl.gainExp(exp,s.kind=='chant'?'念經':'讀書');return{exp}}};
 
 /* ═══ 挖礦 Mine ═══（設計書 6.2、9.3.1、12.3）
-   每時辰鑿擊數＝(60＋力量×2)×鎬的速度倍率；每鑿一下給礦種倍率的經驗（礦洞 ×2）；每輪體力 −20（使用者定案，特權不回體力）。
+   每時辰鑿擊數＝(60＋力量×2)×鎬的速度倍率；每鑿一下給礦種倍率的經驗（礦洞 ×2）；每時辰體力 −20（使用者定案，特權不回體力；照分鐘連續扣，手動鑿每下扣 20÷每時辰鑿擊數）。
    同一個礦點一天挖超過 4 輪，產量一輪比一輪少；每過一天恢復 2 輪。 */
 const Mine={
  MULT:{ore:1,ore2:3,ore_chf:6,ore3:10,ore4:25,ore_blood:60},
@@ -92,6 +94,6 @@ const Mine={
   if(G.p.priv.mineExp)Pl.gainExp(exp,'挖礦');G.p.oreAcc=(G.p.oreAcc||0)+hits/70*1.5*f*(cave?1.5:1);const o=Math.floor(G.p.oreAcc);if(o){G.p.oreAcc-=o;Inv.give(ore,o)}G.stats.mine+=hits;return{hits,exp,ore:o}},
  round(spot,ore,cave){const hits=this.hitsPer(),n=(G.daily.vein[spot]||0);const f=n<4?1:Math.pow(.75,n-3);G.daily.vein[spot]=n+1;
   const exp=Math.round(hits*this.expPer(ore,cave));const ou=Math.max(0,Math.round(hits/70*1.5*f*(cave?1.5:1)*10)/10);const o=Math.floor(ou)+(Math.random()<ou%1?1:0);
-  if(G.p.priv.mineExp)Pl.gainExp(exp,'挖礦');if(o)Inv.give(ore,o);const st=-20;Pl.stamina(st);G.stats.mine+=hits;
+  if(G.p.priv.mineExp)Pl.gainExp(exp,'挖礦');if(o)Inv.give(ore,o);G.stats.mine+=hits;
   if(n>=3&&!G.seenTip.vein){G.seenTip.vein=1;UI.toast('這個礦點今天挖太多了，產量會越來越少（幾天後恢復）')}
-  return{hits,exp,ore:o,stam:st}}};
+  return{hits,exp,ore:o}}};

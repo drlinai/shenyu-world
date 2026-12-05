@@ -315,4 +315,5 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
 
 /* 掛機 10 倍速鈕 */
 #idle .ibtns{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+#idle #ix10{color:#f1e4c4;background:#ffffff12;box-shadow:inset 0 0 0 1.5px #c9a24a}
 #idle #ix10.on{background:#e2b340!important;color:#1b140c!important;border-color:#e2b340!important}

@@ -162,7 +162,6 @@ const Work=(()=>{
   if(w.pay){const p=Math.round(w.pay*fr),c=Math.round(p*(w.cut||0));G.p.money+=p-c;g.pay=(g.pay||0)+p-c;if(c)g.cut=(g.cut||0)+c}
   if(w.c&&w.fac&&Fac.member(w.fac)){const n=Math.round(w.c*fr*10)/10;const s2=Fac.st(w.fac);s2.c=Math.round((s2.c+n)*10)/10;g.con=Math.round(((g.con||0)+n)*10)/10;g.conName=(DB.T.faction[w.fac]||{}).cname}
   if(w.fav&&fr>=1)World.addFav(w.fav[0],w.fav[1]);
-  if(exp)Pl.stamina(-20*fr),g.stam-=20*fr;
   if(w.hp)Pl.heal(-Math.round(Pl.hpMax()*w.hp*fr));
   if(w.fx&&fr>=1)Fx.run(w.fx);
   const cap=w.cap||6;if(G.daily.work[s.work]>=cap-1e-6&&G.idle&&fr>=1){setTimeout(()=>Idle.stop(`今天的「${w.name}」做滿了（每天 ${cap} 個時辰）`),0)}UI.hud()}
@@ -171,4 +170,6 @@ const Work=(()=>{
  /* 練功房：call train 房間名稱 [條件]（木人巷、演武場、練功房、靜室） */
  DB.hook('train',async(room,...c)=>{const cond=c.filter(x=>typeof x=='string').join(' ');if(cond&&!Cond.ok(cond)){UI.toast('這裡只給門內的人用');return}if(room=='木人巷'){if(G.p.hp<Pl.hpMax()*.3){UI.toast('傷太重，木人會打死你的');return}Pl.heal(-Math.round(Pl.hpMax()*.2));UI.toast('木人巷：生命 −20%，武技熟練度 ×1.5')}await UI.trainMenu(room)});
  DB.work({id:'禪定',name:'禪定',rate:0,cap:1});
- return{begin,round,end}})();
+ /* 會累的活（有經驗的出力活）：體力由 Idle 照分鐘扣 */
+ const tires=s=>{const w=W(s.work);return !!(w&&(w.rate||0)>0)};
+ return{begin,round,end,tires}})();
