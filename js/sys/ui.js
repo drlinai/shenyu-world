@@ -18,7 +18,7 @@ function hud(){if(!G||App.mode!='game'){$('hud').hidden=true;$('clock').hidden=t
   (p.pts?`<div class="hpt"><em>自由點 ${p.pts}</em></div>`:'')+
   `<div class="hg">${row('生命',p.hp,mx,'hp',Math.round(p.hp)+'/'+mx)}${row('體力',p.stam,100,'st',Math.round(p.stam)+'/100')}${qm?row('氣血',p.qi,qm,'qi',Math.round(p.qi)+'/'+qm):row('氣血',0,1,'qi','0/0',1)}${row('經驗',xpv,xpm,'xp',Math.floor(xpv/Math.max(1,xpm)*100)+'%'+(p.lv>=10&&!p.job?'（待轉職）':''))}</div>`;
  clock();const f=Quest.focus();$('hobj').hidden=!f;if(f)$('hobj').innerHTML=`<b>${esc(f.t)}</b><span>${esc(f.h)}</span><small>${esc(f.s||'')}</small>`}
-function clock(){if(!G||App.mode!='game')return;const w=Clock.why();$('clock').innerHTML=`${Clock.display().replace(/^神域・開服/,'')}${w=='暫停中'?'<em class="ps">暫停中</em>':w=='野外'?'<em class="wd">野外</em>':''}${Idle.on?'<em class="id">掛機中</em>':''}`}
+function clock(){if(!G||App.mode!='game')return;const w=Clock.why();$('clock').innerHTML=`${(t=>{const i=t.indexOf('　');return i<0?esc(t):'<span class="cd">'+esc(t.slice(0,i))+'</span>　<span class="cd">'+esc(t.slice(i+1))+'</span>'})(Clock.display().replace(/^神域・開服/,''))}${w=='暫停中'?'<em class="ps">暫停中</em>':w=='野外'?'<em class="wd">野外</em>':''}${Idle.on?'<em class="id">掛機中</em>':''}`}
 setInterval(()=>{if(G&&App.mode=='game')clock()},500);
 /* 經驗：冰涼氣息（6.1）——畫面邊緣閃冷光、浮出數字 */
 let xpAcc=0,xpT=null;
