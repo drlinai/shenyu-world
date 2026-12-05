@@ -1,7 +1,8 @@
 'use strict';
 /* ═══ 第一天新手引導（使用者 2026-12-06）═══
-   開局第一天自動接下：照出身去出力（挖礦、倒夜香、補網、挑水……）做到體力用完 → 買餅吃 → 再做到體力用完 → 回住處睡覺。
-   每一步都有地圖追蹤點（track.js）。睡過一覺（過了一天）就結束。 */
+   開局第一天自動接下，是主線第 1 則：出力做到體力用完 → 買吃的 → 吃下去 → 再做到體力用完 → 回住處睡覺。
+   每一步都有地圖追蹤點（track.js），左上一定顯示它。睡過一覺就完成，主線才換成第 2 則「活下去」（P1M00 系列，引導完成前先壓著不接）。
+   使用者 2026-12-06：原本兩則一起出現、沒帶玩家去睡覺。 */
 (()=>{
 const TUT={
  礦區:{work:'鑿礦',food:'礦工村的乾糧鋪',bed:'礦工木屋的床',
@@ -13,30 +14,50 @@ const TUT={
  苦竹村:{work:'挑水上山或幫佃農插秧',food:'香客客棧',bed:'土地廟的草蓆',
   W:[{map:'千級石階',x:1200,label:'挑水上山'},{map:'苦竹寺田',x:900,label:'幫佃農插秧'}],F:[{map:'香客客棧',x:500,label:'香客客棧（叫飯菜）'}],B:[{map:'土地廟',x:500,label:'土地廟的草蓆'}]}};
 const T=()=>TUT[G&&G.p&&G.p.birth]||TUT.礦區;
+const MEALS=()=>Object.keys(DB.T.item).filter(k=>(DB.T.item[k].use||{}).meal);
+const mealCnt=()=>MEALS().reduce((a,k)=>a+(G.inv[k]||0),0);
+const fname=s=>(DB.T.item[s.food]||{}).name||'吃的';
 DB.quest({id:'P1T引導',name:'第一天：先撐過今天',tab:'主線（開局目標）',pri:1,giver:'（新手引導）',
- get stages(){const t=T();return[
+ get stages(){const t=T(),s=(G&&G.quests&&G.quests['P1T引導'])||{};return[
   `先去${t.work}，做到體力用完（左上角的體力歸零）。`,
-  `體力用完了。到${t.food}買吃的（餅子一頓回 20 體力，一天最多吃三頓）。`,
+  `體力用完了。到${t.food}買吃的（餅子 2 文一個）。`,
+  `買到${fname(s)}了。打開右上角選單 →「行囊」，在${fname(s)}上按「使用」吃下去（一頓回體力，一天最多三頓）。`,
   `吃飽了，回去再${t.work}，做到體力又用完。`,
-  `今天夠累了。回${t.bed}睡覺，睡到隔天卯時，體力、生命全滿。`,
+  `今天夠累了。回${t.bed}，走到床邊點一下就能睡，睡到隔天卯時，體力、生命全滿。`,
   '第一天撐過去了。']}});
-Track.def('P1T引導',s=>{const t=T();return[t.W,t.F,t.W,t.B,null][Math.min(s.stage||0,4)]});
+Track.def('P1T引導',s=>{const t=T();return[t.W,t.F,null,t.W,t.B,null][Math.min(s.stage||0,5)]});
 /* 漁村附近沒有賣吃的：補一個雜貨攤 */
 DB.map({id:'蘆花灣',points:[{id:'t漁村攤',x:1100,label:'漁村雜貨攤（乾糧）',look:'小販',act:'shop bing'}]});
-/* 每秒看一次：體力歸零、吃了東西、過了一天 */
-const step=(s,n,msg)=>{Quest.act('P1T引導','stage',n);s.m0=G.daily.meal||0;Track.fresh();Ex.dirty();UI.toast(msg,'gold');UI.hud()};
+const live=()=>{const s=G&&G.quests&&G.quests['P1T引導'];return s&&s.s=='進行中'};
+const pend=()=>TUT[G&&G.p&&G.p.birth]&&(!G.quests['P1T引導']||live());
+const M0=['P1M00','P1M00a','P1M00b','P1M00c'];
+/* 引導還沒完成：「活下去」先記著，不接 */
+const qa=Quest.act;Quest.act=function(id,op,...a){if(op=='start'&&M0.includes(id)&&G&&G.p&&pend()){G.flags._p1m=id;return}return qa.call(this,id,op,...a)};
+const done=()=>{Quest.act('P1T引導','stage',5);Quest.act('P1T引導','done');const id=G.flags._p1m;if(id&&!G.quests[id]){G.flags._p1m=0;Quest.act(id,'start');UI.toast('主線換成下一則：「活下去」','gold')}Track.fresh();Ex.dirty();UI.hud()};
+/* 睡覺（床、草堆）：引導進行中，睡一覺就完成 */
+addEventListener('DOMContentLoaded',()=>{const sl=App.sleep;App.sleep=async function(...a){const r=await sl.apply(this,a);try{if(G&&live())done()}catch(e){console.error('引導 睡覺',e)}return r}});
+const step=(s,n,msg)=>{Quest.act('P1T引導','stage',n);s.m0=G.daily.meal||0;s.f0=mealCnt();Track.fresh();Ex.dirty();UI.toast(msg,'gold');UI.hud()};
+/* 每秒看一次：體力歸零、買了吃的、吃了東西 */
 setInterval(()=>{if(typeof App=='undefined'||App.mode!='game'||!G||!G.p||!TUT[G.p.birth])return;
- /* 開局目標（P1M00 系列）原本只有接下、沒有往下推：撐過第一天 → 存錢辦戶籍；有戶籍 → 找門路轉職；轉職了就完成 */
- for(const id of['P1M00','P1M00a','P1M00b','P1M00c']){const q=G.quests[id];if(!q||q.s!='進行中')continue;const st=q.stage||0;
+ /* 舊存檔：引導還沒完成卻已經接了「活下去」→ 先收起來，引導完成再接 */
+ if(live())for(const id of M0)if(G.quests[id]&&G.quests[id].s=='進行中'){delete G.quests[id];G.flags._p1m=id;Track.fresh()}
+ /* 開局目標（P1M00 系列）：撐過第一天 → 存錢辦戶籍；有戶籍 → 找門路轉職；轉職了就完成 */
+ for(const id of M0){const q=G.quests[id];if(!q||q.s!='進行中')continue;const st=q.stage||0;
   if(G.p.job){Quest.act(id,'stage',2);Quest.act(id,'done');Track.fresh();Ex.dirty()}
   else if(st<2&&Cond.ok('huji')){Quest.act(id,'stage',2);Track.fresh();Ex.dirty();UI.toast('有戶籍了。下一步：升到 10 級，找門路轉職','gold')}
   else if(st<1&&G.cal.day>1){Quest.act(id,'stage',1);Track.fresh();Ex.dirty()}}
  let s=G.quests['P1T引導'];
- if(!s){if(G.cal.day==1&&!G.flags._tut){G.flags._tut=1;Quest.act('P1T引導','start');s=G.quests['P1T引導'];s.d0=G.cal.day;s.m0=G.daily.meal||0;Track.fresh();Ex.dirty()}return}
+ if(!s){if(G.cal.day==1&&!G.flags._tut){G.flags._tut=1;Quest.act('P1T引導','start');s=G.quests['P1T引導'];s.d0=G.cal.day;s.m0=G.daily.meal||0;s.f0=mealCnt();Track.fresh();Ex.dirty()}
+  /* 不是第一天開的局（或引導被跳過）：「活下去」直接接 */
+  else if(G.flags._p1m&&!G.quests[G.flags._p1m]&&G.cal.day>1){const id=G.flags._p1m;G.flags._p1m=0;qa.call(Quest,id,'start')}return}
  if(s.s!='進行中')return;
- if(G.cal.day>(s.d0||1)){Quest.act('P1T引導','stage',4);Quest.act('P1T引導','done');Track.fresh();Ex.dirty();return}
- const st=s.stage||0,stam=G.p.stam;
+ /* 兩天都沒睡（熬夜）也算撐過去了 */
+ if(G.cal.day>=(s.d0||1)+2){done();return}
+ const st=s.stage||0,stam=G.p.stam,meal=G.daily.meal||0,mc=mealCnt();
  if(st==0&&stam<=0)step(s,1,`體力用完了！到${T().food}買點吃的。`);
- else if(st==1&&(G.daily.meal||0)>(s.m0||0))step(s,2,`吃飽了，回去再${T().work}，做到體力用完。`);
- else if(st==2&&stam<=0)step(s,3,`今天夠累了，回${T().bed}睡覺吧。`)},1000);
+ else if(st==1&&meal>(s.m0||0))step(s,3,`吃飽了，回去再${T().work}，做到體力用完。`);
+ else if(st==1&&mc>(s.f0||0)){s.food=MEALS().find(k=>(G.inv[k]||0)>0);step(s,2,`買到${fname(s)}了。打開選單的「行囊」，按「使用」吃下去。`)}
+ else if(st==2&&meal>(s.m0||0))step(s,3,`吃飽了，回去再${T().work}，做到體力用完。`);
+ else if(st==2&&mc<=0&&meal<=(s.m0||0)){Quest.act('P1T引導','stage',1);s.f0=0;Track.fresh();Ex.dirty();UI.hud()}
+ else if(st==3&&stam<=0)step(s,4,`今天夠累了，回${T().bed}睡覺吧。`)},1000);
 })();
