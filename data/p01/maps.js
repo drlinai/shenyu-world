@@ -7,7 +7,7 @@
    區的開放：Ex.OPEN（WORLD 裡的區名）。時間一律照現實走，地圖不用標野外。 */
 const CAVE_LOCK={cond:'has:map5',msg:'礦洞裡岔路多，沒有地圖會迷路。（向礦工村的趙侯買礦洞地圖，200 文）'};
 /* 青山礦區 */
-DB.map({id:'vein',name:'火晶岩礦脈',spot:{sell:'d_牛管事'},ambush:['w_rat']});
+DB.map({id:'vein',name:'火晶岩礦脈',spot:{sell:'d_牛管事'},mobs:false,ambush:[]})/* 使用者定案：礦脈不刷怪 */;
 DB.map({id:'village',name:'礦工村'});
 DB.map({id:'hut',name:'礦工木屋',mobs:false});
 DB.map({id:'吳監事住所',name:'吳監事的院子',lock:{cond:'flag:吳缺召見',msg:'護衛擋在門口：「監事大人不見閒人。」'}});

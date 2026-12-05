@@ -10,9 +10,13 @@ input(){const c=this.cv;const P=new Map();let st=null,mv=0,pd=0,joy=0;const poke
  c.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;poke();const o=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size==2){const[a,b]=[...P.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(BV.active&&pd)BV.zoom(d/pd);pd=d;return}
   if(this.mode=='game'&&!BV.active&&TD.on&&st&&!Ex.digging&&!Idle.on&&e.pointerType!='mouse'){const ax=e.clientX-st[0],ay=e.clientY-st[1],n=Math.hypot(ax,ay);if(n>14||joy){joy=1;const k=Math.min(1,n/46)/(n||1);TD.setStick([ax*k,ay*k,st[0],st[1]])}}const dx=e.clientX-o[0],dy=e.clientY-o[1];mv+=Math.abs(dx)+Math.abs(dy);if(BV.active&&mv>10)BV.pan(dx,dy)});
  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(joy){joy=0;TD.setStick(null)}if(e.type=='pointerup'&&mv<12){if(BV.active)BV.tap(e.clientX,e.clientY);else if(this.mode=='game')Ex.tap(e.clientX,e.clientY)}};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);c.addEventListener('wheel',e=>{if(BV.active)BV.zoom(e.deltaY<0?1.1:.9)},{passive:true});document.addEventListener('gesturestart',e=>e.preventDefault());
- document.addEventListener('visibilitychange',()=>{if(document.hidden)Clock.pause('hidden');else Clock.resume('hidden')})},
+ /* 使用者 2026-12-06：手機點兩下不要放大畫面（iPhone 不理 user-scalable=no）。按鈕照常；其他地方 350ms 內的第二下不給瀏覽器當成放大手勢 */
+ {let lt=0;document.addEventListener('touchend',e=>{const n=Date.now(),q=n-lt<350;lt=n;if(q&&e.cancelable&&!(e.target.closest&&e.target.closest('button,input,textarea,select,a,#say,#chap,.card')))e.preventDefault()},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false})}
+ /* iPhone 從背景回來、網址列伸縮後畫面可能被捲動或放大，點的位置會跑掉：回到前景、尺寸改變時歸位 */
+ {const fix=()=>{if(window.scrollX||window.scrollY)window.scrollTo(0,0)};addEventListener('resize',fix);addEventListener('pageshow',fix);if(window.visualViewport)visualViewport.addEventListener('scroll',fix)}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)Clock.pause('hidden');else{Clock.resume('hidden');if(window.scrollX||window.scrollY)window.scrollTo(0,0)}})},
 /* 新遊戲：開場字卡 → 出生地開場 */
-async newGame(o){State.fresh(o);const b=DB.T.birth[o.birth];G.map=b.map;await UI.card(['歡迎進入神域','身份判定：流民']);
+async newGame(o){State.fresh(o);const b=DB.T.birth[o.birth];G.map=b.map;await UI.card(b.cards||['歡迎進入神域','身份判定：流民']);
  await this.begin(()=>Ex.enter(b.map,b.x||300,false,b.pos?[b.pos[0]*TD.TS,b.pos[1]*TD.TS]:null));
  Ev.check(true);if(b.open){Ex.busy=true;try{await(DB.T.dialog[b.open]?Dlg.run(b.open):Fx.run(b.open))}finally{Ex.busy=false}}Save.auto();UI.hud()},
 resume(){this.begin(()=>Ex.enter(G.map,G.x,true,G.px!=null?[G.px,G.py]:null)).then(()=>{if(G.idle)UI.idleShow();Ev.check(false)})},

@@ -100,7 +100,7 @@ const Ev=(()=>{
  const variant=id=>{const e=E()[id],c=cs(id);return Object.assign({},e,e.tries&&e.tries[c.try]||{})};
  function cTick(e,day){const c=cs(e.id);if(c.s=='完成'||c.s=='沒機會'||c.s=='進行中')return;const v=variant(e.id);
   if(c.from==null){const b=base(e);if(b==null)return;c.from=b+v.days[0];c.to=b+v.days[1]}
-  if(c.s=='未開'&&day>=c.from&&day<=c.to&&(!v.req||Cond.ok(v.req))){c.s='開放';c.why=null;if(c.try>0&&v.rumor){news(Txt.fill(v.rumor),'傳聞');if(c.seen)c.heard=1}if(c.track){Idle.stop('追蹤中的小機緣開始：'+e.name);UI.toast(`追蹤中的機緣「${e.name}」開始了`,'gold')}Ex.dirty()}
+  if(c.s=='未開'&&day>=c.from&&day<=c.to&&(!v.req||Cond.ok(v.req))){c.s='開放';c.why=null;if(v.loud&&!c.heard){c.heard=1;c.seen=1;news(Txt.fill(v.loud),'傳聞')}if(c.try>0&&v.rumor){news(Txt.fill(v.rumor),'傳聞');if(c.seen)c.heard=1}if(c.track){Idle.stop('追蹤中的小機緣開始：'+e.name);UI.toast(`追蹤中的機緣「${e.name}」開始了`,'gold')}Ex.dirty()}
   if((c.s=='開放'||c.s=='未開')&&day>c.to)miss(e.id,v.takenBy?`已被${v.takenBy}拿走`:'已過期')}
  function miss(id,why){const e=E()[id],c=cs(id);c.log.push({try:c.try,why,day:G.cal.day});c.try++;const n=(e.tries||[]).length||3;
   if(c.try>=Math.min(3,Math.max(n,1))){c.s='沒機會';c.why=why;c.day=G.cal.day;DB.emit('chanceLost',id)}else{c.s='未開';c.why=why;const gap=20+Math.floor(Math.random()*21);const v=variant(id);const len=(v.days?v.days[1]-v.days[0]:(e.days[1]-e.days[0]))||7;c.from=G.cal.day+gap;c.to=c.from+len;c.heard=0}
@@ -140,7 +140,7 @@ const Ev=(()=>{
 const Quest=(()=>{
  const TABS=['主線','支線','機緣','委託'];
  function act(id,op,arg){const q=DB.T.quest[id];if(!q){console.warn('沒有任務 '+id);return}const s=G.quests[id]||(G.quests[id]={s:'進行中',stage:0,day:G.cal.day});
-  if(op=='start'){if(s.s!='進行中'||s._new===undefined){s.s='進行中';s._new=0;UI.toast(`接下任務：「${q.name}」`,'gold')}}
+  if(op=='start'){if(!s.from)s.from=G.map;if(s.s!='進行中'||s._new===undefined){s.s='進行中';s._new=0;UI.toast(`接下任務：「${q.name}」`,'gold')}}
   else if(op=='done'){s.s='完成';UI.toast(`完成任務：「${q.name}」`,'gold')}
   else if(op=='fail'){s.s='失敗';UI.toast(`任務失敗：「${q.name}」`)}
   else if(op=='stage'){s.stage=+arg||s.stage+1}
@@ -184,13 +184,15 @@ const Quest=(()=>{
     o.push({title:e.name+(live&&k?`（第 ${k+1} 次機會）`:''),sub:'小機緣',state:c.s=='未開'?(c.end?'錯過':c.why?'等下次機會':'未開始'):c.s,lines:L,btns:btn,track:c.track})}}
   else for(const id in G.quests){const q=DB.T.quest[id];if(q&&(q.tab||'支線')==tab)o.push(qEntry(id))}
   return o}
- function qEntry(id){const q=DB.T.quest[id],s=G.quests[id];const L=[];if(q.giver)L.push('委託人：'+q.giver);if(q.stages)L.push(q.stages[Math.min(s.stage,q.stages.length-1)]);if(q.reward)L.push('獎勵：'+q.reward);return{title:q.name,sub:q.tab||'支線',state:s.s,lines:L,btns:[]}}
+ /* 委託進度（使用者 2026-12-06：任務日誌、左上提示和公告牆同步） */
+ const prog=(id,s)=>{if(!s||s.s!='進行中'||!DB.T.bounty||!DB.T.bounty[id]||typeof Bounty=='undefined')return'';const b=(G.bounty&&G.bounty.b[id])||{};if(b.s!='接下')return'';try{return Bounty.progress(id).txt||''}catch(e){return''}};
+ function qEntry(id){const q=DB.T.quest[id],s=G.quests[id];const L=[];if(q.giver)L.push('委託人：'+q.giver);if(q.stages)L.push(q.stages[Math.min(s.stage,q.stages.length-1)]);{const pg=prog(id,s);if(pg)L.push('進度：'+pg)}if(s.s=='進行中'&&typeof Track!='undefined')L.push(...Track.lines(id));if(q.reward)L.push('獎勵：'+q.reward);return{title:q.name,sub:q.tab||'支線',state:s.s,lines:L,btns:[]}}
  /* HUD 左上的目標提示：待發生的節點優先，其次等勢力、追蹤的機緣、進行中的任務，最後是下一個節點 */
- function focus(){const f=Ev.pendingFac()[0];if(f)return{t:'勢力主線・待發生',h:'有事在等你',s:'地點：'+Ev.placeName(f)};
-  const p=Ev.pendingBig()[0];if(p)return{t:(p.line||'世界主線')+'・待發生',h:'有事在等你',s:'地點：'+Ev.placeName(p)};
+ function focus(){const dw=e=>{const m=(e.where||{}).map;return m&&typeof Track!='undefined'&&m!=G.map?'（'+Track.dir(G.map,m,'你這裡').replace(/^在你這裡的/,'')+'）':''};const f=Ev.pendingFac()[0];if(f)return{t:'勢力主線・待發生',h:'有事在等你',s:'地點：'+Ev.placeName(f)+dw(f)};
+  const p=Ev.pendingBig()[0];if(p)return{t:(p.line||'世界主線')+'・待發生',h:'有事在等你',s:'地點：'+Ev.placeName(p)+dw(p)};
   for(const e of Object.values(DB.T.event)){if(e.kind=='big'&&Ev.st(e.id).s=='等勢力'){const b=Ev.facBlockers(e.id)[0];if(b)return{t:'先處理勢力主線',h:'到'+Ev.placeName(b),s:'處理完，世界主線的大事才會開始'}}}
-  for(const e of Object.values(DB.T.event)){if(e.kind!='chance')continue;const c=Ev.cs(e.id);if(c.track&&c.s=='開放')return{t:'追蹤中的機緣',h:e.name,s:'區域：'+((Ev.variant(e.id).where||{}).area||'')+`　剩 ${c.to-G.cal.day} 天`}}
-  for(const id in G.quests){const s=G.quests[id];if(s.s=='進行中'){const q=DB.T.quest[id];return{t:q.tab||'支線',h:q.name,s:q.stages?q.stages[Math.min(s.stage,q.stages.length-1)]:''}}}
+  for(const e of Object.values(DB.T.event)){if(e.kind!='chance')continue;const c=Ev.cs(e.id);if(c.track&&c.s=='開放')return{t:'追蹤中的機緣',h:e.name,s:'區域：'+((Ev.variant(e.id).where||{}).area||'')+dw(Ev.variant(e.id))+`　剩 ${c.to-G.cal.day} 天`}}
+  for(const id of Object.keys(G.quests).sort((a,b)=>(((DB.T.quest[a]||{}).pri?0:1)-((DB.T.quest[b]||{}).pri?0:1)))){const s=G.quests[id];if(s.s=='進行中'){const q=DB.T.quest[id],pg=prog(id,s);const tr=typeof Track!='undefined'?Track.short(id):'';return{t:q.tab||'支線',h:q.name,s:(pg?'進度 '+pg+'　':'')+(tr?tr+'　':'')+(q.stages?q.stages[Math.min(s.stage,q.stages.length-1)]:'')}}}
   const P=Ev.progress();if(P.next&&P.nextDue!=null&&soon(P.next)){const n=P.nextDue-G.cal.day;return{t:'主線・近日有事',h:'到'+Ev.placeName(P.next),s:n>0?`開服第 ${P.nextDue} 天（約 ${n} 天後）`:'時間已到'}}
   return null}
  return{TABS,act,entries,focus}})();

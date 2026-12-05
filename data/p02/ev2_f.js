@@ -130,9 +130,9 @@ DB.battle({id:'F2_遺骨',title:'36 號礦洞深處：礦蟲',enemies:['深層�
 /* 山河宗本期多一個「執事」（2.4.4 P2F山03：本期職位上限從監事提到執事；只能經劇情任命） */
 {const d=DB.T.faction['山河宗'];if(d&&!d.ranks.some(r=>r.name=='執事'))d.ranks.push({name:'執事',cond:'flag:山河執事=玩家',need:'宗主殿議事時爭到執事之位（第 2 期劇情）',pay:100000,perk:'月俸照監事（100 兩）',cap:1})}
 /* 覺明陪練的互動點 */
-DB.map({id:'武僧堂練功場',points:[{x:1300,label:'陪覺明練功',prop:'stele',act:'call f2jmTrain',cond:'flag:覺明陪練,!flag:第2期結束'}]});
+DB.map({id:'武僧堂練功場',points:[{x:1300,label:'陪覺明練功',look:'覺明',act:'call f2jmTrain',cond:'flag:覺明陪練,!flag:第2期結束'}]});
 /* 私留的戎文密信：之後交給治安處，功勞減半 */
-DB.map({id:'治安處值房',points:[{x:500,label:'交出戎文密信',prop:'stele',act:'dialog d_F2交密信',cond:'flag:搜山密信=私留,has:戎文密信'}]});
+DB.map({id:'治安處值房',points:[{x:500,label:'交出戎文密信',prop:'desk',act:'dialog d_F2交密信',cond:'flag:搜山密信=私留,has:戎文密信'}]});
 DB.dialog('d_F2交密信',`
 # start
 旁白：值房的書吏接過密信，翻了兩頁，抬頭看你一眼。

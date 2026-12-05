@@ -18,8 +18,9 @@ const Units={
 /* 氣血消耗：招式有寫數字照數字，沒寫照上限比例（舊引擎 Qi.cost 的介面） */
 const Qi={cost(u,s){const k=SK[s];if(!u.qi||!k)return 0;if(k.qn)return k.qn;if(k.qp)return Math.max(1,Math.round(u.mmp*k.qp));return 0}};
 const Fight=(()=>{
- /* 威脅係數（6.2）＝min(2,(對方戰力÷你的戰力)^4)，低於 0.001 記 0 */
- const threat=(e,me)=>{const v=Math.min(2,Math.pow(e/Math.max(1,me),4));return v<.001?0:v};
+ /* 威脅係數（6.2，使用者 2026-12-06 改）＝min(2,(對方戰力÷你的戰力)^2)，低於 0.001 記 0 */
+ /* 威脅係數（使用者 2026-12-06：改成一次方，弱一點的對手經驗不要掉太多）＝min(2, 對方戰力÷你的戰力)；不到 10% 是 0（同快速結算門檻） */
+const threat=(e,me)=>{const r=e/Math.max(1,me);return r<.1?0:Math.min(2,r)};
  async function start(id,opt={}){const cfg=typeof id=='string'?DB.T.battle[id]:id;if(!cfg){console.warn('沒有戰鬥 '+id);return{win:false}}
   Idle.stop('force');UI.hideSay(1);const lethal=cfg.lethal!=null?cfg.lethal:!!opt.lethal;
   const me=Units.player();if(G.p.stam<=0)UI.toast('餓肚子：體力 0，這場戰鬥力量、敏捷、精神 −15%');const E=(cfg.enemies||[]).map(e=>Units.enemy(e,cfg.mod)).filter(Boolean);const myPow=Pl.power();/* 開場就帶的狀態（例如 fear＝驚懼：攻擊、防禦、速度、閃避 −25%，整場有效） */if(cfg.fear)E.forEach(e=>e.st0={fear:{n:999}});
@@ -31,13 +32,13 @@ const Fight=(()=>{
   else{const M=MAP[G.map]||{};await Ex.fadeOut();UI.hideSay(1);Ex.fadeIn();
    r=await BV.start({allies:[me],enemies:E,theme:cfg.theme||M.th||'day',bg:M.bg,deco:M.deco,seed:cfg.seed||(Ink.hash(cfg.id||'x')%90+3),W:cfg.W||(E.length>3?11:9),H:cfg.H||7,title:cfg.title||'交鋒',noflee:cfg.flee===false,survive:cfg.survive});
    turns=r.b&&r.b.turns||8;await Ex.fadeOut();Snd.bgm(M.bgm||'calm');Ex.reveal()}
-  /* 時間：1～3 刻（15～45 分鐘），體力 −5 */
-  Clock.advance(Math.max(15,Math.min(45,15+turns*1.5)),'戰鬥');G.stats.turns=(G.stats.turns||0)+turns;Pl.stamina(-5);
+  /* 時間：1～3 刻（15～45 分鐘）；不扣體力（使用者定案） */
+  Clock.advance(Math.max(15,Math.min(45,15+turns*1.5)),'戰鬥');G.stats.turns=(G.stats.turns||0)+turns;/* 使用者定案：戰鬥不扣體力 */
   const u=r.b&&r.b.units.find(q=>q.cid=='me');if(u)G.p.hp=Math.max(0,Math.round(u.hp));if(u&&u.qi)G.p.qi=Math.round(u.mp);
   const out={win:r.win,flee:r.flee,turns,dead:false};
   /* 經驗與掉落 */
-  if(r.win){G.stats.win++;const L=[];let tot=0;for(const e of(r.b.units||[]).filter(q=>q.side==1&&q.dead&&q.eid)){/* 擊殺經驗（設計書 6.2）＝時辰當量（普通 0.1、精英 0.3、首領 2，可用 xh 指定）× 威脅係數 */const b0=Pl.hourExp(e.xh==null?.1:e.xh),k=threat(e.pow,myPow),x=Math.round(b0*k);tot+=x;G.stats.kills[e.eid]=(G.stats.kills[e.eid]||0)+1;L.push(`${e.n}　經驗 ${b0} × 威脅 ${k.toFixed(k<.1?3:2)} ＝ ${x}`);if(e.drop)for(const[it,n,p]of e.drop)if(Math.random()<(p==null?1:p)){if(it=='money'){G.p.money+=n;L.push(`掉落：${Pl.fmtMoney(n)}`)}else{Inv.give(it,n);L.push(`掉落：${(DB.T.item[it]||{}).name||it} ×${n}`)}}}
-   if(tot)Pl.gainExp(tot,'戰鬥');if(cfg.win)await Fx.run(cfg.win);if(!quick)await UI.ask('戰鬥結束',`<p>${L.join('<br>')||'勝利'}</p><p class="mut">經過 ${turns} 次行動，遊戲時間 ${Math.round(Math.max(15,Math.min(45,15+turns*1.5)))} 分鐘，體力 −5</p>`,[['好',1]])}
+  if(r.win){G.stats.win++;const L=[];let tot=0;for(const e of(r.b.units||[]).filter(q=>q.side==1&&q.dead&&q.eid)){/* 擊殺經驗（設計書 6.2，使用者 2026-12-06 調高）＝時辰當量（普通 0.3、精英 0.8、首領 3；敵人資料的 xh 照舊值換算：未滿 1 乘 8/3、最少 0.3，1 以上乘 1.5）× 威脅係數 */const b0=Pl.hourExp(e.xh==null?.3:e.xh<1?Math.max(.3,e.xh*8/3):e.xh*1.5),k=threat(e.pow,myPow),x=Math.round(b0*k);tot+=x;G.stats.kills[e.eid]=(G.stats.kills[e.eid]||0)+1;L.push(`${e.n}　經驗 ${b0} × 威脅 ${k.toFixed(k<.1?3:2)} ＝ ${x}`);if(e.drop)for(const[it,n,p]of e.drop)if(Math.random()<(p==null?1:p)){if(it=='money'){G.p.money+=n;L.push(`掉落：${Pl.fmtMoney(n)}`)}else{Inv.give(it,n);L.push(`掉落：${(DB.T.item[it]||{}).name||it} ×${n}`)}}}
+   if(tot)Pl.gainExp(tot,'戰鬥');if(cfg.win)await Fx.run(cfg.win);if(!quick)await UI.ask('戰鬥結束',`<p>${L.join('<br>')||'勝利'}</p><p class="mut">經過 ${turns} 次行動，遊戲時間 ${Math.round(Math.max(15,Math.min(45,15+turns*1.5)))} 分鐘</p>`,[['好',1]])}
   else if(r.flee){UI.toast('你撤退了');if(cfg.fleeFx)await Fx.run(cfg.fleeFx)}
   else{if(lethal){out.dead=true;await App.death(cfg.title||'戰鬥');return out}
    /* 不致命：昏迷（5.2：生命 10 點以下昏迷）。醒來已過 2 個時辰，生命剩一成 */

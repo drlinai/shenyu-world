@@ -712,14 +712,14 @@ C({id:'P2委-押運神兵閣',name:'押運・神兵閣兵器車',giver:'神兵�
  desc:'押一車兵器走官道。照距離算錢，遇匪另加。',need:{cond:'flag:_d2押運到',text:'押到'},reward:{money:150000,fx:'call d2Fac 神兵閣 3'},onTake:'call d2Escort 神兵閣'});
 bd('P2委-押運神兵閣','蘇洋');
 C({id:'P2委-礦蟲二層',name:'礦蟲清剿・省府礦洞二層',giver:'雲紋省府鐵衣司',board:RG.雲紋.slice(),repeat:0,cond:'flag:第1期結束',
- desc:'清掉省府礦洞二層的礦蟲三十隻。每十隻五十兩。',need:{cond:()=>bugGot()>=30,get text(){return G?`礦蟲 ${Math.min(30,bugGot())}／30`:''}},
+ desc:'清掉省府礦洞二層的礦蟲十隻。',need:{cond:()=>bugGot()>=10,get text(){return G?`礦蟲 ${Math.min(10,bugGot())}／10`:''}},
  reward:{money:150000,exp:'1h',fx:'call facContrib 鐵衣司 +40 礦蟲清剿; flag P2Q10=二層; quest P2Q10 stage 1'},onTake:'call d2BugBase; quest P2Q10 start'});
 C({id:'P2委-礦蟲三層',name:'礦蟲清剿・省府礦洞三層與母巢',giver:'雲紋省府鐵衣司',board:RG.雲紋.slice(),repeat:0,cond:'flag:P2Q10=二層',
- desc:'清掉三層礦蟲三十隻，燒了母巢。全清另有賞。',need:{cond:()=>bugGot()>=30&&!!F('_d2母巢'),get text(){return G?`礦蟲 ${Math.min(30,bugGot())}／30；母巢${F('_d2母巢')?'已除':'未除'}`:''}},
+ desc:'清掉三層礦蟲十隻，燒了母巢。全清另有賞。',need:{cond:()=>bugGot()>=10&&!!F('_d2母巢'),get text(){return G?`礦蟲 ${Math.min(10,bugGot())}／10；母巢${F('_d2母巢')?'已除':'未除'}`:''}},
  reward:{money:350000,exp:'2h',fx:'call facContrib 鐵衣司 +60 礦蟲全清; item 蟲蛹 +10; item 省府通行令; flag P2Q10=全清; call d2WhiteChest; quest P2Q10 done'},onTake:'call d2BugBase'});
 bd('P2委-礦蟲二層','雲紋');bd('P2委-礦蟲三層','雲紋');
 C({id:'P2委-礦幫清剿',name:'礦蟲清剿・礦幫',giver:'礦幫會館',board:['會館街','赤金礦'],level:'九品',cond:'flag:第1期結束',
- desc:'礦洞指定層的礦蟲又多了，清五十隻。每十隻五十兩。',need:{kill:['scorp',50]},reward:{money:250000,exp:'1.5h',fac:['礦幫',5]}});
+ desc:'礦洞指定層的礦蟲又多了，清十二隻。',need:{kill:['scorp',12]},reward:{money:250000,exp:'1.5h',fac:['礦幫',5]}});
 
 DB.hook('d2WhiteChest',async()=>{if(Math.random()<.3&&DB.T.chest&&DB.T.chest['白箱']&&DB.T.hook.openChest)await DB.T.hook.openChest('白箱')});
 DB.hook('d2MsgTake',()=>{S('_d2傳訊到',undefined);S('_d2傳訊起',G.t);Inv.give('密信',1,true)});
@@ -1178,19 +1178,19 @@ if(typeof TDGEN!='undefined')TDGEN.after(()=>{
  for(const id in BD){const o=DB.T.bounty[id];if(!o)continue;for(const k of BD[id])for(const n of regs(RX[k]))if(!o.board.includes(n))o.board.push(n)}
  for(const k of['雲紋','蘇洋','營地','羅漢','文昌'])for(const n of regs(RX[k])){if(regMaps(n).some(hasBoard))continue;const c=center(n);if(c)pt(c,{id:'d2告示:'+c,x:520,label:'公告牆',prop:'board',act:'call board'})}
  /* 支線互動點 */
- pt('州府碼頭貨棧',{id:'d2曾記倉',x:1500,label:'曾記倉庫',prop:'stele',cond:'flag:P2Q06=查,!flag:曾權倉庫',act:'dialog d2_P2Q06倉'});
- for(const m of ROSTER_MAPS)pt(m,{id:'d2名冊:'+m,x:1350,label:'名冊上的人',prop:'stele',cond:`bounty:P2委-名冊=接下,flag:_d2名冊地=${m},!flag:_d2名冊結`,act:'dialog d2_名冊'});
- pt('鯰魚灣',{id:'d2鯰魚窩',x:1250,label:'河灣最渾的那一段',prop:'stele',cond:DB.T.npc.秦末?'flag:P2Q09=接':'flag:P2Q09=接｜flag:第1期結束,!flag:P2Q09',act:'dialog d2_P2Q09魚'});
- pt('老礦洞三層',{id:'d2綿正東',x:900,label:'綿正東和礦幫弟子',prop:'stele',cond:'d2洞日:3-4,!flag:麒麟鐵,!flag:P2Q13',act:'dialog d2_P2Q13'});
- pt('神宗營地',{id:'d2傳訊',x:1100,label:'神宗營地的守衛',prop:'stele',cond:'bounty:P2委-傳訊=接下,!flag:_d2傳訊到,has:密信',act:'call d2Msg'});
- for(const m of SEEK)pt(m,{id:'d2尋人:'+m,x:1500,label:'雪地裡的腳印',prop:'stele',cond:`bounty:P2委-尋人=接下,flag:_d2尋人地=${m},!flag:_d2尋人到`,act:'call d2Seek'});
+ pt('州府碼頭貨棧',{id:'d2曾記倉',x:1500,label:'曾記倉庫',prop:'crate',cond:'flag:P2Q06=查,!flag:曾權倉庫',act:'dialog d2_P2Q06倉'});
+ for(const m of ROSTER_MAPS)pt(m,{id:'d2名冊:'+m,x:1350,label:'名冊上的人',look:'np',cond:`bounty:P2委-名冊=接下,flag:_d2名冊地=${m},!flag:_d2名冊結`,act:'dialog d2_名冊'});
+ pt('鯰魚灣',{id:'d2鯰魚窩',x:1250,label:'河灣最渾的那一段',prop:'reed',cond:DB.T.npc.秦末?'flag:P2Q09=接':'flag:P2Q09=接｜flag:第1期結束,!flag:P2Q09',act:'dialog d2_P2Q09魚'});
+ pt('老礦洞三層',{id:'d2綿正東',x:900,label:'綿正東和礦幫弟子',look:'綿正東',cond:'d2洞日:3-4,!flag:麒麟鐵,!flag:P2Q13',act:'dialog d2_P2Q13'});
+ pt('神宗營地',{id:'d2傳訊',x:1100,label:'神宗營地的守衛',look:'城衛',cond:'bounty:P2委-傳訊=接下,!flag:_d2傳訊到,has:密信',act:'call d2Msg'});
+ for(const m of SEEK)pt(m,{id:'d2尋人:'+m,x:1500,label:'雪地裡的腳印',prop:'rubble',cond:`bounty:P2委-尋人=接下,flag:_d2尋人地=${m},!flag:_d2尋人到`,act:'call d2Seek'});
  const yw=regs(RX.雲紋);const ywc=yw.length?center(yw[0]):null;
  const mine3=yw.flatMap(regMaps).concat(Object.keys(MAP).filter(k=>/雲紋|省府/.test(k)&&/礦/.test(k))).find(k=>/礦/.test(k+(MAP[k].n||''))&&/三/.test(k+(MAP[k].n||'')))||ywc;
- pt(mine3,{id:'d2母巢',x:1600,label:'礦洞三層的母巢',prop:'stele',cond:'bounty:P2委-礦蟲三層=接下,!flag:_d2母巢',act:'dialog d2_母巢'});
- if(!DB.T.npc.秦長老)pt(ywc,{id:'d2秦長老',x:1300,label:'死人谷的收藥攤',prop:'stele',cond:'d後:P2E11+1',act:'dialog d2_P2Q16'});
+ pt(mine3,{id:'d2母巢',x:1600,label:'礦洞三層的母巢',prop:'rubble',cond:'bounty:P2委-礦蟲三層=接下,!flag:_d2母巢',act:'dialog d2_母巢'});
+ if(!DB.T.npc.秦長老)pt(ywc,{id:'d2秦長老',x:1300,label:'死人谷的收藥攤',prop:'stall',cond:'d後:P2E11+1',act:'dialog d2_P2Q16'});
  /* 通緝犯出沒點 */
  for(const id in WANT_AT){let m=null;for(const c of WANT_AT[id]){if(c[0]=='@'){const L=regs(RX[c.slice(1)]).flatMap(regMaps);m=L.find(k=>/鐵匠|黑市|聽雨|貧民|港/.test(k+(MAP[k].n||'')))||L[0]||null}else if(mapOk(c))m=c;if(m)break}
-  if(m)pt(m,{id:'d2犯:'+id,x:1700,label:'通緝犯：'+WANT[id],prop:'stele',cond:`bounty:${id}=追緝`,act:'call d2Catch '+id})}});
+  if(m)pt(m,{id:'d2犯:'+id,x:1700,label:'通緝犯：'+WANT[id],look:'thug',cond:`bounty:${id}=追緝`,act:'call d2Catch '+id})}});
 
 /* ═══════════════ 開機：在別人的 NPC 對話裡插選項（不改原檔）═══════════════ */
 Cond.add(/^d2今天未:(.+)$/,m=>+World.flag(m[1])!==G.cal.day);
@@ -1205,7 +1205,7 @@ opt('鐵牛','? 訂製飛刀 [?flag:第1期結束,!flag:P2Q08=訂] {call d2Knife
 opt('秦末','? 秦末說起鯰魚灣 [?!flag:P2Q09] {dialog d2_P2Q09} -> end');
 opt('曹俊雄','? 押船去蘇洋 [?d後:P1E11+3,!node:P2E11,!flag:P2Q11結] {dialog d2_P2Q11} -> end');
 opt('綿正東','? 老礦洞的麒麟鐵 [?d2洞日:3-4,!flag:麒麟鐵,!flag:P2Q13] {dialog d2_P2Q13} -> end');
-opt('秦長老','? 收藥、鑑寶的事 [?d後:P2E11+1] {dialog d2_P2Q16} -> end');
+opt('秦長老','? 收藥、鑑寶的事 [?d後:P2E11+1] {dialog d2_P2Q16} -> end','? 交收購約的貨（死人谷） [?contract:P2委約-死人谷=簽約] {contract deliver P2委約-死人谷} -> start');
 opt('了因','? 了因欲言又止 [?d2掛單,!flag:P2Q20] {dialog d2_P2Q20} -> end');
 opt('慧空','? 篝火邊，以冰水代酒 [?fav:慧空>=60,!flag:慧空結義] {dialog d2_慧空結義} -> end');
 opt('慧石','? 請慧石陪練 [?d2今天未:_d2陪練日] {call d2Spar} -> start');

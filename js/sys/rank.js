@@ -76,15 +76,12 @@ const Rank=(()=>{
  /* ── 面板分頁「排行」 ── */
  function tab(b){const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
   b.append(el('h3','','神域等級排行榜'));
-  if(!open())b.append(el('p','mut','排行榜還沒開放。第一個 10 級轉職的人出現時，全服廣播並開放排行榜。'));
+  if(!open())b.append(el('p','mut','排行榜還沒開放。'));
   else{const B=board();let h='<table>';for(let i=0;i<10;i++){const e=B[i];const no=String(i+1).padStart(3,'0');h+=e?`<tr${e.me?' style="color:var(--cin);font-weight:700"':''}><td class="mut">${no}</td><td>${esc(e.fac)}，${esc(e.name)}，${e.lv} 級，${esc(e.job)}</td></tr>`:`<tr><td class="mut">${no}</td><td class="mut">？？？</td></tr>`}b.append(el('div','',h+'</table>'));
    const r=myRank();b.append(el('p','mut',r?(r<=10?`你目前第 ${r} 名。`:`你目前第 ${r} 名，還沒進前十。`):G.p.lv>=10?'你還沒轉職，排行榜上看不到你（只有轉職過的人能上榜）。':'只有轉職過的人能上榜；同等級時先到的排前面；死亡會從榜上消失。'))}
-  b.append(el('h3','','首位達成'));const S=R();
-  for(const id in DB.T.first){const f=DB.T.first[id],s=S.first[id];let t;
-   if(f.window)t=s?(s.who=='me'?`你在名額內達成（第 ${s.day} 天）`:`名額已滿（第 ${s.day} 天）`):'名額還沒滿';
-   else t=s?`${s.who=='me'?'你':esc(s.name)}（開服第 ${s.day} 天）`:'還沒有人達成';
-   b.append(el('div','card'+(s&&s.who=='me'?' on':''),`<b>${esc(f.name||id)}</b>　<span class="mut">${t}</span>${f.desc?`<small>${esc(f.desc)}</small>`:''}`))}
+  const S=R();
   if(S.cond)b.append(el('p','',`寶箱凝聚中：${esc((DB.T.item[S.cond.item]||{}).name||S.cond.item)}，還要約 ${Math.max(1,Math.ceil(S.cond.left))} 分鐘（${G.map==S.cond.map?'守著':'要回原地圖'}）`));
   const x=el('button','btn sm ln','結局圖鑑');x.style.marginTop='10px';x.onclick=()=>{if(typeof Ending!='undefined')Ending.album()};b.append(x)}
+ tab.show=()=>open();/* 使用者定案：排行榜開放（全服公告）後才出現「排行」分頁；首位達成清單不顯示（不劇透） */
  setTimeout(()=>{if(typeof UI!='undefined'&&UI.addTab)UI.addTab('排行',tab,'傳聞')},0);
  return{npc,first,chest,lv,reach,board,myRank,check,visible,open,dueOf}})();

@@ -81,9 +81,11 @@ const Bounty=(()=>{
   crime(kind||(p.faction=='鐵衣司'?'鐵衣':'平民'),1);Ev.news(`有人在${(DB.T.map[G.map]||{}).name||(MAP[G.map]||{}).n||'某處'}殺了${d.name}。`,'傳聞')});
  /* ── 公告牆 ── */
  function board(rg){return new Promise(res=>{rg=rg||region();autoPost();
-  const draw=()=>{const L=Object.values(DB.T.bounty);let h='';const me=S().me;
+  const pb=document.getElementById('pickbox'),close=()=>{pb.hidden=true;pb.innerHTML='';res()};
+  const draw=()=>{const old=pb.querySelector('.pbox'),top=old?old.scrollTop:0;const L=Object.values(DB.T.bounty);let h='';const me=S().me;
    if(me.on)h+=`<div class="card on"><b>黑榜：${esc(G.p.sur+G.p.name)}</b>　<span class="mut">賞金 ${fm(me.amount)}</span><small>這是你的畫像。追捕隊已經來過 ${me.hunt} 支。</small></div>`;
-   const b=UI.box('公告牆'+(rg?'・'+esc((DB.T.place[rg]&&rg)||(MAP[G.map]||{}).n||rg):''),h);
+   const b=UI.box('公告牆'+(rg?'・'+esc((DB.T.place[rg]&&rg)||(MAP[G.map]||{}).n||rg):''),h);b.classList.add('wbox');
+   {const x=document.createElement('button');x.className='pbx';x.setAttribute('aria-label','關閉');x.textContent='✕';x.onclick=close;b.prepend(x)}
    const sec=t=>{const e=document.createElement('h3');e.textContent=t;b.append(e)};
    const card=(o,body,btns)=>{const c=document.createElement('div');c.className='card';c.innerHTML=body;for(const[t,f,off]of btns){const x=document.createElement('button');x.className='btn sm '+(off?'ln':'red');x.textContent=t;x.disabled=!!off;x.onclick=async()=>{await f();draw()};c.append(x)}b.append(c)};
    const W=L.filter(o=>o.kind=='通緝'&&st(o.id)&&st(o.id).s!='完成'&&st(o.id).s!='放走'&&st(o.id).s!='失敗'&&onBoard(o,rg));
@@ -94,7 +96,7 @@ const Bounty=(()=>{
    sec('委託');if(!C.length)b.append(Object.assign(document.createElement('p'),{className:'mut',textContent:'今天沒有新的委託。'}));
    for(const o of C){const s=st(o.id).s,btn=[];let pg='';if(s=='貼出')btn.push(['接下',()=>take(o.id)]);else{const q=progress(o.id);pg=q.txt?`<small>進度：${esc(q.txt)}</small>`:'';btn.push(['交付',()=>finish(o.id),!q.ok])}
     card(o,`<b>${esc(o.name)}</b>　<span class="mut">${esc(o.giver||'')}${o.level?'・建議 '+esc(o.level):''}・${s}</span><small>${esc(o.desc||'')}</small><small>報酬：${esc(rewardText(o))}</small>${pg}`,btn)}
-   const x=document.createElement('button');x.className='btn ln';x.textContent='離開';x.onclick=()=>{document.getElementById('pickbox').hidden=true;res()};b.append(x)};
+   const ft=document.createElement('div');ft.className='row end';const x=document.createElement('button');x.className='btn ln';x.textContent='離開';x.onclick=close;ft.append(x);b.append(ft);b.scrollTop=top};/* 使用者 2026-12-06：右上角 ✕、接下後不跳回頂部、離開在右下 */
   draw()})}
  DB.hook('board',(rg,ctx)=>board(typeof rg=='string'?rg:null));
  /* ── 效果、條件 ── */

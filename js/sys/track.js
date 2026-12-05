@@ -1,0 +1,87 @@
+'use strict';
+/* ═══ 任務追蹤 Track ═══（使用者 2026-12-06：任務、委託都要在地圖上有追蹤點，文字寫出在接任務地點的哪個方位）
+   目標寫法（data/p0x/qtrack.js 用 Track.def）：
+     {map:'地圖id', x:數字 | at:[格x,格y], label:'說明'}　地圖上的一點（pt:'互動點id' 可直接指到那個點）
+     {npc:'NPC id', label}　跟著 NPC 的作息走（現在不在就標他平常在的地方）
+     {map:'地圖id', label}　整張地圖（怪物出沒、大範圍）
+     {back:1, label}　回接任務的地方
+   Track.def(任務id, [第0階段目標, 第1階段目標, ...])；每階段可以是一個目標、陣列（幾個都標）、或函式 (狀態)=>目標。
+   委託（DB.bounty）：完成條件達到就自動指回公告牆；互動點條件含「bounty:id」且成立的、通緝犯 NPC 也會自動標。
+   標記：場上藍色？、小地圖藍色？；任務日誌和左上提示寫「在接任務處（某地）的東北方」。 */
+const Track=(()=>{
+ const T={};
+ const def=(id,st)=>{T[id]=st};
+ /* ── 世界座標：WORLD 大區九宮格 → 區與區的連線 → 子地圖跟著父地圖 ── */
+ let GP=null;
+ function grid(){if(GP)return GP;GP={};if(typeof WORLD=='undefined'||typeof REG=='undefined')return GP;
+  const V={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]},reg={};
+  for(const R in REG)REG[R].grid.forEach((r,j)=>r.forEach((k,i)=>{if(k)reg[k]=[R,i,j]}));
+  const put=(k,p)=>{if(GP[k])return 0;const q=reg[k];if(q)REG[q[0]].grid.forEach((r,j)=>r.forEach((c,i)=>{if(c&&!GP[c])GP[c]=[p[0]+i-q[1],p[1]+j-q[2]]}));else GP[k]=p;return 1};
+  WORLD.forEach((r,wy)=>r.forEach((n,wx)=>{if(n&&REG[n])REG[n].grid.forEach((rr,j)=>rr.forEach((c,i)=>{if(c)GP[c]=[wx*3+i,wy*3+j]}))}));
+  const L=TDGEN.links||{};let ch=1,it=0;
+  while(ch&&it++<60){ch=0;for(const a in L){const[A,d]=a.split(':'),b=L[a];if(GP[A]&&!GP[b[0]]&&V[d])ch|=put(b[0],[GP[A][0]+V[d][0],GP[A][1]+V[d][1]])}
+   for(const k in MAP){const M=MAP[k];if(!GP[k]&&M.par&&GP[M.par]){GP[k]=GP[M.par].slice();ch=1}if(GP[k])for(const e of M.exit||[])if(MAP[e[1]]&&!GP[e[1]])ch|=put(e[1],[GP[k][0]+(e[0]<(M.w||0)/2?-1:1),GP[k][1]])}}
+  /* 夾在兩個大區中間的小區（例如青山城外荒野）：照所有連線取平均位置，整區一起移 */
+  const anc={};WORLD.forEach(r=>r.forEach(n=>{if(n&&REG[n])REG[n].grid.forEach(rr=>rr.forEach(c=>{if(c)anc[c]=1}))}));
+  const grp=k=>reg[k]?reg[k][0]:'@'+k,mem={};for(const k in GP)if(!anc[k]&&!MAP[k].par)(mem[grp(k)]=mem[grp(k)]||[]).push(k);
+  for(let r=0;r<6;r++)for(const g in mem){let sx=0,sy=0,n=0;for(const k of mem[g])for(const d of'nsew'){const b=L[k+':'+d];if(!b||!GP[b[0]]||grp(b[0])==g)continue;sx+=GP[b[0]][0]-V[d][0]-GP[k][0];sy+=GP[b[0]][1]-V[d][1]-GP[k][1];n++}
+   if(n>1&&(sx||sy))for(const k of mem[g]){GP[k][0]+=sx/n;GP[k][1]+=sy/n}}
+  for(let r=0;r<4;r++)for(const k in MAP){const M=MAP[k];if(M.par&&GP[M.par]&&GP[k])GP[k]=GP[M.par].slice()}
+  /* 還是沒位置的（劇情房間、父地圖不在連線裡）：沿父地圖往上找，再找名字開頭最像的地圖（例如羅漢火工院 → 羅漢城） */
+  const keys=Object.keys(GP),pre=(a,b)=>{let i=0;while(i<a.length&&a[i]==b[i])i++;return i};
+  for(const k in MAP){if(GP[k])continue;let q=k,n=0;while(q&&!GP[q]&&n++<8)q=MAP[q]&&MAP[q].par;if(q&&GP[q]){GP[k]=GP[q].slice();continue}
+   let best=null,bl=1;for(const c of[k].concat(MAP[k].par?[MAP[k].par]:[]))for(const g of keys){const l=pre(c,g);if(l>bl){bl=l;best=g}}if(best)GP[k]=GP[best].slice()}
+  return GP}
+ const nm=k=>(DB.T.map[k]&&DB.T.map[k].name)||(MAP[k]&&MAP[k].n)||k;
+ const DIR=['東','東南','南','西南','西','西北','北','東北'];
+ /* from 地圖 → to 地圖 的方位文字 */
+ function dir(from,to,who){if(!from||!to)return'';const g=grid(),a=g[from],b=g[to];const fn=who||nm(from);
+  if(from==to)return`就在${fn}`;if(!a||!b)return'';const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);
+  if(d<.3)return`就在${fn}裡面或旁邊`;const i=(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8;
+  return`在${fn}的${DIR[i]}方`+(d>=1.5?`，大約隔 ${Math.round(d)} 張地圖`:'')}
+ /* NPC 在哪：現在不在就找他平常出現的地方 */
+ function npcAt(id){const w=World.where(id);if(w&&w.map)return w;const n=DB.T.npc[id];if(!n||(G.npcs[id]||{}).dead)return null;if(n.cond&&!Cond.ok(n.cond))return null;
+  for(const e of World.wake(n))if(!e.hide&&e.map&&(!e.cond||Cond.ok(e.cond)))return Object.assign({off:e.h},e);for(const e of World.wake(n))if(!e.hide&&e.map&&!e.cond)return Object.assign({off:e.h},e);return n.at&&n.at.map?n.at:null}
+ /* 互動點：條件裡含某字串而且現在成立 */
+ let PTS=null;
+ function pts(key){if(!PTS){PTS=[];for(const k in DB.T.map)for(const p of DB.T.map[k].points||[])if(typeof p.cond=='string'&&/bounty:|flag:_/.test(p.cond))PTS.push([k,p])}
+  const o=[];for(const[k,p]of PTS)if(p.cond.includes(key)&&Cond.ok(p.cond))o.push({map:k,x:p.x,at:p.at,pt:p.id||p.label,label:p.label});return o}
+ /* 怪物出沒的地圖（離 from 最近的兩張） */
+ function mobMaps(en,from){const g=grid(),L=[];for(const k in MAP){const M=MAP[k];const a=(M.td&&M.td.mobs)||M.mob||[];if(a.some(b=>b[0]==en||b[1]==en)&&(DB.T.map[k]||{}).mobs!==false)L.push(k)}
+  const f=g[from];if(f)L.sort((a,b)=>{const p=g[a],q=g[b];return(p?Math.hypot(p[0]-f[0],p[1]-f[1]):99)-(q?Math.hypot(q[0]-f[0],q[1]-f[1]):99)});return L.slice(0,2).map(k=>({map:k}))}
+ /* 規格 → [{map, w, npc, pt, label}] */
+ function res(sp,from){const o=[];for(const s of[].concat(sp||[])){if(!s)continue;
+   if(s.back){if(from&&MAP[from])o.push({map:from,label:s.label||'回去交差'});continue}
+   if(s.npc){const w=npcAt(s.npc);if(w)o.push({map:w.map,w:{x:w.x,at:w.at},npc:s.npc,label:(s.label||((DB.T.npc[s.npc]||{}).name||s.npc))+(w.off?`（${w.off[0]} 點到 ${w.off[1]} 點在這裡）`:'')});continue}
+   if(s.mob){o.push(...mobMaps(s.mob,from).map(q=>Object.assign(q,{label:s.label||'怪物出沒'})));continue}
+   if(s.map&&MAP[s.map])o.push({map:s.map,w:s.x!=null||s.at?{x:s.x,at:s.at}:null,pt:s.pt,label:s.label||nm(s.map)})}
+  return o}
+ /* 一個任務現在的目標規格 */
+ function specOf(id,s){const t=T[id],B=DB.T.bounty&&DB.T.bounty[id];const tv=(...a)=>t?(typeof t=='function'?t(...a):t):null;
+  if(B&&typeof Bounty!='undefined'){const b=(G.bounty&&G.bounty.b[id])||{};
+   if(B.kind=='通緝'){if(b.s=='已擒'||b.s=='已殺')return{back:1,label:b.s=='已擒'?'押去公告牆交人':'帶首級回公告牆'};if(b.s!='追緝')return null;
+    const o=pts('bounty:'+id+'=').concat(tv(s,b)||[]);if(o.length)return o;const n=[].concat(B.enemy||[])[0];if(n&&DB.T.npc[n])return{npc:n,label:n+'（亮出海捕文書）'};if(B.at)return Object.assign({label:'通緝犯：'+B.name},B.at);return null}
+   if(b.s!='接下')return null;let p={};try{p=Bounty.progress(id)}catch(e){}
+   if(p.ok)return{back:1,label:'回公告牆交差'};const o=pts('bounty:'+id+'=').concat(tv(s,b)||[]);if(o.length)return o;
+   if(B.need&&B.need.kill)return{mob:[].concat(B.need.kill)[0],label:'怪物出沒'};return null}
+  if(!t)return null;const st=typeof t=='function'?t(s):Array.isArray(t)?t[Math.min(s.stage||0,t.length-1)]:t;return typeof st=='function'?st(s):st}
+ /* 進行中的追蹤：[{id, name, from, tg:[…]}] */
+ let cA=null,cT=0,cG=null;
+ function all(){const n=performance.now();if(cA&&cG===G&&n-cT<600)return cA;cA=all0();cT=n;cG=G;return cA}
+ function all0(){const o=[];if(!G||!G.quests)return o;
+  for(const id in G.quests){const s=G.quests[id];if(s.s!='進行中')continue;const q=DB.T.quest[id];if(!q)continue;let sp=null;try{sp=specOf(id,s)}catch(e){console.warn('追蹤 '+id,e)}const tg=res(sp,s.from);if(tg.length)o.push({id,name:q.name,from:s.from,tg})}
+  /* 追蹤中的小機緣 */
+  for(const e of Object.values(DB.T.event)){if(e.kind!='chance')continue;const c=G.chance&&G.chance[e.id];if(!c||!c.track||c.s!='開放')continue;const v=Ev.variant(e.id),w=v.where||{};if(!w.map)continue;
+   const tg=w.npc?res({npc:w.npc,label:w.label||e.name}):res({map:w.map,x:w.x,at:w.at,label:w.label||e.name});if(tg.length)o.push({id:e.id,name:e.name,tg,chance:1})}
+  return o}
+ /* 給文字用：「目標：XX（在接任務處某地的東北方）」 */
+ function lines(id){const s=G.quests[id];if(!s)return[];let sp=null;try{sp=specOf(id,s)}catch(e){}const tg=res(sp,s.from);
+  return tg.slice(0,3).map(t=>{const d=s.from?dir(s.from,t.map,'接任務處（'+nm(s.from)+'）'):dir(G.map,t.map,'你現在的位置');return`目標：${t.label}${t.label.includes(nm(t.map))?'':'・'+nm(t.map)}${d?'（'+d+'）':''}`})}
+ function short(id){const s=G.quests[id];if(!s)return'';let sp=null;try{sp=specOf(id,s)}catch(e){}const t=res(sp,s.from)[0];if(!t)return'';
+  if(t.map==G.map)return`目標就在這張地圖（${t.label}）`;const d=dir(G.map,t.map,'你這裡'),m=d.match(/的(.+?)方/);return m?`往${m[1]}走到${nm(t.map)}`:`目標在${nm(t.map)}`}
+ /* 這張地圖上的目標 */
+ function on(map){const o=[];for(const q of all())for(const t of q.tg)if(t.map==map)o.push(Object.assign({qid:q.id,qn:q.name},t));return o}
+ /* 小地圖：[格x,格y,字,顏色] */
+ function marks(map){const o=[],M=MAP[map];if(!M||!M.td)return o;for(const t of on(map)){let p=null;if(t.w)p=Ex.posOf(t.w,map);if(!p&&t.pt){const sp=Ex.sp.find(s=>s.id=='p_'+t.pt);if(sp&&map==G.map)p=[sp.X/48,sp.Y/48]}if(!p)p=[(M.td.W||40)/2,(M.td.H||30)/2];o.push([p[0],p[1],'？','#2f7fb5'])}return o}
+ const fresh=()=>{cA=null};
+ return{fresh,def,T,grid,dir,nm,npcAt,all,on,marks,lines,short,specOf,res}})();

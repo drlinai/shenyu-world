@@ -23,12 +23,17 @@ function build(){if(!m)return;dirtyF=0;const keep={};for(const s of sp)if(s.id)k
  /* NPC（依作息） */
  for(const[id,w]of World.npcsOn(G.map)){const d=DB.T.npc[id],nk=window.ART4K&&(ART4K.has(id)&&BODY[id]?id:ART4K.has(d.name)&&BODY[d.name]?d.name:null),lk=nk||(typeof d.look=='string'?d.look:null);const o={id:'n_'+id,npc:id,x:w.x!=null?w.x:400,look:lk?(LOOK[lk]||LOOK.np):(d.look||LOOK.np),sk:lk||'np',label:d.name,f:w.f,ph:Ink.hash(id)%900,act:()=>talkTo(id)};if(w.at){o.X=w.at[0]*TS;o.Y=w.at[1]*TS}if(w.ps)o.ps=w.ps;sp.push(o)}
  /* 地圖資料裡的互動點 DB.map({points:[{x 或 at, label, prop, act, cond}]}) */
- for(const p of M.points||[]){if(p.cond&&!Cond.ok(p.cond))continue;const o={id:'p_'+(p.id||p.label),x:p.x||0,label:p.label,prop:p.prop,s:p.s||1,act:()=>runAct(p.act,p)};if(p.at){o.X=p.at[0]*TS;o.Y=p.at[1]*TS}sp.push(o)}
+ for(const p of M.points||[]){if(p.cond&&!Cond.ok(p.cond))continue;const o={id:'p_'+(p.id||p.label),x:p.x||0,label:p.label,prop:p.prop,s:p.s||1,act:()=>runAct(p.act,p)};if(p.at){o.X=p.at[0]*TS;o.Y=p.at[1]*TS}
+  /* 人物互動點（使用者 2026-12-06：貨郎不要畫成墳）：look 寫 LOOK 或 BODY 的鍵 */
+  if(p.look){const k=(window.BODY&&BODY[p.look])||LOOK[p.look]?p.look:'np';o.look=LOOK[k]||LOOK.np;o.sk=k;o.ph=Ink.hash(o.id)%900;o.prop=undefined;if(p.f)o.f=p.f}
+  sp.push(o)}
  /* 事件標記：大事件金色！、小機緣藍色？ */
  for(const e of here){const w=e.w;const tgt=w.npc?sp.find(s=>s.npc==w.npc):null;
   if(tgt){if(e.mark=='q')tgt.q=1;else if(e.mark=='note')tgt.note=1;continue}
   const o={id:'e_'+e.id,x:w.x||0,label:e.kind=='big'?'❖ '+e.label:(e.mark?e.label:(w.label||'看看')),q:e.mark=='q'?1:0,note:e.mark=='note'?1:0,prop:w.prop,act:()=>e.kind=='big'?bigHere(e.id):Ev.startChance(e.id)};if(w.at){o.X=w.at[0]*TS;o.Y=w.at[1]*TS}sp.push(o)}
- TD.place(sp)}
+ TD.place(sp);
+ /* 任務追蹤（track.js）：目標身上加藍色？ */
+ if(typeof Track!='undefined')for(const t of Track.on(G.map)){let s=null;if(t.npc)s=sp.find(o=>o.npc==t.npc);if(!s&&t.pt)s=sp.find(o=>o.id=='p_'+t.pt);if(!s&&t.w){const p=posOf(t.w,G.map);if(p){let bd=TS*1.6;for(const o of sp){if(o.X==null||(!o.act&&!o.npc))continue;const d=Math.hypot(o.X-p[0]*TS,o.Y-p[1]*TS);if(d<bd){bd=d;s=o}}}}if(s){if(!s.q)s.note=1}}}
 async function bigHere(id){const s=Ev.st(id).s;if(s=='待發生')return Ev.startBig(id);const e=DB.T.event[id];const d=Ev.due(e);UI.toast(d==null?`「${e.name}」要等前一段主線完成後才會排定`:`「${e.name}」約在開服第 ${d} 天發生`)}
 async function runAct(a,p){if(!a)return;if(typeof a=='function')return a(p);if(DB.T.dialog[a])return Dlg.run(a);return Fx.run(a)}
 /* ── 跟 NPC 說話：先看有沒有掛在他身上的事件 ── */
@@ -55,11 +60,11 @@ async function fightBoss(b){if(busy)return;const c=await UI.ask('首領：'+b.n,
 function mobOk(b,i){const M=md(G.map);if(M.mobs===false)return false;return!!(DB.T.enemy[b[0]]||EN[b[0]])}
 /* 寶物表（DB.loot）：[物品id 或 money／exp, 數量或[最少,最多], 機率] */
 function loot(t,how){const L=DB.T.loot[t]||DB.T.loot.common;if(!L){UI.toast(how+'：空的');return}const got=[];for(const q of L.items||L){if(q[2]!=null&&Math.random()>q[2])continue;const n=Array.isArray(q[1])?q[1][0]+Math.round(Math.random()*(q[1][1]-q[1][0])):q[1];if(!n)continue;if(q[0]=='money'){G.p.money+=n;got.push(Pl.fmtMoney(n))}else if(q[0]=='exp'){Pl.gainExp(n,'其他');got.push('經驗 +'+n)}else if(DB.T.item[q[0]]){Inv.give(q[0],n);got.push(DB.T.item[q[0]].name+' ×'+n)}}Snd.play('gold');UI.toast(how+'：'+(got.join('、')||'空的'),'gold');UI.hud()}
-function mapMarks(k){return Ev.mapMarks(k)}
+function mapMarks(k){const a=Ev.mapMarks(k);if(typeof Track=='undefined')return a;for(const q of Track.marks(k))if(!a.some(p=>Math.hypot(p[0]-q[0],p[1]-q[1])<1.2))a.push(q);return a}
 /* 事件位置 → 格座標 */
 function posOf(w,map){if(!w)return null;if(w.npc){const q=World.where(w.npc);return q&&q.map==map?posOf(q,map):null}if(w.at)return w.at;if(w.x!=null&&MAP[map]&&MAP[map].td){const p=TD.at(w.x,MAP[map]);return[p[0]/TS,p[1]/TS]}return null}
 /* ── 採礦：第一次手動，一下一下鑿（教學）；之後可選手動或掛機 ── */
-const SWING={'':[640,.5,'slash'],blade:[560,.45,'slash'],fist:[480,.35,'punch'],steady:[620,.5,'guard'],throw:[560,.45,'cast']};
+const SWING={'':[640,.5,'mine'],/* 使用者 2026-12-06：手動鑿礦、挖點一下都照挖礦動作圖 */blade:[560,.45,'slash'],fist:[480,.35,'punch'],steady:[620,.5,'guard'],throw:[560,.45,'cast']};
 function spark(n,c){const o=TD.dir,X=G.px+(o=='l'?-36:o=='r'?36:0),Y=G.py-(o=='u'?58:o=='d'?8:34);for(let i=0;i<n;i++)sparks.push({x:X+(Math.random()-.5)*14,y:Y+(Math.random()-.5)*14,vx:(Math.random()-.5)*.42,vy:-.1-Math.random()*.3,t:0,c:c||(i%2?'#ffb04a':'#ff8a5a'),r:2+Math.random()*3.5})}
 function swing(mode,hit,last){const now=performance.now();if(now<swLock)return false;const[d,k,ps]=SWING[mode||'']||SWING.blade;swLock=now+d;ypose={n:ps,t0:T,d};
  setTimeout(()=>{if(!m)return;Snd.play(mode=='steady'?'buff':mode=='fist'?'hit':last?'shatter':'pick');if(mode!='steady')shk=Math.max(shk,last?8:4);spark(mode=='steady'?4:last?26:9,mode=='steady'?'#ffe3a0':null);if(hit)hit()},d*k);return true}

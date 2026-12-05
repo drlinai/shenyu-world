@@ -350,7 +350,7 @@ const Sys2=(()=>{
    const myPow=Pl.power();let r,turns;
    if(typeof Dev!='undefined'&&Dev.autoB){const w=Dev.autoB=='win'||(Dev.autoB=='pow'&&myPow>=E[0].pow*.9);r={win:w,flee:false,b:{units:[Object.assign(me,{hp:w?me.hp:1}),E[0]],turns:6}};turns=6;(Dev.log=Dev.log||[]).push(`擂台 ${a.id}：${w?'勝':'敗'}`)}
    else{const M=MAP[G.map]||{};await Ex.fadeOut();UI.hideSay(1);Ex.fadeIn();r=await BV.start({allies:[me],enemies:E,theme:a.theme||M.th||'day',bg:M.bg,deco:M.deco,seed:Ink.hash((a.id||'arena')+i)%90+3,W:12,H:12,title:(a.name||'擂台')+`・第 ${i+1} 場`});turns=r.b&&r.b.turns||8;await Ex.fadeOut();Snd.bgm(M.bgm||'calm');Ex.reveal()}
-   Clock.advance(Math.max(15,Math.min(45,15+turns*1.5)),'擂台');Pl.stamina(-5);const u=r.b&&r.b.units.find(q=>q.cid=='me');if(u){G.p.hp=Math.max(0,Math.round(u.hp));if(u.qi)G.p.qi=Math.round(u.mp)}
+   Clock.advance(Math.max(15,Math.min(45,15+turns*1.5)),'擂台');const u=r.b&&r.b.units.find(q=>q.cid=='me');if(u){G.p.hp=Math.max(0,Math.round(u.hp));if(u.qi)G.p.qi=Math.round(u.mp)}
    if(!r.win)G.p.hp=Math.max(G.p.hp,Math.round(Pl.hpMax()*.1),1);UI.hud();return{win:!!r.win,flee:!!r.flee,turns}}
   /* 手弩對狙：相距五丈，各射 20 箭；精神高的每箭有預判閃避 */
   async function bow(f,a){const ed=typeof f.e=='object'?f.e:(DB.T.enemy[f.e]||{});const ma=Pl.st('agi')+Pl.boost('agi'),oa=ed.agi||20,ms=Pl.st('spi'),os=ed.spi||5,on=f.name||ed.name||'對手';
@@ -413,6 +413,7 @@ const Sys2=(()=>{
    b.append(el('p','mut',`左右各放一個同色寶箱，中間產出高一級的寶箱（白→藍→銀→金→紫，沒有綠色；本期最高融到紫箱）。下一次成功率 ${Math.round(f.rate*100)}%（失敗後 20%、再失敗 40%，成功後回到 10%）。約 12 小時到 45%、3 天到 99%，100% 才揭曉；這段時間兩個寶箱鎖住。失敗兩個寶箱都消失。`));
    if(!s){const x=el('button','btn red','放入寶箱');x.onclick=async()=>{await put();UI.render()};b.append(x)}
    const L=Object.keys(G.inv).filter(k=>tierOf(k)!=null);b.append(el('p','',L.length?'身上的寶箱：'+L.map(k=>`${esc(nm(k))} ×${Inv.count(k)}`).join('、'):'<span class="mut">身上沒有寶箱。</span>'))}
+  tab.show=()=>!!(World.flag('融合槽開放')||(G.rank&&G.rank.first&&G.rank.first.首位40&&G.rank.first.首位40.who));/* 使用者定案：全服首位 40 級出現（公告）後才出現「融合」分頁，之前不劇透 */
   setTimeout(()=>{if(UI.addTab)UI.addTab('融合',tab,'傳聞')},0);
   Fx.add('fusion',()=>UI.open('融合'));
   Cond.add(/^fuse$/,()=>open());
@@ -428,7 +429,7 @@ const Sys2=(()=>{
  async function phaseIn(){World.set('_第2期開場',1);
   const t='全服公告：神域開服的第一個階段結束了。趙國南方的雲紋省府、蘇洋州府、天元河一帶陸續有玩家抵達；大衍劍宗、觀星書院雲紋分院、羅漢寺開始接納玩家。';
   Ev.news(t,'公告');Snd.play('gong');await UI.ask('全服公告',`<p class="systx">${esc(t)}</p>`,[['知道了',1]]);
-  await UI.ask('第 2 期開放',`<p><b>新地區</b>：雲紋省府（行宮）、蘇洋州府、天元河（水麒麟洞八十年開一次）</p><p><b>新勢力</b>：大衍劍宗（劍客）、觀星書院雲紋分院（童生）、羅漢寺（狂僧，門檻很高）</p><p><b>擂台比武</b>：擊倒、認輸、出界判負，禁止殺人；場與場之間可以加點</p><p><b>秘境</b>：水麒麟洞要名額、避水丹，洞裡有寒冷值；十天後冰封，死了就是真死</p><p><b>功勞簿</b>：辦案的功勞結案後才一次發經驗（角色分頁）</p><p><b>收購約</b>：預支丹藥、到期交貨的合約（角色分頁）</p><p><b>戰力評估</b>：角色分頁顯示「上七品／新晉六品」；跨入六品會失去水麒麟洞資格，加點前會提醒</p><p><b>融合槽</b>：全服首位 40 級出現後開放（面板「融合」分頁，現在先鎖著）</p><p class="mut">本期還沒有公頻，消息多半從酒樓傳聞、告示牆和熟人口中聽到。</p>`,[['開始第 2 期',1]]);
+  await UI.ask('第 2 期開放',`<p><b>新地區</b>：雲紋省府（行宮）、蘇洋州府、天元河（水麒麟洞八十年開一次）</p><p><b>新勢力</b>：大衍劍宗（劍客）、觀星書院雲紋分院（童生）、羅漢寺（狂僧，門檻很高）</p><p><b>擂台比武</b>：擊倒、認輸、出界判負，禁止殺人；場與場之間可以加點</p><p><b>秘境</b>：水麒麟洞要名額、避水丹，洞裡有寒冷值；十天後冰封，死了就是真死</p><p><b>功勞簿</b>：辦案的功勞結案後才一次發經驗（角色分頁）</p><p><b>收購約</b>：預支丹藥、到期交貨的合約（角色分頁）</p><p><b>戰力評估</b>：角色分頁顯示「上七品／新晉六品」；跨入六品會失去水麒麟洞資格，加點前會提醒</p><p class="mut">本期還沒有公頻，消息多半從酒樓傳聞、告示牆和熟人口中聽到。</p>`,[['開始第 2 期',1]]);
   UI.hud();Save.auto()}
  let pin=0,calm=0;setInterval(()=>{try{if(pin||!G||!G.flags||!G.flags.第1期結束||G.flags._第2期開場)return;if(!idle()){calm=0;return}if(++calm<3)return;calm=0;pin=1;Ex.busy=true;phaseIn().catch(e=>console.error('第2期開場',e)).finally(()=>{pin=0;Ex.busy=false})}catch(e){console.error(e)}},1500);
 

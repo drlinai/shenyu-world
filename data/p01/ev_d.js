@@ -118,8 +118,8 @@ DB.quest({id:'P1Q20',name:'湯告不服',tab:'支線',giver:'徐青',stages:['�
 DB.event({id:'P1Q01-失蹤',kind:'notice',pre:'P1E02',gap:9,req:'!flag:王叔進城',popup:false,ch:'傳聞',
  text:'礦工村又少了一個人：王叔。他的鎬子還靠在木屋門口，人卻再也沒回來。',fx:'flag 王叔失蹤; call dP1Q01fail'});
 DB.hook('dP1Q01fail',()=>{const q=G.quests.P1Q01;if(q&&q.s=='進行中')Quest.act('P1Q01','fail');World.set('P1Q01結',1)});
-DB.map({id:'qs9',points:[{id:'d王叔墳',x:1300,label:'沒立碑的新墳',prop:'stele',cond:'flag:P1Q01=查,!flag:P1Q01墳',act:'dialog d_P1Q01墳'}]});
-DB.map({id:'qs1',points:[{id:'d王叔院',x:900,label:'院牆下的陰影',prop:'stele',cond:'flag:P1Q01=查,!flag:P1Q01院,night',act:'dialog d_P1Q01院'}]});
+DB.map({id:'qs9',points:[{id:'d王叔墳',x:1300,label:'沒立碑的新墳',prop:'grave',cond:'flag:P1Q01=查,!flag:P1Q01墳',act:'dialog d_P1Q01墳'}]});
+DB.map({id:'qs1',points:[{id:'d王叔院',x:900,label:'院牆下的陰影',prop:'bush',cond:'flag:P1Q01=查,!flag:P1Q01院,night',act:'dialog d_P1Q01院'}]});
 DB.dialog('d_P1Q01',`
 # start
 @if flag:P1Q01=知情 -> again
@@ -221,7 +221,8 @@ DB.dialog('d_王叔進城',`
 /* ═══════════════ P1Q02 張偉被打到瀕死（開服第 9 天，只有當天）═══════════════
    不救：楊凌救他（照原樣）；楊凌已死：張偉第 10 天餓死（張偉線=死）。只有一次，不再出現（人救不救得活就這一天）。 */
 DB.event({id:'P1Q02',kind:'chance',name:'張偉被打到瀕死',days:[9,9],tries:[{}],
- where:{map:'village',x:760,area:'礦工村',label:'倒在泥地上的張偉'},need:'金瘡藥，或分他幾兩火晶岩湊定額',
+ where:{map:'village',x:760,area:'礦工村',label:'倒在泥地上的張偉'},
+ loud:'礦工村有人說，張偉交不夠定額，被打得趴在泥地上起不來了。',need:'金瘡藥，或分他幾兩火晶岩湊定額',
  get takenBy(){return yangDead()?null:'楊凌'},start:'d_P1Q02',onMiss:['call dP1Q02miss']});
 DB.npc({id:'張偉',sched:[{h:[0,24],hide:1,cond:'day=9,!chance:P1Q02=完成'}]});
 DB.hook('dP1Q02miss',()=>{const f=G.flags;if(f.P1Q02)return;
@@ -331,7 +332,7 @@ DB.dialog('d_P1Q04_0',`
 `);
 DB.hook('dP1Q04truth',()=>{if(F('_P1Q04說破'))return;World.set('_P1Q04說破',1);World.addFav('王鐵匠',20);World.mem('王鐵匠','你老實告訴他鎬子是精鋼的')});
 /* ═══════════════ P1Q05 火晶岩礦精怎麼處置（拿到礦精後自動開始）═══════════════ */
-DB.map({id:'hut',points:[{id:'d埋礦精',x:700,label:'床底下的泥地',prop:'stele',cond:'has:kuangjing,!flag:P1Q05｜flag:礦精埋藏',act:'call dBuryJing'}]});
+DB.map({id:'hut',points:[{id:'d埋礦精',x:700,label:'床底下的泥地',prop:'dug',cond:'has:kuangjing,!flag:P1Q05｜flag:礦精埋藏',act:'call dBuryJing'}]});
 DB.hook('dBuryJing',async()=>{
  if(F('礦精埋藏')){const c=await UI.ask('床底下','<p>你埋礦精的地方還在。要挖出來嗎？</p>',[['挖出來',1],['算了',0]]);if(!c)return;Inv.give('kuangjing',1,true);World.set('礦精埋藏',undefined);Ex.dirty();return}
  const c=await UI.ask('床底下','<p>床底下的泥地可以挖個坑。要把火晶岩礦精埋起來，以後再拿出來用嗎？</p>',[['埋起來',1],['算了',0]]);if(!c)return;
@@ -434,7 +435,7 @@ DB.dialog('d_P1Q07',`
 `);
 
 /* ═══════════════ P1Q10 芸娘的舊契紙（原創；P1E06-c 完成後第 6 天起）═══════════════ */
-DB.map({id:'青山碼頭倉庫',points:[{id:'d芸娘倉庫',x:900,label:'倉庫深處的燈光',prop:'stele',cond:'flag:P1Q10進度=1,night',act:'dialog d_P1Q10倉庫'}]});
+DB.map({id:'青山碼頭倉庫',points:[{id:'d芸娘倉庫',x:900,label:'倉庫深處的燈光',prop:'lamp',cond:'flag:P1Q10進度=1,night',act:'dialog d_P1Q10倉庫'}]});
 DB.dialog('d_P1Q10',`
 # start
 林言：（揮手讓旁人退下，沉默了一會兒）有件私事……我不想讓衙門裡的人知道。
@@ -545,7 +546,7 @@ DB.dialog('d_P1Q14取',`
 `);
 
 /* ═══════════════ P1Q16 黑水寨的水匪（亭江）═══════════════ */
-DB.map({id:'江邊沉船',points:[{id:'d水寨快船',x:1300,label:'黑水寨的快船',prop:'stele',cond:'flag:P1Q16進度=1',act:'dialog d_P1Q16快船'}]});
+DB.map({id:'江邊沉船',points:[{id:'d水寨快船',x:1300,label:'黑水寨的快船',prop:'boat',cond:'flag:P1Q16進度=1',act:'dialog d_P1Q16快船'}]});
 DB.dialog('d_P1Q16',`
 # start
 江伯：（蹲在船頭，網補了一半就停了手）黑水寨的水匪，每個月十五來一趟，把最好的漁獲全搬走。
@@ -602,7 +603,7 @@ DB.dialog('d_P1Q16回報',`
 `);
 
 /* ═══════════════ P1Q17 苦竹村的狼群 ═══════════════ */
-DB.map({id:'苦竹林子',points:[{id:'d狼窩',x:1400,label:'狼窩',prop:'stele',cond:'flag:P1Q17進度=1',act:'dialog d_P1Q17狼窩'}]});
+DB.map({id:'苦竹林子',points:[{id:'d狼窩',x:1400,label:'狼窩',prop:'bones',cond:'flag:P1Q17進度=1',act:'dialog d_P1Q17狼窩'}]});
 DB.dialog('d_P1Q17',`
 # start
 田老漢：（蹲在牛棚前，一口一口抽著旱菸）兩頭牛，一夜之間全沒了。後山的狼群，領頭的那隻大得跟小牛犢似的。
@@ -642,7 +643,7 @@ DB.dialog('d_P1Q17回報',`
 `);
 
 /* ═══════════════ P1Q18 爛泥巷的孩子（原創）═══════════════ */
-DB.map({id:'西郊山谷',points:[{id:'d人牙子',x:1500,label:'人牙子的窩棚',prop:'stele',cond:'flag:P1Q18進度=1',act:'dialog d_P1Q18窩棚'}]});
+DB.map({id:'西郊山谷',points:[{id:'d人牙子',x:1500,label:'人牙子的窩棚',prop:'tent',cond:'flag:P1Q18進度=1',act:'dialog d_P1Q18窩棚'}]});
 DB.dialog('d_P1Q18',`
 # start
 獨眼劉：（沒了平常那股橫勁，眼睛通紅）巷子裡的小石頭和丫丫，昨天傍晚被人拐了。
@@ -725,19 +726,19 @@ DB.dialog('d_P1Q20湯',`
 /* ═══════════════ 可重複委託（1.7.2）═══════════════ 公告牆：board 寫的是區（MAP[地圖].rg）。 */
 const C=o=>DB.bounty(Object.assign({kind:'委託',auto:1,repeat:1,level:'不入品'},o));
 const workH=(...ids)=>G=>{const w=G.daily.work||{};return ids.reduce((s,k)=>s+(w[k]||0),0)};
-C({id:'P1委-交礦火晶岩',name:'交礦定額・火晶岩',giver:'火晶岩礦收礦台',board:['青山礦區'],desc:'礦上今天的定額還差一截。交火晶岩十斤（一百兩），照一斤一百文算。',need:{item:['ore',100]},reward:{money:1000,exp:'1h',fx:'fav 牛管事 +1'}});
-C({id:'P1委-交礦赤金',name:'交礦定額・赤金',giver:'赤金礦帳房',board:['赤金礦'],desc:'交赤金五斤（五十兩），一斤二兩銀子。',need:{item:['ore2',50]},reward:{money:10000,exp:'1h'}});
-C({id:'P1委-清礦鼠',name:'礦洞清怪・礦鼠',giver:'火晶岩礦管事',board:['青山礦區','青山城'],desc:'礦洞裡的礦鼠又多起來了，清掉一百隻。',need:{kill:['w_rat',100]},reward:{money:1000,exp:'1.5h'}});
-C({id:'P1委-清礦蟲',name:'礦洞清怪・礦蟲',giver:'火晶岩礦管事',board:['青山礦區'],desc:'5 號礦洞的礦蟲爬到坑道口來了，清掉三十隻。',need:{kill:['scorp',30]},reward:{money:1500,exp:'2h'}});
-C({id:'P1委-清赤金鼠',name:'礦洞清怪・赤金礦鼠',giver:'赤金礦帳房',board:['赤金礦'],desc:'赤金礦洞裡的礦鼠咬斷了好幾條繩梯，清掉一百隻。',need:{kill:['w_rat',100]},reward:{money:2000,exp:'1.5h',fac:['山河宗',3]}});
-C({id:'P1委-清蜘蛛',name:'礦洞清怪・鐵刺蜘蛛',giver:'礦幫會館',board:['赤金礦','會館街'],level:'九品',desc:'赤金 2 號礦洞的鐵刺蜘蛛又結網了，清掉二十隻。',need:{kill:['鐵刺蜘蛛',20]},reward:{money:1000,exp:'2h',fac:['礦幫',5]}});
-C({id:'P1委-清赤金螳',name:'礦洞清怪・赤金螳',giver:'山河宗',board:['赤金礦'],level:'九品',desc:'赤金 1 號礦洞深處的赤金螳又冒出來了，清掉二十隻。',need:{kill:['赤金螳',20]},reward:{money:1000,exp:'2h',fac:['山河宗',5]}});
+C({id:'P1委-交礦火晶岩',name:'交礦定額・火晶岩',giver:'火晶岩礦收礦台',board:['青山礦區'],desc:'礦上今天的定額還差一截，急收火晶岩一斤（十兩），照三倍價給三百文（牛管事平常一兩收十文）。',need:{item:['ore',10]},reward:{money:300,exp:'1h',fx:'fav 牛管事 +1'}});
+C({id:'P1委-交礦赤金',name:'交礦定額・赤金',giver:'赤金礦帳房',board:['赤金礦'],desc:'帳房急收赤金半斤（五兩），照三倍價給三兩銀子（平常一兩赤金二百文）。',need:{item:['ore2',5]},reward:{money:3000,exp:'1h'}});
+C({id:'P1委-清礦鼠',name:'礦洞清怪・礦鼠',giver:'火晶岩礦管事',board:['青山礦區','青山城'],desc:'礦洞裡的礦鼠又多起來了，清掉十隻。',need:{kill:['w_rat',10]},reward:{money:1000,exp:'1.5h'}});
+C({id:'P1委-清礦蟲',name:'礦洞清怪・礦蟲',giver:'火晶岩礦管事',board:['青山礦區'],desc:'5 號礦洞的礦蟲爬到坑道口來了，清掉八隻。',need:{kill:['scorp',8]},reward:{money:1500,exp:'2h'}});
+C({id:'P1委-清赤金鼠',name:'礦洞清怪・赤金礦鼠',giver:'赤金礦帳房',board:['赤金礦'],desc:'赤金礦洞裡的礦鼠咬斷了好幾條繩梯，清掉十隻。',need:{kill:['w_rat',10]},reward:{money:2000,exp:'1.5h',fac:['山河宗',3]}});
+C({id:'P1委-清蜘蛛',name:'礦洞清怪・鐵刺蜘蛛',giver:'礦幫會館',board:['赤金礦','會館街'],level:'九品',desc:'赤金 2 號礦洞的鐵刺蜘蛛又結網了，清掉六隻。',need:{kill:['鐵刺蜘蛛',6]},reward:{money:1000,exp:'2h',fac:['礦幫',5]}});
+C({id:'P1委-清赤金螳',name:'礦洞清怪・赤金螳',giver:'山河宗',board:['赤金礦'],level:'九品',desc:'赤金 1 號礦洞深處的赤金螳又冒出來了，清掉六隻。',need:{kill:['赤金螳',6]},reward:{money:1000,exp:'2h',fac:['山河宗',5]}});
 const MARKS=['赤金3號礦洞','赤金4號礦洞','赤金5號礦洞','石家坳一號洞','石家坳二號洞'];
 const markN=G=>MARKS.filter(m=>G.flags['_D標點:'+m]).length;
 C({id:'P1委-標礦點',name:'礦洞標點',giver:'礦幫會館',board:['會館街','赤金礦'],desc:'到赤金 3～5 號礦洞、石家坳一二號洞找新礦點，標出三處，每處二兩。看得懂岩紋的才接（礦幫勘脈技能，或精神 12）。',
  need:{cond:G=>markN(G)>=3,get text(){return`已標 ${G?Math.min(3,markN(G)):0}／3 處`}},reward:{money:6000,fac:['礦幫',3]},onTake:'call dMarkReset'});
 DB.hook('dMarkReset',()=>{for(const m of MARKS)delete G.flags['_D標點:'+m]});
-for(const m of MARKS)DB.map({id:m,points:[{id:'d標點:'+m,x:1250,label:'可疑的岩紋',prop:'stele',cond:`bounty:P1委-標礦點=接下,!flag:_D標點:${m}`,act:'call dMark '+m}]});
+for(const m of MARKS)DB.map({id:m,points:[{id:'d標點:'+m,x:1250,label:'可疑的岩紋',prop:'crystal',cond:`bounty:P1委-標礦點=接下,!flag:_D標點:${m}`,act:'call dMark '+m}]});
 DB.hook('dMark',async m=>{if(!(Cond.ok('skill:勘脈')||Pl.st('spi')>=12)){UI.toast('看不出哪條是新礦脈（要勘脈技能，或精神 12）');return}
  Clock.advance(60,'標礦點');World.set('_D標點:'+m,1);UI.toast(`在岩壁上刻下記號（已標 ${Math.min(3,markN(G))}／3 處）`,'gold');Ex.dirty()});
 C({id:'P1委-護送礦車',name:'護送礦車',giver:'礦幫・山河宗',board:['赤金礦'],level:'九品',desc:'把一車赤金從赤金礦送到青山城運輸行，或州府會館街的車隊大院。路上可能遇劫。',
@@ -759,16 +760,16 @@ C({id:'P1委-法會',name:'法會幫手',giver:'苦覺寺',board:['苦覺山'],d
 C({id:'P1委-扛包',name:'碼頭扛包',giver:'蛇幫・碼頭',board:['青山城','長河州府內城'],desc:'碼頭貨多，今天扛包兩個時辰（青山城碼頭或州府南門碼頭的「扛包」出力）。',need:{cond:'flag:_D不用',text:'今天扛包兩個時辰'},reward:{money:10}});
 DB.T.bounty['P1委-扛包'].need.cond=G=>workH('青山扛包','州府扛包')(G)>=2;
 /* 委託要用的互動點 */
-DB.map({id:'青山運輸行',points:[{id:'d交礦車1',x:600,label:'交礦車',prop:'stele',cond:'bounty:P1委-護送礦車=接下,!flag:_D礦車到',act:'call dCart 礦車'}]});
-DB.map({id:'車隊大院',points:[{id:'d交礦車2',x:600,label:'交礦車',prop:'stele',cond:'bounty:P1委-護送礦車=接下,!flag:_D礦車到',act:'call dCart 礦車'}]});
-DB.map({id:'藥材收購行',points:[{id:'d交藥車',x:600,label:'交藥車',prop:'stele',cond:'bounty:P1委-押藥=接下,!flag:_D藥車到',act:'call dCart 藥車'}]});
+DB.map({id:'青山運輸行',points:[{id:'d交礦車1',x:600,label:'交礦車',prop:'cart',cond:'bounty:P1委-護送礦車=接下,!flag:_D礦車到',act:'call dCart 礦車'}]});
+DB.map({id:'車隊大院',points:[{id:'d交礦車2',x:600,label:'交礦車',prop:'cart',cond:'bounty:P1委-護送礦車=接下,!flag:_D礦車到',act:'call dCart 礦車'}]});
+DB.map({id:'藥材收購行',points:[{id:'d交藥車',x:600,label:'交藥車',prop:'cart',cond:'bounty:P1委-押藥=接下,!flag:_D藥車到',act:'call dCart 藥車'}]});
 DB.hook('dCart',async kind=>{const drug=kind=='藥車';
  if(drug||Math.random()<.2){await Dlg.line('旁白',drug?'藥車剛停穩，幾個蒙面盜匪就從巷子裡竄了出來！':'快到地方時，路邊竄出兩個流寇，要劫礦車！');await Fight.start(drug?'委_押藥':'委_劫礦車')}
  World.set(drug?'_D藥車到':'_D礦車到',1);UI.toast((drug?'藥車':'礦車')+'送到了，回公告牆交差','gold');Ex.dirty()});
-DB.map({id:'蛇幫宅邸門前',points:[{id:'d扒手',x:1500,label:'鬼鬼祟祟的人',prop:'stele',cond:'bounty:P1委-抓小偷=接下',act:'call dFightPt 委_小偷 扒手撞了你一下，轉身就跑——就是他！'}]});
-DB.map({id:'州府南門碼頭',points:[{id:'d鬥毆',x:1300,label:'打成一團的力工',prop:'stele',cond:'bounty:P1委-平鬥毆=接下',act:'call dFightPt 委_鬥毆 兩個力工打紅了眼，誰勸就打誰。'}]});
+DB.map({id:'蛇幫宅邸門前',points:[{id:'d扒手',x:1500,label:'鬼鬼祟祟的人',look:'thug',cond:'bounty:P1委-抓小偷=接下',act:'call dFightPt 委_小偷 扒手撞了你一下，轉身就跑——就是他！'}]});
+DB.map({id:'州府南門碼頭',points:[{id:'d鬥毆',x:1300,label:'打成一團的力工',look:'m2',cond:'bounty:P1委-平鬥毆=接下',act:'call dFightPt 委_鬥毆 兩個力工打紅了眼，誰勸就打誰。'}]});
 DB.hook('dFightPt',async(id,...t)=>{const s=t.filter(x=>typeof x=='string').join(' ');if(s)await Dlg.line('旁白',s);await Fight.start(id)});
-DB.map({id:'青山城外荒野',points:[{id:'d貨郎',x:1700,label:'坐在樹下的貨郎',prop:'stele',cond:'bounty:P1委-尋人=接下,!flag:_D尋人',act:'dialog d_委尋人'}]});
+DB.map({id:'青山城外荒野',points:[{id:'d貨郎',x:1700,label:'坐在樹下的貨郎',look:'小販',cond:'bounty:P1委-尋人=接下,!flag:_D尋人',act:'dialog d_委尋人'}]});
 DB.dialog('d_委尋人',`
 旁白：老樹底下坐著一個貨郎，腳踝腫得像饅頭，擔子倒在一邊。
 貨郎：您、您是城裡來找我的？我崴了腳，躲了兩天野狗，乾糧都吃完了……
@@ -776,9 +777,10 @@ DB.dialog('d_委尋人',`
 ? 等等再來 -> end
 # ok
 旁白：你一路扶著他走回城門口，他家裡人早就在那裡等著了。
+! call warp as4 300
 系統：回公告牆交差。
 `);
-DB.map({id:'大雄寶殿',points:[{id:'d法會',x:1100,label:'法會幫手',prop:'stele',cond:'bounty:P1委-法會=接下,!flag:_D法會',act:'call dFahui'}]});
+DB.map({id:'大雄寶殿',points:[{id:'d法會',x:1100,label:'法會幫手',look:'hn',cond:'bounty:P1委-法會=接下,!flag:_D法會',act:'call dFahui'}]});
 DB.hook('dFahui',async()=>{if(G.p.stam<40){UI.toast('體力不夠（要 40）');return}Clock.advance(120,'法會');Pl.stamina(-40);World.set('_D法會',1);await Dlg.line('旁白','你搬了一上午的供桌，點了上百盞油燈。法會散了，知客僧遠遠朝你合十。');Ex.dirty()});
 /* 各區的委託板（青山城十字街、州府衙門、赤金礦收礦廣場原本就有公告牆） */
 for(const[m,x,rg,l]of[['vein',640,'青山礦區','收礦台告示板'],['會館執事院',420,'會館街','礦幫委託板'],['藥幫公所',420,'藥行街','藥幫委託板'],['苦覺客堂',420,'苦覺山','寺務告示'],

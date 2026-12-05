@@ -47,12 +47,12 @@ const sndOf=f=>({slash:'swing',thrust:'swing',heaven:'gold',fist:'swing',pick:'m
 function upos(u){const v=u.vis;if(v)return[v[0],v[1]];return iso(u.x,u.y)}
 const poseOf=k=>({拳:'punch',掌:'punch',鎬:'slash',石:'cast',刀:'slash',劍:'slash',棍:'slash',錘:'slash',槍:'slash',腿:'kick',獸:'punch',暗:'cast'}[k.t]||'cast');
 function anim(u,name,d){u.an={name,t0:tnow,d:d/spd()}}
-async function walk(u,path){if(!path.length)return;Snd.play('step');let from=u.vis||iso(u.x,u.y);for(const[x,y]of path){const to=iso(x,y);u.face=to[0]>=from[0]?1:-1;u.walk=1;const t0=tnow,d=130/spd();while(tnow-t0<d){const k=Math.min(1,(tnow-t0)/d);u.vis=[Ink.lerp(from[0],to[0],k),Ink.lerp(from[1],to[1],k)];await new Promise(requestAnimationFrame);if(!active)return}from=to;u.vis=to}u.walk=0;u.vis=null}
+async function walk(u,path){if(!path.length)return;fol=u;fop=null;Snd.play('step');let from=u.vis||iso(u.x,u.y);for(const[x,y]of path){const to=iso(x,y);u.face=to[0]>=from[0]?1:-1;u.walk=1;const t0=tnow,d=130/spd();while(tnow-t0<d){const k=Math.min(1,(tnow-t0)/d);u.vis=[Ink.lerp(from[0],to[0],k),Ink.lerp(from[1],to[1],k)];await new Promise(requestAnimationFrame);if(!active)return}from=to;u.vis=to}u.walk=0;u.vis=null}
 async function slide(u,f,t,d=150){const a=iso(...f),c=iso(...t),t0=tnow,D=d/spd();while(tnow-t0<D){const k=Ink.out(Math.min(1,(tnow-t0)/D));u.vis=[Ink.lerp(a[0],c[0],k),Ink.lerp(a[1],c[1],k)];await new Promise(requestAnimationFrame);if(!active)return}u.vis=null}
 async function playEv(ev){for(const u of b.units)if(u.vis===undefined)u.vis=null;
  for(const e of ev){if(!active)return;const u=e.u;switch(e.k){
- case'dash':anim(u,'punch',300);Snd.play('swing');await slide(u,e.from,e.to,200);break;
- case'cast':{const k=SK[e.s];if(e.item){anim(u,'cast',500);txt(u,IT[e.item]?IT[e.item].n:e.item.n,'#f3ead6');Snd.play('heal');await wait(350);break}const tx=e.tg[0]?upos(e.tg[0])[0]:iso(e.cx,e.cy)[0];if(tx!=upos(u)[0])u.face=tx>upos(u)[0]?1:-1;
+ case'dash':fol=u;fop=null;anim(u,'punch',300);Snd.play('swing');await slide(u,e.from,e.to,200);break;
+ case'cast':{const k=SK[e.s];if(e.item){anim(u,'cast',500);txt(u,IT[e.item]?IT[e.item].n:e.item.n,'#f3ead6');Snd.play('heal');await wait(350);break}const tp=e.tg[0]?upos(e.tg[0]):iso(e.cx,e.cy),tx=tp[0];look2(u,tp);if(tx!=upos(u)[0])u.face=tx>upos(u)[0]?1:-1;
    if(e.s!='basic'&&k.g>=3&&spd()<3){cut={t0:tnow,d:900/spd(),n:k.n,u};Snd.play('gong');await wait(640)}else if(e.s!='basic')txt(u,k.n,u.side?'#f0a58a':'#f7e6b8');
    anim(u,poseOf(k),560);await wait(230);Snd.play(sndOf(k.fx));castFx(e);await wait(k.rg[1]>1?210:90);break}
  case'dmg':if(!e.dot){anim(u,'hit',300);splat(u,'#1b1a1c',e.cr?20:9);if(e.cr)splat(u,CIN,12);Snd.play(e.cr?'crit':'hit');shake=Math.max(shake,e.cr?10:4);u.flash=tnow+90}if(e.sh)txt(u,'盾 '+e.sh,'#e2c25a');txt(u,(e.back?'背襲 ':'')+(e.wall?'撞擊 ':'')+e.d+(e.cr?'！':''),e.c||(e.cr?'#ffcf5a':u.side?'#fff5e0':'#ff8a70'),e.cr);await wait(e.dot?160:80);break;
@@ -113,11 +113,15 @@ const CAT=['普攻','招式','絕招','輕功','內功'];function cat(k){return 
 const bh=()=>(innerWidth<700?innerHeight*.3:170)+($('bqi')&&!$('bqi').hidden?34:0);
 /* 上方保留給出手順序與自動／速度／縮放鈕（矮螢幕、手機直式），戰場不被蓋住 */
 const tr=()=>App.h<=480?46:App.w<App.h?92:0;
-function focus(u){const p=upos(u),z=cam.z,vw=App.w/z,vh=(App.h-bh()-50-tr())/z,w=b.W*TW,h=b.H*TH;const clamp=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,v));cam.tx=clamp(p[0],-TW+vw/2-TW*.5,w-TW/2-vw/2+TW);cam.ty=clamp(p[1],-TH*1.6+vh/2-40,h-TH/2-vh/2+TH*.6)}
+/* 鏡頭（使用者 2026-12-06）：跟著正在走或出手的人，每一幀慢慢靠過去；出招時看出手的人和目標的中間；玩家拖曳畫面後先不跟，下一個行動再跟 */
+let fol=null,fop=null;
+function aim(p){const z=cam.z,vw=App.w/z,vh=(App.h-bh()-50-tr())/z,w=b.W*TW,h=b.H*TH;const clamp=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,v));cam.tx=clamp(p[0],-TW+vw/2-TW*.5,w-TW/2-vw/2+TW);cam.ty=clamp(p[1],-TH*1.6+vh/2-40,h-TH/2-vh/2+TH*.6)}
+function focus(u){fol=u;fop=null;aim(upos(u))}
+function look2(u,p){fol=null;const a=upos(u);fop=[(a[0]+p[0])/2,(a[1]+p[1])/2];aim(fop)}
 function fit(){const W=App.w,H=App.h;const z=Math.min((W-(W>1000?110:0))/((b.W+.6)*TW),(H-bh()-60-tr())/((b.H+1.7)*TH));cam.z=Math.max(W<H?.5:.46,Math.min(1.15,z));if(W<H)cam.z=Math.max(cam.z,.48);cam.x=cam.tx=(b.W-1)*TW/2;cam.y=cam.ty=(b.H-1)*TH/2-20;if(cur){focus(cur);cam.x=cam.tx;cam.y=cam.ty}}
 const cy0=()=>(App.h-bh()+36+tr())/2;
 const toW=(sx,sy)=>[(sx-App.w/2)/cam.z+cam.x,(sy-cy0())/cam.z+cam.y];
-function draw(x,t,dt){tnow=t;const W=App.w,H=App.h;cam.x+=(cam.tx-cam.x)*.1;cam.y+=(cam.ty-cam.y)*.1;x.fillStyle='#14110f';x.fillRect(0,0,W,H);
+function draw(x,t,dt){tnow=t;const W=App.w,H=App.h;if(b){if(fol)aim(upos(fol));else if(fop)aim(fop)}{const k=1-Math.pow(.93,Math.min(4,(dt||16.7)/16.7));cam.x+=(cam.tx-cam.x)*k;cam.y+=(cam.ty-cam.y)*k}x.fillStyle='#14110f';x.fillRect(0,0,W,H);
  x.save();const sh=shake>0?shake:0;shake=Math.max(0,shake-dt*.045);x.translate(W/2+(Math.random()-.5)*sh,cy0()+(Math.random()-.5)*sh);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);x.drawImage(board.c,-board.ox,-board.oy,board.W,board.H);Spr.horizon(x,b.cfg.bg,-board.ox,-TH*.5-650,board.W,700);x.fillStyle=sc.th.dark?'rgba(8,6,6,.3)':'rgba(20,14,8,.1)';x.fillRect(-board.ox,-board.oy-600,board.W,board.H+600);
  const cell=(X,y,c,st)=>{dia(x,X,y,0,0,.94);x.fillStyle=c;x.fill();if(st){x.strokeStyle=st;x.lineWidth=2;x.stroke()}};
  const pl=.5+.5*Math.sin(t*.006);for(const u of b.units)if(u.pend&&!u.dead)for(const c of u.pend.cells)cell(c[0],c[1],`rgba(200,40,24,${.28+pl*.22})`,'rgba(255,120,80,.7)');
@@ -144,5 +148,5 @@ function bind(){$('bok').onclick=()=>confirm2();$('bguard').onclick=async()=>{if
  $('bspd').onclick=()=>{G.set.spd=G.set.spd>=4?1:G.set.spd>=2?4:2;hud()};$('bflee').onclick=()=>{if(b.cfg.noflee)return;UI.confirm('要撤退嗎？',()=>{if(active){b.over='flee';finish('flee')}})};
  $('bzoom').onclick=()=>{cam.z=cam.z>1.05?.34:cam.z+.18;focus(cur||b.units[0])};
  addEventListener('keydown',e=>{if(!active||UI.modal())return;const k=e.key.toLowerCase();if(k=='escape'){if(mode=='skill'||mode=='item')setMode('move')}if(k>='1'&&k<='9'){const q=$('bskills').children[+k-1];q&&q.click()}if(k==' '||k=='enter'){e.preventDefault();if(!$('bok').hidden)confirm2()}if(k=='z')$('bguard').click();if(k=='x')$('bflee').click();if(k=='c')$('bundo').click();if(k=='v')$('bitem').click();if(k=='q')$('bauto').click();const P={arrowleft:[-90,0],arrowright:[90,0],arrowup:[0,-70],arrowdown:[0,70],a:[-90,0],d:[90,0],w:[0,-70],s:[0,70]}[k];if(P){cam.tx+=P[0];cam.ty+=P[1]}})}
-return{start,draw,tap,bind,cam,get active(){return active},pan(dx,dy){cam.tx-=dx/cam.z;cam.ty-=dy/cam.z;cam.x=cam.tx;cam.y=cam.ty},zoom(f){cam.z=Math.max(.42,Math.min(1.8,cam.z*f))},resize(){if(active)fit()},get b(){return b}}
+return{start,draw,tap,bind,cam,get active(){return active},pan(dx,dy){fol=fop=null;cam.tx-=dx/cam.z;cam.ty-=dy/cam.z;cam.x=cam.tx;cam.y=cam.ty},zoom(f){cam.z=Math.max(.42,Math.min(1.8,cam.z*f))},resize(){if(active)fit()},get b(){return b}}
 })();

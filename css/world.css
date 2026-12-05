@@ -34,3 +34,10 @@
 /* 建角四種造型 */
 #create .looks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#create .opt.lk{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px}#create .opt.lk img{width:100%;max-width:120px;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:6px;background:#2a2019}
 @media(max-width:520px){#create .looks{grid-template-columns:repeat(2,1fr)}}
+
+/* 使用者 2026-12-06：手機點兩下不放大（按鈕、對話、戰鬥介面） */
+button,.card,#say,#chap,#bhud,#bhud *,#pickbox,#panel{touch-action:manipulation}
+.pbox.wbox{position:relative}.pbox .pbx{position:sticky;top:0;float:right;margin:-10px -10px 0 8px;z-index:2;background:var(--paper)}/* 樣子跟面板右上角的 ✕（#pclose）共用 */.pbox .row.end{display:flex;justify-content:flex-end;margin-top:6px}
+
+/* 區域地圖下方：追蹤中的任務 */
+.trk{margin-top:6px;display:flex;flex-direction:column;gap:3px}.trk>b{font-size:14px}.trk small{line-height:1.45}

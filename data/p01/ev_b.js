@@ -1068,7 +1068,7 @@ DB.dialog('d_B高琛',`
 -> end
 `);
 DB.map({id:'36號礦洞暗河石窟',lock:{cond:'!flag:石窟封存',msg:'石窟口被山河宗用巨石封死了。'},
- points:[{id:'B蛛絲',x:1500,label:'蛛絲封住的岩縫',prop:'stele',act:'dialog d_B蛛絲',cond:CAVE_OPEN}]});
+ points:[{id:'B蛛絲',x:1500,label:'蛛絲封住的岩縫',prop:'rock',act:'dialog d_B蛛絲',cond:CAVE_OPEN}]});
 DB.map({id:'鬼蛛石窟',lock:{cond:'flag:鬼蛛石窟開,!flag:石窟封存',msg:'洞口被厚厚的蛛絲封住了。'}});
 DB.dialog('d_B蛛絲',`
 # start
@@ -1088,13 +1088,13 @@ DB.dialog('d_B蛛絲',`
 旁白：割開的岩縫通往鬼蛛石窟。
 -> end
 `);
-DB.map({id:'地下暗河',points:[{id:'B暗河',x:1200,label:'順暗河往下游摸',prop:'stele',act:'dialog d_B暗河',cond:CAVE_OPEN}]});
+DB.map({id:'地下暗河',points:[{id:'B暗河',x:1200,label:'順暗河往下游摸',prop:'boulder',act:'dialog d_B暗河',cond:CAVE_OPEN}]});
 DB.dialog('d_B暗河',`
 旁白：暗河的水冰得刺骨，往下游黑漆漆的看不到頭。各礦洞的暗河據說是相通的。
 ? 憋一口氣，順著水往下游游（敏捷 10 或體力 40） [agi>=10｜stam>=40] {stam -20; time +90; call warp 36號礦洞暗河石窟} -> end
 ? 算了 -> end
 `);
-DB.map({id:'赤金礦洞群南',points:[{id:'B跟蹤楊凌',x:1800,label:'楊凌一個人往 36 號礦洞走去',prop:'stele',act:'dialog d_B跟蹤楊凌',cond:G=>CAVE_OPEN(G)&&B.lingMine()&&!F('石窟情報')&&Clock.hour()>=5&&Clock.hour()<10}]});
+DB.map({id:'赤金礦洞群南',points:[{id:'B跟蹤楊凌',x:1800,label:'楊凌一個人往 36 號礦洞走去',look:'yang',act:'dialog d_B跟蹤楊凌',cond:G=>CAVE_OPEN(G)&&B.lingMine()&&!F('石窟情報')&&Clock.hour()>=5&&Clock.hour()<10}]});
 DB.dialog('d_B跟蹤楊凌',`
 旁白：天剛亮，楊凌提著火把，一個人鑽進了 36 號礦洞。
 ? 遠遠跟上去（敏捷 14） [agi>=14] -> ok
