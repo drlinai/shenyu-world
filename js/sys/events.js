@@ -144,6 +144,8 @@ const Quest=(()=>{
   else if(op=='done'){s.s='完成';UI.toast(`完成任務：「${q.name}」`,'gold')}
   else if(op=='fail'){s.s='失敗';UI.toast(`任務失敗：「${q.name}」`)}
   else if(op=='stage'){s.stage=+arg||s.stage+1}
+  /* 任務變了：追蹤點重算、地圖上人物頭頂的？重畫（使用者 2026-12-06：小地圖有藍問號、頭上卻沒有） */
+  if(typeof Track!='undefined')Track.fresh();if(typeof Ex!='undefined')Ex.dirty();
   UI.hud()}
  const HID={未到:1,預告:1,待發生:1,等勢力:1};
  const soon=e=>{const d=Ev.due(e);if(d==null)return false;return G.cal.day>=d-Math.max(5,(e.notice&&e.notice.days)||0)};

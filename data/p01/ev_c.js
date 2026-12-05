@@ -1375,10 +1375,11 @@ DB.hook('cRom',async id=>{const s=P1C.romNext(id);if(!s)return false;if(s>=3)awa
  await Dlg.run(`c_戀_${id}_${s}`,id);World.set('戀:'+id,s);if(s==4){World.set('戀人:'+id,G.cal.day);World.mem(id,'和你在一起了');UI.toast(World.npcName(id)+'：戀人','gold')}return true});
 /* 送禮 */
 DB.hook('cGift',async id=>{const D=G.daily.gift||(G.daily.gift={});if(D[id]){UI.toast('今天已經送過了');return}
- const L=Object.keys(G.inv).filter(k=>G.inv[k]>0&&DB.T.item[k]&&(DB.T.item[k].price||0)>0).map(k=>[DB.T.item[k].name+' ×'+G.inv[k],k]);
+ /* 身上正穿戴的那一件不能送（送掉會變成沒東西卻還有裝備效果） */const W=k=>['wield','armor','acc'].filter(x=>G.p[x]==k).length,C=k=>G.inv[k]-W(k);
+ const L=Object.keys(G.inv).filter(k=>C(k)>0&&DB.T.item[k]&&(DB.T.item[k].price||0)>0).map(k=>[DB.T.item[k].name+' ×'+C(k),k]);
  if(!L.length){UI.toast('身上沒有能送的東西');return}const k=await UI.choose('送給'+World.npcName(id)+'什麼？',L);if(!k)return;
  Inv.take(k,1);D[id]=1;const R=ROM[id]||{},it=DB.T.item[k];const n=(R.like||[]).includes(k)?6:(it.price||0)>=1000?4:2;
- const cap=P1C.favCap(id),v=World.fav(id);World.addFav(id,Math.max(0,Math.min(n,cap-v)));if(v>=cap)UI.toast(World.npcName(id)+'收下了，可你們之間好像還差了點什麼')});
+ const cap=P1C.favCap(id),v=World.fav(id);World.addFav(id,Math.max(0,Math.min(n,cap-v)));if(v>=100)UI.toast(World.npcName(id)+'收下了（好感已滿）');else if(v>=cap)UI.toast(World.npcName(id)+'收下了，可你們之間好像還差了點什麼')});
 /* 過夜（戀人、酉時以後）：淡出，隔天卯時醒 */
 DB.hook('cNight',async id=>{const h0=Clock.hour();if(h0>=5&&h0<17){UI.toast('天還亮著');return}
  if(Ev.st('P1E11').s=='待發生'&&P1C.target()=='玩家'){await Fx.run('fade 夜深了，窗外有人影一閃。');if(Clock.hour()<21&&Clock.hour()>=5)Clock.skipTo(G.cal.day,22);return'end'}

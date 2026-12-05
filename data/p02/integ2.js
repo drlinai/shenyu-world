@@ -281,3 +281,27 @@ if(DB.T.npc.池清瑤)DB.npc({id:'池清瑤',panel:{native:1}});
  for(const id in A){const n=DB.T.npc[id];if(!n||!n.sched)continue;
   for(const ps in A[id])for(const w of A[id][ps]){const[m,h]=w.split('@');for(const s of n.sched)if(s.map==m&&!s.ps&&(h==null||(s.h&&s.h[0]==+h)))s.ps=ps}}
 })();
+
+/* ═══ 好感：閒聊、送禮補齊（使用者 2026-12-06：「徐清和牛管事為什麼閒聊不會加情感？也不能送禮？」）═══
+   設計書 24.1：所有 NPC 都能閒聊（每天一次）、送禮（每天一次）加好感。原本送禮只插給感情線角色，有 6 個 NPC 的對話沒有閒聊。
+   1. 沒有閒聊的補一個閒聊選項和一句原創台詞。
+   2. 所有「閒聊」後面補「送禮」（已經有的不重複）。
+   要在 ev_c、ev2_d 插完感情線選項之後跑，所以掛在 DOMContentLoaded（這支檔案比較晚載入，監聽也比較晚登記）。 */
+addEventListener('DOMContentLoaded',()=>{try{
+ const D=DB.T.dialog,head=x=>/^#\s/.test(x.trim()),secOf=(L,i)=>{for(let j=i;j>=0;j--)if(head(L[j]))return L[j].trim().slice(1).trim();return 'start'};
+ const CHAT={牛管事:'礦價一天一個樣，上頭壓我，我就只能壓你們。少囉嗦，多挖點，月底我還能替你多報兩筆。',
+  五哥:'這礦上誰說了算，你心裡要有數。懂規矩的，五哥不會虧待。',
+  趙侯:'這幾個礦洞我鑽了十幾年，哪個洞會塌、哪個洞有怪，閉著眼都知道。',
+  丹藥鋪掌櫃:'（撥著算盤）州府的丹藥，一半看火候，一半看藥材。好貨從來不便宜。',
+  錢家娘子:'老錢平時話不多，每天回來頭一句就問孩子吃了沒……',
+  李俊:'礦上的日子一天天熬，能有個說說話的人，就不算太苦。'};
+ /* 1. 補閒聊 */
+ for(const id in CHAT){const n=DB.T.npc[id];if(!n||!n.talk)continue;const d=D[n.talk];if(!d||typeof d.text!='string'||/^\?\s*閒聊/m.test(d.text))continue;
+  const L=d.text.split('\n');let k=L.findIndex(l=>/^\?\s*洞察/.test(l.trim()));if(k<0)k=L.findIndex(l=>/^\?\s*(離開|再說吧|節哀)/.test(l.trim()));if(k<0)continue;
+  const back=secOf(L,k);L.splice(k,0,`? 閒聊 {call chat ${id}} -> _閒聊`);L.push('# _閒聊',`${n.name}：${CHAT[id]}`,`-> ${back}`);d.text=L.join('\n');d._p=null}
+ /* 2. 閒聊後面補送禮 */
+ for(const k in D){const d=D[k];if(typeof d.text!='string'||!/call chat/.test(d.text))continue;const L=d.text.split('\n');let ch=0;
+  for(let i=0;i<L.length;i++){const m=L[i].trim().match(/^\?\s*閒聊.*\{call chat ([^}\s]+)\}/);if(!m)continue;const id=m[1];
+   if(L.some(l=>l.includes('call cGift '+id+'}')))continue;L.splice(i+1,0,`? 送禮 {call cGift ${id}} -> ${secOf(L,i)}`);i++;ch=1}
+  if(ch){d.text=L.join('\n');d._p=null}}
+}catch(e){console.error('integ2 好感選項補齊失敗',e)}});

@@ -5,7 +5,15 @@ const $=id=>document.getElementById(id);const el=(t,c,h)=>{const e=document.crea
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 let tab='角色',qtab='主線',sayRes=null,typing=null,skip=false;
 function modal(){return!$('panel').hidden||!$('pickbox').hidden||!$('say').hidden||!$('chap').hidden||!$('create').hidden||App.mode!='game'}
-function toast(s,c){const d=el('div','toast '+(c||''));d.textContent=s;$('toasts').append(d);while($('toasts').children.length>5)$('toasts').firstChild.remove();setTimeout(()=>d.remove(),3200)}
+/* 提示的位置（使用者 2026-12-06：「獲得…」「好感 +2」在螢幕最上方很難察覺）：
+   對話中 → 貼在對話框正上方（框會隨選項長高，提示在的時候每 0.15 秒跟著調）；平常 → 畫面下方；戰鬥中 → 維持原本的位置。 */
+let toastT=0;
+function toastPos(){const t=$('toasts'),say=$('say'),bx=$('saybox');if(!t)return;const S=(k,v)=>v==null?t.style.removeProperty(k):t.style.setProperty(k,v,'important');
+ if(!t.children.length){clearInterval(toastT);toastT=0}
+ if(say&&!say.hidden&&bx&&bx.offsetHeight){const r=bx.getBoundingClientRect();S('top','auto');S('bottom',Math.round(innerHeight-r.top+50)+'px')}
+ else if(document.body.classList.contains('inbattle')){S('top',null);S('bottom',null)}
+ else{S('top','auto');S('bottom','max(130px,22vh)')}}
+function toast(s,c){const d=el('div','toast '+(c||''));d.textContent=s;$('toasts').append(d);while($('toasts').children.length>5)$('toasts').firstChild.remove();setTimeout(()=>d.remove(),3200);toastPos();if(!toastT)toastT=setInterval(toastPos,150)}
 function banner(a,b){const q=$('qban');q.innerHTML=`<small>${esc(a)}</small><b>${esc(b)}</b>`;q.className='';void q.offsetWidth;q.className='show';Snd.play('page')}
 /* ── HUD ── */
 let hudT=0;

@@ -33,6 +33,7 @@ function build(){if(!m)return;dirtyF=0;const keep={};for(const s of sp)if(s.id)k
   const o={id:'e_'+e.id,x:w.x||0,label:e.kind=='big'?'❖ '+e.label:(e.mark?e.label:(w.label||'看看')),q:e.mark=='q'?1:0,note:e.mark=='note'?1:0,prop:w.prop,act:()=>e.kind=='big'?bigHere(e.id):Ev.startChance(e.id)};if(w.at){o.X=w.at[0]*TS;o.Y=w.at[1]*TS}sp.push(o)}
  TD.place(sp);
  /* 任務追蹤（track.js）：目標身上加藍色？ */
+ if(typeof Track!='undefined'){Track.fresh();/* 不用 0.6 秒內的快取，免得剛接的任務沒標到 */}
  if(typeof Track!='undefined')for(const t of Track.on(G.map)){let s=null;if(t.npc)s=sp.find(o=>o.npc==t.npc);if(!s&&t.pt)s=sp.find(o=>o.id=='p_'+t.pt);if(!s&&t.w){const p=posOf(t.w,G.map);if(p){let bd=TS*1.6;for(const o of sp){if(o.X==null||(!o.act&&!o.npc))continue;const d=Math.hypot(o.X-p[0]*TS,o.Y-p[1]*TS);if(d<bd){bd=d;s=o}}}}if(s){if(!s.q)s.note=1}}}
 async function bigHere(id){const s=Ev.st(id).s;if(s=='待發生')return Ev.startBig(id);const e=DB.T.event[id];const d=Ev.due(e);UI.toast(d==null?`「${e.name}」要等前一段主線完成後才會排定`:`「${e.name}」約在開服第 ${d} 天發生`)}
 async function runAct(a,p){if(!a)return;if(typeof a=='function')return a(p);if(DB.T.dialog[a])return Dlg.run(a);return Fx.run(a)}
@@ -136,7 +137,9 @@ return api})();
 
 /* ═══ 通用掛勾（對話裡用 call 名稱 參數）═══ */
 /* 閒聊：每人每天一次，好感 +2（24.1） */
-DB.hook('chat',(id,n)=>{if(G.daily.chat[id]){return}G.daily.chat[id]=1;World.addFav(id,+(n||2))});
+DB.hook('chat',(id,n)=>{if(G.daily.chat[id]){UI.toast(`今天已經和${World.npcName(id)}聊過了（閒聊加好感一天一次）`);return}G.daily.chat[id]=1;/* 鉤子最後一個參數是 ctx 物件，不是數字：只認數字，否則 +2（原本 +ctx 變成 NaN，好感一直是 0） */const v=World.fav(id),cap=typeof P1C!='undefined'&&P1C.favCap?P1C.favCap(id):100;/* 好感滿了或卡在感情線關卡：講清楚，不要沒反應 */
+ if(v>=100){UI.toast(`${World.npcName(id)}和你已經無話不談了（好感已滿）`);return}if(v>=cap){UI.toast(`${World.npcName(id)}和你聊得挺投機，可你們之間好像還差了點什麼`);return}
+ World.addFav(id,(typeof n=='number'||/^\d+$/.test(n))?+n:2)});
 /* 偷看面板（5.4）：精神要高於對方，否則「？？？」；硬看會眩暈 */
 DB.hook('view',async id=>{const d=DB.T.npc[id];if(!d)return;const pn=d.panel||{};const spi=pn.spi||5;
  if(!Pl.canView(spi)){const c=await UI.ask('查看面板',`<p>${d.name}的面板一片模糊：「？？？」</p><p class="mut">你的精神不夠高。硬要看會眩暈。</p>`,[['硬看',1],['算了',0]]);if(!c)return;Pl.stamina(-20);G.p.hp=Math.max(1,G.p.hp-5);await UI.ask('眩暈','<p>腦袋一陣劇痛，眼前發黑……（體力 −20、生命 −5）</p>',[['……',1]]);return}

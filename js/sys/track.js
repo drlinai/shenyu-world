@@ -82,6 +82,6 @@ const Track=(()=>{
  /* 這張地圖上的目標 */
  function on(map){const o=[];for(const q of all())for(const t of q.tg)if(t.map==map)o.push(Object.assign({qid:q.id,qn:q.name},t));return o}
  /* 小地圖：[格x,格y,字,顏色] */
- function marks(map){const o=[],M=MAP[map];if(!M||!M.td)return o;for(const t of on(map)){let p=null;if(t.w)p=Ex.posOf(t.w,map);if(!p&&t.pt){const sp=Ex.sp.find(s=>s.id=='p_'+t.pt);if(sp&&map==G.map)p=[sp.X/48,sp.Y/48]}if(!p)p=[(M.td.W||40)/2,(M.td.H||30)/2];o.push([p[0],p[1],'？','#2f7fb5'])}return o}
+ function marks(map){const o=[],M=MAP[map];if(!M||!M.td)return o;for(const t of on(map)){let p=null;if(t.w)p=Ex.posOf(t.w,map);if(!p&&t.pt){const sp=Ex.sp.find(s=>s.id=='p_'+t.pt);if(sp&&map==G.map)p=[sp.X/48,sp.Y/48]}if(!p)p=[(M.td.W||40)/2,(M.td.H||30)/2];/* NPC 這個時辰不在（下班、睡覺）：灰色？，不要讓人以為他就站在那裡 */const away=t.npc&&(World.where(t.npc)||{}).map!=map;o.push([p[0],p[1],'？',away?'#8d8d8d':'#2f7fb5'])}return o}
  const fresh=()=>{cA=null};
  return{fresh,def,T,grid,dir,nm,npcAt,all,on,marks,lines,short,specOf,res}})();
