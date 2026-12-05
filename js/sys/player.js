@@ -6,7 +6,8 @@ const Pl=(()=>{
  function need(L){return EXPC.needOf(L)}
  /* 時辰當量（設計書 6.2）：n 個「照當期主力礦挖一個時辰」的經驗，照你現在的等級換算 */
  const hourExp=n=>Math.round(n*EXPC.hour(G.p.lv));
- const cap10=()=>need(10)+need(11)+need(12);
+ /* 10 級未轉職積存的經驗沒有上限（使用者 2026-12-06）；bankLv：轉職結算後會到幾級、剩多少 */
+ const bankLv=()=>{const p=G.p;let lv=p.lv,x=p.exp+p.bank;while(x>=need(lv)){x-=need(lv);lv++}return{lv,rest:x,need:need(lv)}};
  function gearOf(k){let v=0;for(const s of['wield','armor','acc']){const id=G.p[s],it=id&&DB.T.item[id];if(it&&it.eq&&it.eq[k])v+=it.eq[k]}return v}
  const base=k=>G.p[k];
  /* 面板屬性＝基礎＋裝備（運功增幅另計，只在戰鬥生效） */
@@ -20,7 +21,7 @@ const Pl=(()=>{
  function title(){const p=G.p,m=p.sex=='女';const f=World.fameOf('青山城');if(typeof Fac!='undefined'){const t=Fac.title();if(t)return t}if(p.job=='捕快')return p.sur+'捕快';if(f>=50)return p.sur+(m?'女俠':'少俠');return m?'小姑娘':'小兄弟'}
  function gainExp(n,src='其他'){n=Math.round(n);if(!(n>0))return;const p=G.p;p.expSrc[src]=(p.expSrc[src]||0)+n;p.expDay[G.cal.day]=(p.expDay[G.cal.day]||0)+n;
   UI.expFlash(n);
-  if(p.lv>=10&&!p.job){const c=cap10();const room=Math.max(0,c-(p.exp+p.bank));const add=Math.min(room,n);p.bank+=add;if(add<n&&!G.seenTip.bank){G.seenTip.bank=1;UI.toast('10 級未轉職：經驗先存起來，轉職時一次結算（最多到 13 級）')}return}
+  if(p.lv>=10&&!p.job){p.bank+=n;if(!G.seenTip.bank){G.seenTip.bank=1;UI.toast('10 級未轉職：經驗先存起來，轉職時一次結算（沒有上限）')}return}
   p.exp+=n;levelLoop()}
  function levelLoop(){const p=G.p;let k=0;while(p.exp>=need(p.lv)&&!(p.lv>=10&&!p.job)){p.exp-=need(p.lv);p.lv++;k++;if(p.priv.freePts)p.pts+=1}
   if(p.lv>=10&&!p.job&&p.exp>=need(p.lv)){p.bank+=p.exp;p.exp=0}
@@ -49,7 +50,7 @@ const Pl=(()=>{
  function addQi(n){const p=G.p;p.qi=Math.max(0,Math.min(qiMax(),(p.qi||0)+n))}
  /* 查看他人面板（5.4）：精神要高於對方 */
  function canView(spi){return G.p.priv.viewPanel&&st('spi')>spi}
- return{NM,need,hourExp,cap10,st,base,boost,gearOf,hpMax,qiMax,syncHp,power,title,gainExp,levelLoop,jobChange,ptCap,canAdd,addPt,rank,rankTxt,karma,camp,fame,money,fmtMoney,stamina,heal,addQi,canView}})();
+ return{NM,need,hourExp,bankLv,st,base,boost,gearOf,hpMax,qiMax,syncHp,power,title,gainExp,levelLoop,jobChange,ptCap,canAdd,addPt,rank,rankTxt,karma,camp,fame,money,fmtMoney,stamina,heal,addQi,canView}})();
 
 /* ═══ 行囊 ═══ 物品資料見 DB.item；數量存在 G.inv */
 const Inv={

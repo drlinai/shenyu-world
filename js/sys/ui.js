@@ -20,11 +20,11 @@ let hudT=0;
 function hud(){if(!G||App.mode!='game'){$('hud').hidden=true;$('clock').hidden=true;return}$('hud').hidden=false;$('clock').hidden=false;const p=G.p,mx=Pl.hpMax(),nd=Pl.need(p.lv);
  $('hface').style.backgroundImage=`url(${Look.portrait()})`;
  const bar=(v,m,c)=>`<span class="hb ${c}"><u style="width:${Math.max(0,Math.min(100,v/m*100))}%"></u></span>`;
- const xpv=p.lv>=10&&!p.job?p.bank:p.exp,xpm=p.lv>=10&&!p.job?Pl.cap10():nd,qm=Pl.qiMax();
+ const bk=p.lv>=10&&!p.job?Pl.bankLv():null,xpv=bk?bk.rest:p.exp,xpm=bk?bk.need:nd,qm=Pl.qiMax();
  const row=(n,v,m,c,t,dim)=>`<span class="hl${dim?' dim':''}">${n}</span>${bar(v,m,c)}<span class="hv${dim?' dim':''}">${t}</span>`;
  $('hstat').innerHTML=`<div class="hn"><b>${esc(p.sur+p.name)}</b><span>Lv${p.lv}</span><span>${Pl.rankTxt()}</span><i>${Pl.fmtMoney(p.money)}</i></div>`+
   (p.pts?`<div class="hpt"><em>自由點 ${p.pts}</em></div>`:'')+
-  `<div class="hg">${row('生命',p.hp,mx,'hp',Math.round(p.hp)+'/'+mx)}${row('體力',p.stam,100,'st',Math.round(p.stam)+'/100')}${qm?row('氣血',p.qi,qm,'qi',Math.round(p.qi)+'/'+qm):row('氣血',0,1,'qi','0/0',1)}${row('經驗',xpv,xpm,'xp',Math.floor(xpv)+'/'+xpm+(p.lv>=10&&!p.job?'（待轉職）':''))}</div>`;
+  `<div class="hg">${row('生命',p.hp,mx,'hp',Math.round(p.hp)+'/'+mx)}${row('體力',p.stam,100,'st',Math.round(p.stam)+'/100')}${qm?row('氣血',p.qi,qm,'qi',Math.round(p.qi)+'/'+qm):row('氣血',0,1,'qi','0/0',1)}${row('經驗',xpv,xpm,'xp',bk?`存 ${Math.floor(p.bank)}（轉職升 Lv${bk.lv}）`:Math.floor(xpv)+'/'+xpm)}</div>`;
  clock();const f=Quest.focus();$('hobj').hidden=!f;if(f){const mn=!!(G.set&&G.set.hobjMin);$('hobj').classList.toggle('min',mn);$('hobj').innerHTML=`<b>${esc(f.t.replace(/（.*$/,''))}<u>${esc((f.t.match(/（.*$/)||[''])[0])}</u></b><span>${esc(f.h)}</span><small>${esc(f.s||'')}</small><i class="hx" aria-label="${mn?'展開任務提示':'收合任務提示'}">${mn?'›':'‹'}</i>`}}
 function clock(){if(!G||App.mode!='game')return;const w=Clock.why();$('clock').innerHTML=`${(t=>{const i=t.indexOf('　');return i<0?esc(t):'<span class="cd">'+esc(t.slice(0,i))+'</span>　<span class="cd">'+esc(t.slice(i+1))+'</span>'})(Clock.display().replace(/^神域・開服/,''))}${w=='暫停中'?'<em class="ps">暫停中</em>':w=='野外'?'<em class="wd">野外</em>':''}${Idle.on?'<em class="id">掛機中'+(G.idle&&G.idle.x10?' ×10':'')+'</em>':''}`}
 setInterval(()=>{if(G&&App.mode=='game')clock()},500);
@@ -94,7 +94,7 @@ const meter=(v,m,c)=>`<div class="meter ${c||''}"><u style="width:${Math.max(0,M
 function tChar(b){const p=G.p,d=el('div','two');d.innerHTML=`<img alt="頭像" src="${Look.portrait()}"><div></div>`;const R=d.lastChild;
  const sv=k=>{const g=Pl.gearOf(k),bo=Pl.boost(k);const x=[g?'裝備 '+g:'',bo?'功法 '+bo:''].filter(Boolean).join('＋');return`${Pl.st(k)}${x?`<small class="mut">（${x}）</small>`:''}　`};
  const r=Pl.rank(),nd=Pl.need(p.lv);
- let h=`<table>${row('人物',esc(p.sur+p.name)+'　'+p.sex)}${row('職業',typeof Fac!='undefined'?Fac.jobTxt():p.job||'無')}${row('身份',p.id)}${row('等級',`${p.lv}　經驗 ${Math.floor(p.exp)}/${nd}`+meter(p.exp,nd,'xp')+(p.bank?`<small>10 級未轉職，存著 ${p.bank}（上限 ${Pl.cap10()}，轉職時結算）</small>`:''))}${row('品級',Pl.rankTxt()+'<small class="mut">（戰力評估）</small>')}${row('造冊品級',World.flag('造冊品級')?esc(World.flag('造冊品級')):'<span class="mut">未造冊</span>')}
+ let h=`<table>${row('人物',esc(p.sur+p.name)+'　'+p.sex)}${row('職業',typeof Fac!='undefined'?Fac.jobTxt():p.job||'無')}${row('身份',p.id)}${row('等級',`${p.lv}　經驗 ${Math.floor(p.exp)}/${nd}`+meter(p.exp,nd,'xp')+(p.bank?`<small>10 級未轉職，存著 ${Math.floor(p.bank)}（沒有上限；轉職時一次結算，可升到 Lv${Pl.bankLv().lv}）</small>`:''))}${row('品級',Pl.rankTxt()+'<small class="mut">（戰力評估）</small>')}${row('造冊品級',World.flag('造冊品級')?esc(World.flag('造冊品級')):'<span class="mut">未造冊</span>')}
  ${row('力量',sv('str')+`<small class="mut">基礎 ${p.str}／本境上限 150</small>`)}${row('敏捷',sv('agi')+`<small class="mut">基礎 ${p.agi}／本境上限 150</small>`)}${row('精神',sv('spi')+`<small class="mut">基礎 ${p.spi}／${Arts.list().some(a=>a.d.spirit)?'—':'30（未修精神類功法）'}</small>`)}
  ${row('生命值',`${Math.round(p.hp)}/${Pl.hpMax()}`)}${row('氣血',Pl.qiMax()?`${Math.round(p.qi)}/${Pl.qiMax()}`:'<span style="opacity:.55">0（練內功才有）</span>')}${row('體力',`${Math.round(p.stam)}/100`+meter(p.stam,100,'r'))}${row('銅錢',Pl.fmtMoney(p.money))}${row('勢力',p.faction||'無')}
  ${row('遊戲天數',`開服第 ${G.cal.day} 天`)}${(()=>{const P=Ev.progress();return row('主線進度',`第 ${P.phase} 期　${P.last?'上一件大事「'+P.last.name+'」':'剛開服'}`)})()}</table>`;R.innerHTML=h;
