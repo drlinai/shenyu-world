@@ -48,7 +48,7 @@ DB.hook('dLater',(n,kind,...a)=>{const L=G.flags._D排程||(G.flags._D排程=[])
 DB.item({id:'狼皮',name:'狼皮',price:300,desc:'苦竹村後山狼王的皮，毛又厚又亮。可以賣，也能做護具。'});
 DB.item({id:'鐵刺蜘蛛毒囊',name:'鐵刺蜘蛛毒囊',price:50,desc:'從鐵刺蜘蛛身上割下來的毒囊。鐵牛要拿它淬火。'});
 DB.item({id:'精鋼刀',name:'精鋼刀',price:30000,desc:'鐵牛用毒囊淬火、赤金包脊打出來的刀。力量 +6、攻擊 +28。',eq:{slot:'wield',str:6,atk:28,look:'blade'}});
-DB.item({id:'百毒譜殘卷',name:'《百毒譜》殘卷',price:0,desc:'苗三娘從藥幫偷出來的毒經殘卷，只剩幾十頁。照規矩該上繳鐵衣司。'});
+DB.item({id:'百毒譜殘卷',name:'《百毒譜》殘卷',price:0,desc:'苗三娘從藥幫偷出來的毒經殘卷，只剩幾十頁。藥幫的人看了會很不高興，最好別讓他們知道在你手上。'});
 DB.item({id:'孫瘸子帳簿',name:'孫瘸子的帳簿',price:0,desc:'吳缺的火晶岩怎麼從當鋪地窖出去、交給哪些戎族人，一筆一筆都在上面。'});
 DB.item({id:'焚岳心經',name:'《焚岳心經》殘本',price:0,desc:'一本燒焦了邊角的內功經書。力量、精神都到 10 才參悟得了；參悟後書會化成灰。',use:{fx:'call dFenyue'}});
 DB.art({id:'焚岳心經',name:'焚岳心經',tier:'一流',type:'內功',req:'str>=10,spi>=10',boost:{all:[15,30,60,60,100]},pts:[5,10,20,40,100],hp:[100,200,500,0,0],qi:[0,50,100,1000,0],
@@ -794,32 +794,38 @@ for(const[m,x,rg,l]of[['vein',640,'青山礦區','收礦台告示板'],['會館�
 const W=o=>DB.bounty(Object.assign({kind:'通緝',list:'鐵衣司黑榜',auto:1},o));
 W({id:'P1W01',name:'「囚人屠」張豪',rank:'九品下',crime:'劫囚車殺押解官差，滅一家七口',where:'火晶岩礦（化名混在礦工裡，白天在礦脈；開服第 14 天前）',money:100000,merit:50,enemy:['張豪'],city:'青山城',
  cond:'day<14,!flag:張豪死,!flag:張豪被抓',meet:'你喊出「張豪」兩個字，那個沉默寡言的礦工猛地轉過身，眼神一下子變了。',
- give:{鐵衣司:'flag 苦覺寺盯上; sys 張豪押進鐵衣司大牢的第二天，衙門口來了兩個苦覺寺的和尚，一句話也不說，站了一整天。',府衙:'flag 苦覺寺盯上; call dLater 1 silence P1W01'}});
+ give:{鐵衣司:'flag 苦覺寺盯上; call dZhangGive 活',府衙:'flag 苦覺寺盯上; call dLater 1 silence P1W01'},giveDead:{鐵衣司:'flag 苦覺寺盯上; call dZhangGive 死',府衙:'flag 苦覺寺盯上; call dZhangGive 死'}});
 W({id:'P1W02',name:'「血狼」屠剛',rank:'九品中',crime:'鬼王寨強盜，滅一支商隊二十三人',where:'青山城往州府的官道（州府官道二，白天）',money:150000,merit:60,enemy:['屠剛'],city:'長河州府',
  meet:'屠剛把刀往肩上一扛：「海捕文書？上一個拿這玩意兒找我的捕快，墳頭草都三尺高了。」',give:{府衙:'call dLater 10 escape P1W02'}});
 W({id:'P1W03',name:'「白面郎」柳無痕',rank:'九品下',crime:'採花賊，殺受害人全家滅口',where:'長河州府南城（爛泥巷口，入夜後）',money:120000,enemy:['柳無痕'],city:'長河州府',
  meet:'白衣公子收起摺扇，笑容一點一點冷下去：「可惜了，本想跟你交個朋友。」',
- give:{鐵衣司:'fav 雲若 +10; mem 雲若 你抓了採花賊柳無痕; sys 雲若親自審了柳無痕，一夜之間問出三樁舊案。她出來時只說了一句：「抓得好。」'}});
+ give:{鐵衣司:'fav 雲若 +10; mem 雲若 你抓了採花賊柳無痕; sys 雲若親自審了柳無痕，一夜之間問出三樁舊案。她出來時只說了一句：「抓得好。」'},
+ giveDead:{鐵衣司:'fav 雲若 +3; mem 雲若 你殺了採花賊柳無痕; sys 雲若看了一眼柳無痕的首級：「死了也好。只是他身上那幾樁舊案，再也問不出來了。」'}});
 W({id:'P1W04a',name:'「黑水雙煞」魏大',rank:'九品下',crime:'劫江，滅蘆花灣一戶漁家',where:'亭江城江邊沉船（入夜後）',money:80000,city:'亭江城',cond:'wday>=30',
  battle:{id:'bounty_P1W04a',title:'通緝犯：魏大',enemies:['魏大','黑水寨水匪'],flee:true,lethal:false},meet:'魏大一腳踩在船舷上：「老二，又來了個送死的！」',give:{府衙:'call dLater 5 escape P1W04a'}});
 W({id:'P1W04b',name:'「黑水雙煞」魏二',rank:'九品下',crime:'劫江，滅蘆花灣一戶漁家',where:'亭江城江邊沉船（入夜後）',money:80000,city:'亭江城',cond:'wday>=30',
  battle:{id:'bounty_P1W04b',title:'通緝犯：魏二',enemies:['魏二','黑水寨水匪'],flee:true,lethal:false},meet:'魏二咧嘴一笑，從船底抽出一把魚叉。',give:{府衙:'call dLater 5 escape P1W04b'}});
 W({id:'P1W05',name:'「毒娘子」苗三娘',rank:'九品下',crime:'毒殺夫家滿門；藥幫叛徒',where:'槐陰鎮藥材市場（白天裝成藥販）、採藥山林的藏身處',money:150000,enemy:['苗三娘'],city:'槐陰鎮',
- meet:'藥販大嬸的笑容僵在臉上，手指悄悄摸向腰間的藥囊。',give:{鐵衣司:'fav 黃四海 +10; call facContrib 藥幫 +10 交出苗三娘; sys 藥幫的人聽說苗三娘落網，黃四海特地派人來道謝。'}});
+ meet:'藥販大嬸的笑容僵在臉上，手指悄悄摸向腰間的藥囊。',give:{鐵衣司:'fav 黃四海 +10; call facContrib 藥幫 +10 交出苗三娘; sys 藥幫的人聽說苗三娘落網，黃四海特地派人來道謝。'},
+ giveDead:{鐵衣司:'fav 黃四海 +8; call facContrib 藥幫 +8 苗三娘伏法; sys 藥幫的人聽說苗三娘伏法，黃四海特地派人來道謝。'}});
 W({id:'P1W06',name:'惡僧覺癡',rank:'下八品',crime:'苦覺寺叛僧，殺師、血洗一座禪院',where:'苦覺山後山・覺癡藏身洞',money:300000,merit:100,enemy:['覺癡'],city:'長河州府',cond:'!flag:覺癡伏法',
  meet:'覺癡緩緩站起來，骨節劈啪作響：「寺裡派你來的？還是官府？……都一樣。」',
  give:{鐵衣司:'fav 覺忘 -10; fav 慧遠 -5; sys 鐵衣司貼出告示：苦覺寺叛僧覺癡伏法。寺裡的人覺得家醜外揚，看你的眼神冷了幾分。'},
+ giveDead:{鐵衣司:'fav 覺忘 -10; fav 慧遠 -5; sys 鐵衣司貼出告示：苦覺寺叛僧覺癡已被格殺。寺裡的人覺得家醜外揚，看你的眼神冷了幾分。'},
  extra:[{t:'交給苦覺寺（功德 80、免考入寺）',fx:'call dJuechi'}]});
 W({id:'P1W07',name:'「狼牙」拓跋烈',rank:'九品上',crime:'戎族巨靈門外圍，屠了赤金礦北山一個獵戶村',where:'城外破廟（深夜）、赤金礦北山',money:200000,enemy:['拓跋烈'],city:'青山城',
  meet:'拓跋烈用生硬的中原話說：「中原人，你一個人來？好膽。」',
- give:{鐵衣司:'flag 知道鐵興虎要來; flag 巨靈門暗樁; sys 鐵衣司連夜審了拓跋烈。他供出巨靈門在青山城的暗樁，還說了一個名字：鐵興虎——巨靈門的人，很快就要到青山城。',府衙:'call dLater 1 silence P1W07'}});
+ give:{鐵衣司:'flag 知道鐵興虎要來; flag 巨靈門暗樁; sys 鐵衣司連夜審了拓跋烈。他供出巨靈門在青山城的兩個暗樁，鐵衣司當夜就把人拿了。他還吐出一個名字：鐵興虎，巨靈門的人。鐵衣司已經在城裡布下眼線，等這個人露面。',府衙:'call dLater 1 silence P1W07'},
+ giveDead:{鐵衣司:'sys 拓跋烈的首級驗明了正身。鐵衣司從他身上搜出一塊刻著巨人圖騰的銅牌，收進了卷宗。'}});
 W({id:'P1W08',name:'「屠戶」鄭大刀',rank:'下八品',crime:'洪坤城民變時帶土匪洗劫楊家，滅門',where:'洪坤城廢墟・楊家舊宅',money:300000,merit:120,city:'長河州府',
  battle:{id:'bounty_P1W08',title:'通緝犯：鄭大刀',enemies:['鄭大刀','w_bandit'],flee:true,lethal:false},meet:'鄭大刀坐在楊家正堂的太師椅上，慢慢抽出那把剁骨刀。',
- give:{鐵衣司:'flag 楊家少爺逃出; sys 鄭大刀在鐵衣司大牢裡招了：「楊家那晚……還有一個少爺，從後院狗洞鑽出去了，我們沒追上。」'}});
+ give:{鐵衣司:'sys 鄭大刀在鐵衣司大牢裡把洗劫楊家的經過全招了，連同夥分贓的去處也一併吐了出來。洪坤城楊家的滅門案，卷宗上總算蓋了「結」字。'},
+ giveDead:{鐵衣司:'sys 鄭大刀的首級驗明了正身。洪坤城楊家的滅門案主犯伏法，卷宗上蓋了「結」字。'}});
 W({id:'P1W09',name:'「鬼手」孫瘸子',list:'府衙海捕',rank:'不入品',crime:'收贓，替吳缺把火晶岩賣給戎族',where:'青山城貧民區・孫瘸子當鋪',money:50000,enemy:['孫瘸子'],city:'青山城',cond:'node:P1E01-e,!flag:孫瘸子落網',
  meet:'孫瘸子的拐杖往地上一頓，杖頭彈出一截刀刃：「官爺，咱們有話好說……」'});
 W({id:'P1W10',name:'「斷刀」秦五',list:'府衙海捕',rank:'不入品',crime:'礦賊，五哥同夥的漏網之魚',where:'火晶岩礦 1 號礦洞深處',money:20000,enemy:['秦五'],city:'青山城',cond:'flag:五哥死,!flag:秦五落網',
- meet:'秦五縮在礦洞角落，手裡的斷刀抖個不停。'});
+ meet:'秦五縮在礦洞角落，手裡的斷刀抖個不停。',
+ give:{鐵衣司:'call dQinwu',府衙:'call dQinwu'}});
 const WANT={P1W01:'張豪',P1W02:'屠剛',P1W03:'柳無痕',P1W04a:'魏大',P1W04b:'魏二',P1W05:'苗三娘',P1W06:'覺癡',P1W07:'拓跋烈',P1W08:'鄭大刀',P1W09:'孫瘸子',P1W10:'秦五'};
 const gotFlag=id=>id=='P1W06'?'覺癡伏法':WANT[id]+'落網';
 DB.npc({id:'張豪',cond:'!flag:張豪死,!flag:張豪落網'});
@@ -828,16 +834,23 @@ DB.hook('dCatch',async id=>{const o=DB.T.bounty[id],n=WANT[id];if(!o)return;
  if(id=='P1W05'&&!F('_D識破苗三娘')){if(!(Cond.ok('skill:辨藥')||Pl.st('spi')>=12)){await Dlg.line('旁白','她攤子上的藥看起來都很正常，說話也和氣。你拿不準是不是畫像上的人。（藥幫的辨藥技能，或精神 12，才看得穿她的偽裝）');return}
   await Dlg.line('旁白','你拈起一包「止咳散」聞了聞——裡面摻了斷腸草。這手法，跟藥幫通報的一模一樣。');World.set('_D識破苗三娘',1)}
  await DB.T.hook.bountyMeet(id);const s=Bounty.state(id);if(s!='已擒'&&s!='已殺')return;
- World.set(gotFlag(id),1);if(s=='已殺'){World.set(n+'死',1);World.npcSet(n,'dead')}
+ World.set(gotFlag(id),1);if(s=='已殺'){World.set(n+'死',1);World.set(n+'就地正法',1);World.npcSet(n,'dead')}
  if(id=='P1W04a'||id=='P1W04b'){if(s=='已擒')World.set('抓到黑水雙煞',1)}
  if(id=='P1W05'){const c=await UI.ask('《百毒譜》殘卷','<p>從苗三娘身上搜出一本薄薄的殘卷，封皮上寫著「百毒譜」。照規矩，犯人身上的武學要上繳。</p>',[['私藏起來','hide'],['交人時一起上繳','give']]);
   if(c=='hide'){Inv.give('百毒譜殘卷',1,true);World.set('私藏百毒譜',1);Pl.karma(-10)}}
  if(id=='P1W09'&&!F('史信大搜捕')){Inv.give('孫瘸子帳簿',1,true);await UI.ask('孫瘸子的帳簿','<p>當鋪櫃檯底下的暗格裡，有一本帳簿：吳缺的火晶岩什麼時候進地窖、什麼時候從暗道運走、交給哪幾個戎族人，記得清清楚楚。</p>',[['收好',1]])}
- if(id=='P1W10'){World.set('秦五供出埋屍處',1);await UI.ask('秦五招了','<p>秦五哆哆嗦嗦地招了：五哥這兩年在 1 號礦洞殺了四個人，屍體都埋在第三個岔口往左的廢坑裡。</p>',[['記下了',1]])}
+ if(id=='P1W10'&&s=='已擒'){World.set('秦五供出埋屍處',1);await UI.ask('秦五招了','<p>秦五哆哆嗦嗦地招了：五哥這兩年在 1 號礦洞殺了四個人，屍體都埋在第三個岔口往左的廢坑裡。</p><p class="mut">交人的時候，這份口供會一起交上去。</p>',[['記下了',1]])}
  Ex.dirty()});
+/* 張豪交人（P1W01）：活的／首級兩版；慧能搜礦（P1E02）還沒發生，就講明之後會來 */
+DB.hook('dZhangGive',async k=>{const later=!Ev.isDone('P1E02')&&(G.ev.P1E02||{}).s!='進行中';
+ const a=k=='死'?'張豪的首級驗明正身，掛上了城門。第二天，兩個苦覺寺的和尚來衙門問他的下落，聽說人已經死了，臉色很難看，轉身就走。':'張豪押進鐵衣司大牢的第二天，兩個苦覺寺的和尚上門要見他，被擋了回去。';
+ const b=later?'旁人說，苦覺寺丟了一部經書，跟張豪脫不了關係。寺裡的慧能和尚過幾天就要親自到火晶岩礦搜礦。':'';
+ await Fx.run('sys '+a+b)});
+/* 秦五交人（P1W10，只有活捉才有口供）：衙役照口供起出屍骨 */
+DB.hook('dQinwu',async()=>{if(!F('秦五供出埋屍處'))return;World.set('廢坑起屍',1);await Fx.run('sys 衙役照秦五的口供，到 1 號礦洞的廢坑裡起出四具屍骨，總算讓死者入土為安。')});
 DB.hook('dJuechi',async()=>{World.set('覺癡伏法',1);World.set('覺癡交苦覺寺',1);await Fx.run('call facContrib 苦覺寺 +80 交出覺癡; fav 覺忘 +20; mem 覺忘 你把覺癡交給了寺裡');
- if(!Cond.ok('fac:苦覺寺')&&!Inv.count('tuijian')){Inv.give('tuijian',1,true);await UI.ask('交給苦覺寺','<p>戒律院的老僧收下覺癡，替你寫了一封薦書：「此人擒回叛僧，入寺免考。」</p><p class="mut">（拿著信到苦覺寺客堂找慧遠，可以免考入寺。）</p>',[['收下',1]])}
- else await UI.ask('交給苦覺寺','<p>戒律院的老僧收下覺癡，朝你深深合十。寺裡記你一大功。</p>',[['好',1]])});
+ if(!Cond.ok('fac:苦覺寺')&&!Inv.count('tuijian')){Inv.give('tuijian',1,true);await UI.ask('交給苦覺寺',`<p>戒律院的老僧收下${F('覺癡就地正法')?'覺癡的屍首':'覺癡'}，替你寫了一封薦書：「此人${F('覺癡就地正法')?'誅殺':'擒回'}叛僧，入寺免考。」</p><p class="mut">（拿著信到苦覺寺客堂找慧遠，可以免考入寺。）</p>`,[['收下',1]])}
+ else await UI.ask('交給苦覺寺',`<p>戒律院的老僧收下${F('覺癡就地正法')?'覺癡的屍首':'覺癡'}，朝你深深合十。寺裡記你一大功。</p>`,[['好',1]])});
 
 /* ═══════════════ 小機緣再出現（tries）═══════════════
    原機緣是一次性的劇情場面（礦洞伏擊、礦蟲群），錯過後換成新的機緣再給兩次機會。原機緣狀態變「沒機會」（錯過或被搶走）那天起，20～40 天後開放（任務日誌會寫幾天後）；再錯過，再隔 20～40 天換下一個樣子。

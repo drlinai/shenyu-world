@@ -104,7 +104,7 @@ DB.hook('B收尾',(id)=>B.closeNode(id));
 DB.hook('B功勞',(n)=>{if(Fac.member('鐵衣司'))Fac.addC('鐵衣司',+n,'立功')});
 DB.hook('B凌死',(who)=>{set('楊凌','死');set('楊凌死',1);set('楊凌死因',who=='玩家'?'玩家':'其他');World.npcSet('楊凌','dead');if(who=='玩家'){Pl.karma(-200);set('上黑榜',1);UI.toast('有人看見了。你上了鐵衣司的黑榜。')}});
 DB.hook('B戰楊凌',async(mod,...w)=>{const t=w.filter(x=>typeof x=='string').join(' ')||'楊凌';const r=await Fight.start({id:'B楊凌',title:t,enemies:[B.lingUnit(+mod||1)],lethal:false,flee:false,boss:1,loseText:'楊凌的刀比傳聞中還快。你倒下前，只看見他收刀的背影。'});set('_勝',r.win?1:0)});
-DB.hook('B升九品',()=>{set('舉薦九品',1);if(Fac.member('鐵衣司')&&Fac.rank('鐵衣司')<1){Fac.setRank('鐵衣司',1);UI.toast('史信一句話，你升了九品鐵衣捕快','gold')}else if(!Fac.member('鐵衣司'))UI.toast('史信答應：你哪天進了鐵衣司，直接給九品。','gold')});
+DB.hook('B升九品',()=>{set('舉薦九品',1);if(Fac.member('鐵衣司')&&Fac.rank('鐵衣司')<1){Fac.setRank('鐵衣司',1);UI.toast('史信一句話，你升了九品鐵衣捕快','gold')}else if(!Fac.member('鐵衣司'))UI.toast('史信答應舉薦你：哪天進了鐵衣司，攢滿 100 功勞就能升九品。','gold')});
 
 /* ── 卡口小遊戲（P1E05「關鍵戰鬥」）：十個回合內堵住四個岔口 ── */
 DB.hook('B卡口',async()=>{let blk=0,press=0,round=0,ok=true;

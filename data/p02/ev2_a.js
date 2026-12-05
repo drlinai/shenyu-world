@@ -1026,7 +1026,7 @@ DB.dialog('a2_E05',`
 `);
 DB.hook('a2Jail',n=>{n=+n||3;Clock.skipTo(day()+n,8);G.p.hp=Math.max(1,Math.round(Pl.hpMax()*.5));UI.hud()});
 DB.hook('a2PayMax',n=>{Pl.money(-Math.min(G.p.money,+n||0))});
-DB.hook('a2KillJM',()=>{World.set('苦覺寺通緝',1);news('苦覺寺貼出懸賞：殺害武僧堂覺明的兇手，賞銀三千兩。','公告');if(typeof Fac!='undefined'&&Fac.member('苦覺寺'))Fac.betray('苦覺寺','殺了覺明')});
+DB.hook('a2KillJM',()=>{World.set('苦覺寺通緝',1);news('苦覺寺為武僧堂覺明辦了三天法事。寺裡的僧人說起殺他的兇手，個個咬牙切齒。','公告');if(typeof Fac!='undefined'&&Fac.member('苦覺寺'))Fac.betray('苦覺寺','殺了覺明')});
 /* 賠血錢的人：P2E04e 後第 4 天，三個玩家找上門勒索（其他玩家覺得你好欺負） */
 DB.event({id:'P2E05-勒索',kind:'visit',pre:'P2E04e',gap:4,hour:15,req:'flag:覺明=賠錢',start:'a2_勒索'});
 DB.dialog('a2_勒索',`

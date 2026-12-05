@@ -1456,13 +1456,13 @@ DB.hook('c2Exam',async()=>{const F=k=>World.flag(k);const rows=[];
  const guard=/投|密約/.test(String(F('天狼衛')||''))?0:F('救張薑')==1?15:20;rows.push(['護衛四皇子',guard]);
  rows.push(['揭發內奸',F('_C2揭發蕭晨')?20:0]);rows.push(['傳訊',F('傳訊')=='玩家'?20:0]);
  const help=(F('救張薑')==1?10:0)+(F('救羅漢')==1?10:0)+(F('_C2救神宗')?10:0)+(F('劫殺')=='反殺'?10:0);rows.push(['救援各宗',Math.min(20,help)]);
- rows.push(['取水菩提',F('水菩提')=='上交'?20:F('_C2接令')?10:0]);if(F('七寸劍')=='私賣')rows.push(['私賣七寸劍',-10]);
+ rows.push(['取水菩提',F('水菩提')=='上交'?20:F('_C2接令')?10:0]);if(F('七寸劍')=='私賣')rows.push(['私賣七寸劍',-10]);if(F('假賽被看穿'))rows.push(['行宮假賽被看穿',-10]);
  const tot=rows.reduce((a,r)=>a+r[1],0),ok=tot>=60;World.set('七品考核',ok?'通過':'未過');
  await UI.ask('七品鐵衣考核',`<table>${rows.map(r=>`<tr><td class="mut">${r[0]}</td><td>${r[1]>0?'+':''}${r[1]}</td></tr>`).join('')}</table><p>合計 <b>${tot}</b> 分：${ok?'通過。第 3 期初授七品鐵衣。':'未通過（60 分及格）。'}</p>`,[['知道了',1]])});
 /* 死人谷估價 */
 DB.hook('c2Herbs',async k=>{const n=Inv.count('奇花異草');if(!n)return;
  if(k=='丹'){if(n<15)return;Inv.take('奇花異草',15);Inv.give('yunling',60,true);World.addFav('秦長老',10);return}
- Inv.take('奇花異草',n);Pl.money(n*2000000);World.addFav('秦長老',10*Math.ceil(n/15));UI.toast(`賣了 ${n} 株奇花異草`,'gold')});
+ /* 搭過收貨棚、套出秦長老底價的，多賣一成（ev2_f 收貨棚） */const up=World.flag('收貨棚')?1.1:1;Inv.take('奇花異草',n);Pl.money(Math.round(n*2000000*up));World.addFav('秦長老',10*Math.ceil(n/15));UI.toast(`賣了 ${n} 株奇花異草${up>1?'（知道底價，多賣一成）':''}`,'gold')});
 DB.dialog('c2_P2E13D1',`
 # start
 ! call c2Sync; call c2PSync

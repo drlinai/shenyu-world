@@ -62,9 +62,10 @@ const Bounty=(()=>{
  async function give(id,to){const o=D(id),b=st(id);if(!o||!b||(b.s!='已擒'&&b.s!='已殺'))return;const live=b.s=='已擒';let m=o.money||0;if(!live)m=Math.round(m/2);
   if(to=='府衙'){m=Math.round(m*1.2);if(live)Pl.fame(o.city||region()||'青山城',5,'交通緝犯給府衙')}
   else if(live){const merit=o.merit!=null?o.merit:Math.round((o.money||0)/2000);if(typeof Fac!='undefined'&&Fac.member('鐵衣司'))Fac.addC('鐵衣司',merit,'擒獲通緝犯');const ms=(DB.T.faction['鐵衣司']||{}).master;if(ms)World.addFav(ms,5);World.set('黑榜擒獲',(+World.flag('黑榜擒獲')||0)+1)}
-  set(id,'完成');Quest.act(id,'done');Pl.money(m);Snd.play('coin');
+  const bb=set(id,'完成');bb.to=to;bb.dead=!live;Quest.act(id,'done');Pl.money(m);Snd.play('coin');
   await UI.ask('交人',`<p>${esc(o.name)}交給了${to}。</p><p>領到賞金 ${fm(m)}${!live?'（只有首級，賞金減半）':''}${to=='鐵衣司'&&live?'；犯人身上的武學照規矩上繳。':''}${to=='府衙'&&live?'；府衙多給兩成，但沒有功勞。':''}</p>`,[['好',1]]);
-  const fx=(o.give||{})[to];if(fx)await Fx.run(fx)}
+  /* 活捉才有審問、招供、越獄、滅口（give）；就地正法的只交首級，改用 giveDead（使用者 2026-12-06） */
+  const fx=(live?o.give:o.giveDead||{})?.[to];if(fx)await Fx.run(fx)}
  /* ── 玩家的罪：殺無辜上黑榜（1.7.3）── */
  const RULE={base:100000,per:50000,civ:3};
  function crime(kind,n){n=+n||1;const me=S().me;me.lives=(me.lives||0)+n;me.kinds[kind]=(me.kinds[kind]||0)+n;
