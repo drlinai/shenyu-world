@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1b1a1c"><title>神域・開放世界</title><link rel="icon" href="data:,"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/world.css"></head><body>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1b1a1c"><title>神域・開放世界</title><link rel="icon" href="data:,"><link rel="stylesheet" href="css/style.css?v=10fae1fa"><link rel="stylesheet" href="css/world.css?v=6b05fe02"></head><body>
 <canvas id="cv"></canvas>
 <div id="hud" hidden><div id="htop"><button id="hface" aria-label="角色"></button><div id="hstat"></div></div><button id="hobj" hidden></button><div id="hright"><button id="hmenu" aria-label="選單"><i></i><i></i><i></i></button><button id="mmap" aria-label="地圖"><span id="mmn"></span><canvas id="mmc" width="240" height="180"></canvas></button></div></div>
 <div id="clock" hidden></div>
@@ -10,26 +10,26 @@
 <div id="panel" hidden><div id="pcard"><header><h2 id="ptitle"></h2><button id="pclose" aria-label="關閉">✕</button></header><nav id="ptabs"></nav><section id="pbody"></section></div></div>
 <div id="pickbox" hidden></div><div id="chap" hidden></div><div id="title"></div><div id="create" hidden></div><div id="fade"></div>
 <!-- 舊引擎（從 shenyu-next 複製，見 DEV.md） -->
-<script src="js/lib/ink.js"></script><script src="js/lib/basedata.js"></script><script src="js/lib/art.js"></script><script src="js/lib/art2.js"></script><script src="js/lib/art3.js"></script><script src="js/lib/art4.js"></script><script src="js/lib/art5.js"></script><script src="js/lib/spr.js"></script><script src="js/lib/audio.js"></script>
-<script src="js/lib/oldmaps.js"></script><script src="js/lib/mapdefs.js"></script><script src="js/lib/tdmaps.js"></script><script src="js/lib/tdmaps2.js"></script>
+<script src="js/lib/ink.js?v=9da8c749"></script><script src="js/lib/basedata.js?v=0b890d7b"></script><script src="js/lib/art.js?v=ef203bf5"></script><script src="js/lib/art2.js?v=8edad2d2"></script><script src="js/lib/art3.js?v=e090402b"></script><script src="js/lib/art4.js?v=55f48fba"></script><script src="js/lib/art5.js?v=044d2e1c"></script><script src="js/lib/spr.js?v=665879be"></script><script src="js/lib/audio.js?v=6e8219dd"></script>
+<script src="js/lib/oldmaps.js?v=cb99e274"></script><script src="js/lib/mapdefs.js?v=f8462f52"></script><script src="js/lib/tdmaps.js?v=10bc2734"></script><script src="js/lib/tdmaps2.js?v=a6de0a24"></script>
 <!-- 底層系統 -->
-<script src="js/sys/db.js"></script><script src="js/sys/state.js"></script><script src="js/sys/clock.js"></script><script src="js/sys/expcurve.js"></script><script src="js/sys/player.js"></script><script src="js/sys/world.js"></script><script src="js/sys/events.js"></script>
-<script src="js/sys/phase.js"></script><script src="js/sys/dialog.js"></script><script src="js/sys/idle.js"></script><script src="js/sys/fight.js"></script><script src="js/sys/explore.js"></script><script src="js/sys/ui.js"></script><script src="js/sys/faction.js"></script><script src="js/sys/travel.js"></script><script src="js/sys/rank.js"></script><script src="js/sys/bounty.js"></script><script src="js/sys/forge.js"></script><script src="js/sys/ending.js"></script><script src="js/sys/pet.js"></script><script src="js/sys/exam.js"></script>
+<script src="js/sys/db.js?v=7a7ed86b"></script><script src="js/sys/state.js?v=81cfc1c1"></script><script src="js/sys/clock.js?v=1bc7801b"></script><script src="js/sys/expcurve.js?v=e3661c8a"></script><script src="js/sys/player.js?v=97c01440"></script><script src="js/sys/world.js?v=3c98cdab"></script><script src="js/sys/events.js?v=87f1746e"></script>
+<script src="js/sys/phase.js?v=e734f401"></script><script src="js/sys/dialog.js?v=73df6c90"></script><script src="js/sys/idle.js?v=70079c0e"></script><script src="js/sys/fight.js?v=c726d475"></script><script src="js/sys/explore.js?v=6a2a0a8e"></script><script src="js/sys/ui.js?v=aad7944c"></script><script src="js/sys/faction.js?v=4e1b2e35"></script><script src="js/sys/travel.js?v=b640c009"></script><script src="js/sys/rank.js?v=e72e82e1"></script><script src="js/sys/bounty.js?v=06e8a09d"></script><script src="js/sys/forge.js?v=a79b2fb3"></script><script src="js/sys/ending.js?v=af3ecc65"></script><script src="js/sys/pet.js?v=f8845402"></script><script src="js/sys/exam.js?v=d9c63fae"></script>
 <!-- 第 1 期內容（資料） -->
-<script src="data/p01/items.js"></script><script src="data/p01/arts.js"></script><script src="data/p01/enemies.js"></script><script src="data/p01/maps.js"></script><script src="data/p01/births.js"></script><script src="data/p01/npcs.js"></script><script src="data/p01/dialogs.js"></script><script src="data/p01/events.js"></script>
+<script src="data/p01/items.js?v=03812937"></script><script src="data/p01/arts.js?v=c3ea50de"></script><script src="data/p01/enemies.js?v=e423c79c"></script><script src="data/p01/maps.js?v=f8b66dfe"></script><script src="data/p01/births.js?v=10586767"></script><script src="data/p01/npcs.js?v=97c1d335"></script><script src="data/p01/dialogs.js?v=60e3dffe"></script><script src="data/p01/events.js?v=683d426f"></script>
 <!-- 第 1 期：地圖、勢力、NPC、交通、出生地（另一批檔案；別人的事件檔可以接在後面） -->
-<script src="data/p01/enemies_p01b.js"></script><script src="data/p01/maps_qingshan.js"></script><script src="data/p01/maps_chijin.js"></script><script src="data/p01/maps_zhoufu.js"></script><script src="data/p01/maps_kujue.js"></script><script src="data/p01/maps_shanhe.js"></script><script src="data/p01/maps_links.js"></script><script src="data/p01/factions.js"></script><script src="data/p01/dialogs_factions.js"></script><script src="data/p01/npcs_p01b.js"></script><script src="data/p01/works.js"></script><script src="data/p01/travel.js"></script><script src="data/p01/dialogs_births.js"></script><script src="data/p01/sys_p01.js"></script><script src="data/p01/ev_a.js"></script><script src="data/p01/ev_b.js"></script><script src="data/p01/ev_c.js"></script><script src="data/p01/ev_d.js"></script><script src="data/p01/ev_e.js"></script><script src="data/p01/integ.js"></script>
-<script src="data/p02/maps2_a.js"></script>
-<script src="data/p02/maps2_b.js"></script>
-<script src="data/p02/sys_p02.js"></script>
-<script src="data/p02/ev2_a.js"></script>
-<script src="data/p02/ev2_b.js"></script>
-<script src="data/p02/ev2_c.js"></script>
-<script src="data/p02/ev2_d.js"></script>
-<script src="data/p02/ev2_e.js"></script>
-<script src="data/p02/ev2_f.js"></script>
-<script src="data/p02/integ2.js"></script>
+<script src="data/p01/enemies_p01b.js?v=1867d710"></script><script src="data/p01/maps_qingshan.js?v=5d13a855"></script><script src="data/p01/maps_chijin.js?v=c56150fa"></script><script src="data/p01/maps_zhoufu.js?v=82881c8d"></script><script src="data/p01/maps_kujue.js?v=640b2fdf"></script><script src="data/p01/maps_shanhe.js?v=eb0a8e25"></script><script src="data/p01/maps_links.js?v=08620520"></script><script src="data/p01/factions.js?v=fd72c24c"></script><script src="data/p01/dialogs_factions.js?v=4daf36d1"></script><script src="data/p01/npcs_p01b.js?v=ccee0237"></script><script src="data/p01/works.js?v=4403c056"></script><script src="data/p01/travel.js?v=4bc95540"></script><script src="data/p01/dialogs_births.js?v=e81e831d"></script><script src="data/p01/sys_p01.js?v=9a4e8741"></script><script src="data/p01/ev_a.js?v=90eea36a"></script><script src="data/p01/ev_b.js?v=0dd36893"></script><script src="data/p01/ev_c.js?v=37b23319"></script><script src="data/p01/ev_d.js?v=7f2b0f9e"></script><script src="data/p01/ev_e.js?v=87416340"></script><script src="data/p01/integ.js?v=13d2bed4"></script>
+<script src="data/p02/maps2_a.js?v=7d7f7614"></script>
+<script src="data/p02/maps2_b.js?v=7ab0556a"></script>
+<script src="data/p02/sys_p02.js?v=7fefeff5"></script>
+<script src="data/p02/ev2_a.js?v=973b00e1"></script>
+<script src="data/p02/ev2_b.js?v=0ab137a3"></script>
+<script src="data/p02/ev2_c.js?v=164b5a69"></script>
+<script src="data/p02/ev2_d.js?v=3ad295df"></script>
+<script src="data/p02/ev2_e.js?v=23a76d6e"></script>
+<script src="data/p02/ev2_f.js?v=ae2c77b8"></script>
+<script src="data/p02/integ2.js?v=a7cc7f61"></script>
 <!-- 戰棋、俯視地圖、主程式 -->
-<script src="js/lib/battle.js"></script><script src="js/lib/bview.js"></script><script src="js/lib/td.js"></script><script src="js/main.js"></script>
-<link rel="stylesheet" href="css/theme.css">
+<script src="js/lib/battle.js?v=c7afe574"></script><script src="js/lib/bview.js?v=a1c883f0"></script><script src="js/lib/td.js?v=0fa5c130"></script><script src="js/main.js?v=bb5fe2ee"></script>
+<link rel="stylesheet" href="css/theme.css?v=cb0b9e03">
 </body></html>

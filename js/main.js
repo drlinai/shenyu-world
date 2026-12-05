@@ -20,8 +20,10 @@ async begin(f){Ex.busy=true;await Ex.fadeOut();this.mode='game';UI.hideTitle();d
 cont(s){if(!Save.load(s))return UI.toast('讀檔失敗');UI.hideSay();this.resume()},
 toTitle(){if(G&&!Ex.busy&&!BV.active)Save.auto();if(G&&G.idle)G.idle=null;UI.idleHide();UI.hideSay();this.mode='title';Ex.stop();Ex.busy=false;UI.title()},
 /* 睡覺（4.1.1）：直接跳到卯時（05:00）；體力、生命回滿；一天結算（6.5）；自動存檔 */
-async sleep(){if(Idle.on)return;const day=G.cal.day,h=Clock.hour(),to=h<5?day:day+1;const exp=G.p.expDay[day]||0;await Ex.fadeOut();Clock.skipTo(to,5);Pl.stamina(100);Pl.heal(9999);G.p.qi=Pl.qiMax();Ex.build();await Ex.reveal();
- const src=[];for(const k in G.p.expSrc)src.push(k);await UI.ask('一天結束',`<p>開服第 ${day} 天的收穫：經驗 +${exp}</p><p class="mut">現在是開服第 ${G.cal.day} 天卯時。體力、生命回滿。</p>`,[['起床',1]]);Save.auto();UI.hud()},
+async sleep(){if(Idle.on)return;const day=G.cal.day,h=Clock.hour(),to=h<5?day:day+1;
+ /* 一天＝卯時到隔天卯時：過了子夜才睡，結算的是前一天；經驗算「上次起床到現在」 */
+ const lab=h<5?Math.max(1,day-1):day,tot=Object.values(G.p.expSrc).reduce((a,b)=>a+b,0),exp=G.p.expWake==null?(G.p.expDay[lab]||0)+(lab!=day?G.p.expDay[day]||0:0):tot-G.p.expWake;const span=G.p.wakeDay!=null&&G.p.expWake!=null&&G.p.wakeDay<lab?`${G.p.wakeDay}～${lab}`:lab;G.p.expWake=tot;G.p.wakeDay=to;await Ex.fadeOut();Clock.skipTo(to,5);Pl.stamina(100);Pl.heal(9999);G.p.qi=Pl.qiMax();Ex.build();await Ex.reveal();
+ const src=[];for(const k in G.p.expSrc)src.push(k);await UI.ask('一天結束',`<p>開服第 ${span} 天的收穫：經驗 +${exp}</p><p class="mut">現在是開服第 ${G.cal.day} 天卯時。體力、生命回滿。</p>`,[['起床',1]]);Save.auto();UI.hud()},
 async bedMenu(){const c=await UI.choose('床',[['睡到隔天卯時','sleep'],['練功（住處，不會被打斷）','train']]);if(c=='sleep')this.sleep();else if(c=='train')UI.trainMenu('住處')},
 /* 死亡（25.1）：普通模式讀檔；硬核模式刪檔 */
 async death(why){UI.hideSay();if(G.mode=='硬核'){Save.del('hc');await UI.ask('死亡',`<p>你死在「${UI.esc(why)}」。</p><p>硬核模式：存檔已刪除。</p>`,[['回標題',1]]);G=null;this.mode='title';Ex.stop();UI.title();return}
