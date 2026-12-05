@@ -976,6 +976,7 @@ opt('田老漢','? 田大爺，怎麼愁眉苦臉的？ [?!flag:P1Q17進度] {di
 opt('覺忘','? 苦竹村後山的狼群，能請武僧堂幫忙嗎？ [?flag:P1Q17進度=1] {dialog d_P1Q17武僧} -> end');
 opt('獨眼劉','? 劉老大今天怎麼沒去收錢？ [?!flag:P1Q18進度] {dialog d_P1Q18} -> end','? 孩子帶回來了 [?flag:P1Q18進度=2] {dialog d_P1Q18回報} -> end');
 opt('徐青','? 湯告的事 [?d後:P1E06-c+4,!flag:P1Q20,flag:山河監事｜d後:P1E06-c+4,!flag:P1Q20,fac:山河宗] {dialog d_P1Q20} -> end');
+for(const id of ['牛管事','徐青'])opt(id,`? 請你寫一封去鐵衣司的介紹信 [?fav:${id}>=25,!flag:介紹信,!has:jieshao,!fac:鐵衣司] {dialog d_介紹信${id}} -> end`);
 opt('湯告','? 跟湯告談談礦上的事 [?flag:P1Q20=接] {dialog d_P1Q20湯} -> end');
 for(const id in WANT)opt(WANT[id],`? 亮出海捕文書：「${WANT[id]}，跟我走一趟。」 [?bounty:${id}=追緝] {call dCatch ${id}} -> end`);
 /* 劇情要先跑的：P1Q19 牛管事問楊家、P1Q13 溫遊求和、P1Q01 王叔進城後 */
