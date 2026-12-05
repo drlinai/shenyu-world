@@ -18,7 +18,7 @@ const Idle=(()=>{
  function start(o){if(cur())return false;const k=o.kind;let min=o.min||SH;
   if(CULT[k]){const l=left(k,o.room);if(l<=0){UI.toast(k=='inner'?'今天的內功已經練滿上限（精神÷20 個時辰）':'今天的修煉總量已滿（每天 6 個時辰）');return false}min=Math.min(min,l)}
   if(TIRE[k]&&G.p.stam<=0){UI.toast('體力用完了，先吃點東西或睡一覺');return false}
-  G.idle={kind:k,tier:o.tier||1,hall:!!o.hall,book:o.book||'',work:o.work||null,hours:o.hours||0,title:o.title||NAME[k],art:o.art||null,room:o.room||'',spot:o.spot||null,ore:o.ore||'ore',cave:!!o.cave,total:min,done:0,acc:0,round:0,g:{exp:0,xp:0,ore:0,stam:0,karma:0,hits:0,qi:0},days:o.days||0,day0:G.cal.day,sched:o.sched||null,phase:o.phase||null,map:G.map};
+  G.idle={kind:k,tier:o.tier||1,hall:!!o.hall,book:o.book||'',work:o.work||null,hours:o.hours||0,title:o.title||NAME[k],art:o.art||null,room:o.room||'',spot:o.spot||null,ore:o.ore||'ore',cave:!!o.cave,total:min,done:0,acc:0,round:0,g:{exp:0,xp:0,ore:0,stam:0,karma:0,hits:0,qi:0},days:o.days||0,day0:G.cal.day,sched:o.sched||null,phase:o.phase||null,map:G.map,x10:!!(G.set&&G.set.idleX10)};
   Clock.poke();UI.idleShow();Snd.play('page');return true}
  /* 每一幀由 Clock.tick 呼叫：min＝這一幀推進的遊戲分鐘 */
  function step(min){let m=min;

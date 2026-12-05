@@ -19,7 +19,7 @@ const Clock=(()=>{
  function tick(dt){if(!G||App.mode!='game')return;
   if(!Idle.on&&performance.now()-lastInput>IDLE_MS&&!afk){afk=true;UI.hud()}
   if(why())return;
-  const min=dt*RATE*api.mult;if(Idle.on)Idle.step(min);advance(min,'即時')}
+  const min=dt*RATE*api.mult*(Idle.on&&G.idle.x10?10:1);if(Idle.on)Idle.step(min);advance(min,'即時')}
  /* 往前推 min 分鐘；跨過整點、子時、卯時都會觸發日曆 */
  function advance(min,src){if(!G||!(min>0))return;const t0=G.t,t1=t0+min;G.t=t1;G.clk=G.t*2;
   const h0=Math.floor(t0/60),h1=Math.floor(t1/60);

@@ -312,3 +312,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
 }
 #hobj b u{text-decoration:none}
 @media(max-width:640px),(max-height:480px){#hobj.min b u{display:none}}
+
+/* 掛機 10 倍速鈕 */
+#idle .ibtns{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+#idle #ix10.on{background:#e2b340!important;color:#1b140c!important;border-color:#e2b340!important}

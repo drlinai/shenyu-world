@@ -18,7 +18,7 @@ function hud(){if(!G||App.mode!='game'){$('hud').hidden=true;$('clock').hidden=t
   (p.pts?`<div class="hpt"><em>自由點 ${p.pts}</em></div>`:'')+
   `<div class="hg">${row('生命',p.hp,mx,'hp',Math.round(p.hp)+'/'+mx)}${row('體力',p.stam,100,'st',Math.round(p.stam)+'/100')}${qm?row('氣血',p.qi,qm,'qi',Math.round(p.qi)+'/'+qm):row('氣血',0,1,'qi','0/0',1)}${row('經驗',xpv,xpm,'xp',Math.floor(xpv/Math.max(1,xpm)*100)+'%'+(p.lv>=10&&!p.job?'（待轉職）':''))}</div>`;
  clock();const f=Quest.focus();$('hobj').hidden=!f;if(f){const mn=!!(G.set&&G.set.hobjMin);$('hobj').classList.toggle('min',mn);$('hobj').innerHTML=`<b>${esc(f.t.replace(/（.*$/,''))}<u>${esc((f.t.match(/（.*$/)||[''])[0])}</u></b><span>${esc(f.h)}</span><small>${esc(f.s||'')}</small><i class="hx" aria-label="${mn?'展開任務提示':'收合任務提示'}">${mn?'›':'‹'}</i>`}}
-function clock(){if(!G||App.mode!='game')return;const w=Clock.why();$('clock').innerHTML=`${(t=>{const i=t.indexOf('　');return i<0?esc(t):'<span class="cd">'+esc(t.slice(0,i))+'</span>　<span class="cd">'+esc(t.slice(i+1))+'</span>'})(Clock.display().replace(/^神域・開服/,''))}${w=='暫停中'?'<em class="ps">暫停中</em>':w=='野外'?'<em class="wd">野外</em>':''}${Idle.on?'<em class="id">掛機中</em>':''}`}
+function clock(){if(!G||App.mode!='game')return;const w=Clock.why();$('clock').innerHTML=`${(t=>{const i=t.indexOf('　');return i<0?esc(t):'<span class="cd">'+esc(t.slice(0,i))+'</span>　<span class="cd">'+esc(t.slice(i+1))+'</span>'})(Clock.display().replace(/^神域・開服/,''))}${w=='暫停中'?'<em class="ps">暫停中</em>':w=='野外'?'<em class="wd">野外</em>':''}${Idle.on?'<em class="id">掛機中'+(G.idle&&G.idle.x10?' ×10':'')+'</em>':''}`}
 setInterval(()=>{if(G&&App.mode=='game')clock()},500);
 /* 經驗：冰涼氣息（6.1）——畫面邊緣閃冷光、浮出數字 */
 let xpAcc=0,xpT=null;
@@ -55,9 +55,10 @@ function idleHide(){$('idle').hidden=true;delete $('idle').dataset.k;hud()}
 function idleUpdate(){const s=Idle.cur;if(!s)return;const SH=Idle.SH;const k=Math.min(1,s.done/s.total);const g=s.g,box=$('idle');
  /* 外框只在換了掛機項目時重建；每秒只改文字，停止按鈕不重畫（不然按下去還沒放開就被換掉，點不到） */
  const key=s.kind+'|'+s.title;if(box.dataset.k!==key||!box.querySelector('.ibar')){box.dataset.k=key;
-  box.innerHTML=`<b>${esc(s.title)}</b><div class="meter"><u class="ibar"></u></div><span class="itime"></span><small class="igain"></small><small class="mut">時間照即時走（1 時辰＝現實 4 分鐘），可以離開去做別的事</small>${s.kind=='peiyuan'?'<small>服丹僵直中，不能停</small>':'<button class="btn sm red" id="istop">停止</button>'}`;
+  box.innerHTML=`<b>${esc(s.title)}</b><div class="meter"><u class="ibar"></u></div><span class="itime"></span><small class="igain"></small><small class="mut ispd"></small><div class="row ibtns"><button class="btn sm ln" id="ix10"></button>${s.kind=='peiyuan'?'<small>服丹僵直中，不能停</small>':'<button class="btn sm red" id="istop">停止</button>'}</div>`;
+  const x=$('ix10');{const go=e=>{e.preventDefault();e.stopPropagation();const c=Idle.cur;if(!c)return;c.x10=!c.x10;G.set.idleX10=c.x10;idleUpdate();hud()};x.addEventListener('pointerdown',go);x.onclick=e=>{e.preventDefault();e.stopPropagation()}}
   const b=$('istop');if(b){const go=e=>{e.preventDefault();e.stopPropagation();Idle.stop('stop')};b.addEventListener('pointerdown',go);b.onclick=go}}
- box.querySelector('.ibar').style.width=(k*100)+'%';
+ box.querySelector('.ibar').style.width=(k*100)+'%';{const x=$('ix10');if(x){x.textContent=s.x10?'10 倍速：開':'10 倍速：關';x.classList.toggle('on',!!s.x10)}box.querySelector('.ispd').textContent=s.x10?'10 倍速中：遊戲時間也快 10 倍（1 時辰＝現實 24 秒），世界照常推進':'時間照即時走（1 時辰＝現實 4 分鐘），可以離開去做別的事'}
  box.querySelector('.itime').textContent=`已過 ${(s.done/SH).toFixed(2)} 個時辰　${s.kind=='retreat'?`第 ${G.cal.day-s.day0+1}／${s.days} 天`:`還剩 ${((s.total-s.done)/SH).toFixed(2)} 個時辰`}`;
  box.querySelector('.igain').textContent=`${g.hits?`鑿擊 ${g.hits}　`:''}${g.exp?`經驗 +${Math.round(g.exp)}　`:''}${g.ore?`礦 +${g.ore}　`:''}${g.xp?`功法 +${g.xp.toFixed(1)}　`:''}${g.stam?`體力 ${g.stam>0?'+':''}${Math.round(g.stam)}`:''}`}
 setInterval(()=>{if(Idle.on)idleUpdate()},1000);
