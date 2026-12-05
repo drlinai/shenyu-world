@@ -115,9 +115,30 @@ function tSys(b){const hc=G.mode=='硬核';const g=el('div','grid');
  b.append(g);
  b.append(el('h3','','換裝置：匯出／匯入存檔'));const ta=el('textarea');ta.style.cssText='width:100%;height:70px;font:13px monospace;user-select:text;-webkit-user-select:text';ta.setAttribute('aria-label','存檔碼');b.append(ta);const r=el('div','row');const ex=el('button','btn sm','匯出到文字框');ex.onclick=()=>{ta.value=Save.exportStr();ta.select()};const im=el('button','btn sm red','由文字框匯入');im.onclick=()=>{if(!ta.value.trim())return toast('請先貼上存檔碼');if(Save.importStr(ta.value)){close();App.resume();toast('匯入成功','gold')}else toast('存檔碼無效')};r.append(ex,im);b.append(r);
  b.append(el('h3','','設定'));for(const[k,n]of[['bgm','音樂'],['sfx','音效']]){const d=el('div','row',`<span style="width:60px">${n}</span>`);const i=el('input');i.type='range';i.min=0;i.max=1;i.step=.05;i.value=G.set[k];i.setAttribute('aria-label',n);i.style.touchAction='none';i.oninput=()=>{G.set[k]=+i.value;Snd.vol()};d.append(i);b.append(d)}
- if(typeof Ending!='undefined'){const eb=el('button','btn sm ln','結局圖鑑');eb.style.marginTop='12px';eb.onclick=()=>Ending.album();b.append(eb)}
- const t=el('button','btn ln','回標題');t.style.marginTop='16px';t.onclick=()=>{close();App.toTitle()};b.append(t);
- b.append(el('p','mut','操作：WASD／方向鍵或點地面移動；手機按住拖曳就是搖桿。空白鍵／E 互動、挖礦（按一下鑿一下）。Tab 開關面板。戰鬥：點藍格移動、點敵人攻擊，1–9 選招，空白鍵確認，Z 調息、X 撤退、V 道具、C 悔步、Q 自動。'))}
+ {const row=el('div','sysend');if(typeof Ending!='undefined'){const eb=el('button','btn ln','結局圖鑑');eb.onclick=()=>Ending.album();row.append(eb)}
+  const t=el('button','btn ln','回標題');t.onclick=()=>{close();App.toTitle()};const q=el('button','btn ln','退出遊戲');q.onclick=()=>{close();quitGame()};row.append(t,q);b.append(row)}
+ b.append(el('p','mut','操作：WASD／方向鍵或點地面移動；手機按住拖曳就是搖桿。空白鍵／E 互動、挖礦（按一下鑿一下）。Tab 開關面板。Esc 暫停（存檔、讀取、回標題、退出遊戲）。戰鬥：點藍格移動、點敵人攻擊，1–9 選招，空白鍵確認，Z 調息、X 撤退、V 道具、C 悔步、Q 自動。'))}
+/* ── 暫停視窗（Esc）：存檔、讀取、回標題、退出遊戲 ── */
+function quitGame(){App.toTitle();try{window.close()}catch(e){}
+ setTimeout(()=>{if(window.closed)return;const d=box('已退出遊戲');d.append(el('p','','進度已經自動存好了。'),el('p','mut','瀏覽器不允許網頁自己關閉分頁，請直接關掉這個分頁或視窗。下次打開按「繼續」就能接著玩。'));const y=el('button','btn ln','知道了');y.onclick=shut;d.append(y);$('pickbox').onclick=e=>{if(e.target==$('pickbox'))shut()}},250)}
+function pauseMenu(){const hc=G.mode=='硬核',fight=BV.active;
+ const why=fight?'戰鬥中不能用，打完或撤退後再說':hc?'硬核模式只有自動存檔':'';
+ const d=box('暫停');d.classList.add('pausebox');
+ const add=(n,f,off,tip)=>{const x=el('button','btn'+(n=='繼續遊戲'?' red':' ln'),n+(off&&tip?`<small>${tip}</small>`:''));x.disabled=!!off;x.onclick=()=>{Snd.play('click');f()};d.append(x)};
+ add('繼續遊戲',shut);
+ add('存檔',saveMenu,hc||fight,why);
+ add('讀取',loadMenu,hc||fight,fight?why:'硬核模式不能讀檔');
+ add('回標題',()=>confirm('回到標題畫面？（會先自動存檔）',()=>App.toTitle()),fight,why);
+ add('退出遊戲',()=>confirm('退出遊戲？（會先自動存檔）',quitGame),fight,why);
+ d.append(el('p','mut','這個視窗打開時，遊戲時間是暫停的。再按一次 Esc 或點空白處繼續。'));
+ $('pickbox').onclick=e=>{if(e.target==$('pickbox'))shut()}}
+function saveMenu(){const d=box('存檔');for(const s of Save.SLOTS){const v=Save.peek(s);const c=el('button','card',`<b>存檔 ${s}</b><small>${Save.info(v)}</small>`);
+  c.onclick=()=>{const go=()=>{shut();Save.write(s)?toast('已存到存檔 '+s,'gold'):toast('瀏覽器不允許存檔，請改用匯出')};v?confirm(`存檔 ${s} 已經有資料，要覆蓋嗎？`,go):go()};d.append(c)}
+ const x=el('button','btn ln','返回');x.onclick=pauseMenu;d.append(x);$('pickbox').onclick=e=>{if(e.target==$('pickbox'))shut()}}
+function loadMenu(){const d=box('讀取');const L=[...Save.AUTOS,...Save.SLOTS].filter(s=>Save.peek(s));
+ for(const s of L){const i=Save.AUTOS.indexOf(s);const c=el('button','card',`<b>${i>=0?'自動・'+Save.AUTO_NAME[i]:'存檔 '+s}</b><small>${Save.info(Save.peek(s))}</small>`);c.onclick=()=>confirm('讀取這個存檔？目前沒存的進度會不見。',()=>App.cont(s));d.append(c)}
+ if(!L.length)d.append(el('p','mut','還沒有存檔。'));
+ const x=el('button','btn ln','返回');x.onclick=pauseMenu;d.append(x);$('pickbox').onclick=e=>{if(e.target==$('pickbox'))shut()}}
 /* ── 標題 ── */
 function title(){const t=$('title');t.hidden=false;hud();$('bubble').hidden=true;Snd.bgm('calm');t.innerHTML='<h1>神域<em>開放世界</em></h1><p>你用自己的名字，進入「神域」</p>';const b=el('div','tb');const add=(n,f,c)=>{const x=el('button','btn '+(c||''),n);x.onclick=()=>{Snd.init();Snd.play('click');f()};b.append(x)};
  const au=Save.peek('auto'),hc=Save.peek('hc');const last=[au,hc].filter(Boolean).sort((a,c)=>(c.savedAt||0)-(a.savedAt||0))[0];
@@ -147,5 +168,6 @@ function bind(){if(!$('hcol')){const c=document.createElement('div');c.id='hcol'
   if(e.key=='Tab'&&App.mode=='game'&&$('pickbox').hidden){e.preventDefault();if(e.repeat||BV.active)return;if(!$('panel').hidden)close();else if(!Ex.busy&&!modal())open();return}
   if(!$('say').hidden&&(e.key==' '||e.key=='Enter')&&sayRes){e.preventDefault();sayRes();return}
   if(!$('say').hidden&&e.key>='1'&&e.key<='9'){const b=$('sayopt').children[+e.key-1];b&&b.click()}
-  if(e.key=='Escape'){if(!$('pickbox').hidden&&$('pickbox').onclick)$('pickbox').onclick({target:$('pickbox')});else if(!$('panel').hidden)close()}})}
+  if(e.key=='Escape'){if(e.repeat)return;if(!$('pickbox').hidden){if($('pickbox').onclick)$('pickbox').onclick({target:$('pickbox')})}else if(!$('panel').hidden)close();
+   else if(App.mode=='game'&&G&&$('say').hidden&&$('chap').hidden&&(BV.active||!Ex.busy)){e.preventDefault();pauseMenu()}}})}
 return{autoBtns,addTab,addChar,toast,banner,hud,clock,expFlash,say,options,hideSay,box,pick,confirm,ask,choose,sys,sysPop,sysQueue,shop,idleShow,idleHide,idleUpdate,idleResult,trainMenu,open,close,render,title,hideTitle,drawTitle,creation,card,bind,modal,get skipping(){return false},esc}})();

@@ -288,3 +288,13 @@ body:has(#say:not([hidden])) #hud *{pointer-events:none}
 /* 氣血還沒解鎖：照樣顯示一行，灰色 0/0 */
 #hstat .hl.dim,#hstat .hv.dim{color:#8f8678!important;opacity:1}
 #hstat .hl.dim+.hb{opacity:.45}
+
+/* 系統分頁底部三顆按鈕：一樣大、有間隔、對齊 */
+#panel .sysend{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#panel .sysend .btn{flex:1 1 0;min-width:108px;margin:0!important;min-height:44px}
+/* 暫停視窗（Esc） */
+.pausebox{max-width:340px}
+.pausebox>.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:46px;margin:0 0 9px!important;font-size:17px;letter-spacing:.12em}
+.pausebox>.btn small{font-size:12px;letter-spacing:0;opacity:.85;margin-top:2px}
+.pausebox>.btn:disabled{opacity:.45}
+.pausebox>p.mut{font-size:13px;margin:6px 0 0;text-align:center}
