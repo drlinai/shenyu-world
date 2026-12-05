@@ -1091,8 +1091,9 @@ function F_(k){return World.flag(k)}
    - 好感上限：還沒看過上一段，最多到下一階的頂（例如沒看過熟絡劇情，最多 39）；設計書綁定劇情線的關卡沒過，也卡在那一階的頂。
      出家時感情線鎖住（最多 39）；吳萌在 吳萌分手 之前只當朋友（最多 39）。
    - 送禮：每人每天一次；喜歡的 +6，一千文以上的 +4，其他 +2。
-   - 戀人在傍晚以後（酉時起）可以「留下來過夜」：一律 fade 淡出，隔天卯時醒來。
-   - 已經有戀人，又和別人走到心動以上：三成機率被發現。第一次戀人好感 −20；第二次直接分手（好感掉到 20）。 */
+   - 曖昧（看過第 2 段）以後可以「約會」：每人每天一次，見 data/p02/ev2_rom.js。
+   - 戀人在傍晚以後（酉時起）可以「留下來過夜」：每人輪流幾段曖昧對話，淡出，隔天卯時醒來（cNight 也在 ev2_rom.js）。
+   - 可以同時和好幾個人交往，沒有劈腿懲罰（使用者 2026-12-06）。 */
 const ROM={
  雲若:{like:['yangqi','xuyuan'],gate:{2:'node:P1E09',3:'flag:雲若:槐樹林｜flag:雲若:同查',4:'flag:派系'}},
  陳國慶:{like:['bing','noodle'],gate:{4:'wday>=50'}},
@@ -1366,12 +1367,7 @@ P1C.favCap=id=>{if(id=='吳萌'&&!P1C.F('吳萌分手'))return 39;const n=DB.T.n
 /* 下一段感情劇情 */
 P1C.romNext=id=>{const R=ROM[id];if(!R||P1C.monk())return 0;const n=DB.T.npc[id];if(!n||!n.romance)return 0;const v=World.fav(id),k=+(P1C.F('戀:'+id)||0),s=k+1;
  if(s>4||v<s*20)return 0;if(R.gate[s]&&!Cond.ok(R.gate[s]))return 0;return DB.T.dialog[`c_戀_${id}_${s}`]?s:0};
-/* 劈腿 */
-async function cheatCheck(id){const L=Object.keys(G.flags).filter(k=>/^戀人:/.test(k)&&G.flags[k]&&k!='戀人:'+id).map(k=>k.slice(3));
- for(const o of L){if(Math.random()>=.3)continue;const n=(+P1C.F('劈腿:'+o)||0)+1;World.set('劈腿:'+o,n);const nm=World.npcName(o);
-  if(n==1){World.addFav(o,-20);await UI.sys(`${nm}聽說了你和${World.npcName(id)}的事。${nm}什麼也沒說，可看你的眼神不一樣了。`)}
-  else{World.set('戀人:'+o,undefined);World.set('戀:'+o,2);const v=World.fav(o);if(v>20)World.addFav(o,20-v);World.mem(o,'被你背叛過');await UI.sys(`${nm}又一次聽說了你和${World.npcName(id)}的事。這一次，${nm}跟你斷了。`)}}}
-DB.hook('cRom',async id=>{const s=P1C.romNext(id);if(!s)return false;if(s>=3)await cheatCheck(id);
+DB.hook('cRom',async id=>{const s=P1C.romNext(id);if(!s)return false;
  await Dlg.run(`c_戀_${id}_${s}`,id);World.set('戀:'+id,s);if(s==4){World.set('戀人:'+id,G.cal.day);World.mem(id,'和你在一起了');UI.toast(World.npcName(id)+'：戀人','gold')}return true});
 /* 送禮 */
 DB.hook('cGift',async id=>{const D=G.daily.gift||(G.daily.gift={});if(D[id]){UI.toast('今天已經送過了');return}
@@ -1380,10 +1376,6 @@ DB.hook('cGift',async id=>{const D=G.daily.gift||(G.daily.gift={});if(D[id]){UI.
  if(!L.length){UI.toast('身上沒有能送的東西');return}const k=await UI.choose('送給'+World.npcName(id)+'什麼？',L);if(!k)return;
  Inv.take(k,1);D[id]=1;const R=ROM[id]||{},it=DB.T.item[k];const n=(R.like||[]).includes(k)?6:(it.price||0)>=1000?4:2;
  const cap=P1C.favCap(id),v=World.fav(id);World.addFav(id,Math.max(0,Math.min(n,cap-v)));if(v>=100)UI.toast(World.npcName(id)+'收下了（好感已滿）');else if(v>=cap)UI.toast(World.npcName(id)+'收下了，可你們之間好像還差了點什麼')});
-/* 過夜（戀人、酉時以後）：淡出，隔天卯時醒 */
-DB.hook('cNight',async id=>{const h0=Clock.hour();if(h0>=5&&h0<17){UI.toast('天還亮著');return}
- if(Ev.st('P1E11').s=='待發生'&&P1C.target()=='玩家'){await Fx.run('fade 夜深了，窗外有人影一閃。');if(Clock.hour()<21&&Clock.hour()>=5)Clock.skipTo(G.cal.day,22);return'end'}
- await Fx.run('fade 燈熄了。這一夜很長，也很短。');const h=Clock.hour();Clock.skipTo(h<5?G.cal.day:G.cal.day+1,5);Pl.heal(9999);Pl.stamina(100);World.mem(id,'一起過夜');UI.hud();return'end'});
 /* 錢掌櫃當帳房：每七天替你理一次帳，省下身上錢的 2%（最多 20 兩） */
 DB.hook('cAccount',async()=>{const d=+P1C.F('c理帳日')||-99;if(G.cal.day-d<7){await Dlg.line('錢掌櫃','帳我前兩天才理過，還沒什麼好理的。過幾天再來吧。');return}
  World.set('c理帳日',G.cal.day);const n=Math.min(20000,Math.floor(G.p.money*.02));await Dlg.line('錢掌櫃','（撥了一陣算盤）你的帳亂得很。我替你把幾筆冤枉錢討回來了，往後花錢記得跟我說一聲。');if(n>0)Pl.money(n)});
@@ -1473,7 +1465,7 @@ addEventListener('DOMContentLoaded',()=>{try{
   const L=d.text.split('\n');let si=L.findIndex(l=>l.trim()=='# start');
   if(GREET.includes(id)){for(let j=si+1;j<L.length;j++){const t=L[j].trim();if(!t||t.startsWith('//'))continue;const m=t.match(/^([^：:「」\s?!#@\-]{1,12})[：:](.*)$/);if(m){P1C_ORIG[id]=[m[1],m[2].trim()];L[j]='! call cGreet '+id}break}}
   L.splice(si+1,0,'! call cScene '+id);
-  const O=[];if(ROM[id])O.push(`? 送禮 {call cGift ${id}} -> start`,`? 留下來過夜 [?flag:戀人:${id},hour:17-5] {call cNight ${id}} -> end`);
+  const O=[];if(ROM[id])O.push(...(d.text.includes('call cGift '+id)?[]:[`? 送禮 {call cGift ${id}} -> start`]),`? 留下來過夜 [?flag:戀人:${id},hour:17-5] {call cNight ${id}} -> end`);
   if(id=='錢掌櫃')O.push('? 請錢掌櫃理帳 [?flag:錢掌櫃獲救] {call cAccount} -> start');
   if(id=='楚華天')O.push('? 楚家的藥 [?flag:楚家供藥] {shop 楚家藥櫃} -> start');
   if(id=='楊凌')O.push('? 告訴他慧悟要來夜襲 [?flag:_c可告密] {call cWarn} -> end');
