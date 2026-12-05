@@ -24,7 +24,7 @@ DB.item({id:'herb',name:'草藥',price:5,desc:'路邊採的草藥，藥房收。
 DB.item({id:'moss',name:'岩苔',price:8,desc:'礦洞裡的苔，藥房收。'});
 
 /* ═══ 商店 ═══ DB.shop({id,name,items:[物品id 或 [物品id,價格]],buy:[收購的物品],rate（收購折數）,open（營業條件）}) */
-DB.shop({id:'smith',name:'王鐵匠的鐵匠鋪',items:['pick2','knife','pick1'],open:'hour:7-19',closed:'鐵匠鋪打烊了（卯時到酉時營業）'});
+DB.shop({id:'smith',name:'王鐵匠的鐵匠鋪',items:['pick1','pick2','knife','精鐵棍','布頭巾','皮帽','皮甲','布護腕','皮護腕','草鞋','皮靴','銅指環'],/* 九品凡品（使用者 2026-12-06：鐵匠鋪分級賣裝備，見 gear.js） */open:'hour:7-19',closed:'鐵匠鋪打烊了（卯時到酉時營業）'});
 DB.shop({id:'yao',name:'藥房',items:['jcy','jdw'],buy:['herb','moss'],rate:.6,open:'hour:6-20',closed:'藥房打烊了'});
 DB.shop({id:'bing',name:'乾糧鋪・麵攤',items:['bing','noodle'],open:'hour:5-22',closed:'麵攤收了'});
 DB.shop({id:'inn',name:'客棧・茶樓',items:['caifan','noodle','bing'],open:'hour:6-23',closed:'灶上熄火了（卯時到子時有飯）'});

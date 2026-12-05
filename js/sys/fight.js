@@ -4,11 +4,11 @@
    命中＝90＋敏捷、閃避＝敏捷（命中率＝命中−對方閃避）；暴擊 5%；傷害＝攻擊×招式倍率−防禦×0.5（至少 1，見 battle.js）。
    戰鬥資料：DB.battle({id,title,enemies:[敵人id…],lethal,flee,win,lose})；敵人：DB.enemy({...})。 */
 const Units={
- player(){const p=G.p,tired=G.p.stam<=0?.85:1,/* 餓肚子（使用者定案）：體力 0 時戰鬥中力量、敏捷、精神 −15% */wd=G.p.wield&&DB.T.item[G.p.wield],ar=G.p.armor&&DB.T.item[G.p.armor];
+ player(){const p=G.p,tired=G.p.stam<=0?.85:1,/* 餓肚子（使用者定案）：體力 0 時戰鬥中力量、敏捷、精神 −15% */wd=Gear.weapon();
   const str=Math.round(Pl.st('str')*tired),agi=Math.round(Pl.st('agi')*tired),bs=Pl.boost('str'),ba=Pl.boost('agi');
-  const sk=['basic','kick',wd&&wd.eq&&wd.eq.look=='pick'?'zao':'punch',...Arts.skills()].filter((v,i,a)=>SK[v]&&a.indexOf(v)==i);
+  const sk=['basic','kick',!Gear.blade()&&wd&&wd.eq.look=='pick'?'zao':'punch',...Arts.skills()].filter((v,i,a)=>SK[v]&&a.indexOf(v)==i);
   const u={uid:'me',cid:'me',n:p.sur+p.name,side:0,look:Look.of(),sk0:Look.battleKey(),lv:p.lv,mov:Math.min(6,3+Math.floor((agi+ba)/100)),sk,rank:{},
-   max:Pl.hpMax(),hp:Math.max(1,p.hp),mmp:1,mp:1,atk:Math.round(str*2+((wd&&wd.eq&&wd.eq.atk)||0)+bs*2),int:Math.round(Pl.st('spi')*tired),def:Math.round((str+agi)/2+((ar&&ar.eq&&ar.eq.def)||0)),
+   max:Pl.hpMax(),hp:Math.max(1,p.hp),mmp:1,mp:1,atk:Math.round(str*2+Gear.atk()+bs*2),int:Math.round(Pl.st('spi')*tired),def:Math.round((str+agi)/2+Gear.def()),
    spd:Math.max(1,agi+ba),crit:5,eva:agi+ba,hit:90+agi+ba};
   if(Pl.qiMax()>0)Object.assign(u,{qi:1,mmp:Pl.qiMax(),mp:Math.max(0,p.qi)});return u},
  enemy(id,mod){const d=typeof id=='object'?id:DB.T.enemy[id]||EN[id];if(!d){console.warn('沒有敵人 '+id);return null}const k=mod||1;
@@ -38,6 +38,8 @@ const threat=(e,me)=>{const r=e/Math.max(1,me);return r<.1?0:Math.min(2,r)};
   const out={win:r.win,flee:r.flee,turns,dead:false};
   /* 經驗與掉落 */
   if(r.win){G.stats.win++;const L=[];let tot=0;for(const e of(r.b.units||[]).filter(q=>q.side==1&&q.dead&&q.eid)){/* 擊殺經驗（設計書 6.2，使用者 2026-12-06 調高）＝時辰當量（普通 0.3、精英 0.8、首領 3；敵人資料的 xh 照舊值換算：未滿 1 乘 8/3、最少 0.3，1 以上乘 1.5）× 威脅係數 */const b0=Pl.hourExp(e.xh==null?.3:e.xh<1?Math.max(.3,e.xh*8/3):e.xh*1.5),k=threat(e.pow,myPow),x=Math.round(b0*k);tot+=x;G.stats.kills[e.eid]=(G.stats.kills[e.eid]||0)+1;L.push(`${e.n}　經驗 ${b0} × 威脅 ${k.toFixed(k<.1?3:2)} ＝ ${x}`);if(e.drop)for(const[it,n,p]of e.drop)if(Math.random()<(p==null?1:p)){if(it=='money'){G.p.money+=n;L.push(`掉落：${Pl.fmtMoney(n)}`)}else{Inv.give(it,n);L.push(`掉落：${(DB.T.item[it]||{}).name||it} ×${n}`)}}}
+   if(typeof GearDrop!='undefined')GearDrop.kill((r.b.units||[]).filter(q=>q.side==1&&q.dead&&q.eid),L);/* 掉裝備（使用者 2026-12-06） */
+   if(quick)for(const l of L)if(/掉落/.test(l))UI.toast(l.replace(/<[^>]+>/g,''),'gold');/* 快速結算沒有結算畫面：掉到的東西用提示顯示 */
    if(tot)Pl.gainExp(tot,'戰鬥');if(cfg.win)await Fx.run(cfg.win);if(!quick)await UI.ask('戰鬥結束',`<p>${L.join('<br>')||'勝利'}</p><p class="mut">經過 ${turns} 次行動，遊戲時間 ${Math.round(Math.max(15,Math.min(45,15+turns*1.5)))} 分鐘</p>`,[['好',1]])}
   else if(r.flee){UI.toast('你撤退了');if(cfg.fleeFx)await Fx.run(cfg.fleeFx)}
   else{if(lethal){out.dead=true;await App.death(cfg.title||'戰鬥');return out}

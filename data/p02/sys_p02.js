@@ -346,7 +346,7 @@ const Sys2=(()=>{
   const WPN=/刀|劍|槍|棍|鋤|鎬|器|弩|鏢|斧|鞭/;
   async function duel(f,a,i){const ed=typeof f.e=='object'?f.e:(DB.T.enemy[f.e]||EN[f.e]);if(!ed){console.warn('沒有敵人 '+f.e);return{win:true,turns:1}}
    const me=Units.player(),E=[Units.enemy(ed,f.mod)];
-   if(a.rule=='拳腳'){const wd=G.p.wield&&DB.T.item[G.p.wield];me.atk=Math.round(me.atk-((wd&&wd.eq&&wd.eq.atk)||0));me.sk=me.sk.filter(s=>s!='zao'&&!(SK[s]&&WPN.test(SK[s].t||'')));E[0].atk=Math.round(E[0].atk-(ed.weapon||0));E[0].sk=E[0].sk.filter(s=>!(SK[s]&&WPN.test(SK[s].t||'')))}
+   if(a.rule=='拳腳'){me.atk=Math.round(me.atk-Gear.atk());me.sk=me.sk.filter(s=>s!='zao'&&!(SK[s]&&WPN.test(SK[s].t||'')));E[0].atk=Math.round(E[0].atk-(ed.weapon||0));E[0].sk=E[0].sk.filter(s=>!(SK[s]&&WPN.test(SK[s].t||'')))}
    const myPow=Pl.power();let r,turns;
    if(typeof Dev!='undefined'&&Dev.autoB){const w=Dev.autoB=='win'||(Dev.autoB=='pow'&&myPow>=E[0].pow*.9);r={win:w,flee:false,b:{units:[Object.assign(me,{hp:w?me.hp:1}),E[0]],turns:6}};turns=6;(Dev.log=Dev.log||[]).push(`擂台 ${a.id}：${w?'勝':'敗'}`)}
    else{const M=MAP[G.map]||{};await Ex.fadeOut();UI.hideSay(1);Ex.fadeIn();r=await BV.start({allies:[me],enemies:E,theme:a.theme||M.th||'day',bg:M.bg,deco:M.deco,seed:Ink.hash((a.id||'arena')+i)%90+3,W:12,H:12,title:(a.name||'擂台')+`・第 ${i+1} 場`});turns=r.b&&r.b.turns||8;await Ex.fadeOut();Snd.bgm(M.bgm||'calm');Ex.reveal()}
@@ -450,7 +450,7 @@ DB.item({id:'冰霜力熊心臟',name:'冰霜力熊心臟',price:0,desc:'成年�
 DB.item({id:'水麒麟洞地圖',name:'水麒麟洞地圖（殘缺）',price:0,desc:'畫在獸皮上的地圖，只有三分之一。載入面板後，實物可以交出去。',use:{fx:'call p2mapShow'}});
 DB.item({id:'麒麟鱗甲',name:'麒麟鱗甲',price:0,desc:'水麒麟蛻下的鱗甲。按規矩必須上繳——私藏被查到，是抄家滅族的罪。'});
 DB.item({id:'天狼衛令牌',name:'天狼衛令牌',price:0,desc:'狼頭鐵牌，背面刻著「銅十四」。戎族天狼衛認牌不認人。'});
-DB.item({id:'七品麒麟靴',name:'七品麒麟靴',price:0,desc:'全服首位 40 級寶箱開出的七品靴子。敏捷 +20，附「震懾」。',eq:{slot:'acc',agi:20}});
+DB.item({id:'七品麒麟靴',name:'七品麒麟靴',price:0,desc:'全服首位 40 級寶箱開出的七品靴子。敏捷 +20，附「震懾」。',eq:{slot:'feet',agi:20}});
 DB.item({id:'百鍊赤金飛刀',name:'百鍊赤金飛刀',unit:'把',price:2000,desc:'百鍊赤金打的飛刀，薄而沉。'});
 DB.hook('p2mapShow',()=>{const c=G.p2&&G.p2.cave;const n=c?c.frags.length:0;UI.sys(`水麒麟洞地圖已載入 ${n}／3 片${n>=3?'：麒麟蛻甲處與出口寒潭都標出來了。':'。'}（角色分頁可以看）`)});
 for(const[id,n,col]of[['融合藍箱','藍色寶箱','藍'],['融合銀箱','銀色寶箱','銀'],['融合金箱','金色寶箱','金'],['紫箱','紫色寶箱','紫'],['麒麟金箱','金色寶箱','金']])

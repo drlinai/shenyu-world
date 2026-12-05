@@ -57,7 +57,7 @@ DB.hook('dFenyue',async mode=>{const fromItem=mode!=='now',back=()=>{if(fromItem
  if(!(Pl.st('str')>=10&&Pl.st('spi')>=10)){await UI.ask('焚岳心經','<p>字都認得，連起來卻像一團火在紙上亂竄。</p><p class="mut">要力量、精神都到 10 才參悟得了。</p>',[['收起來',1]]);back();return}
  const inn=Arts.inner();if(inn&&!G.p.arts['焚岳心經']){await UI.ask('焚岳心經',`<p>你已經在修「${inn.d.name}」。早期一次只能修一門內功。</p>`,[['收起來',1]]);back();return}
  const c=await UI.ask('參悟經書','<p>參悟之後，殘本會化成灰，再也拿不出來。確定要參悟嗎？</p>',[['參悟',1],['再想想',0]]);if(!c){back();return}
- if(!fromItem)Inv.take('焚岳心經');Arts.learn('焚岳心經');
+ if(!fromItem)Inv.take('焚岳心經');Arts.learnNow('焚岳心經');
  await UI.ask('焚岳心經','<p>燒焦的書頁一頁頁捲起來，一股熱流從掌心竄進四肢百骸。</p><p>等你回過神，手裡只剩一撮灰。</p>',[['……',1]])});
 
 DB.enemy({id:'孫老蔫',name:'孫老蔫',look:'m3',str:5,agi:3,hp:50,exp:60,skills:['e_hit']});

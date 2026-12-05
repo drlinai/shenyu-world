@@ -36,7 +36,7 @@ DB.hook('e5chk',()=>{const f=G.flags;f._楊凌死=E5.yangDead()?1:0;
 /* 捕頭之位沒參加：照預設，楊凌接捕頭（楊凌死了由老趙暫代） */
 DB.hook('e5boss',()=>{if(!World.flag('捕頭'))World.set('捕頭',E5.yangDead()?'老趙':'楊凌')});
 /* 鬥礦大會：照一個時辰的鑿擊數排名次 */
-DB.hook('e5douk',()=>{const w=G.p.wield&&DB.T.item[G.p.wield];const k=(w&&w.eq&&w.eq.mine)||1;let me=Math.round((60+Pl.st('str')*2)*k*(Fac.hasSkill('勘脈')?1.1:1));
+DB.hook('e5douk',()=>{const k=Inv.pickMult()||1;let me=Math.round((60+Pl.st('str')*2)*k*(Fac.hasSkill('勘脈')?1.1:1));
  const yang=!E5.yangDead()&&!(World.flag('吳缺生死')=='死'&&World.flag('P1E01')!='殺吳缺');
  const R=[['石紅姑',180],['降龍幫的趙礦頭',140],['亭江的老礦頭',115],['州府來的錢礦頭',100]];if(yang)R.push(['楊凌',230]);
  const rank=1+R.filter(r=>r[1]>me).length;World.set('鬥礦名次',rank);World.set('_鬥礦斤',me);World.set('_鬥礦楊凌',yang?1:0);if(rank<=3)World.set('鬥礦前三',1)});

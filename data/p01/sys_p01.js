@@ -66,9 +66,9 @@ DB.event({id:'P1R02',kind:'notice',pre:'P1E01-e',gap:8,popup:false,ch:'公頻',t
 for(const[id,n]of[['白箱','白色寶箱'],['藍箱','藍色寶箱'],['銀箱','銀色寶箱'],['金箱','金色寶箱']])
  DB.item({id,name:n,price:0,desc:'首達寶箱。只有你看得見，不能轉讓。使用就會打開。',use:{fx:'call openChest '+id}});
 Rank.chest({id:'白箱',fixed:['蘊靈丹 ×1','item yunling +1']});
-Rank.chest({id:'藍箱',pool:[['蘊靈丹 ×3','item yunling +3'],['功法「疾風步」','art 疾風步'],['精鋼鶴嘴鋤','item 精鋼鶴嘴鋤'],['自由屬性點 ×5','pts +5']]});
-Rank.chest({id:'銀箱',fixed:['功法「凌虛步」','art 凌虛步']});
-Rank.chest({id:'金箱',fixed:['功法「神猿觀想圖」','art 神猿觀想圖']});
+Rank.chest({id:'藍箱',pool:[['蘊靈丹 ×3','item yunling +3'],['八品裝備一件','call gearDrop 8'],['《疾風步》秘笈','art 疾風步'],['精鋼鶴嘴鋤','item 精鋼鶴嘴鋤'],['自由屬性點 ×5','pts +5']]});
+Rank.chest({id:'銀箱',fixed:['《凌虛步》秘笈','art 凌虛步']});
+Rank.chest({id:'金箱',fixed:['《神猿觀想圖》秘笈','art 神猿觀想圖']});
 S('k_lingxu','凌虛步',{t:'腿',kind:'buff',rg:[0,0],sh:'self',cd:5,fx:'gold',eff:[['haste',1,3]],d:'腳下一點，整個人像沒有重量。移動和速度大增。'});
 DB.art({id:'凌虛步',name:'凌虛步',tier:'一流',type:'身法',req:'agi>=10',boost:{agi:[12,24,36,48,80]},skill:'k_lingxu',desc:'全服首位 20 級的銀箱裡開出來的一流身法。'});
 DB.art({id:'神猿觀想圖',name:'神猿觀想圖',tier:'一流',type:'內功',sub:'精神類',spirit:1,multi:1,req:'spi>=30',perm:{spi:[10,20,40,80,120]},desc:'一流精神類內功。觀想一頭巨猿，精神隨境界大增；修了它，精神不再卡在 30。'});

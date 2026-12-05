@@ -65,7 +65,7 @@ function gong(h,why){h=+h||0;if(!h)return;World.set('巨靈門案功勞',(+F('�
 /* ═══ 物品、功法、敵人、戰鬥 ═══ */
 DB.item({id:'巨靈門名冊',name:'巨靈門名冊',price:0,desc:'崔濤招供後抄出的名冊：一千多個名字，礦幫、捕頭、山河宗、商人都有。'});
 DB.item({id:'賀府密信',name:'賀府的密信',price:0,desc:'從賀府書房牆裡摸出來的戎文信，蓋著狼頭印。交給鐵衣司算功勞。'});
-DB.item({id:'天意神刀秘笈',name:'《天意神刀》',price:0,desc:'京都賞下來的二流飛刀術。精神要 60 才參悟得了。',use:{fx:'call a2Book'}});
+DB.item({id:'天意神刀秘笈',name:'《天意神刀》',price:50000,desc:'京都賞下來的二流飛刀術。精神要 60 才參悟得了。',use:{fx:'call a2Book'}});
 S2('k_tianyi','天意神刀',{t:'暗',pw:1.9,rg:[2,5],cd:2,fx:'thrust',d:'飛刀出手，快得只剩一道白光。'});
 S2('k_liuxing','流星飛刀',{t:'暗',pw:1.45,rg:[2,4],cd:1,fx:'thrust',d:'三流飛刀術，一刀接一刀。'});
 S2('e_jlfd','飛刀連射',{t:'暗',pw:1.6,rg:[2,5],cd:2,fx:'thrust',d:'一抬手三把飛刀。'});
@@ -1049,7 +1049,7 @@ DB.event({id:'P2E06',kind:'notice',pre:'P2E04e',gap:2,ch:'公告',fx:'call a2E06
 DB.hook('a2E06',()=>{const r=+F('巨靈門功勞排名')||0;if(r==1)return;if(!F('天意神刀持有者'))World.set('天意神刀持有者',ylDead()?'京都':'楊凌');
  news(ylDead()?'天意神刀賞給了治安處的雲若。她用不了飛刀，原封不動地上繳了京都。':'聽說巨靈門案的頭功是楊凌，京都賞了他一門二流飛刀術「天意神刀」。')});
 DB.event({id:'P2E06-領賞',kind:'visit',pre:'P2E04e',gap:2,hour:9,req:G=>(+World.flag('巨靈門功勞排名')||0)>0,start:'a2_E06'});
-DB.hook('a2Book',async()=>{if(Pl.st('spi')<60){UI.toast('精神要 60 才參悟得了《天意神刀》');Inv.give('天意神刀秘笈',1);return}Arts.learn('天意神刀');World.set('天意神刀持有者','玩家');UI.toast('參悟了天意神刀','gold')});
+DB.hook('a2Book',async()=>{if(Pl.st('spi')<60){UI.toast('精神要 60 才參悟得了《天意神刀》');Inv.give('天意神刀秘笈',1);return}Arts.learnNow('天意神刀');World.set('天意神刀持有者','玩家');UI.toast('參悟了天意神刀','gold')});
 DB.hook('a2Sync06',()=>{const r=+F('巨靈門功勞排名')||0;SF('_a2第一',r==1);SF('_a2前五',r==1||r==2);SF('_a2八品',typeof Fac!='undefined'&&Fac.member('鐵衣司')&&Fac.rank('鐵衣司')>=3);
  SF('_a2舉薦',World.fav('史信')>=60||World.fav('雲若')>=60);SF('_a2可入司',typeof Fac!='undefined'&&!Fac.member('鐵衣司')&&Fac.canJoin('鐵衣司').ok)});
 DB.dialog('a2_E06',`
@@ -1069,8 +1069,8 @@ DB.dialog('a2_E06',`
 ? 先收著，等精神夠了再參悟 {item 天意神刀秘笈} -> exam
 ? 改領三流飛刀術「流星飛刀」 {art 流星飛刀; flag 天意神刀持有者=京都} -> exam
 # learn
-旁白：冊子上的字一個接一個亮起來。一縷寒意從指尖竄進眉心，你好像看見一把飛刀在冰原上劃出一道白光。
-! art 天意神刀
+旁白：你翻了幾頁，字句清清楚楚，以你現在的精神參悟得了。你把冊子收進行囊，等找個清靜的時候再學。
+! item 天意神刀秘笈
 -> exam
 # top5
 旁白：漆盒裡是三顆培元丹和一封嘉獎文書。

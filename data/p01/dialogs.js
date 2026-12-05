@@ -206,7 +206,7 @@ DB.dialog('d_趙侯',`
 `);
 
 /* ═══ 這一期用到的掛勾 ═══ */
-DB.hook('equip',id=>{if(G.p.wield!=id)Inv.equip(id)});
+DB.hook('equip',id=>{if(!Gear.worn(id))Inv.equip(id)});
 /* 交礦：火晶岩一兩 10 文；新人稅（第 30 天前）、五哥（P1E01-a 順從）從中抽成 */
 DB.hook('sellOre',async()=>{const n=Inv.count('ore');if(!n){await Dlg.line('牛管事','空著手來幹嘛？');return}
  /* 五哥活著時，順從他的人照他定的比例抽（P1E01-a，見 ev_a.js）；P1E04 搶礦後牛管事扣三天礦 */

@@ -57,7 +57,7 @@ DB.hook('cAdd',(k,n)=>{World.set(k,(+World.flag(k)||0)+(+n||0));if(k=='玩家群
 
 /* ─────────────── 物品、敵人、戰鬥 ─────────────── */
 DB.item({id:'武僧長棍',name:'武僧長棍',price:3000,desc:'苦覺寺武僧用的齊眉棍，沉手。力量 +15。',eq:{slot:'wield',str:15,atk:18,look:'staff'}});
-DB.item({id:'疾風步殘頁',name:'疾風步殘頁',price:0,desc:'慧悟身上搜出的幾頁身法秘笈。用了可以學會（或加深）疾風步。',use:{fx:'art 疾風步'}});
+DB.item({id:'疾風步殘頁',name:'疾風步殘頁',price:5000,desc:'慧悟身上搜出的幾頁身法秘笈。用了可以學會（或加深）疾風步。',use:{fx:'artnow 疾風步'}});
 DB.item({id:'錢掌櫃真帳',name:'錢掌櫃的真帳',price:0,desc:'錢掌櫃親手理出的帳本。缺的兩萬兩，每一筆都是楚元昊父子批的。'});
 DB.item({id:'楚家兩本帳',name:'楚家的兩本帳',price:0,desc:'從楚家帳房摸出來的真假兩本帳，筆跡和印鑑對得上楚華升。'});
 DB.item({id:'錢掌櫃遺物',name:'錢掌櫃的玉扳指',price:0,desc:'從大槐樹下挖出來的，錢家娘子認得。'});
@@ -1371,7 +1371,7 @@ DB.hook('cRom',async id=>{const s=P1C.romNext(id);if(!s)return false;
  await Dlg.run(`c_戀_${id}_${s}`,id);World.set('戀:'+id,s);if(s==4){World.set('戀人:'+id,G.cal.day);World.mem(id,'和你在一起了');UI.toast(World.npcName(id)+'：戀人','gold')}return true});
 /* 送禮 */
 DB.hook('cGift',async id=>{const D=G.daily.gift||(G.daily.gift={});if(D[id]){UI.toast('今天已經送過了');return}
- /* 身上正穿戴的那一件不能送（送掉會變成沒東西卻還有裝備效果） */const W=k=>['wield','armor','acc'].filter(x=>G.p[x]==k).length,C=k=>G.inv[k]-W(k);
+ /* 身上正穿戴的那一件不能送（送掉會變成沒東西卻還有裝備效果） */const W=k=>Gear.worn(k),C=k=>G.inv[k]-W(k);
  const L=Object.keys(G.inv).filter(k=>C(k)>0&&DB.T.item[k]&&(DB.T.item[k].price||0)>0).map(k=>[DB.T.item[k].name+' ×'+C(k),k]);
  if(!L.length){UI.toast('身上沒有能送的東西');return}const k=await UI.choose('送給'+World.npcName(id)+'什麼？',L);if(!k)return;
  Inv.take(k,1);D[id]=1;const R=ROM[id]||{},it=DB.T.item[k];const n=(R.like||[]).includes(k)?6:(it.price||0)>=1000?4:2;

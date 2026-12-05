@@ -93,7 +93,7 @@ DB.hook('p1Book',async mode=>{const fromItem=mode!=='now',back=()=>{if(fromItem)
  if(!(Pl.st('str')>=10&&Pl.st('spi')>=10)){await UI.ask('金剛明王功','<p>書上的字你都認得，連起來卻一句也看不懂。</p><p class="mut">要力量、精神都到 10 才參悟得了。</p>',[['收起來',1]]);back();return}
  const inn=Arts.inner();if(inn&&!G.p.arts['金剛明王功']){await UI.ask('金剛明王功',`<p>你已經在修「${inn.d.name}」。早期一次只能修一門內功。</p>`,[['收起來',1]]);back();return}
  const c=await UI.ask('參悟經書','<p>參悟之後，經書會化成光消失，再也拿不出來。確定要參悟嗎？</p>',[['參悟',1],['再想想',0]]);if(!c){back();return}
- if(!fromItem)Inv.take('jgjing');Arts.learn('金剛明王功');const f=F();
+ if(!fromItem)Inv.take('jgjing');Arts.learnNow('金剛明王功');const f=F();
  if(Ev.isDone('P1E02'))f.金剛明王功持有者='玩家';else f.經書處置='私學';
  await UI.ask('金剛明王功','<p>書頁上的字一個接一個亮起來，化成細細的金光，鑽進你的眉心。</p><p>等你回過神，手裡只剩一層薄薄的灰。</p>',[['……',1]])});
 /* 埋經書、挖回來（1 號、5 號礦洞） */

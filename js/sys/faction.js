@@ -44,7 +44,7 @@ const Fac=(()=>{
   const s=S()[id]={r:0,c:0,day:G.cal.day,job:0,duty:G.cal.day,miss:0};
   if(id=='苦覺寺')s.monk=opt=='出家'?'出家':'俗家';if(c.note=='俗家')s.monk='俗家';if(c.note=='客卿'){s.keqing=1}
   if(c.note=='起疑'&&d.master)World.addFav(D(mainId()).master,-10);
-  const r0=d.ranks[0];for(const it of r0.give||[])Inv.give(it,1,true);for(const a of r0.arts||[])if(!G.p.arts[a])Arts.learn(a);
+  const r0=d.ranks[0];for(const it of r0.give||[])Inv.give(it,1,true);for(const a of r0.arts||[])if(!G.p.arts[a]&&!Inv.has(Arts.bookOf(a)))Arts.learn(a);
   World.set('入門:'+id,1);World.set('職位:'+id,s.keqing?'客卿':r0.name);sync();
   Snd.play('level');UI.sysPop(`加入${d.name}`,s.keqing?'客卿（不能轉職'+d.job+'，可以學准許外傳的武學）':r0.name+(s.monk?'（'+s.monk+'）':''));DB.emit('join',id);setTimeout(checkJob,600);UI.hud();return true}
  /* ── 轉職（1.5.0）：10 級＋勢力給的機會 → 跳出提示 ── */
@@ -55,7 +55,7 @@ const Fac=(()=>{
    const c=await UI.ask('系統',`<p class="systx">轉職條件達成，轉職方向：${d.job}${second?'（並列職業）':''}，是否轉職？</p><p class="mut">${second?'並列職業拿得到專屬技能，但不再給自由點。':'轉職獎勵：5 自由點、專屬技能「'+(d.skill?d.skill.name:'')+'」。10 級後存起來的經驗一次結算。'}</p>`,[['轉職',1],['暫時不要',0]]);
    asking=false;if(!c){G.seenTip['jobAsk'+k]=G.cal.day;UI.toast('之後可以找'+((DB.T.npc[d.master]||{}).name||d.name)+'轉職，或明天再提示');continue}doJob(k);return}}
  function doJob(k){const d=D(k),s=st(k);const second=!!G.p.job;Pl.jobChange(d.job,second);s.job=1;
-  d.ranks.forEach((r,i)=>{if(r.onJob&&s.r<i){s.r=i}});const r=d.ranks[s.r];for(const it of r.give||[])if(!Inv.has(it))Inv.give(it,1,true);for(const a of r.arts||[])if(!G.p.arts[a])Arts.learn(a,1);
+  d.ranks.forEach((r,i)=>{if(r.onJob&&s.r<i){s.r=i}});const r=d.ranks[s.r];for(const it of r.give||[])if(!Inv.has(it))Inv.give(it,1,true);for(const a of r.arts||[])if(!G.p.arts[a]&&!Inv.has(Arts.bookOf(a)))Arts.learn(a,1);
   World.set('轉職:'+d.job,1);World.set('職位:'+k,r.name);sync();if(d.skill)setTimeout(()=>UI.sysPop('專屬技能：'+d.skill.name,d.skill.desc),900);DB.emit('jobchange',k);UI.hud()}
  /* ── 貢獻、晉升 ── */
  function addC(id,n,why){if(!member(id))return;const s=st(id);s.c=Math.max(0,s.c+n);if(n)UI.toast(`${D(id).cname||'貢獻'} ${n>0?'+':''}${n}${why?'（'+why+'）':''}`,n>0?'gold':'')}
@@ -63,7 +63,7 @@ const Fac=(()=>{
   const miss=[];if(n.c&&s.c<n.c)miss.push(`${d.cname||'貢獻'} ${s.c}/${n.c}`);if(n.cond&&!Cond.ok(n.cond))miss.push(n.need||'還有條件沒達成');if(n.job&&!s.job)miss.push('要先轉職'+d.job);if(s.keqing)miss.push('客卿不能晉升');return{n,miss,txt:`下一階「${n.name}」：${n.need||((d.cname||'貢獻')+' '+n.c)}`}}
  function promote(id,quiet){if(!member(id))return false;const q=nextNeed(id);if(q.none){if(!quiet)UI.toast(q.txt);return false}if(q.miss.length){if(!quiet)UI.ask('晉升',`<p>${UI.esc(q.txt)}</p><p class="mut">還差：${UI.esc(q.miss.join('、'))}</p>`,[['知道了',1]]);return false}
   setRank(id,st(id).r+1);return true}
- function setRank(id,r){const d=D(id),s=st(id);if(!s||!d.ranks[r])return;s.r=r;const R=d.ranks[r];for(const it of R.give||[])if(!Inv.has(it))Inv.give(it,1,true);for(const a of R.arts||[])if(!G.p.arts[a])Arts.learn(a);
+ function setRank(id,r){const d=D(id),s=st(id);if(!s||!d.ranks[r])return;s.r=r;const R=d.ranks[r];for(const it of R.give||[])if(!Inv.has(it))Inv.give(it,1,true);for(const a of R.arts||[])if(!G.p.arts[a]&&!Inv.has(Arts.bookOf(a)))Arts.learn(a);
   World.set('職位:'+id,R.name);sync();Snd.play('level');UI.sysPop(`${d.name}：升任「${R.name}」`,R.perk||'');DB.emit('promote',id,r);UI.hud()}
  /* ── 門內功課：每天一次；連續三天沒做扣貢獻（13.3、13.4）── */
  function duty(id){if(!member(id)){UI.toast('你不是'+D(id).name+'的人');return}const d=D(id),u=d.duty;if(!u)return;if(G.daily['duty_'+id]){UI.toast('今天的「'+u.name+'」已經做過了');return}
@@ -82,7 +82,7 @@ const Fac=(()=>{
  DB.on('enter',id=>{const h=G.flags._追捕;if(!h)return;const M=MAP[id];if(!M||!M.td||M.td.room||M.td.dark)return;delete G.flags._追捕;const d=D(h),s=st(h);const n=Math.min(4,1+s.hunt);const en=(d.betray&&d.betray.hunt)||'w_bandit';
   setTimeout(async()=>{if(Ex.busy)return;await Dlg.line('旁白',`${d.name}的追捕隊找上你了！（第 ${s.hunt} 支）`);await Fight.start({id:'hunt_'+h,title:d.name+'追捕隊',enemies:Array(n).fill(en),flee:true,lethal:false})},1200)});
  /* ── 辭別（和平離開）、叛門（1.5.6）── */
- function leave(id){const d=D(id),s=st(id);if(!member(id))return;s.left=1;for(const it of d.gear||[]){if(G.p.wield==it)G.p.wield=null;if(G.p.armor==it)G.p.armor=null;if(G.p.acc==it)G.p.acc=null;if(Inv.count(it))Inv.give(it,-Inv.count(it),true)}
+ function leave(id){const d=D(id),s=st(id);if(!member(id))return;s.left=1;for(const it of d.gear||[]){Gear.drop(it);if(Inv.count(it))Inv.give(it,-Inv.count(it),true)}
   if(d.master)G.fav[d.master]=Math.floor(World.fav(d.master)/2);World.set('離開:'+id,1);World.set('職位:'+id,undefined);sync();UI.sysPop('辭別'+d.name,'已學的武學保留；配發的東西交還；'+(d.skill?'專屬技能「'+d.skill.name+'」保留但不再成長':''));DB.emit('leave',id);UI.hud()}
  function betray(id,why){const d=D(id),s=st(id)||(S()[id]={r:0,c:0,day:G.cal.day});s.enemy=1;s.left=1;s.betrayDay=G.cal.day;s.hunt=0;World.set('叛門:'+id,why||1);World.set('職位:'+id,undefined);
   for(const it of d.gear||[])if(Inv.count(it))Inv.give(it,-Inv.count(it));if(d.master)G.fav[d.master]=0;if(d.betray&&d.betray.fx)Fx.run(d.betray.fx);sync();UI.sysPop('叛出'+d.name,(d.betray&&d.betray.txt)||'');DB.emit('betray',id)}
@@ -114,7 +114,7 @@ const Fac=(()=>{
  function infoHtml(id){const d=D(id),s=st(id);const rows=d.ranks.map((r,i)=>`<tr${i==s.r?' style="color:#c0392b;font-weight:700"':''}><td>${i==s.r?'▶ ':''}${UI.esc(r.name)}</td><td class="mut">${UI.esc(r.need||(r.c?(d.cname||'貢獻')+' '+r.c:'入門'))}</td><td class="mut">${UI.esc(r.perk||'')}</td></tr>`).join('');
   return`<p>${UI.esc(d.name)}　${s.keqing?'客卿':UI.esc(rankName(id))}${s.monk?'（'+s.monk+'）':''}　${UI.esc(d.cname||'貢獻')} <b>${s.c}</b>${s.fen?'　份例 '+s.fen:''}</p><table>${rows}</table>`+
    (d.duty?`<p class="mut">門內功課：${UI.esc(d.duty.name)}（${UI.esc(d.duty.desc||'')}）　今天${G.daily['duty_'+id]?'做過了':'還沒做'}</p>`:'')+(d.rules?`<p class="mut">門規：${d.rules.map(r=>UI.esc(r[0]+'→'+r[1])).join('；')}</p>`:'')}
- async function artsMenu(id){const d=D(id),s=st(id);const L=(d.arts||[]).map(a=>{const A=DB.T.art[a.art];const have=!!G.p.arts[a.art];const ok=!have&&s.r>=(a.r||0)&&s.c>=(a.c||0)&&(!a.cond||Cond.ok(a.cond))&&!(s.keqing&&!a.out);
+ async function artsMenu(id){const d=D(id),s=st(id);const L=(d.arts||[]).map(a=>{const A=DB.T.art[a.art];const have=!!G.p.arts[a.art]||Inv.has(Arts.bookOf(a.art));const ok=!have&&s.r>=(a.r||0)&&s.c>=(a.c||0)&&(!a.cond||Cond.ok(a.cond))&&!(s.keqing&&!a.out);
    return[`${A?A.name:a.art}　<small>${A?A.tier+'・'+A.type:''}　${have?'已學會':`要「${d.ranks[a.r||0].name}」以上`+(a.c?`、${d.cname||'貢獻'} ${a.c}`:'')+(a.need?'、'+a.need:'')+(s.keqing&&!a.out?'（客卿不能學）':'')}</small>`,a.art,!ok]});
   const k=await UI.choose('兌換功法',L);if(!k)return;const a=d.arts.find(x=>x.art==k);if(a.c)addC(id,-a.c,'兌換'+((DB.T.art[k]||{}).name||k));Arts.learn(k)}
  /* ── 面板分頁「勢力」── */

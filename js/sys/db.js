@@ -101,6 +101,7 @@ const Fx=(()=>{
   case'money':Pl.money(sign(A[0]).n);return;
   case'item':Inv.give(A[0],A[1]?sign(A[1]).n:1,true);return;
   case'art':Arts.learn(A[0]);return;
+  case'artnow':Arts.learnNow(A[0]);return;/* 已經是在讀書本道具：直接學會 */
   case'artxp':Arts.gain(A[0],sign(A[1]).n);return;
   case'exp':{const a=String(A[0]);Pl.gainExp(/h$/i.test(a)?Pl.hourExp(parseFloat(a)):+a,A[1]||'任務');return}
   case'hp':{const v=sign(A[0]);Pl.heal(v.pct!=null?Math.round(Pl.hpMax()*v.pct):v.n);return}

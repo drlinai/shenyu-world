@@ -237,8 +237,8 @@ DB.hook('c2Chk',(k,th,f)=>{const v=Pl.st(k)||0;const p=Math.max(.1,Math.min(.95,
 /* 內功、武技加經驗：call c2Arts 內功數 內功經驗 武技數 武技經驗 */
 DB.hook('c2Arts',(ni,nx,mi,mx)=>{const L=Arts.list();let a=0,b=0;for(const x of L){if(x.d.type=='內功'){if(a<+ni&&+nx){Arts.gain(x.id,+nx);a++}}else if(b<+mi&&+mx){Arts.gain(x.id,+mx);b++}}
  if(a||b)UI.toast(`功法經驗：內功 ${a} 門 +${nx}${+mi?`、武技 ${b} 門 +${mx}`:''}`,'gold')});
-DB.hook('c2TYNow',()=>{if(Pl.st('spi')<30){UI.toast('精神要 30 才參悟得了《天意真經》，先收著');return}if(Inv.take('天意真經秘笈',1))Arts.learn('天意真經')});
-DB.hook('c2LearnTY',()=>{if(Pl.st('spi')<30){Inv.give('天意真經秘笈',1,true);UI.toast('精神要 30 才參悟得了《天意真經》');return}Arts.learn('天意真經');World.set('天意真經','玩家')});
+DB.hook('c2TYNow',()=>{if(Pl.st('spi')<30){UI.toast('精神要 30 才參悟得了《天意真經》，先收著');return}if(Inv.take('天意真經秘笈',1))Arts.learnNow('天意真經')});
+DB.hook('c2LearnTY',()=>{Inv.give('天意真經秘笈',1,true);World.set('天意真經','玩家');UI.toast(Pl.st('spi')<30?'精神要 30 才參悟得了《天意真經》，先收在行囊':'《天意真經》收進行囊了，到行囊使用就能參悟')});/* 使用者 2026-12-06：武學一律先拿到秘笈 */
 
 /* ─────────────── P2E11 用的掛勾 ─────────────── */
 DB.hook('c2DefSeg',k=>{if(C2DEF[k])C2DEF[k]()});
@@ -254,7 +254,7 @@ DB.hook('c2Stow',async()=>{World.set('_C2隨隊',1);World.set('偷渡',1);World.
  await Dlg.line('系統',`你從後門冰窟鑽進了水麒麟洞（洞日 ${C2.cday()}）。大隊現在在「${s&&s.m?C2.AREA[s.m]:'洞裡'}」。洞裡每張地圖都能「循著冰稜追上大隊」。沒有避水丹，回程只能向人借、喝鯰魚血硬撐，或另想辦法。`)});
 /* 七寸劍競價（X0） */
 DB.hook('c2Sword',async w=>{const has=Inv.count('七寸劍')>0;
- if(w=='學'){if(has){Inv.take('七寸劍',1);if(DB.T.art['七寸劍'])Arts.learn('七寸劍')}World.set('七寸劍','學');World.set('七寸劍持有者','玩家');await DB.T.hook.c2皇(5);return}
+ if(w=='學'){if(has){Inv.take('七寸劍',1);if(DB.T.art['七寸劍'])Arts.learnNow('七寸劍')}World.set('七寸劍','學');World.set('七寸劍持有者','玩家');await DB.T.hook.c2皇(5);return}
  if(!has){UI.toast('身上沒有《七寸劍》');return}Inv.take('七寸劍',1);
  if(w=='陸'){Inv.give('peiyuan',100,true);World.addFav('陸雲琛',20);World.set('七寸劍','陸');World.set('七寸劍持有者','鐵衣司')}
  else{Inv.give('peiyuan',150,true);World.set('七寸劍',w=='私賣'?'私賣':'漕');World.set('七寸劍持有者','漕幫');if(w=='私賣')await DB.T.hook.c2皇(-20);else World.addFav('曹俊雄',20)}});

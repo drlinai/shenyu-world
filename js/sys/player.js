@@ -8,7 +8,7 @@ const Pl=(()=>{
  const hourExp=n=>Math.round(n*EXPC.hour(G.p.lv));
  /* 10 級未轉職積存的經驗沒有上限（使用者 2026-12-06）；bankLv：轉職結算後會到幾級、剩多少 */
  const bankLv=()=>{const p=G.p;let lv=p.lv,x=p.exp+p.bank;while(x>=need(lv)){x-=need(lv);lv++}return{lv,rest:x,need:need(lv)}};
- function gearOf(k){let v=0;for(const s of['wield','armor','acc']){const id=G.p[s],it=id&&DB.T.item[id];if(it&&it.eq&&it.eq[k])v+=it.eq[k]}return v}
+ function gearOf(k){return Gear.sum(k)}/* 8 格裝備全部相加（使用者 2026-12-06）；攻擊另外取兩手較高的那把，見 Gear.atk */
  const base=k=>G.p[k];
  /* 面板屬性＝基礎＋裝備（運功增幅另計，只在戰鬥生效） */
  const st=k=>base(k)+gearOf(k);
@@ -31,7 +31,10 @@ const Pl=(()=>{
  /* 加點規則（7.3、5.3、8.6） */
  function ptCap(k){if(k=='spi')return 30;return 150}
  function canAdd(k){const p=G.p;if(p.pts<=0)return'沒有自由屬性點';if(p[k]>=ptCap(k))return k=='spi'?'自由點只能把精神加到 30':'已到本境上限 150（加到上限會觸發突破，之後的期數開放）';return''}
- function addPt(k){const w=canAdd(k);if(w){UI.toast(w);return false}const p=G.p;p.pts--;p[k]++;if(k=='str')p.hp+=10;Snd.play('gold');UI.hud();return true}
+ function addPt(k){const w=canAdd(k);if(w){UI.toast(w);return false}const p=G.p;p.pts--;p[k]++;p.alloc=p.alloc||{str:0,agi:0,spi:0};p.alloc[k]=(p.alloc[k]||0)+1;if(k=='str')p.hp+=10;Snd.play('gold');UI.hud();return true}
+ /* 重置屬性（使用者 2026-12-06）：免費、隨時；只退自由點配過的點數（初始、修練、功法永久加的不退）。舊存檔只記得這次更新之後配的點 */
+ const allocSum=()=>{const a=G.p.alloc||{};return(a.str||0)+(a.agi||0)+(a.spi||0)};
+ function resetPts(){const p=G.p,a=p.alloc||{};let n=0;for(const k of['str','agi','spi']){const v=Math.max(0,Math.min(a[k]||0,p[k]-5));p[k]-=v;n+=v}p.pts+=n;p.alloc={str:0,agi:0,spi:0};syncHp();Snd.play('gold');UI.hud();return n}
  /* 品級（8.2、8.3；九品以上照附錄 I，八品以上之後的期數再校準） */
  function rank(){const p=G.p,s=p.str+p.agi,inner=Arts.inner();const sub=(v,a,b)=>v<a?'下':v<b?'中':'上';
   if(!inner||s<40)return{n:'不入品',sub:sub(s,16,28),k:0};
@@ -50,25 +53,60 @@ const Pl=(()=>{
  function addQi(n){const p=G.p;p.qi=Math.max(0,Math.min(qiMax(),(p.qi||0)+n))}
  /* 查看他人面板（5.4）：精神要高於對方 */
  function canView(spi){return G.p.priv.viewPanel&&st('spi')>spi}
- return{NM,need,hourExp,bankLv,st,base,boost,gearOf,hpMax,qiMax,syncHp,power,title,gainExp,levelLoop,jobChange,ptCap,canAdd,addPt,rank,rankTxt,karma,camp,fame,money,fmtMoney,stamina,heal,addQi,canView}})();
+ return{NM,need,hourExp,bankLv,st,base,boost,gearOf,hpMax,qiMax,syncHp,power,title,gainExp,levelLoop,jobChange,ptCap,canAdd,addPt,allocSum,resetPts,rank,rankTxt,karma,camp,fame,money,fmtMoney,stamina,heal,addQi,canView}})();
 
 /* ═══ 行囊 ═══ 物品資料見 DB.item；數量存在 G.inv */
 const Inv={
  count:id=>G.inv[id]||0,
  has(id,n=1){return(G.inv[id]||0)>=n},
- give(id,n=1,say){if(!n)return;G.inv[id]=(G.inv[id]||0)+n;if(G.inv[id]<=0)delete G.inv[id];const it=DB.T.item[id];if(say&&it)UI.toast((n>0?'獲得 ':'失去 ')+it.name+(Math.abs(n)>1||it.unit?' ×'+Math.abs(n)+(it.unit||''):''),n>0?'gold':'');UI.hud()},
+ give(id,n=1,say){if(!n)return;G.inv[id]=(G.inv[id]||0)+n;if(G.inv[id]<=0)delete G.inv[id];if(n<0)Gear.trim(id);const it=DB.T.item[id];if(say&&it)UI.toast((n>0?'獲得 ':'失去 ')+it.name+(Math.abs(n)>1||it.unit?' ×'+Math.abs(n)+(it.unit||''):''),n>0?'gold':'');UI.hud()},
  take(id,n=1){if(!Inv.has(id,n))return false;Inv.give(id,-n);return true},
  /* 使用：use 欄位 {hp,stam,qi,exp,artxp:'內功'|'武技',fx:'效果字串'} */
  async use(id){const it=DB.T.item[id];if(!it||!it.use||!Inv.has(id))return false;const u=it.use;
+  if(it.book)return Arts.study(id);
   if(u.pill=='培元丹')return Idle.peiyuan(id);
   if(u.artxp){const L=Arts.list().filter(a=>u.artxp=='內功'?a.d.type=='內功':a.d.type!='內功');if(!L.length){UI.toast('沒有可以提升的'+(u.artxp=='內功'?'內功':'武學'));return false}const k=await UI.choose('選擇功法',L.map(a=>[a.d.name+'（'+a.realmName+'）',a.id]));if(k==null)return false;Inv.take(id);Arts.gain(k,u.n||50);return true}
   /* 吃飯：一天最多 3 頓（設計書 5.1） */
   if(u.meal){const n=G.daily.meal||0;if(n>=3){UI.toast('今天已經吃了三頓，吃不下了');return false}G.daily.meal=n+1}
   Inv.take(id);if(u.hp)Pl.heal(u.hp);if(u.stam)Pl.stamina(u.stam);if(u.qi)Pl.addQi(u.qi);if(u.exp)Pl.gainExp(u.exp,'其他');if(u.fx)await Fx.run(u.fx);UI.toast(u.meal?`吃了${it.name}（今天第 ${G.daily.meal} 頓，體力 ＋${u.stam}）`:'使用 '+it.name);return true},
- /* 裝備：eq 欄位 {slot:'wield'|'armor'|'acc', str, agi, atk, def, mine（鑿擊倍率）} */
- equip(id){const it=DB.T.item[id];if(!it||!it.eq||!Inv.has(id))return;const s=it.eq.slot||'wield';G.p[s]=G.p[s]==id?null:id;Pl.syncHp();UI.toast((G.p[s]?'裝備 ':'卸下 ')+it.name);UI.hud()},
- weaponLook(){const id=G.p.wield,it=id&&DB.T.item[id];return it&&it.eq&&it.eq.look||null},
- pickMult(){const id=G.p.wield,it=id&&DB.T.item[id];return it&&it.eq&&it.eq.mine||0}};
+ /* 裝備：eq 欄位 {slot:'wield'|'head'|'armor'|'wrist'|'feet'|'acc', str, agi, spi, atk, def, hp, mine（鑿擊倍率）}；格子見 Gear */
+ equip(id,slot){return slot?Gear.put(id,slot):Gear.toggle(id)},
+ weaponLook(){const w=Gear.blade()||Gear.weapon();return w&&w.eq.look||null},
+ pickMult(){return Gear.pick()}};
+/* ═══ 裝備欄（使用者 2026-12-06）：主手、副手、頭、衣服、護腕、靴子、飾品×2 ═══
+   兵器（slot:'wield'）主手、副手都能放，可以一手刀一手鎬；飾品（slot:'acc'）放兩格。
+   屬性、防禦、生命：8 格全部相加。攻擊：兩手只算高的那把。挖礦：用兩手裡鑿得最快的鎬。 */
+const Gear=(()=>{
+ const S=[['wield','主手'],['wield2','副手'],['head','頭'],['armor','衣服'],['wrist','護腕'],['feet','靴子'],['acc','飾品'],['acc2','飾品']];
+ const K=S.map(s=>s[0]),NM=Object.fromEntries(S);
+ const kind=id=>{const it=DB.T.item[id];return it&&it.eq?(it.eq.slot||'wield'):null};
+ const fits=(id,s)=>{const k=kind(id);return k=='wield'?(s=='wield'||s=='wield2'):k=='acc'?(s=='acc'||s=='acc2'):!!k&&s==k};
+ const slotsOf=id=>K.filter(s=>fits(id,s));
+ const worn=id=>{ok();return K.filter(s=>G.p[s]==id).length};
+ /* 舊存檔：補上新格子；放錯格的（例如麒麟靴原本算飾品）搬到對的格子；數量不夠的卸下 */
+ function ok(){if(!G||!G.p||G.p.gearV==2)return;const p=G.p;p.gearV=2;for(const s of K)if(p[s]===undefined)p[s]=null;
+  for(const s of K){const id=p[s];if(id&&!fits(id,s)){p[s]=null;const t=slotsOf(id).find(x=>!p[x]);if(t)p[t]=id}}
+  for(const s of K){const id=p[s];if(id&&K.filter(x=>p[x]==id).length>(G.inv[id]||0))p[s]=null}}
+ const it=s=>{ok();const id=G.p[s];return id&&DB.T.item[id]&&DB.T.item[id].eq?DB.T.item[id]:null};
+ /* 東西少了（賣掉、送人、交還）：身上穿的件數不能比持有的多 */
+ function trim(id){if(!G||!G.p)return;ok();while(K.filter(x=>G.p[x]==id).length>(G.inv[id]||0)){const s=K.slice().reverse().find(x=>G.p[x]==id);G.p[s]=null}}
+ function put(id,s){ok();const t=DB.T.item[id];if(!t||!fits(id,s)||!Inv.has(id))return false;if(G.p[s]==id)return true;
+  if(worn(id)>=Inv.count(id)){const o=K.find(x=>x!=s&&G.p[x]==id);if(o)G.p[o]=null}
+  G.p[s]=id;Pl.syncHp();UI.toast(`裝備 ${t.name}（${NM[s]}）`);UI.hud();return true}
+ function off(s){ok();const t=it(s);G.p[s]=null;Pl.syncHp();if(t)UI.toast('卸下 '+t.name);UI.hud()}
+ /* 行囊裡的「裝備／卸下」：已經穿著就全部卸下；沒穿就放進第一個空格（都滿了放第一格） */
+ function toggle(id){ok();const t=DB.T.item[id];if(!t||!t.eq||!Inv.has(id))return;
+  if(worn(id)){for(const s of K)if(G.p[s]==id)G.p[s]=null;Pl.syncHp();UI.toast('卸下 '+t.name);UI.hud();return}
+  const L=slotsOf(id);put(id,L.find(x=>!G.p[x])||L[0])}
+ const hands=()=>['wield','wield2'].map(it).filter(Boolean);
+ function weapon(){let b=null;for(const w of hands())if(!b||(w.eq.atk||0)>(b.eq.atk||0))b=w;return b}
+ const blade=()=>hands().filter(w=>w.eq.look!='pick').sort((a,b)=>(b.eq.atk||0)-(a.eq.atk||0))[0]||null;
+ const atk=()=>{const w=weapon();return w?(w.eq.atk||0):0};
+ const pick=()=>Math.max(0,...hands().map(w=>w.eq.mine||0));
+ function sum(k){let v=0;for(const s of K){const t=it(s);if(t&&t.eq[k])v+=t.eq[k]}return v}
+ const def=()=>sum('def');
+ function drop(id){ok();for(const s of K)if(G.p[s]==id)G.p[s]=null}
+ return{S,K,NM,kind,fits,slotsOf,worn,put,off,toggle,weapon,blade,atk,pick,sum,def,drop,trim,it,ok}})();
 
 /* ═══ 功法 ═══ 資料見 DB.art；進度存在 G.p.arts[id]={xp,r}（r＝境界序號，0＝入門） */
 const Arts=(()=>{
@@ -76,7 +114,19 @@ const Arts=(()=>{
  const NEED=[100,1000,1e4,1e5,1e6,1e7,1e8,1e9];
  const list=()=>Object.keys(G.p.arts).filter(k=>DB.T.art[k]).map(k=>({id:k,d:DB.T.art[k],s:G.p.arts[k],realmName:(DB.T.art[k].realms||RN)[G.p.arts[k].r]}));
  const inner=()=>list().find(a=>a.d.type=='內功');
- function learn(id,quiet){const d=DB.T.art[id];if(!d){console.warn('沒有功法 '+id);return false}
+ /* 拿到武學＝拿到一本秘笈，放進行囊，點「學習」才學會；學了秘笈就消失（使用者 2026-12-06：小說裡武學能賣） */
+ const bookOf=id=>'書:'+id;
+ const BOOKP={不入流:2000,三流:10000,二流:50000,一流:200000};
+ addEventListener('DOMContentLoaded',()=>{for(const id in DB.T.art){const a=DB.T.art[id];if(!DB.T.item[bookOf(id)])DB.item({id:bookOf(id),name:`《${a.name}》秘笈`,price:BOOKP[a.tier]||20000,book:id,use:{book:id},desc:`${a.tier||''}・${a.type||''}。${a.desc||''}`.replace(/^・/,'')})}});
+ function learn(id,quiet){const d=DB.T.art[id];if(!d){console.warn('沒有功法 '+id);return false}Inv.give(bookOf(id),1);
+  UI.toast(`獲得《${d.name}》秘笈`,'gold');if(!G.seenTip.book){G.seenTip.book=1;UI.toast('秘笈放在行囊的「秘笈」分類，點「學習」才會學會；不學也可以拿去商店賣')}return true}
+ /* 讀秘笈：真的學會（舊的直接學會也走這裡） */
+ async function study(k){const it=DB.T.item[k],id=it&&it.book,d=id&&DB.T.art[id];if(!d)return false;
+  if(G.p.arts[id]){UI.toast(`已經學會「${d.name}」了，這本可以拿去賣`);return false}
+  if(d.type=='內功'&&inner()&&!d.multi){UI.toast('早期一次只能修一門內功');return false}
+  const c=await UI.ask('學習秘笈',`<p>《${UI.esc(d.name)}》　${d.tier}・${d.type}</p><p class="mut">${UI.esc(d.desc||'')}</p><p>學了之後秘笈就會消失，不能再賣。確定要學嗎？</p>`,[['學習',1],['再想想',0]]);if(!c)return false;
+  if(!learnNow(id))return false;Inv.take(k);return true}
+ function learnNow(id,quiet){const d=DB.T.art[id];if(!d){console.warn('沒有功法 '+id);return false}
   if(G.p.arts[id]){Arts.gain(id,100);UI.toast('重複的功法轉成經驗');return true}
   if(d.type=='內功'&&inner()&&!d.multi){UI.toast('早期一次只能修一門內功');return false}
   G.p.arts[id]={xp:0,r:0};if(d.type=='內功'&&!G.p.qimax&&d.qi0)G.p.qimax=d.qi0;
@@ -101,7 +151,7 @@ const Arts=(()=>{
  function skills(){const o=[];for(const a of list()){if(a.d.skill&&!o.includes(a.d.skill))o.push(a.d.skill);for(const q of a.d.skills||[])if(a.s.r>=q[0]&&!o.includes(q[1]))o.push(q[1])}if(typeof Fac!='undefined')for(const k of Fac.battleSkills())if(!o.includes(k))o.push(k);return o}
  /* 修煉速度（9.3）：內功每小時 5 點；武技、外功每小時精神÷10 */
  function rate(id,room){const d=DB.T.art[id];const k=({閉關室:1.5,木人巷:1.5,演武場:1.2,練功房:1,靜室:1.1})[room]||1;if(d.type=='內功')return 5*(room=='木人巷'||room=='演武場'?1:k);return Pl.st('spi')/10*(room=='靜室'?1:k)}
- return{RN,NEED,list,inner,learn,req,gain,boost,realm,skills,rate}})();
+ return{RN,NEED,list,inner,learn,learnNow,study,bookOf,req,gain,boost,realm,skills,rate}})();
 
 /* ═══ 外觀：沒有膚色選項（3.1）。髮型 6 種、臉型 4 種，用水墨程序畫 ═══ */
 const Look=(()=>{

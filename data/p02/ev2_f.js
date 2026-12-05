@@ -73,7 +73,7 @@ DB.hook('f2kujueFight',async()=>{const f=G.flags;let win=0,retry=F2.F('苦覺派
   if(r.win){win++;Fx.run('call facContrib 苦覺寺 +20 擂台勝一場')}}
  f._擂台勝=win});
 /* 礦幫鬥礦（賀系兩個名額）：照一個時辰的鑿擊數排名次 */
-DB.hook('f2douk',()=>{const w=G.p.wield&&DB.T.item[G.p.wield];const k=(w&&w.eq&&w.eq.mine)||1;const me=Math.round((60+Pl.st('str')*2)*k*(Fac.hasSkill('勘脈')?1.1:1));
+DB.hook('f2douk',()=>{const k=Inv.pickMult()||1;const me=Math.round((60+Pl.st('str')*2)*k*(Fac.hasSkill('勘脈')?1.1:1));
  const R=[['綿家的礦頭',320],['梁家的礦頭',270],['石紅姑',230],['亭江的老礦頭',190]];const rank=1+R.filter(r=>r[1]>me).length;
  World.set('_鬥礦斤',me);World.set('_鬥礦名次',rank)});
 /* 藥幫試藥：二十種樣本認得幾種 */
