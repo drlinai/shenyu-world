@@ -41,10 +41,11 @@ h3::after,.cbox h3::after{content:'';flex:1;height:1px;background:linear-gradien
 
 /* ── 卡片、選項 ── */
 .card,.opt{background:linear-gradient(#fcf7ec,#f4ead5);border:1px solid #d3bf96;border-radius:4px;box-shadow:inset 0 1px 0 #fff,0 2px 5px #5a422018;transition:transform .12s,box-shadow .12s,border-color .12s}
-button.card:hover,.opt:hover{transform:translateY(-1px);border-color:var(--gold);box-shadow:inset 0 1px 0 #fff,0 6px 14px #5a42202e;background:linear-gradient(#fffaf0,#f7eedb)}
-button.card:disabled:hover,.card.dis:hover{transform:none}
+/* 滑鼠移上去的金框只給有滑鼠的裝置：手機點完會一直算「移上去」，把已選的紅框蓋掉（使用者 2026-12-06） */
+@media(hover:hover){button.card:hover,.opt:hover{transform:translateY(-1px);border-color:var(--gold);box-shadow:inset 0 1px 0 #fff,0 6px 14px #5a42202e;background:linear-gradient(#fffaf0,#f7eedb)}
+button.card:disabled:hover,.card.dis:hover{transform:none}}
 .card b{color:var(--deep);letter-spacing:.03em}
-.card.on{border-color:var(--cin);box-shadow:inset 0 0 0 1px var(--cin),0 4px 12px #a8322a2e}
+.card.on,button.card.on:hover{border-color:var(--cin);box-shadow:inset 0 0 0 1px var(--cin),0 4px 12px #a8322a2e}
 .opt.on{background:linear-gradient(#b83a30,#8e241d);border-color:#7a1c16;box-shadow:inset 0 0 0 1px #f3d48a66,0 4px 12px #6a1a1450}
 .pts{background:linear-gradient(#fdf4dc,#f7e9c4);border:1px solid #d9b45a;border-radius:4px;box-shadow:inset 0 1px 0 #fff}
 
