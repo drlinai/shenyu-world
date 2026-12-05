@@ -141,7 +141,7 @@ function audit(){const st=flood(),bad=[];for(const s of Ex.sp){if(!s.act||s.X==n
 function go(k,pos){return Ex.fade(()=>{const M=MAP[k];if(!M.td)return Ex.enter(k,150);Ex.enter(k,pos?0:M.td.in0==null?150:M.td.in0,false,pos?[pos[0]*TS,pos[1]*TS]:null)})}
 function region(){for(const k in REG)for(let j=0;j<REG[k].grid.length;j++){const i=REG[k].grid[j].indexOf(id);if(i>=0)return{r:REG[k],k,i,j}}return null}
 /* 跨區：回傳 [圖鍵, 未開放章(0=可去), 區名] */
-function cross(R,dx,dy){if(typeof WORLD=='undefined')return null;let p=null;WORLD.forEach((r,j)=>r.forEach((n,i)=>{if(n==R.r.n)p=[i,j]}));if(!p)return null;const n=WORLD[p[1]+dy]&&WORLD[p[1]+dy][p[0]+dx];if(!n||!REG[n])return null;const i=dx>0?0:dx<0?2:R.i,j=dy>0?0:dy<0?2:R.j,g=REG[n];return[g.grid[j][i],Ex.regionLock(n),n]}
+function cross(R,dx,dy){if(typeof WORLD=='undefined')return null;let p=null;WORLD.forEach((r,j)=>r.forEach((n,i)=>{if(n==R.r.n)p=[i,j]}));if(!p)return null;const n=WORLD[p[1]+dy]&&WORLD[p[1]+dy][p[0]+dx];if(!n||!REG[n])return null;const g=REG[n],i=dx>0?0:dx<0?g.grid[0].length-1:R.i,j=dy>0?0:dy<0?g.grid.length-1:R.j;/* 隔壁區域不是 3×3 也不會出錯 */const k=(g.grid[j]||[])[i];if(!k)return null;return[k,Ex.regionLock(n),n]}
 /* 連結（TDGEN.link）：走到這一邊就到目標圖的那一邊 */
 function linkGo(L){const M=MAP[L[0]];if(!M||!M.td)return false;const w=M.td.W||40,h=M.td.H||30,e=L[1];const lk=Ex.linkLock?Ex.linkLock(L[0]):'';if(lk){UI.toast(lk);return'lock'}go(L[0],e=='n'?[20.5,1.4]:e=='s'?[20.5,h-1.6]:e=='w'?[1.3,14.5]:[w-1.7,14.5]);return true}
 function edge(){if(performance.now()<edgeT)return;const R=region();const Wp=W*TS,Hp=H*TS;let dx=0,dy=0;if(G.px<25)dx=-1;else if(G.px>Wp-25)dx=1;else if(G.py<20)dy=-1;else if(G.py>Hp-20)dy=1;else return;const row=R&&R.r.grid[R.j+dy];let k=row&&row[R.i+dx];edgeT=performance.now()+900;
@@ -216,7 +216,7 @@ const FB={bush:'bamboo',tree:'pine',pine:'pine',boulder:'rock',rock:'rock',cryst
 /* ── 區域地圖（九宮格） ── */
 const DOORSVG='<svg width="14" height="16" viewBox="0 0 14 16" style="vertical-align:-2px"><path d="M1 15V7a6 6 0 0 1 12 0v8z" fill="#8a5a24"/><path d="M4 15V8a3 3 0 0 1 6 0v7z" fill="#2a1a0c"/></svg>';
 function regionMap(b){const R=region();if(!R){const M=MAP[G.map];if(!M||!M.td)return;b.append(Object.assign(document.createElement('h3'),{textContent:M.n}));}
- const list=R?R.r:null;const w=document.createElement('div');w.className='rmap';if(list){const h=document.createElement('h3');h.textContent=list.n;b.append(h);const rows=list.grid.length,cols=list.grid[0].length;w.style.gridTemplateColumns=`repeat(${cols},1fr)`;for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const k=list.grid[j][i],d=document.createElement('div');d.className='rc';if(k&&(G.seen||{})[k]){d.append(cell(k))}else d.classList.add('fog');if(k)d.append(Object.assign(document.createElement('span'),{textContent:(G.seen||{})[k]?MAP[k].n:'？'}));w.append(d)}}else{w.style.gridTemplateColumns='1fr';w.classList.add('one');const d=document.createElement('div');d.className='rc';d.append(cell(G.map));w.append(d)}b.append(w);
+ const list=R?R.r:null;const w=document.createElement('div');w.className='rmap';if(list){const h=document.createElement('h3');h.textContent=list.n;b.append(h);const rows=list.grid.length,cols=list.grid[0].length;w.style.gridTemplateColumns=`repeat(${cols},1fr)`;for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const k=list.grid[j][i],d=document.createElement('div');d.className='rc';if(k&&(G.seen||{})[k]){d.append(cell(k))}else d.classList.add('fog');/* 你所在的這格，下緣已經寫「▼往哪裡」：地名不再疊在上面（地名寫在下面的「某某的出口」） */if(k&&!(k==G.map&&edges(k).s))d.append(Object.assign(document.createElement('span'),{textContent:(G.seen||{})[k]?MAP[k].n:'？'}));w.append(d)}}else{w.style.gridTemplateColumns='1fr';w.classList.add('one');const d=document.createElement('div');d.className='rc';d.append(cell(G.map));w.append(d)}b.append(w);
  const lg=document.createElement('p');lg.className='mut';lg.innerHTML='● 你　<b style="color:#c99a10">！</b> 主線大事　<b style="color:#2f7fb5">？</b> 機緣・支線・委託　<b style="color:#8d8d8d">？</b> 目標現在不在（看任務寫的時段）　'+DOORSVG+' 入口　<b style="color:#b98a2e">■</b> 未開寶箱　<b style="color:#b5322a">✹</b> 首領';b.append(lg);
  {const o=edges(G.map),D=[['n','北'],['s','南'],['w','西'],['e','東']].filter(q=>o[q[0]]);if(D.length){const u=document.createElement('p');u.className='mut';u.innerHTML=`<b>${UI.esc(enm(G.map))}</b>的出口：`+D.map(q=>`往${q[1]}→${UI.esc(enm(o[q[0]]))}`).join('　');b.append(u)}}
  /* 追蹤中的任務：寫出目標在哪張地圖、哪個方位 */
@@ -227,10 +227,18 @@ function cell(k){prep(k);const c=Ink.cv(240,180),x=c.getContext('2d'),M=MAP[k],t
  (t.doors||[]).forEach(d=>{if(typeof d[5]!='function'||d[5]())dr(d[0],d[1])});(M.spot||[]).forEach(s=>{if(s[1].startsWith('cave')&&Ex.spotOk(s)){const q=beside(s[0],-TS*2.1,M);dr(q[0]/TS,q[1]/TS)}});if(t.stone&&G.flags['st_'+k])mk(t.stone[0],t.stone[1],'◆','#2f7fb5',24);(t.chests||[]).forEach((c,i)=>{if(!(G.chest||{})[k+'c'+i]&&(G.flags['vis_'+k+i]))mk(c[0],c[1],'■','#b98a2e',16)});(t.boss||[]).forEach(b=>{if(Ex.bossOk(b)&&bossUp(b))mk(b.at[0],b.at[1],'✹','#b5322a',24)});
  for(const q of Ex.mapMarks(k))mk(q[0],q[1],q[2],q[3],26);if(k==G.map){mk(G.px/TS,G.py/TS,'●','#c02a1a',24);edgeLabels(x,k)}return c}
 /* 地圖四邊通往哪裡（使用者 2026-12-06：小地圖要寫出上下左右往哪個地圖） */
-function edges(k){const o={},V={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]},L=(typeof TDGEN!='undefined'&&TDGEN.links)||{};
- for(const d in V){const b=L[k+':'+d];if(b&&MAP[b[0]])o[d]=b[0]}
+/* 這張圖哪幾邊走得出去：從主路起點往外漫開，碰得到最外一排（北 j=0、南 j=H-1、西 i=0、東 i=W-1）的才算
+   （使用者 2026-12-06：地圖四邊只寫走得過去的，牆擋住的不寫） */
+const REACH={};
+function reach(k){if(REACH[k])return REACH[k];const M=MAP[k];if(!M||!M.td)return REACH[k]={};prep(k);const G2=gen(M,k),a=G2.a,w=G2.w,h=G2.h,ok=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&!BLOCK[a[j][i]];
+ let st=null;for(let n=0;n<=40&&!st;n++){const p=at(M.w*(.5+(n%2?-1:1)*Math.ceil(n/2)/80),M),i=Math.floor(p[0]/TS),j=Math.floor(p[1]/TS);if(ok(i,j))st=[i,j]}
+ const o={};if(!st)return REACH[k]=o;const seen=new Uint8Array(w*h),q=[st];seen[st[1]*w+st[0]]=1;
+ while(q.length){const[i,j]=q.pop();if(j==0)o.n=1;if(j==h-1)o.s=1;if(i==0)o.w=1;if(i==w-1)o.e=1;for(const[x,y]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]])if(ok(x,y)&&!seen[y*w+x]){seen[y*w+x]=1;q.push([x,y])}}
+ return REACH[k]=o}
+function edges(k){const o={},V={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]},L=(typeof TDGEN!='undefined'&&TDGEN.links)||{},OPEN=reach(k);
+ for(const d in V){if(!OPEN[d])continue;const b=L[k+':'+d];if(b&&MAP[b[0]])o[d]=b[0]}
  let R=null;for(const r in REG){const g=REG[r].grid;for(let j=0;j<g.length&&!R;j++){const i=g[j].indexOf(k);if(i>=0)R={r:REG[r],i,j}}if(R)break}
- if(R)for(const d in V){if(o[d])continue;const[dx,dy]=V[d],g=R.r.grid,J=R.j+dy,I=R.i+dx;if(J>=0&&J<g.length&&I>=0&&I<g[0].length){if(g[J][I]&&MAP[g[J][I]])o[d]=g[J][I]}else{const q=cross(R,dx,dy);if(q&&q[0]&&MAP[q[0]])o[d]=q[0]}}
+ if(R)for(const d in V){if(o[d]||!OPEN[d])continue;const[dx,dy]=V[d],g=R.r.grid,J=R.j+dy,I=R.i+dx;if(J>=0&&J<g.length&&I>=0&&I<g[0].length){if(g[J][I]&&MAP[g[J][I]])o[d]=g[J][I]}else{const q=cross(R,dx,dy);if(q&&q[0]&&MAP[q[0]])o[d]=q[0]}}
  const M=MAP[k];for(const e of(M&&M.exit)||[]){const d=e[0]<(M.w||0)/2?'w':'e';if(!o[d]&&MAP[e[1]])o[d]=e[1]}
  return o}
 const enm=k=>(DB.T.map[k]&&DB.T.map[k].name)||(MAP[k]&&MAP[k].n)||k;
@@ -240,5 +248,5 @@ function edgeLabels(x,k){const o=edges(k);x.save();x.font='700 17px KaiTi,"DFKai
  const V=(s,p)=>{const L=[...s];const y0=90-(L.length-1)*8.5;L.forEach((ch,i)=>T(ch,p,y0+i*17))};
  if(o.w)V('◀'+enm(o.w).slice(0,6),11);if(o.e)V('▶'+enm(o.e).slice(0,6),229);x.restore()}
 let mmT=0;function mini(t){const b=$('mmap');if(!G||t-mmT<200)return;mmT=t;const M=MAP[G.map],R=m?region():null;{const n=M?M.n:'',r=R&&n.indexOf(R.r.n)<0&&(R.r.n+n).length<=9?R.r.n+'　':'';$('mmn').textContent=r+n}const c=$('mmc');c.hidden=!td;if(!td)return;const q=cell(G.map),x=c.getContext('2d');x.clearRect(0,0,240,180);x.drawImage(q,0,0);for(const s of Ex.sp)if(s.mob&&s.X!=null){x.fillStyle='#b5322a';x.beginPath();x.arc(s.X/(W*TS)*240,s.Y/(H*TS)*180,4,0,7);x.fill()}}
-return{lineOf,PS,prep,cross,mini,audit,flood,rescue,keep,enter,leave,build,place,update,draw,tap,at,inv,beside,moveYang,setStick,nearest,scr,zoom,regionMap,go,region,spawn,loot,TS,open,free,near2,get on(){return!!td},get dir(){return dir},set dir(v){dir=v},get cam(){return cam},get moving(){return!!waitMv},cancel(){path=ptar=null;waitMv=null},mobDead(s){G.mobt[s.mob]=G.clk+180;mobs=mobs.filter(o=>o!==s)},pushMob(s,t){s.give=t+2600;const a=Math.atan2(G.py-s.Y,G.px-s.X),p=near2(G.px+Math.cos(a)*70,G.py+Math.sin(a)*70);G.px=p[0];G.py=p[1]},bossUp,gen,groundOf,get mobs(){return mobs}}
+return{lineOf,PS,prep,cross,reach,edges,mini,audit,flood,rescue,keep,enter,leave,build,place,update,draw,tap,at,inv,beside,moveYang,setStick,nearest,scr,zoom,regionMap,go,region,spawn,loot,TS,open,free,near2,get on(){return!!td},get dir(){return dir},set dir(v){dir=v},get cam(){return cam},get moving(){return!!waitMv},cancel(){path=ptar=null;waitMv=null},mobDead(s){G.mobt[s.mob]=G.clk+180;mobs=mobs.filter(o=>o!==s)},pushMob(s,t){s.give=t+2600;const a=Math.atan2(G.py-s.Y,G.px-s.X),p=near2(G.px+Math.cos(a)*70,G.py+Math.sin(a)*70);G.px=p[0];G.py=p[1]},bossUp,gen,groundOf,get mobs(){return mobs}}
 })();
