@@ -1,0 +1,151 @@
+'use strict';
+/* ═══ 介面 UI ═══ HUD、對話框、彈窗、面板、標題、建角、掛機畫面、商店（設計書第 27 章） */
+const UI=(()=>{
+const $=id=>document.getElementById(id);const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+let tab='角色',qtab='主線',sayRes=null,typing=null,skip=false;
+function modal(){return!$('panel').hidden||!$('pickbox').hidden||!$('say').hidden||!$('chap').hidden||!$('create').hidden||App.mode!='game'}
+function toast(s,c){const d=el('div','toast '+(c||''));d.textContent=s;$('toasts').append(d);while($('toasts').children.length>5)$('toasts').firstChild.remove();setTimeout(()=>d.remove(),3200)}
+function banner(a,b){const q=$('qban');q.innerHTML=`<small>${esc(a)}</small><b>${esc(b)}</b>`;q.className='';void q.offsetWidth;q.className='show';Snd.play('page')}
+/* ── HUD ── */
+let hudT=0;
+function hud(){if(!G||App.mode!='game'){$('hud').hidden=true;$('clock').hidden=true;return}$('hud').hidden=false;$('clock').hidden=false;const p=G.p,mx=Pl.hpMax(),nd=Pl.need(p.lv);
+ $('hface').style.backgroundImage=`url(${Look.portrait()})`;
+ const bar=(v,m,c)=>`<span class="hb ${c}"><u style="width:${Math.max(0,Math.min(100,v/m*100))}%"></u></span>`;
+ const xpv=p.lv>=10&&!p.job?p.bank:p.exp,xpm=p.lv>=10&&!p.job?Pl.cap10():nd,qm=Pl.qiMax();
+ const row=(n,v,m,c,t,dim)=>`<span class="hl${dim?' dim':''}">${n}</span>${bar(v,m,c)}<span class="hv${dim?' dim':''}">${t}</span>`;
+ $('hstat').innerHTML=`<div class="hn"><b>${esc(p.sur+p.name)}</b><span>Lv${p.lv}</span><span>${Pl.rankTxt()}</span><i>${Pl.fmtMoney(p.money)}</i></div>`+
+  (p.pts?`<div class="hpt"><em>自由點 ${p.pts}</em></div>`:'')+
+  `<div class="hg">${row('生命',p.hp,mx,'hp',Math.round(p.hp)+'/'+mx)}${row('體力',p.stam,100,'st',Math.round(p.stam)+'/100')}${qm?row('氣血',p.qi,qm,'qi',Math.round(p.qi)+'/'+qm):row('氣血',0,1,'qi','練內功後才有',1)}${row('經驗',xpv,xpm,'xp',Math.floor(xpv/Math.max(1,xpm)*100)+'%'+(p.lv>=10&&!p.job?'（待轉職）':''))}</div>`;
+ clock();const f=Quest.focus();$('hobj').hidden=!f;if(f)$('hobj').innerHTML=`<b>${esc(f.t)}</b>${esc(f.h)}<small>${esc(f.s||'')}</small>`}
+function clock(){if(!G||App.mode!='game')return;const w=Clock.why();$('clock').innerHTML=`${Clock.display()}${w=='暫停中'?'<em class="ps">暫停中</em>':w=='野外'?'<em class="wd">野外</em>':''}${Idle.on?'<em class="id">掛機中</em>':''}`}
+setInterval(()=>{if(G&&App.mode=='game')clock()},500);
+/* 經驗：冰涼氣息（6.1）——畫面邊緣閃冷光、浮出數字 */
+let xpAcc=0,xpT=null;
+function expFlash(n){xpAcc+=n;const f=$('xpfx');f.className='';void f.offsetWidth;f.className='on';clearTimeout(xpT);xpT=setTimeout(()=>{const d=el('div','xpnum','+'+xpAcc+' 經驗');$('toasts').append(d);setTimeout(()=>d.remove(),1600);xpAcc=0},250)}
+/* ── 對話框 ── */
+function say(kind,name,t,img){return new Promise(r=>{const s=$('say');s.hidden=false;s.className=kind=='sys'?'sys':kind=='nar'?'nar':'';const im=$('sayimg');if(img){im.hidden=false;im.src=img}else im.hidden=true;$('sayname').textContent=name||'';$('sayopt').innerHTML='';$('saynext').hidden=false;const tx=$('saytx');clearInterval(typing);let i=0;
+ sayRes=()=>{if(i<t.length){i=t.length;clearInterval(typing);tx.textContent=t;return}clearInterval(typing);sayRes=null;r()};
+ if(skip){tx.textContent=t;i=t.length;setTimeout(()=>sayRes&&sayRes(),60);return}tx.textContent='';typing=setInterval(()=>{i+=2;tx.textContent=t.slice(0,i);if(i>=t.length)clearInterval(typing)},24)})}
+/* 選項：接在目前的對話下面；dis＝不符條件（變灰） */
+function options(list){skip=false;$('sayskip').classList.remove('on');return new Promise(r=>{const s=$('say');s.hidden=false;$('saynext').hidden=true;sayRes=null;clearInterval(typing);const b=$('sayopt');b.innerHTML='';list.forEach((o,i)=>{const d=el('button',o.dis?'dis':'');d.textContent=(i+1)+'. '+o.t;d.disabled=!!o.dis;d.onclick=e=>{e.stopPropagation();Snd.play('page');b.innerHTML='';r(i)};b.append(d)})})}
+function hideSay(soft){$('say').hidden=true;if(!soft){skip=false;$('sayskip').classList.remove('on')}}
+/* ── 彈窗 ── */
+function box(title,html){const p=$('pickbox');p.hidden=false;p.innerHTML='';p.onclick=null;const b=el('div','pbox',`<h2>${title}</h2>${html||''}`);p.append(b);return b}
+const shut=()=>{$('pickbox').hidden=true;$('pickbox').innerHTML=''};
+function pick(t,opts){const b=box(t);opts.forEach(([n,d,f])=>{const c=el('button','card',`<b>${n}</b>${d?`<small>${d}</small>`:''}`);c.onclick=()=>{shut();Snd.play('click');f()};b.append(c)});if(!opts.length)b.append(el('p','mut','沒有可用項目'));const x=el('button','btn ln','返回');x.onclick=shut;b.append(x);$('pickbox').onclick=e=>{if(e.target==$('pickbox'))shut()}}
+function confirm(t,f){pick(t,[['確定','',f]])}
+/* ask：一定要選一個；choose：可以取消（回 null） */
+function ask(title,html,btns){return new Promise(r=>{const b=box(title,html);btns.forEach(([t,v,off])=>{const x=el('button','card'+(off?' dis':''),'<b>'+t+'</b>');x.disabled=!!off;x.onclick=()=>{shut();Snd.play('click');r(v)};b.append(x)})})}
+function choose(title,list){return new Promise(r=>{const b=box(esc(title));list.forEach(([t,v,off])=>{const x=el('button','card'+(off?' dis':''),'<b>'+t+'</b>');x.disabled=!!off;x.onclick=()=>{shut();Snd.play('click');r(v)};b.append(x)});const c=el('button','btn ln','取消');c.onclick=()=>{shut();r(null)};b.append(c);$('pickbox').onclick=e=>{if(e.target==$('pickbox')){shut();r(null)}}})}
+/* 系統視窗（20.2）：await UI.sys(文字) */
+const sys=t=>ask('系統',`<p class="systx">${esc(t)}</p>`,[['確定',1]]);
+function sysPop(a,b){banner(a,b);toast(a+(b?'　'+b:''),'gold')}
+/* 排隊的系統視窗：等沒有對話、戰鬥時才跳 */
+const Q=[];function sysQueue(title,t){Q.push([title,t])}
+setInterval(async()=>{if(!Q.length||!G||App.mode!='game'||BV.active||modal()||Ex.busy||Ev.running)return;const[t,x]=Q.shift();Snd.play('gong');await ask(esc(t),`<p class="systx">${esc(x)}</p>`,[['知道了',1]]);hud()},600);
+/* ── 商店：DB.shop({id,name,items:[物品id 或 [物品id,價格]],buy:[收購的物品id],open:條件}) ── */
+function shop(id){return new Promise(r=>{const S=DB.T.shop[id];if(!S){toast('沒有商店 '+id);r();return}if(S.open&&!Cond.ok(S.open)){toast(S.closed||'打烊了');r();return}
+ const draw=()=>{const b=box(esc(S.name),`<p>身上 <b>${Pl.fmtMoney(G.p.money)}</b></p>`);for(const q of S.items){const[k,pr]=Array.isArray(q)?q:[q,null];const it=DB.T.item[k];if(!it)continue;if(S.cond&&S.cond[k]&&!Cond.ok(S.cond[k]))continue;const c=Math.round((pr!=null?pr:it.price||0)*(typeof Fac!='undefined'?Fac.disc(id,k):1)),ok=G.p.money>=c;const d=el('button','card'+(ok?'':' dis'),`<b>${esc(it.name)}</b>　${Pl.fmtMoney(c)}<small>${esc(it.desc||'')}　持有 ${Inv.count(k)}</small>`);d.disabled=!ok;d.onclick=()=>{G.p.money-=c;Inv.give(k,1);Snd.play('coin');toast('買下 '+it.name,'gold');hud();draw()};b.append(d)}
+  for(const k of S.buy||[]){const it=DB.T.item[k],n=Inv.count(k);if(!it)continue;const pr=Math.floor((it.price||0)*(S.rate||.5));const d=el('button','card'+(n?'':' dis'),`<b>賣出 ${esc(it.name)}</b>　每${it.unit||'個'} ${Pl.fmtMoney(pr)}<small>持有 ${n}${it.unit||''}</small>`);d.disabled=!n;d.onclick=()=>{Inv.take(k,n);G.p.money+=pr*n;Snd.play('coin');toast(`賣出 ${it.name} ×${n}，得 ${Pl.fmtMoney(pr*n)}`,'gold');hud();draw()};b.append(d)}
+  const x=el('button','btn ln','離開');x.onclick=()=>{shut();r()};b.append(x)};draw()})}
+/* ── 掛機畫面 ── */
+function idleShow(){$('idle').hidden=false;idleUpdate();hud()}
+function idleHide(){$('idle').hidden=true;delete $('idle').dataset.k;hud()}
+function idleUpdate(){const s=Idle.cur;if(!s)return;const SH=Idle.SH;const k=Math.min(1,s.done/s.total);const g=s.g,box=$('idle');
+ /* 外框只在換了掛機項目時重建；每秒只改文字，停止按鈕不重畫（不然按下去還沒放開就被換掉，點不到） */
+ const key=s.kind+'|'+s.title;if(box.dataset.k!==key||!box.querySelector('.ibar')){box.dataset.k=key;
+  box.innerHTML=`<b>${esc(s.title)}</b><div class="meter"><u class="ibar"></u></div><span class="itime"></span><small class="igain"></small><small class="mut">時間照即時走（1 時辰＝現實 4 分鐘），可以離開去做別的事</small>${s.kind=='peiyuan'?'<small>服丹僵直中，不能停</small>':'<button class="btn sm red" id="istop">停止</button>'}`;
+  const b=$('istop');if(b){const go=e=>{e.preventDefault();e.stopPropagation();Idle.stop('stop')};b.addEventListener('pointerdown',go);b.onclick=go}}
+ box.querySelector('.ibar').style.width=(k*100)+'%';
+ box.querySelector('.itime').textContent=`已過 ${(s.done/SH).toFixed(2)} 個時辰　${s.kind=='retreat'?`第 ${G.cal.day-s.day0+1}／${s.days} 天`:`還剩 ${((s.total-s.done)/SH).toFixed(2)} 個時辰`}`;
+ box.querySelector('.igain').textContent=`${g.hits?`鑿擊 ${g.hits}　`:''}${g.exp?`經驗 +${Math.round(g.exp)}　`:''}${g.ore?`礦 +${g.ore}　`:''}${g.xp?`功法 +${g.xp.toFixed(1)}　`:''}${g.stam?`體力 ${g.stam>0?'+':''}${Math.round(g.stam)}`:''}`}
+setInterval(()=>{if(Idle.on)idleUpdate()},1000);
+function idleResult(why,L){Snd.play('gong');ask('掛機結算',`<p><b>${esc(why)}</b></p><p>${L.map(esc).join('<br>')}</p><p class="mut">時間暫停，等你回來。</p>`,[['好',1]]).then(hud)}
+/* ── 練功選單（9.3.1）── */
+async function trainMenu(room){if(Idle.on)return;const A=Arts.list();if(!A.length){toast('還沒有學會任何功法');return}room=room||(G.map=='hut'?'住處':Ex.danger()>0?'野外':'');
+ const L=A.map(a=>{const kind=a.d.type=='內功'?'inner':a.d.type=='外功'?'outer':'skill';const l=Idle.left(kind,room);return[`${a.d.type=='內功'?'練內功':a.d.type=='外功'?'練外功':'練武技'}：${a.d.name}（${a.realmName}）<small>今天還能練 ${(l/Idle.SH).toFixed(2)} 個時辰${kind!='inner'?'　每時辰體力 −10':''}</small>`,a.id,l<=0]});
+ const id=await choose(`練功　今日修煉 ${(G.daily.cult/Idle.SH).toFixed(1)}／${Idle.cultCap(room)/Idle.SH} 時辰　內功 ${(G.daily.inner/Idle.SH).toFixed(2)}／${(Idle.innerCap(room)/Idle.SH).toFixed(2)} 時辰`,L);if(!id)return;
+ const a=DB.T.art[id],kind=a.type=='內功'?'inner':a.type=='外功'?'outer':'skill',l=Idle.left(kind,room);
+ const H=[.5,1,2,3,4,6].filter(h=>h*Idle.SH<=l+1e-6);const opts=H.map(h=>[`${h} 個時辰（現實約 ${h*4} 分鐘）`,h]);if(!H.length||l<6*Idle.SH&&l>H[H.length-1]*Idle.SH+1)opts.push([`練到今天的上限（${(l/Idle.SH).toFixed(2)} 個時辰）`,l/Idle.SH]);
+ const h=await choose('練多久？',opts);if(!h)return;Idle.start({kind,art:id,min:h*Idle.SH,room,title:(kind=='inner'?'練內功：':'練武技：')+a.name})}
+/* ── 面板 ── */
+function open(t){if(Ex.busy||App.mode!='game'||BV.active)return;tab=t||tab;$('panel').hidden=false;render();Snd.play('page')}
+function close(){$('panel').hidden=true;hud()}
+const TABS={角色:tChar,武學:tArt,行囊:tInv,任務:tQuest,傳聞:tNews,好感:tFav,地圖:tMap,系統:tSys};
+/* 其他模組加分頁：UI.addTab(名稱,繪製函式,插在哪個分頁前面) */
+function addTab(n,f,before){const E=Object.entries(TABS);for(const k in TABS)delete TABS[k];let put=0;for(const[k,v]of E){if(k==before&&!put){TABS[n]=f;put=1}TABS[k]=v}if(!put)TABS[n]=f}
+function render(){$('ptitle').textContent=tab;const n=$('ptabs');n.innerHTML='';for(const k in TABS){const b=el('button',k==tab?'on':'',k);b.onclick=()=>{tab=k;render();Snd.play('click')};n.append(b)}const b=$('pbody'),st=b.scrollTop,last=b.dataset.t;b.innerHTML='';TABS[tab](b);b.scrollTop=last==tab?st:0;b.dataset.t=tab}
+/* 其他系統在角色分頁加段落：UI.addChar(b=>{…}) */
+const CHX=[];function addChar(f){CHX.push(f)}
+const row=(a,b)=>`<tr><td class="mut">${a}</td><td>${b}</td></tr>`;
+const meter=(v,m,c)=>`<div class="meter ${c||''}"><u style="width:${Math.max(0,Math.min(100,v/m*100))}%"></u></div>`;
+function tChar(b){const p=G.p,d=el('div','two');d.innerHTML=`<img alt="頭像" src="${Look.portrait()}"><div></div>`;const R=d.lastChild;
+ const sv=k=>{const g=Pl.gearOf(k),bo=Pl.boost(k);const x=[g?'裝備 '+g:'',bo?'功法 '+bo:''].filter(Boolean).join('＋');return`${Pl.st(k)}${x?`<small class="mut">（${x}）</small>`:''}　`};
+ const r=Pl.rank(),nd=Pl.need(p.lv);
+ let h=`<table>${row('人物',esc(p.sur+p.name)+'　'+p.sex)}${row('職業',typeof Fac!='undefined'?Fac.jobTxt():p.job||'無')}${row('身份',p.id)}${row('等級',`${p.lv}　經驗 ${Math.floor(p.exp)}/${nd}`+meter(p.exp,nd,'xp')+(p.bank?`<small>10 級未轉職，存著 ${p.bank}（上限 ${Pl.cap10()}，轉職時結算）</small>`:''))}${row('品級',Pl.rankTxt()+'<small class="mut">（戰力評估）</small>')}${row('造冊品級',World.flag('造冊品級')?esc(World.flag('造冊品級')):'<span class="mut">未造冊</span>')}
+ ${row('力量',sv('str')+`<small class="mut">基礎 ${p.str}／本境上限 150</small>`)}${row('敏捷',sv('agi')+`<small class="mut">基礎 ${p.agi}／本境上限 150</small>`)}${row('精神',sv('spi')+`<small class="mut">基礎 ${p.spi}／${Arts.list().some(a=>a.d.spirit)?'—':'30（未修精神類功法）'}</small>`)}
+ ${row('生命值',`${Math.round(p.hp)}/${Pl.hpMax()}`)}${row('氣血',Pl.qiMax()?`${Math.round(p.qi)}/${Pl.qiMax()}`:'<span style="opacity:.55">0（練內功才有）</span>')}${row('體力',`${Math.round(p.stam)}/100`+meter(p.stam,100,'r'))}${row('銅錢',Pl.fmtMoney(p.money))}${row('勢力',p.faction||'無')}
+ ${row('遊戲天數',`開服第 ${G.cal.day} 天`)}${(()=>{const P=Ev.progress();return row('主線進度',`第 ${P.phase} 期　${P.last?'上一個節點「'+P.last.name+'」':'剛開服'}${P.next?'　→ 下一個「'+P.next.name+'」':''}`)})()}</table>`;R.innerHTML=h;
+ if(p.pts>0){const f=el('div','pts',`<b>自由屬性點 ${p.pts}</b>　<small class="mut">精神只能用自由點加到 30</small>`);const rw=el('div','row');for(const k of['str','agi','spi']){const why=Pl.canAdd(k);const x=el('button','btn sm red',Pl.NM[k]+' ＋1');x.disabled=!!why;x.title=why;x.onclick=()=>{Pl.addPt(k);render()};rw.append(x)}f.append(rw);R.prepend(f)}
+ b.append(d);for(const f of CHX){try{f(b)}catch(e){console.error(e)}}
+ b.append(el('h3','','特權'));b.append(el('p','','每級的屬性點自己分配　成為武者前就看得到面板（精神高於對方時也看得到對方的）'));
+ b.append(el('h3','','名聲與善惡'));const fm=p.fame;const fl=[];for(const l of['城','州府','省府'])for(const k in fm[l]||{})fl.push(`${k} ${fm[l][k]}`);fl.push('全國 '+(fm.全國||0));
+ b.append(el('p','',`善惡 <b>${p.karma}</b>　名聲：${fl.join('　')}`+((fm.known||[]).length?`<br><small class="mut">以此聞名：${fm.known.slice(0,3).map(q=>q.place+'「'+esc(q.why)+'」').join('、')}</small>`:'')));
+ b.append(el('p','','陣營聲望：'+Object.entries(p.camp).map(([k,v])=>`${k} ${v}`).join('　')));
+ b.append(el('h3','','經驗來源'));const tot=Object.values(p.expSrc).reduce((a,c)=>a+c,0);b.append(el('p','',tot?Object.entries(p.expSrc).sort((a,c)=>c[1]-a[1]).map(([k,v])=>`${k} ${v}（${Math.round(v/tot*100)}%）`).join('　'):'<span class="mut">還沒有</span>'));
+ const days=Object.keys(p.expDay).slice(-7);if(days.length)b.append(el('p','mut','最近幾天：'+days.map(d=>`第${d}天 ${p.expDay[d]}`).join('　')))}
+function tArt(b){const L=Arts.list();const top=el('div','row');const t=el('button','btn red','練功（掛機）');t.onclick=()=>{close();trainMenu()};top.append(t,el('span','mut',`今天修煉 ${(G.daily.cult/Idle.SH).toFixed(1)}／6 時辰　內功 ${(G.daily.inner/Idle.SH).toFixed(2)}／${(Idle.innerCap()/Idle.SH).toFixed(2)} 時辰（精神÷20）`));b.append(top);
+ const g=el('div','grid');for(const a of L){const nd=Arts.NEED[a.s.r]||1;const bo=Object.entries(a.d.boost||{}).map(([k,v])=>(k=='all'?'三項':k=='both'?'雙項':Pl.NM[k]||k)+' '+(v[a.s.r-1]||0)).join('、');g.append(el('div','card',`<b>${esc(a.d.name)}</b>　<span class="mut">${a.d.tier}・${a.d.type}${a.d.sub?'（'+a.d.sub+'）':''}</span><small>${a.realmName}　${a.d.type=='內功'?'經驗':'熟練度'} ${a.s.xp.toFixed(1)}/${nd}</small>${meter(a.s.xp,nd)}<small>${bo?'增幅：'+bo:''}</small><small class="mut">${esc(a.d.desc||'')}</small>`))}if(!L.length)g.append(el('p','mut','尚未習得功法。'));b.append(g)}
+function tInv(b){b.append(el('p','',`身上 <b>${Pl.fmtMoney(G.p.money)}</b>　手持 ${G.p.wield?esc((DB.T.item[G.p.wield]||{}).name):'空手'}`));const g=el('div','grid');for(const k in G.inv){const it=DB.T.item[k];if(!it)continue;const on=G.p.wield==k||G.p.armor==k||G.p.acc==k;const c=el('div','card'+(on?' on':''),`<b>${esc(it.name)}</b>${G.inv[k]>1||it.unit?' ×'+G.inv[k]+(it.unit||''):''}${on?'　<span class="mut">（裝備中）</span>':''}<small>${esc(it.desc||'')}</small>`);
+ if(it.use){const x=el('button','btn sm red','使用');x.onclick=async()=>{close();await Inv.use(k);};c.append(x)}if(it.eq){const x=el('button','btn sm',on?'卸下':'裝備');x.onclick=()=>{Inv.equip(k);render()};c.append(x)}g.append(c)}if(!Object.keys(G.inv).length)g.append(el('p','mut','空空如也'));b.append(g)}
+function tQuest(b){const n=el('div','who');for(const k of Quest.TABS){const x=el('button',k==qtab?'on':'',k);x.onclick=()=>{qtab=k;render()};n.append(x)}b.append(n);const E=Quest.entries(qtab);if(!E.length)b.append(el('p','mut',qtab=='主線'?'目前沒有已知的大事件。大事件開始前 3～7 天會有預告。':qtab=='機緣'?'還沒聽說什麼機緣。多跟人聊天、注意傳聞。':'沒有'));
+ for(const q of E){const c=el('div','card'+(q.state=='待發生'||q.state=='開放'?' on':''),`<b>${esc(q.title)}</b>　<span class="mut">${esc(q.sub)}・${esc(q.state)}${q.track?'・追蹤中':''}</span>${q.lines.map(l=>`<small>${esc(l)}</small>`).join('')}`);for(const[t,f]of q.btns){const x=el('button','btn sm red',t);x.onclick=()=>{f();setTimeout(render,50)};c.append(x)}b.append(c)}}
+function tNews(b){b.append(el('p','mut','公告、公頻與傳聞（最新的在上面）'));for(const n of G.news)b.append(el('div','card',`<small class="mut">第 ${n.day} 天・${esc(n.ch)}</small>${esc(n.t)}`));if(!G.news.length)b.append(el('p','mut','沒有'))}
+function tFav(b){b.append(el('p','mut','好感五階：相識 0～19　熟絡 20～39　曖昧 40～59　心動 60～79　戀人 80～100（只有感情線角色會到曖昧以上）'));const ids=new Set([...Object.keys(G.fav),...Object.keys(G.mem)]);const g=el('div','grid');for(const id of ids){const d=DB.T.npc[id];if(!d)continue;g.append(el('div','card',`<b>${esc(d.name)}</b>　${World.fav(id)}　<span class="mut">${World.favStage(id)}${!d.romance&&World.fav(id)>=40?'（不談感情，停在熟絡）':''}</span>${meter(World.fav(id),100,'r')}<small class="mut">${(G.mem[id]||[]).map(esc).join('、')}</small>`))}if(!ids.size)g.append(el('p','mut','還不認識誰。'));b.append(g)}
+function tMap(b){TD.regionMap(b);b.append(el('p','mut','走到地圖邊緣就到隔壁的地塊或官道。城與城之間：步行、騎馬自己走；馬車、商隊（車馬行）、坐船（碼頭）付錢瞬間到達。'));if(typeof Travel!='undefined')Travel.worldMap(b)}
+/* 自動存檔：簡短說明（第幾天、時辰、地點）與死亡畫面的按鈕 */
+function autoTxt(d){if(!d)return'空';const t=d.t||0,h=Math.floor((t%1440)/60);const m=(DB.T.map[d.map]||{}).name||(typeof MAP!='undefined'&&MAP[d.map]?MAP[d.map].n:d.map);return`第 ${d.cal.day} 天 ${Clock.sc(h)}時　${m}　Lv${d.p.lv}`}
+function autoBtns(){return Save.AUTOS.map((s,i)=>{const d=Save.peek(s);return['讀取自動存檔・'+Save.AUTO_NAME[i]+(d?'（'+autoTxt(d)+'）':'（空）'),s,!d]})}
+function tSys(b){const hc=G.mode=='硬核';const g=el('div','grid');
+ if(hc)g.append(el('div','card','<b>硬核模式</b><small>只有一個自動存檔（睡覺、換地圖、事件開始時存）。死亡會刪除存檔。</small>'));
+ else{b.append(el('h3','','自動存檔（3 份）'));const ga=el('div','grid');Save.AUTOS.forEach((s,i)=>{const d=Save.peek(s);const c=el('div','card',`<b>自動・${Save.AUTO_NAME[i]}</b><small>${Save.info(d)}</small>`);const r=el('div','row');const ld=el('button','btn sm ln','讀檔');ld.disabled=!d;ld.onclick=()=>confirm('讀取自動存檔（'+Save.AUTO_NAME[i]+'）？目前沒存的進度會不見。',()=>{close();App.cont(s)});r.append(ld);c.append(r);ga.append(c)});b.append(ga);
+  b.append(el('p','mut','自動存檔平常只更新「最新」；距離上一份滿 2 個遊戲小時、或開始任何事件時，才把舊的往後推一份。'));b.append(el('h3','','手動存檔（6 格）'))}
+ if(!hc)for(const s of Save.SLOTS){const d=Save.peek(s);const c=el('div','card',`<b>存檔 ${s}</b><small>${Save.info(d)}</small>`);const r=el('div','row');const sv=el('button','btn sm red','存檔');sv.onclick=()=>{Save.write(s)?toast('已存檔','gold'):toast('瀏覽器不允許存檔，請改用匯出');render()};const ld=el('button','btn sm ln','讀檔');ld.disabled=!d;ld.onclick=()=>confirm('讀取存檔 '+s+'？目前沒存的進度會不見。',()=>{close();App.cont(s)});const dl=el('button','btn sm ln','刪除');dl.disabled=!d;dl.onclick=()=>confirm(`刪除存檔 ${s}？刪了就救不回來。`,()=>{Save.del(s);render()});r.append(sv,ld,dl);c.append(r);g.append(c)}
+ b.append(g);
+ b.append(el('h3','','換裝置：匯出／匯入存檔'));const ta=el('textarea');ta.style.cssText='width:100%;height:70px;font:13px monospace;user-select:text;-webkit-user-select:text';ta.setAttribute('aria-label','存檔碼');b.append(ta);const r=el('div','row');const ex=el('button','btn sm','匯出到文字框');ex.onclick=()=>{ta.value=Save.exportStr();ta.select()};const im=el('button','btn sm red','由文字框匯入');im.onclick=()=>{if(!ta.value.trim())return toast('請先貼上存檔碼');if(Save.importStr(ta.value)){close();App.resume();toast('匯入成功','gold')}else toast('存檔碼無效')};r.append(ex,im);b.append(r);
+ b.append(el('h3','','設定'));for(const[k,n]of[['bgm','音樂'],['sfx','音效']]){const d=el('div','row',`<span style="width:60px">${n}</span>`);const i=el('input');i.type='range';i.min=0;i.max=1;i.step=.05;i.value=G.set[k];i.setAttribute('aria-label',n);i.style.touchAction='none';i.oninput=()=>{G.set[k]=+i.value;Snd.vol()};d.append(i);b.append(d)}
+ if(typeof Ending!='undefined'){const eb=el('button','btn sm ln','結局圖鑑');eb.style.marginTop='12px';eb.onclick=()=>Ending.album();b.append(eb)}
+ const t=el('button','btn ln','回標題');t.style.marginTop='16px';t.onclick=()=>{close();App.toTitle()};b.append(t);
+ b.append(el('p','mut','操作：WASD／方向鍵或點地面移動；手機按住拖曳就是搖桿。空白鍵／E 互動、挖礦（按一下鑿一下）。Tab 開關面板。戰鬥：點藍格移動、點敵人攻擊，1–9 選招，空白鍵確認，Z 調息、X 撤退、V 道具、C 悔步、Q 自動。'))}
+/* ── 標題 ── */
+function title(){const t=$('title');t.hidden=false;hud();$('bubble').hidden=true;Snd.bgm('calm');t.innerHTML='<h1>神域<em>開放世界</em></h1><p>你用自己的名字，進入「神域」</p>';const b=el('div','tb');const add=(n,f,c)=>{const x=el('button','btn '+(c||''),n);x.onclick=()=>{Snd.init();Snd.play('click');f()};b.append(x)};
+ const au=Save.peek('auto'),hc=Save.peek('hc');const last=[au,hc].filter(Boolean).sort((a,c)=>(c.savedAt||0)-(a.savedAt||0))[0];
+ if(last)add('繼續',()=>App.cont(last===au?'auto':'hc'),'red');add('新的開始',()=>creation(),last?'':'red');
+ const sv=[...Save.AUTOS,...Save.SLOTS].filter(s=>Save.peek(s));if(sv.length)add('讀取存檔',()=>pick('讀取存檔',sv.map(s=>{const i=Save.AUTOS.indexOf(s);return[i>=0?'自動・'+Save.AUTO_NAME[i]:'存檔 '+s,Save.info(Save.peek(s)),()=>App.cont(s)]})));
+ if(typeof Ending!='undefined'&&Ending.count())add('結局圖鑑',()=>Ending.album());
+ add('匯入存檔碼',()=>{const d=box('匯入存檔');const ta=el('textarea');ta.style.cssText='width:100%;height:120px;user-select:text;-webkit-user-select:text';const y=el('button','btn red','匯入');y.onclick=()=>{if(Save.importStr(ta.value)){shut();App.resume()}else toast('存檔碼無效')};const n=el('button','btn ln','返回');n.onclick=shut;d.append(ta,y,n)});t.append(b)}
+function hideTitle(){$('title').hidden=true}
+function drawTitle(x,t){const z=Math.max(App.h/760,.8),W=App.w/z,H=App.h/z;x.save();x.scale(z,z);const pic=Spr.cover(x,'vein',W,H,Math.sin(t*.0001)*200);if(pic){const q=x.createLinearGradient(0,0,W*.8,0);q.addColorStop(0,'rgba(244,232,206,.95)');q.addColorStop(.5,'rgba(244,232,206,.6)');q.addColorStop(1,'rgba(244,232,206,0)');x.fillStyle=q;x.fillRect(0,0,W,H)}else{x.fillStyle='#e9dcc0';x.fillRect(0,0,W,H)}x.restore()}
+/* ── 建立角色（3.1）── */
+const CONCERN=['父母','伴侶','孩子','未完成的夢想','朋友','沒有牽掛'];
+function creation(){const c=$('create');c.hidden=false;$('title').hidden=true;const o={mode:'普通',sur:'',name:'',sex:'男',hair:0,face:2,look:0,birth:'礦區',concern:'父母'};
+ const draw=()=>{const B=Object.values(DB.T.birth);c.innerHTML='';const w=el('div','cbox');w.append(el('h2','','建立角色'));
+  const sec=(t,n)=>{const s=el('section','',`<h3>${t}</h3>`);w.append(s);return s};
+  let s=sec('模式');const rm=el('div','row');for(const[k,d]of[['普通','死亡可讀檔，6 格手動＋3 份自動存檔'],['硬核','只有一個自動存檔，死亡刪檔']]){const x=el('button','opt'+(o.mode==k?' on':''),`<b>${k}</b><small>${d}</small>`);x.onclick=()=>{o.mode=k;draw()};rm.append(x)}s.append(rm);
+  s=sec('姓名（姓、名各 1～2 字）');const rn=el('div','row');const i1=el('input');i1.maxLength=2;i1.placeholder='姓';i1.value=o.sur;i1.setAttribute('aria-label','姓');i1.oninput=()=>o.sur=i1.value.trim();const i2=el('input');i2.maxLength=2;i2.placeholder='名';i2.value=o.name;i2.setAttribute('aria-label','名');i2.oninput=()=>o.name=i2.value.trim();rn.append(i1,i2);s.append(rn);
+  s=sec('外觀（四選一）');const lg=el('div','looks');Look.PRE.forEach((q,n)=>{const t={sex:q.sex,hair:q.hair,face:q.face,look:n};const x=el('button','opt lk'+(o.look==n?' on':''));const im=el('img');im.alt='外觀'+(n+1);im.src=Look.portrait(t);x.append(im,el('b','','外觀'+(n+1)));x.onclick=()=>{Object.assign(o,t);draw()};lg.append(x)});s.append(lg);
+  s.append(el('p','mut','初始衣著依出生地決定。走和尚路線（羅漢寺剃度、轉職武僧）會變光頭。'));
+  s=sec('出生地');const gb=el('div','grid');for(const d of B){const lk=d.period>1;const x=el('button','card'+(o.birth==d.id?' on':'')+(lk?' dis':''),`<b>${d.name}</b>　<span class="mut">${lk?`第 ${d.period} 期開放`:'難度：'+d.diff}</span><small>${d.desc}</small>`);x.disabled=lk;x.onclick=()=>{o.birth=d.id;draw()};gb.append(x)}s.append(gb);
+  s=sec('現實牽掛');s.append(el('p','mut','你在現實最放不下的人或事。之後會出現在現實世界的支線裡。'));const rc=el('div','row');for(const k of CONCERN){const x=el('button','opt sm'+(o.concern==k?' on':''),k);x.onclick=()=>{o.concern=k;draw()};rc.append(x)}s.append(rc);
+  const ft=el('div','row end');const bk=el('button','btn ln','返回');bk.onclick=()=>{c.hidden=true;title()};const go=el('button','btn red','進入神域');go.onclick=()=>{const bad=!o.sur||!o.name||[...o.sur].length>2||[...o.name].length>2;if(bad){toast('姓和名各要 1～2 個字');return}c.hidden=true;App.newGame(o)};ft.append(bk,go);w.append(ft);c.append(w)};draw()}
+/* ── 開場字卡：黑畫面浮現冰涼的系統字 ── */
+function card(lines){return new Promise(r=>{const c=$('chap');c.hidden=false;c.innerHTML='';const d=el('div','');for(const l of lines)d.append(el('b','',esc(l)));d.append(el('small','','點擊繼續'));c.append(d);Snd.play('gong');const go=()=>{removeEventListener('keydown',kd,true);c.onclick=null;c.hidden=true;r()};const kd=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();e.stopPropagation();go()}};addEventListener('keydown',kd,true);c.onclick=go})}
+function bind(){$('hmenu').onclick=()=>open('角色');$('mmap').onclick=()=>open('地圖');$('hface').onclick=()=>open('角色');$('hobj').onclick=()=>open('任務');$('pclose').onclick=close;$('panel').onclick=e=>{if(e.target==$('panel'))close()};$('say').onclick=()=>{Snd.init();if(sayRes)sayRes()};
+ $('sayskip').onclick=e=>{e.stopPropagation();skip=!skip;$('sayskip').classList.toggle('on',skip);if(skip&&sayRes){sayRes();sayRes&&sayRes()}};
+ addEventListener('keydown',e=>{Snd.init();
+  if(e.key=='Tab'&&App.mode=='game'&&$('pickbox').hidden){e.preventDefault();if(e.repeat||BV.active)return;if(!$('panel').hidden)close();else if(!Ex.busy&&!modal())open();return}
+  if(!$('say').hidden&&(e.key==' '||e.key=='Enter')&&sayRes){e.preventDefault();sayRes();return}
+  if(!$('say').hidden&&e.key>='1'&&e.key<='9'){const b=$('sayopt').children[+e.key-1];b&&b.click()}
+  if(e.key=='Escape'){if(!$('pickbox').hidden&&$('pickbox').onclick)$('pickbox').onclick({target:$('pickbox')});else if(!$('panel').hidden)close()}})}
+return{autoBtns,addTab,addChar,toast,banner,hud,clock,expFlash,say,options,hideSay,box,pick,confirm,ask,choose,sys,sysPop,sysQueue,shop,idleShow,idleHide,idleUpdate,idleResult,trainMenu,open,close,render,title,hideTitle,drawTitle,creation,card,bind,modal,get skipping(){return false},esc}})();

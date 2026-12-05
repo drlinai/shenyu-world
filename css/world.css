@@ -1,0 +1,36 @@
+/* ═══ 新遊戲追加的樣式（舊樣式在 style.css）═══ */
+#clock{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:8;background:#14110fd8;color:#f3e8cf;padding:6px 16px;font-size:15px;letter-spacing:.04em;white-space:nowrap;border-bottom:2px solid #e2b340;pointer-events:none}
+#clock em{font-style:normal;margin-left:10px;padding:1px 8px;font-size:13px}#clock .ps{background:#a52c25;color:#fff;animation:blink 1.2s infinite alternate}#clock .wd{background:#4d7a62;color:#fff}#clock .id{background:#2f7f95;color:#fff}
+@keyframes blink{to{opacity:.55}}
+#hstat em{font-style:normal;color:#ffd36a}
+.hb{display:inline-block;width:54px;height:6px;background:#0008;margin-left:6px;vertical-align:middle;position:relative}.hb u{position:absolute;inset:0 auto 0 0;background:#c0392b}.hb.st u{background:#d8a33a}.hb.xp{width:120px;height:5px;margin-left:0}.hb.xp u{background:linear-gradient(90deg,#9fe6ff,#e8fbff);box-shadow:0 0 6px #bdf2ff}
+.meter.xp u{background:linear-gradient(90deg,#7fd0ec,#d8f6ff)}
+#xpfx{position:fixed;inset:0;pointer-events:none;z-index:7;box-shadow:inset 0 0 0 0 #bdf2ff00}#xpfx.on{animation:xpf .7s ease-out}@keyframes xpf{0%{box-shadow:inset 0 0 60px 10px #bdf2ffaa}100%{box-shadow:inset 0 0 0 0 #bdf2ff00}}
+.xpnum{color:#cff6ff;text-shadow:0 0 8px #6fd3ff,0 1px 2px #000;font-size:20px;font-weight:700;animation:ts 1.6s both}
+#idle{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;width:min(460px,94vw);background:#1c2430f0;color:#f4fcff;padding:12px 16px;border-left:4px solid #5fb0c4;box-shadow:0 6px 24px #000a;display:flex;flex-direction:column;gap:4px;line-height:1.45}#idle b{font-size:18px}#idle small{font-size:14px}#idle .mut{color:#a9c4cf}#idle .meter{background:#0006}#idle .meter u{background:#5fb0c4}#idle button{align-self:flex-end;margin-top:4px}
+.systx{font-size:18px;line-height:1.7;white-space:pre-wrap}
+#sayopt button.dis{opacity:.45;cursor:default}
+.pts{background:#fbf1d8;border:1px solid #e2b340;padding:8px 10px;margin-bottom:10px}
+/* 建角 */
+#create{position:fixed;inset:0;z-index:25;background:radial-gradient(#efe5cf,#d9c8a4);overflow-y:auto;touch-action:pan-y;padding:max(14px,env(safe-area-inset-top)) 12px 30px}
+.cbox{max-width:860px;margin:0 auto}.cbox h2{text-align:center;letter-spacing:.3em;font-size:30px;margin:6px 0 10px}.cbox section{margin-bottom:12px}.cbox h3{margin:10px 0 6px}
+.cbox input{font:inherit;font-size:20px;width:120px;padding:6px 10px;border:1.5px solid var(--ink);background:#fffaf0;user-select:text;-webkit-user-select:text}
+.opt{padding:8px 14px;background:#f7efdd;border:1px solid #cbb78f;min-height:42px;text-align:left}.opt small{display:block;font-size:13px;color:#3a2f20}.opt.on{background:var(--cin);color:#fff;border-color:var(--cin)}.opt.on small{color:#f9e6d6}.opt.sm{padding:5px 10px;min-height:36px}
+.look{display:flex;gap:16px;align-items:flex-end;margin-bottom:8px}.look img{width:130px;height:160px;object-fit:cover;object-position:top;background:#fbf4e3;border:1px solid #b9a27a}.look canvas{width:120px;height:150px;background:#e8dcc0;border:1px solid #b9a27a}
+.row.end{justify-content:flex-end;margin-top:14px}
+#chap{background:radial-gradient(#1d2a36,#0b0f14)}#chap b{display:block;font-size:clamp(26px,5vw,44px);letter-spacing:.3em;color:#cff6ff;text-shadow:0 0 14px #5fd0ff;margin:8px 0}#chap small{color:#9fc6d8}
+.dev #devbtn{display:block}
+@media(max-width:640px){#hright{top:calc(max(12px,env(safe-area-inset-top)) + 96px)}#hstat .hb.xp{width:64px}#clock{font-size:12px;padding:4px 10px;top:auto;bottom:max(6px,env(safe-area-inset-bottom));max-width:96vw;overflow:hidden;text-overflow:ellipsis}#idle{bottom:44px}.hb{width:36px}.hb.xp{width:90px}.look img{width:100px;height:124px}.look canvas{width:96px;height:120px}}
+
+/* 左上角狀態列（2026-12-05 重排）：名字一行、四條等長對齊 */
+#hstat .hn{display:flex;align-items:baseline;gap:.55em;white-space:nowrap}#hstat .hn span{font-size:.92em;opacity:.92}#hstat .hn i{margin-left:auto;padding-left:1em;font-style:normal;color:#ffd978}
+#hstat .hpt{font-size:.85em;line-height:1.3}
+#hstat .hg{display:grid;grid-template-columns:auto minmax(96px,1fr) auto;gap:3px 8px;align-items:center;margin-top:4px;font-size:.8em;line-height:1.25}
+#hstat .hg .hb{width:100%;height:8px;margin:0;border-radius:4px;overflow:hidden;background:#0009;box-shadow:inset 0 0 0 1px #ffffff1a}#hstat .hg .hb u{border-radius:4px}
+#hstat .hg .hb.qi u{background:#d98a2b}#hstat .hg .hb.xp u{background:linear-gradient(90deg,#7fd0ec,#d8f6ff)}
+#hstat .hl{opacity:.9}#hstat .hv{text-align:right;font-variant-numeric:tabular-nums;min-width:4.6em}#hstat .dim{opacity:.5}
+#hstat{min-width:min(330px,62vw)}
+
+/* 建角四種造型 */
+#create .looks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#create .opt.lk{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px}#create .opt.lk img{width:100%;max-width:120px;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:6px;background:#2a2019}
+@media(max-width:520px){#create .looks{grid-template-columns:repeat(2,1fr)}}

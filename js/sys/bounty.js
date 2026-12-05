@@ -1,0 +1,107 @@
+'use strict';
+/* ═══ 委託板與黑榜通緝 Bounty ═══（設計書 16.4～16.6、20.4；第 1 期 1.7.2、1.7.3）
+   格式見 DEV.md 16.5。資料：DB.bounty({...})，kind:'委託' 或 '通緝'。
+   公告牆：互動點寫 act:'call board'（看目前所在的區）或 'call board 青山城'。
+   效果：bounty post 委託id ／ bounty wanted 通緝id ／ bounty take id（直接接下）／ bounty done id（劇情裡完成委託）
+         bounty catch id（劇情裡抓到）／ bounty give id 鐵衣司|府衙 ／ bounty crime 平民|鐵衣|滅門 [人數] ／ bounty clear（撤銷玩家的通緝）
+   掛勾：call pk NPCid [平民|鐵衣|滅門]　對 NPC 動手（殺了就記罪）
+   條件：bounty:id=狀態（貼出／接下／追緝／已擒／已殺／完成／失敗／放走）、wanted（玩家在黑榜上）
+   存檔：G.bounty={b:{id:{s,day,base,n}},me:{lives,kinds,on,day,amount,hunt,pend}} */
+DB.T.bounty={};
+DB.bounty=o=>{if(!o||!o.id)throw Error('DB.bounty 需要 id');if(DB.T.bounty[o.id])console.warn('DB.bounty 重複 id：'+o.id);o.kind=o.kind||'委託';DB.T.bounty[o.id]=o;
+ const rw=Bounty.rewardText(o);
+ DB.quest({id:o.id,name:(o.kind=='通緝'?'通緝：':'委託：')+o.name,tab:'委託',giver:o.giver||(o.kind=='通緝'?(o.list||'黑榜')+'・'+(o.where||''):'公告牆'),
+  stages:o.kind=='通緝'?[`${o.rank||''} ${o.crime||''}；出沒：${o.where||'不明'}`,'已經抓到，帶去公告牆交給鐵衣司或府衙','已經正法，帶首級去公告牆領一半賞金']:[o.desc||'',o.desc||''],reward:rw});
+ if(o.at)DB.map({id:o.at.map,points:[{x:o.at.x,at:o.at.at,label:o.at.label||'通緝犯：'+o.name,prop:o.at.prop,act:'call bountyMeet '+o.id,cond:'bounty:'+o.id+'=追緝'}]});
+ return o};
+const Bounty=(()=>{
+ const S=()=>G.bounty||(G.bounty={b:{},me:{lives:0,kinds:{},on:0}});
+ const st=id=>S().b[id];
+ const D=id=>DB.T.bounty[id];
+ const esc=s=>UI.esc(s==null?'':s);
+ const fm=w=>Pl.fmtMoney(w||0);
+ function rewardText(o){if(o.kind=='通緝')return`賞金 ${fm(o.money)}（交鐵衣司全額＋功勞；交府衙多兩成、名聲＋5，沒有功勞）`;const r=o.reward||{},L=[];if(r.money)L.push(fm(r.money));if(r.exp)L.push('經驗 '+(/h$/i.test(String(r.exp))?'約 '+parseFloat(r.exp)+' 個時辰的挖礦量':r.exp));if(r.fame)L.push(r.fame[0]+'名聲 +'+r.fame[1]);if(r.fac)L.push(r.fac[0]+(r.fac[2]||'貢獻')+' +'+r.fac[1]);if(r.text)L.push(r.text);return L.join('、')||'—'}
+ /* 這個委託要給哪個區的公告牆看 */
+ const onBoard=(o,rg)=>!o.board||!rg||[].concat(o.board).includes(rg);
+ function region(){const m=typeof MAP!='undefined'&&MAP[G.map];return(m&&m.rg)||G.map}
+ function set(id,s){const b=S().b[id]||(S().b[id]={n:0});b.s=s;b.day=G.cal.day;Ex.dirty();return b}
+ /* ── 自動貼出（auto:1）── */
+ function autoPost(){for(const id in DB.T.bounty){const o=D(id);if(!o.auto||st(id))continue;if(o.cond&&!Cond.ok(o.cond))continue;set(id,'貼出')}
+  for(const id in S().b){const b=S().b[id],o=D(id);if(o&&o.repeat&&(b.s=='完成'||b.s=='失敗')&&G.cal.day>b.day)b.s='貼出';if(o&&o.days&&b.s=='接下'&&G.cal.day>b.took+o.days){b.s='失敗';b.day=G.cal.day;Quest.act(id,'fail')}}}
+ /* ── 貼出 ── */
+ function post(id){const o=D(id);if(!o){console.warn('沒有委託 '+id);return}const b=st(id);if(b&&b.s!='完成'&&b.s!='失敗'&&b.s!='放走')return;set(id,'貼出');
+  if(o.kind=='通緝')Ev.news(`鐵衣司${o.list||'黑榜'}新增：${o.name}，${o.crime||''}，賞金 ${fm(o.money)}。`,'公告');else UI.toast(`公告牆貼出新委託：「${o.name}」`,'gold')}
+ /* ── 接下 ── */
+ function take(id){const o=D(id);if(!o)return;const b=set(id,o.kind=='通緝'?'追緝':'接下');b.took=G.cal.day;
+  if(o.need&&o.need.kill){const k=[].concat(o.need.kill);b.base=(G.stats.kills||{})[k[0]]||0}
+  if(G.quests[id])delete G.quests[id];Quest.act(id,'start');if(o.onTake)Fx.run(o.onTake)}
+ /* 委託完成了沒：{ok, txt} */
+ function progress(id){const o=D(id),b=st(id),n=o.need||{};
+  if(n.kill){const[k,c]=[].concat(n.kill);const got=((G.stats.kills||{})[k]||0)-(b.base||0);const nm=(DB.T.enemy[k]||{}).name||(typeof EN!='undefined'&&EN[k]?EN[k].n:k);return{ok:got>=c,txt:`${nm} ${Math.min(got,c)}／${c}`}}
+  if(n.item){const[k,c]=[].concat(n.item);const h=Inv.count(k),it=DB.T.item[k]||{};return{ok:h>=(c||1),txt:`${it.name||k} ${h}／${c||1}${it.unit||''}`}}
+  if(n.cond)return{ok:Cond.ok(n.cond),txt:n.text||''};return{ok:false,txt:'要照劇情完成'}}
+ async function finish(id){const o=D(id),r=o.reward||{};const n=o.need||{};if(n.item){const[k,c]=[].concat(n.item);Inv.take(k,c||1)}
+  const b=set(id,'完成');b.n=(b.n||0)+1;Quest.act(id,'done');if(r.money)Pl.money(r.money);if(r.exp)Pl.gainExp(/h$/i.test(String(r.exp))?Pl.hourExp(parseFloat(r.exp)):+r.exp,'委託');if(r.fame)Pl.fame(r.fame[0],r.fame[1],r.fame[2]||'');
+  if(r.fac&&typeof Fac!='undefined'&&Fac.member(r.fac[0]))Fac.addC(r.fac[0],r.fac[1],o.name);if(r.fx)await Fx.run(r.fx);Snd.play('coin')}
+ /* ── 通緝犯：在地圖上遇到 ── */
+ DB.hook('bountyMeet',async id=>{const o=D(id);if(!o||!st(id)||st(id).s!='追緝')return;
+  const c=await UI.ask('通緝犯：'+esc(o.name),`<p>${esc(o.meet||`畫像上的人就在眼前。${o.crime||''}`)}</p><p class="mut">${esc(o.rank||'')}　賞金 ${fm(o.money)}</p>`,[['動手',1],['先不要',0]]);if(!c)return;
+  const r=await Fight.start(o.battle||{id:'bounty_'+id,title:'通緝犯：'+o.name,enemies:[].concat(o.enemy||'zei'),flee:true,lethal:false});
+  if(!r.win)return;const k=await UI.ask('拿下了',`<p>${esc(o.name)}倒在地上，沒有還手之力。</p>`,[['押走（活捉，賞金最多）','catch'],['就地正法（首級只領一半賞金）','kill'],['放走他','free']]);
+  if(k=='catch'){set(id,'已擒');Quest.act(id,'stage',1);UI.toast('押著犯人，去公告牆交給鐵衣司或府衙','gold')}
+  else if(k=='kill'){set(id,'已殺');Quest.act(id,'stage',2);Pl.karma(-5)}
+  else{set(id,'放走');Quest.act(id,'fail');Pl.karma(o.freeKarma!=null?o.freeKarma:-10);if(o.freeFx)await Fx.run(o.freeFx)}});
+ /* ── 交人 ── */
+ async function give(id,to){const o=D(id),b=st(id);if(!o||!b||(b.s!='已擒'&&b.s!='已殺'))return;const live=b.s=='已擒';let m=o.money||0;if(!live)m=Math.round(m/2);
+  if(to=='府衙'){m=Math.round(m*1.2);if(live)Pl.fame(o.city||region()||'青山城',5,'交通緝犯給府衙')}
+  else if(live){const merit=o.merit!=null?o.merit:Math.round((o.money||0)/2000);if(typeof Fac!='undefined'&&Fac.member('鐵衣司'))Fac.addC('鐵衣司',merit,'擒獲通緝犯');const ms=(DB.T.faction['鐵衣司']||{}).master;if(ms)World.addFav(ms,5);World.set('黑榜擒獲',(+World.flag('黑榜擒獲')||0)+1)}
+  set(id,'完成');Quest.act(id,'done');Pl.money(m);Snd.play('coin');
+  await UI.ask('交人',`<p>${esc(o.name)}交給了${to}。</p><p>領到賞金 ${fm(m)}${!live?'（只有首級，賞金減半）':''}${to=='鐵衣司'&&live?'；犯人身上的武學照規矩上繳。':''}${to=='府衙'&&live?'；府衙多給兩成，但沒有功勞。':''}</p>`,[['好',1]]);
+  const fx=(o.give||{})[to];if(fx)await Fx.run(fx)}
+ /* ── 玩家的罪：殺無辜上黑榜（1.7.3）── */
+ const RULE={base:100000,per:50000,civ:3};
+ function crime(kind,n){n=+n||1;const me=S().me;me.lives=(me.lives||0)+n;me.kinds[kind]=(me.kinds[kind]||0)+n;
+  const hit=kind=='滅門'||kind=='鐵衣'||(me.kinds.平民||0)>=RULE.civ;me.amount=RULE.base+RULE.per*Math.max(0,me.lives-1);
+  if(!me.on&&hit){me.on=1;me.day=G.cal.day;me.hunt=0;me.pend=0;World.set('上黑榜',1);const why=kind=='滅門'?'滅門':kind=='鐵衣'?'殺害鐵衣':'殺害手無寸鐵的平民';
+   const t=`鐵衣司黑榜新增：${G.p.sur+G.p.name}，${why}，賞金 ${fm(me.amount)}。`;Ev.news(t,'公告');UI.sysQueue('黑榜',t+'\n你的畫像貼上了各城的公告牆。鐵衣司每 10 天會派一次追捕隊，一次比一次強。')}
+  else if(me.on)UI.toast(`你的黑榜賞金漲到 ${fm(me.amount)}`)}
+ function clear(){const me=S().me;me.on=0;me.pend=0;World.set('上黑榜',undefined);UI.toast('你的通緝撤銷了','gold')}
+ /* 追捕隊：上榜後每 10 天一支，九品 → 八品 → 七品 */
+ DB.on('day',day=>{if(!G)return;autoPost();const me=S().me;if(me.on&&day>me.day&&(day-me.day)%10==0){me.hunt++;me.pend=1}});
+ DB.on('enter',id=>{if(!G||!G.bounty)return;const me=S().me;if(!me.on||!me.pend)return;const M=MAP[id];if(!M||!M.td||M.td.room||M.td.dark)return;me.pend=0;
+  const tier=Math.min(3,me.hunt),en=['追捕隊・九品鐵衣','追捕隊・八品鐵衣','追捕隊・七品鐵衣'][tier-1];
+  setTimeout(async()=>{if(Ex.busy||Ev.running){me.pend=1;return}Ex.busy=true;try{await Dlg.line('旁白',`鐵衣司的追捕隊找上你了！（第 ${me.hunt} 支，${['九','八','七'][tier-1]}品）`);
+   const r=await Fight.start({id:'hunt_me',title:'鐵衣司追捕隊',enemies:Array(tier==3?2:3).fill(DB.T.enemy[en]?en:'zei'),flee:true,lethal:false,loseText:'你被追捕隊打倒，鎖鏈扣上了脖子……'});
+   if(r.win)Ev.news(`黑榜犯${G.p.sur+G.p.name}擊退了鐵衣司的追捕隊。`,'傳聞');else if(r.flee)me.pend=1;else{Ex.busy=false;await Fx.run('ending D-追捕')}}finally{Ex.busy=false}},900)});
+ /* ── 對 NPC 動手：call pk NPCid [平民|鐵衣|滅門] ── */
+ DB.hook('pk',async(id,kind)=>{const d=DB.T.npc[id];if(!d)return;const p=d.panel||{};if(typeof kind=='object')kind=null;
+  const c=await UI.ask('動手',`<p>真的要對${esc(d.name)}下殺手？</p><p class="mut">殺害無辜（平民三人以上、鐵衣、滅門）會上鐵衣司黑榜。</p>`,[['動手',1],['算了',0]]);if(!c)return;
+  const r=await Fight.start({id:'pk_'+id,title:'殺人：'+d.name,enemies:[{id:'pk_'+id,name:d.name,look:typeof d.look=='string'?d.look:'np',str:p.str||6,agi:p.agi||6,spi:p.spi||5,hp:(p.str||6)*10,exp:Math.round(((p.str||6)+(p.agi||6))*3)}],flee:true,lethal:false});
+  if(!r.win)return;World.npcSet(id,'dead');World.set(id,'死');Pl.karma(-50);World.mem(id,'被玩家殺死');
+  crime(kind||(p.faction=='鐵衣司'?'鐵衣':'平民'),1);Ev.news(`有人在${(DB.T.map[G.map]||{}).name||(MAP[G.map]||{}).n||'某處'}殺了${d.name}。`,'傳聞')});
+ /* ── 公告牆 ── */
+ function board(rg){return new Promise(res=>{rg=rg||region();autoPost();
+  const draw=()=>{const L=Object.values(DB.T.bounty);let h='';const me=S().me;
+   if(me.on)h+=`<div class="card on"><b>黑榜：${esc(G.p.sur+G.p.name)}</b>　<span class="mut">賞金 ${fm(me.amount)}</span><small>這是你的畫像。追捕隊已經來過 ${me.hunt} 支。</small></div>`;
+   const b=UI.box('公告牆'+(rg?'・'+esc((DB.T.place[rg]&&rg)||(MAP[G.map]||{}).n||rg):''),h);
+   const sec=t=>{const e=document.createElement('h3');e.textContent=t;b.append(e)};
+   const card=(o,body,btns)=>{const c=document.createElement('div');c.className='card';c.innerHTML=body;for(const[t,f,off]of btns){const x=document.createElement('button');x.className='btn sm '+(off?'ln':'red');x.textContent=t;x.disabled=!!off;x.onclick=async()=>{await f();draw()};c.append(x)}b.append(c)};
+   const W=L.filter(o=>o.kind=='通緝'&&st(o.id)&&st(o.id).s!='完成'&&st(o.id).s!='放走'&&st(o.id).s!='失敗'&&onBoard(o,rg));
+   sec('鐵衣司黑榜・府衙海捕');if(!W.length)b.append(Object.assign(document.createElement('p'),{className:'mut',textContent:'目前沒有貼出的通緝。'}));
+   for(const o of W){const s=st(o.id).s;const btn=[];if(s=='貼出')btn.push(['揭下畫像（接下）',()=>take(o.id)]);if(s=='已擒'||s=='已殺'){btn.push(['交給鐵衣司',()=>give(o.id,'鐵衣司')]);btn.push(['交給府衙',()=>give(o.id,'府衙')]);for(const x of o.extra||[])if(!x.cond||Cond.ok(x.cond))btn.push([x.t,async()=>{set(o.id,'完成');Quest.act(o.id,'done');await Fx.run(x.fx)}])}
+    card(o,`<b>${esc(o.name)}</b>　<span class="mut">${esc(o.list||'黑榜')}・${esc(o.rank||'')}・${s}</span><small>${esc(o.crime||'')}；出沒：${esc(o.where||'不明')}</small><small>賞金 ${fm(o.money)}</small>`,btn)}
+   const C=L.filter(o=>o.kind!='通緝'&&st(o.id)&&(st(o.id).s=='貼出'||st(o.id).s=='接下')&&onBoard(o,rg));
+   sec('委託');if(!C.length)b.append(Object.assign(document.createElement('p'),{className:'mut',textContent:'今天沒有新的委託。'}));
+   for(const o of C){const s=st(o.id).s,btn=[];let pg='';if(s=='貼出')btn.push(['接下',()=>take(o.id)]);else{const q=progress(o.id);pg=q.txt?`<small>進度：${esc(q.txt)}</small>`:'';btn.push(['交付',()=>finish(o.id),!q.ok])}
+    card(o,`<b>${esc(o.name)}</b>　<span class="mut">${esc(o.giver||'')}${o.level?'・建議 '+esc(o.level):''}・${s}</span><small>${esc(o.desc||'')}</small><small>報酬：${esc(rewardText(o))}</small>${pg}`,btn)}
+   const x=document.createElement('button');x.className='btn ln';x.textContent='離開';x.onclick=()=>{document.getElementById('pickbox').hidden=true;res()};b.append(x)};
+  draw()})}
+ DB.hook('board',(rg,ctx)=>board(typeof rg=='string'?rg:null));
+ /* ── 效果、條件 ── */
+ Fx.add('bounty',async(arg,A)=>{const op=A[0],id=A[1];
+  switch(op){case'post':case'wanted':return post(id);case'take':return take(id);case'done':if(D(id))return finish(id);return;
+   case'catch':set(id,'已擒');Quest.act(id,'stage',1);return;case'give':return give(id,A[2]||'鐵衣司');
+   case'crime':return crime(A[1]||'平民',A[2]);case'clear':return clear();default:console.warn('看不懂的 bounty：'+arg)}});
+ Cond.add(/^bounty:([^=]+)=(.+)$/,m=>((G.bounty&&G.bounty.b[m[1]])||{}).s==m[2]);
+ Cond.add(/^wanted$/,()=>!!(G.bounty&&G.bounty.me&&G.bounty.me.on));
+ return{post,take,give,crime,clear,board,progress,rewardText,state:id=>(st(id)||{}).s||'',region,RULE}})();

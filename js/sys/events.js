@@ -1,0 +1,180 @@
+'use strict';
+/* ═══ 事件 Ev 與任務日誌 Quest ═══（設計書 4.4 主線節點制、22.3）
+   事件全部是資料：DB.event({...})，寫法見 DEV.md 第 8 章。
+   世界的進度看「主線做到哪個節點」，不看天數。介面只顯示開服第 N 天。
+
+   共通的時間欄位：
+     pre:'P1E02'          前置節點（陣列＝並列，要全部完成）；不寫＝從開服算（開服＝第 0 天）
+     gap:12               前置節點完成後第幾天（完成那天算第 0 天）
+   kind:'big'    世界主線節點：時間到了變「待發生」，等你到場；沒資格（elig 不符）的人時間到就自動照預設結果完成。
+                 len:5 節點共幾天：選「不參加」或自動完成時，照原長度走完，完成日不提前。
+   kind:'fac'    勢力主線節點：fac:'鐵衣司' 只有成員看得到；by:'P1E06-e' 最晚要在這個世界節點開始前處理完，
+                 不然那個世界節點會等你（先去做，或選放棄）。加入時已經過期的，照預設結果。
+   kind:'chance' 小機緣：pre 完成後 days:[開始,結束]（沒寫 pre 就是開服天數）；期限不等你；錯過後 20～40 天換樣子再出現，共 3 次。
+   kind:'notice' 公告：pre＋gap（或 day）到了自動發生，可再加 req。
+   kind:'visit'  訪客：pre＋gap（或 day）＋hour，有人找上門（會打斷掛機）。 */
+DB.T.quest={};DB.quest=o=>{DB.T.quest[o.id]=o;return o};
+DB.T.curve={};DB.curve=o=>{DB.T.curve[o.id]=o;return o};
+const Ev=(()=>{
+ const E=()=>DB.T.event;
+ const ofKind=k=>Object.values(E()).filter(e=>e.kind==k);
+ const big=()=>ofKind('big');
+ const st=id=>G.ev[id]||(G.ev[id]={s:'未到'});
+ const DONE={完成:1,放棄:1,自動:1};
+ const isDone=id=>{const s=G.ev[id];return!!(s&&DONE[s.s])};
+ const state=id=>{const e=E()[id];if(!e)return'';if(e.kind=='chance')return cstate(id);return(G.ev[id]||{}).s||'未到'};
+ /* 節點完成日（不參加的多天節點是「原本會結束的那天」，可能比今天晚） */
+ const doneDay=id=>{const s=G.ev[id];return s&&DONE[s.s]?s.day:null};
+ /* 前置都完成了嗎？完成的話回傳「起算日」（並列取最晚那個），否則 null */
+ function base(e){if(!e.pre)return 0;const L=[].concat(e.pre);let d=0;for(const p of L){if(p=='開服')continue;const x=doneDay(p);if(x==null)return null;d=Math.max(d,x)}return d}
+ /* 到期日；前置還沒完成就是 null */
+ /* 世界日（wday）：照「世界主線節點等你」扣掉延後的天數，換回小說的參考日。NPC 作息、地點開放這類「照劇情時間」的條件用它，不要用 day。
+    預定日＝前置節點的預定完成日＋gap；延後＝最近完成的世界主線節點「實際完成日－預定完成日」。 */
+ const PLAN={};function plan(e){if(!e)return 0;if(PLAN[e.id]!=null)return PLAN[e.id];let d;if(!e.pre)d=e.day!=null?e.day:(e.gap||0);else{d=0;for(const p of[].concat(e.pre)){if(p=='開服')continue;const q=E()[p];d=Math.max(d,plan(q)+((q&&q.len)||1)-1)}d+=e.gap||0}return PLAN[e.id]=d}
+ function wday(){let best=-1,delay=0;for(const id in G.ev){const e=E()[id];if(!e||e.kind!='big'||(e.line&&e.line!='世界主線'))continue;const dd=doneDay(id);if(dd==null)continue;const pd=plan(e)+(e.len||1)-1;if(pd>best){best=pd;delay=Math.max(0,dd-pd)}}return G.cal.day-delay}
+ function due(e){if(e.day!=null&&!e.pre)return e.day;const b=base(e);return b==null?null:b+(e.gap||0)}
+ const member=f=>typeof Fac!='undefined'&&Fac.member(f);
+ const facNodes=()=>ofKind('fac').filter(e=>member(e.fac));
+ const pendingBig=()=>big().filter(e=>st(e.id).s=='待發生');
+ const pendingFac=()=>facNodes().filter(e=>st(e.id).s=='待發生');
+ /* 擋住某個世界節點的勢力主線：by 是它、你是成員、還沒處理完 */
+ const facBlockers=id=>facNodes().filter(f=>f.by==id&&!isDone(f.id));
+ /* ── 每天子時、每個整點 ── */
+ function newDay(day){check(true)}
+ function hourly(day,hr){check(false);if(App.mode=='game')tryHere()}
+ let checking=false;
+ function check(daily){if(!G||checking)return;checking=true;try{
+  const day=G.cal.day;
+  for(const e of Object.values(E())){
+   if(e.kind=='notice'){const s=st(e.id);const d=due(e);if(s.s=='未到'&&d!=null&&day>=d&&(!e.req||Cond.ok(e.req))){s.s='完成';s.day=day;news(Txt.fill(e.text),e.ch||'公告');if(e.fx)Fx.run(e.fx);if(e.popup!==false)UI.sysQueue('全服公告',Txt.fill(e.text))}continue}
+   if(e.kind=='big'||e.kind=='fac'){nodeTick(e,day);continue}
+   if(e.kind=='visit'){const s=st(e.id);if(s.s!='未到')continue;const N=due(e);if(N==null)continue;/* 當天要到那個時辰；被跳過的（睡過頭、閉關）隔天照樣上門，寫 late:0 的就算錯過 */if(day>N&&e.late===0){s.s='錯過';continue}if((day>N||day==N&&(!e.hour||Clock.hour()>=e.hour))&&(!e.req||Cond.ok(e.req))){s.s='待發生';Idle.stop('有人找上門');visitQ.push(e.id)}continue}
+   if(e.kind=='chance')cTick(e,day)}
+  if(daily){for(const e of pendingBig())if(st(e.id).since<day)UI.toast(`提醒：「${e.name}」仍在${placeName(e)}等你。`,'gold');
+   for(const e of big()){if(st(e.id).s=='等勢力'&&st(e.id).since<day){const f=facBlockers(e.id)[0];if(f)UI.toast(`提醒：世界主線「${e.name}」要開始了，先處理勢力主線「${f.name}」，或在任務日誌選放棄。`,'gold')}}}
+ }finally{checking=false}runVisits()}
+ /* 世界、勢力節點的狀態推進 */
+ function nodeTick(e,day){const s=st(e.id);if(DONE[s.s]||s.s=='進行中'||s.s=='待發生')return;
+  if(e.kind=='fac'){if(!member(e.fac))return;/* 加入時已經過期：照預設結果 */if(e.by&&isDone(e.by)){auto(e,day,true);return}}
+  if(e.req&&!Cond.ok(e.req))return;
+  const d=due(e);if(d==null)return;
+  if(s.s=='未到'&&e.notice&&day>=d-(e.notice.days||5)&&day<d){s.s='預告';s.day=day;if(e.notice.text)news(Txt.fill(e.notice.text),e.notice.ch||'傳聞')}
+  if(day<d)return;
+  s.due=d;
+  /* 沒資格參加：時間到就照預設結果自動完成 */
+  if(e.elig&&!Cond.ok(e.elig)){auto(e,day,false);return}
+  if(e.kind=='big'&&facBlockers(e.id).length){if(s.s!='等勢力'){s.s='等勢力';s.since=day;const f=facBlockers(e.id)[0];UI.sysQueue('世界主線',`「${e.name}」快要發生了。開始之前，先處理你的勢力主線「${f.name}」，或在任務日誌選放棄。`);Idle.stop('世界主線在等你')}return}
+  s.s='待發生';s.since=day;const L=e.kind=='fac'?'勢力主線':(e.line||'世界主線');UI.sysQueue(L,`「${e.name}」已在${placeName(e)}等你前往。`);Idle.stop(L+'到期：'+e.name)}
+ /* 自動完成（沒資格、過期）：照原長度走完 */
+ async function auto(e,day,quiet){const s=st(e.id);s.s='自動';s.day=Math.max(day,(s.due||day)+(e.len||1)-1);if(e.def)await Fx.run(e.def,{ev:e.id});if(!quiet)news(Txt.fill(e.autoText||e.defText||`「${e.name}」照原本的樣子發展了。`),'傳聞');Ex.dirty();UI.hud()}
+ /* 世界節點因為勢力主線而等待：勢力主線處理完，就放行 */
+ function release(){for(const e of big()){const s=st(e.id);if(s.s=='等勢力'&&!facBlockers(e.id).length){s.s='未到';nodeTick(e,G.cal.day)}}}
+ const visitQ=[];
+ async function runVisits(){if(!visitQ.length||Ev.running||App.mode!='game'||BV.active||Ex.busy||UI.modal())return;const id=visitQ.shift(),e=E()[id];Save.auto(1);Ev.running=true;const g0=G;try{await run(e.start,{ev:id});if(G===g0&&G&&App.mode=='game'){st(id).s='完成';st(id).day=G.cal.day}}finally{Ev.running=false}}
+ setInterval(()=>{if(G&&visitQ.length)runVisits()},700);
+ function placeName(e){const w=e.where||{};return w.area||(DB.T.map[w.map]||{}).name||(typeof MAP!='undefined'&&MAP[w.map]?MAP[w.map].n:'某處')}
+ /* ── 節點：走進地點就開始 ── */
+ function tryHere(){if(Ev.running||!G||BV.active||Ex.busy||UI.modal())return;for(const e of pendingFac().concat(pendingBig())){const w=e.where||{};if(w.map&&w.map!=G.map)continue;if(e.when&&!Cond.ok(e.when))continue;startBig(e.id);return}}
+ async function startBig(id){const e=E()[id],s=st(id);if(Ev.running||s.s!='待發生')return;if(e.when&&!Cond.ok(e.when)){UI.toast(`「${e.name}」要在${e.whenText||'指定的時段'}才會開始`);return}Save.auto(1);Ev.running=true;s.s='進行中';Idle.stop();const g0=G;try{await run(e.start,{ev:id,lethal:e.lethal})}finally{Ev.running=false}/* 事件中死掉、讀檔或回標題：G 已經換掉，不要再記完成或存檔 */if(G!==g0||!G||App.mode!='game')return;if(st(id).s=='進行中'){st(id).s='完成';st(id).day=G.cal.day}if(e.after)await Fx.run(e.after);if(e.kind=='fac')release();UI.hud();Ex.dirty();Save.auto();check(false)}
+ async function run(start,ctx){if(!start)return;if(typeof start=='string'&&DB.T.dialog[start])return Dlg.run(start,ctx.npc,ctx);if(typeof start=='function')return start(ctx);return Fx.run(start,ctx)}
+ /* 不參加：照預設結果；多天的節點照原長度走完 */
+ async function skip(id){const e=E()[id],s=st(id);if(!e||DONE[s.s])return;const day=G.cal.day;s.s='放棄';s.day=Math.max(day,(s.due||day)+(e.len||1)-1);if(e.def)await Fx.run(e.def,{ev:id});news(Txt.fill(e.defText||`你沒有參加「${e.name}」，事情照原本的樣子發展了。`),'傳聞');if(e.kind=='fac')release();UI.hud();Ex.dirty();check(false)}
+ /* 效果 event ID done|skip|start */
+ function act(id,op){const e=E()[id];if(!e){console.warn('沒有事件 '+id);return}if(op=='done'){st(id).s='完成';st(id).day=G.cal.day;if(e.kind=='fac')release()}else if(op=='skip')skip(id);else if(op=='start'){if((e.kind=='big'||e.kind=='fac')&&st(id).s=='待發生')startBig(id)}Ex.dirty()}
+ /* ── 主線進度（任務日誌、HUD 用）── */
+ function progress(){const W=big().filter(e=>(e.line||'世界主線')=='世界主線');let last=null,lastDay=-1;const next=[];
+  for(const e of W){const s=st(e.id);if(DONE[s.s]){if(s.day>lastDay||s.day==lastDay&&last&&e.id>last.id){last=e;lastDay=s.day}}else if(base(e)!=null)next.push(e)}
+  next.sort((a,b)=>(due(a)||0)-(due(b)||0));
+  const n=next[0]||null,ph=x=>x&&+((x.id.match(/^P(\d+)/)||[])[1]||0);
+  return{last,next:n,nextDue:n?due(n):null,phase:ph(n)||ph(last)||1,nextAll:next}}
+ /* ── NPC 玩家的成長曲線：照節點寫，兩個節點之間照天數慢慢長，不超過下一個節點的數值 ──
+    DB.curve({id:'楊凌',pts:[['開服',1,1],['P1E02',8,17],['P1E01-e',13,29],…]})　每點是 [節點, 數值, 參考日] */
+ function curve(id){const c=DB.T.curve[id];if(!c)return null;const P=c.pts;let i=0;
+  for(let k=1;k<P.length;k++){if(isDone(P[k][0]))i=k;else break}
+  const [n0,v0,r0]=P[i];if(i==P.length-1)return v0;const [,v1,r1]=P[i+1];
+  const d0=n0=='開服'?r0:doneDay(n0)||0;const rate=(v1-v0)/Math.max(1,r1-r0);
+  const lag=c.lag?c.lag()||0:0;return Math.min(v1,Math.floor(v0+Math.max(0,G.cal.day-lag-d0)*rate))}
+ /* ── 小機緣 ── */
+ const cs=id=>G.chance[id]||(G.chance[id]={s:'未開',try:0,from:null,to:null,heard:0,track:0,log:[]});
+ const cstate=id=>(G.chance[id]||{}).s||'未開';
+ const variant=id=>{const e=E()[id],c=cs(id);return Object.assign({},e,e.tries&&e.tries[c.try]||{})};
+ function cTick(e,day){const c=cs(e.id);if(c.s=='完成'||c.s=='沒機會'||c.s=='進行中')return;const v=variant(e.id);
+  if(c.from==null){const b=base(e);if(b==null)return;c.from=b+v.days[0];c.to=b+v.days[1]}
+  if(c.s=='未開'&&day>=c.from&&day<=c.to&&(!v.req||Cond.ok(v.req))){c.s='開放';c.why=null;if(c.try>0&&v.rumor){news(Txt.fill(v.rumor),'傳聞');if(c.seen)c.heard=1}if(c.track){Idle.stop('追蹤中的小機緣開始：'+e.name);UI.toast(`追蹤中的機緣「${e.name}」開始了`,'gold')}Ex.dirty()}
+  if((c.s=='開放'||c.s=='未開')&&day>c.to)miss(e.id,v.takenBy?`已被${v.takenBy}拿走`:'已過期')}
+ function miss(id,why){const e=E()[id],c=cs(id);c.log.push({try:c.try,why,day:G.cal.day});c.try++;const n=(e.tries||[]).length||3;
+  if(c.try>=Math.min(3,Math.max(n,1))){c.s='沒機會';c.why=why}else{c.s='未開';c.why=why;const gap=20+Math.floor(Math.random()*21);const v=variant(id);const len=(v.days?v.days[1]-v.days[0]:(e.days[1]-e.days[0]))||7;c.from=G.cal.day+gap;c.to=c.from+len;c.heard=0}
+  if(e.onMiss)Fx.run(e.onMiss[c.try-1]||'');Ex.dirty();UI.hud()}
+ function cact(id,op){const e=E()[id];if(!e){console.warn('沒有機緣 '+id);return}const c=cs(id);
+  if(op=='heard'){c.seen=1;if(!c.heard){c.heard=1;UI.toast(`聽說了機緣：「${e.name}」（任務日誌・機緣）`,'gold')}}
+  else if(op=='track'){c.track=c.track?0:1;UI.toast(c.track?`開始追蹤「${e.name}」`:'取消追蹤')}
+  else if(op=='done'){c.s='完成';c.day=G.cal.day}
+  else if(op=='start'){c.s='進行中'}
+  else if(op=='taken'||op=='miss')miss(id,op=='taken'?`已被${variant(id).takenBy||'某人'}拿走`:'已過期');
+  Ex.dirty();UI.hud()}
+ async function startChance(id){const c=cs(id),v=variant(id);if(Ev.running)return;Save.auto(1);Ev.running=true;const was=c.s;c.s='進行中';c.heard=1;c.seen=1;const g0=G;try{await run(v.start,{ev:id})}finally{Ev.running=false}if(G!==g0||!G||App.mode!='game')return;if(cs(id).s=='進行中')cs(id).s=was=='進行中'?'開放':was;Ex.dirty();UI.hud();Save.auto()}
+ /* ── 公頻／傳聞 ── */
+ function news(t,ch='公頻'){G.news.unshift({day:G.cal.day,ch,t});G.news=G.news.slice(0,60);UI.toast(`【${ch}】${t}`)}
+ /* ── 地圖上要放的東西：節點（金色！）、小機緣（藍色？與互動點）── */
+ function spots(map){const o=[];
+  for(const e of big().concat(facNodes())){const s=st(e.id).s;if(s!='預告'&&s!='待發生'&&s!='等勢力')continue;const w=e.where||{};if(w.map!=map)continue;o.push({kind:'big',id:e.id,w,label:e.name,mark:'q',npc:w.npc})}
+  for(const e of ofKind('chance')){const c=cs(e.id);if(c.s!='開放')continue;const v=variant(e.id),w=v.where||{};if(w.map!=map)continue;o.push({kind:'chance',id:e.id,w,label:w.label||e.name,mark:c.heard?'note':null,npc:w.npc})}
+  return o}
+ /* 區域地圖、小地圖：[格x,格y,字,顏色]；小機緣只標大概區域 */
+ function mapMarks(map){const o=[];for(const s of spots(map)){if(!s.mark)continue;const p=Ex.posOf(s.w,map);if(!p)continue;o.push([p[0],p[1],s.mark=='q'?'！':'？',s.mark=='q'?'#c99a10':'#2f7fb5'])}return o}
+ /* 舊介面相容：已經沒有「擋劇情日」這回事 */
+ const blocking=()=>[];
+ return{wday,plan,state,pendingBig,pendingFac,facBlockers,blocking,newDay,hourly,check,tryHere,startBig,skip,act,cstate,variant,cact,startChance,news,spots,mapMarks,placeName,running:false,st,cs,miss,due,base,isDone,progress,curve}})();
+
+/* ═══ 任務日誌 ═══ 分頁：主線（世界主線、勢力主線）、支線、機緣、委託 */
+const Quest=(()=>{
+ const TABS=['主線','支線','機緣','委託'];
+ function act(id,op,arg){const q=DB.T.quest[id];if(!q){console.warn('沒有任務 '+id);return}const s=G.quests[id]||(G.quests[id]={s:'進行中',stage:0,day:G.cal.day});
+  if(op=='start'){if(s.s!='進行中'||s._new===undefined){s.s='進行中';s._new=0;UI.toast(`接下任務：「${q.name}」`,'gold')}}
+  else if(op=='done'){s.s='完成';UI.toast(`完成任務：「${q.name}」`,'gold')}
+  else if(op=='fail'){s.s='失敗';UI.toast(`任務失敗：「${q.name}」`)}
+  else if(op=='stage'){s.stage=+arg||s.stage+1}
+  UI.hud()}
+ const when=e=>{const d=Ev.due(e);if(d==null)return'前一段主線完成後才會排定';const n=d-G.cal.day;return n>0?`約 ${n} 天後（開服第 ${d} 天）`:'時間已到'};
+ /* 給面板用：分頁 → 條目 [{title, sub, lines[], state, buttons[]}] */
+ function entries(tab){const o=[];
+  if(tab=='主線'){
+   const P=Ev.progress();
+   o.push({title:`第 ${P.phase} 期・目前段落`,sub:'主線進度',state:'',lines:[(P.last?`上一個節點：「${P.last.name}」`:'剛開服')+(P.next?`　→　下一個節點：「${P.next.name}」`:'　（本期劇情到此）'),P.next?'下一個節點：'+when(P.next)+'　地點：'+Ev.placeName(P.next):''].filter(Boolean),btns:[]});
+   for(const e of Object.values(DB.T.event)){if(e.kind!='big'&&e.kind!='fac')continue;if(e.kind=='fac'&&!(typeof Fac!='undefined'&&Fac.member(e.fac)))continue;const s=Ev.st(e.id).s;if(s=='未到'&&!(P.nextAll.includes(e)||e.kind=='fac'&&Ev.base(e)!=null))continue;
+    const sub=e.kind=='fac'?('勢力主線・'+e.fac):(e.line||'世界主線');const L=[];
+    if(s=='未到'||s=='預告')L.push(when(e)+'　地點：'+Ev.placeName(e));else L.push('地點：'+Ev.placeName(e));
+    if(e.kind=='fac'&&e.by)L.push(`最晚在世界主線「${(DB.T.event[e.by]||{}).name||e.by}」開始前處理`);
+    if(e.join)L.push('參加條件：'+e.join);if(e.stances)L.push('可選立場：'+e.stances.join('、'));
+    const btn=[];
+    if(s=='待發生'){L.push('已在等你前往。');btn.push(['不參加',()=>UI.confirm(`不參加「${e.name}」？事情會照預設結果發展。`,()=>Ev.skip(e.id))])}
+    if(s=='等勢力'){const f=Ev.facBlockers(e.id)[0];if(f)L.push(`要先處理勢力主線「${f.name}」，或選放棄。`)}
+    if(s=='放棄')L.push('你沒有參加，照預設結果發展。');
+    if(s=='自動')L.push('你沒有參加的資格，照預設結果發展。');
+    o.push({title:e.name,sub,state:s,lines:L,btns:btn})}
+   for(const id in G.quests){const q=DB.T.quest[id];if(q&&/主線/.test(q.tab||''))o.push(qEntry(id))}}
+  else if(tab=='機緣'){for(const e of Object.values(DB.T.event)){if(e.kind!='chance')continue;const c=Ev.cs(e.id);if(!c.seen&&c.s!='完成')continue;const v=Ev.variant(e.id),L=[];
+    if(c.why&&c.s!='完成')L.push(c.why+'。'+(c.s=='沒機會'?'已經沒有機會了。':'約 20～40 天後可能會在別處再出現。'));
+    if(c.heard&&(c.s=='開放'||c.s=='未開')){L.push('區域：'+((v.where||{}).area||Ev.placeName(v)));if(c.s=='開放')L.push(`還剩 ${Math.max(0,c.to-G.cal.day)} 天`);else if(c.from!=null)L.push(`約第 ${c.from} 天開始`);if(v.need)L.push('條件：'+v.need)}
+    if(c.s=='完成')L.push('已經拿到。');
+    const btn=[];if(c.s=='開放'||c.s=='未開')btn.push([c.track?'取消追蹤':'追蹤',()=>Ev.cact(e.id,'track')]);
+    o.push({title:e.name+(c.try?`（第 ${c.try+1} 次機會）`:''),sub:'小機緣',state:c.s=='未開'?(c.why?'錯過，等待再出現':'未開始'):c.s,lines:L,btns:btn,track:c.track})}}
+  else for(const id in G.quests){const q=DB.T.quest[id];if(q&&(q.tab||'支線')==tab)o.push(qEntry(id))}
+  return o}
+ function qEntry(id){const q=DB.T.quest[id],s=G.quests[id];const L=[];if(q.giver)L.push('委託人：'+q.giver);if(q.stages)L.push(q.stages[Math.min(s.stage,q.stages.length-1)]);if(q.reward)L.push('獎勵：'+q.reward);return{title:q.name,sub:q.tab||'支線',state:s.s,lines:L,btns:[]}}
+ /* HUD 左上的目標提示：待發生的節點優先，其次等勢力、追蹤的機緣、進行中的任務，最後是下一個節點 */
+ function focus(){const f=Ev.pendingFac()[0];if(f)return{t:'勢力主線・待發生',h:f.name,s:'地點：'+Ev.placeName(f)};
+  const p=Ev.pendingBig()[0];if(p)return{t:(p.line||'世界主線')+'・待發生',h:p.name,s:'地點：'+Ev.placeName(p)};
+  for(const e of Object.values(DB.T.event)){if(e.kind=='big'&&Ev.st(e.id).s=='等勢力'){const b=Ev.facBlockers(e.id)[0];if(b)return{t:'先處理勢力主線',h:b.name,s:'之後才會開始：'+e.name}}}
+  for(const e of Object.values(DB.T.event)){if(e.kind!='chance')continue;const c=Ev.cs(e.id);if(c.track&&c.s=='開放')return{t:'追蹤中的機緣',h:e.name,s:'區域：'+((Ev.variant(e.id).where||{}).area||'')+`　剩 ${c.to-G.cal.day} 天`}}
+  for(const id in G.quests){const s=G.quests[id];if(s.s=='進行中'){const q=DB.T.quest[id];return{t:q.tab||'支線',h:q.name,s:q.stages?q.stages[Math.min(s.stage,q.stages.length-1)]:''}}}
+  const P=Ev.progress();if(P.next&&P.nextDue!=null){const n=P.nextDue-G.cal.day;return{t:'下一個主線節點',h:P.next.name,s:n>0?`約 ${n} 天後`:'時間已到'}}
+  return null}
+ return{TABS,act,entries,focus}})();
+
+/* ── 期末保底（設計書 6.3，使用者定案）：親自完成了這一期一半以上的世界主線節點，期末等級不到楊凌的 1.1 倍就補到 1.1 倍 ──
+   用法：call phaseFloor 1（參數＝期數；節點 id 以 P{期}E 開頭、kind:'big'、不是支線） */
+DB.hook('phaseFloor',ph=>{const pre='P'+(+ph||1)+'E',L=Object.values(DB.T.event).filter(e=>e.kind=='big'&&e.id.startsWith(pre)&&(!e.line||e.line=='世界主線'));
+ if(!L.length)return;const done=L.filter(e=>(G.ev[e.id]||{}).s=='完成').length;if(done/L.length<.5)return;
+ const y=Ev.curve('楊凌');if(y==null||World.flag('楊凌死'))return;const goal=Math.ceil(y*1.1),p=G.p;if(p.lv>=goal)return;
+ let s=Math.max(0,Pl.need(p.lv)-p.exp);for(let l=p.lv+1;l<goal;l++)s+=Pl.need(l);Pl.gainExp(s,'期末結算');UI.toast(`期末結算：等級補到 ${goal} 級（楊凌的 1.1 倍）`,'gold')});

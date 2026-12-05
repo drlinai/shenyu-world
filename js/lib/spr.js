@@ -1,0 +1,47 @@
+'use strict';
+/* ═══ 圖片素材：背景、人物、物件 ═══ 人物圖一律面向右 */
+const Spr=(()=>{
+const load=u=>{const i=new Image();i.src=u;return i};
+const body={},obj={},bg={};
+for(const k in BODY)body[k]={i:load(BODY[k][0]),w:BODY[k][1],h:BODY[k][2],a:BODY[k][3]};
+for(const k in OBJ)obj[k]={i:load(OBJ[k][0]),w:OBJ[k][1],h:OBJ[k][2]};
+for(const k in BGI)bg[k]={i:load(BGI[k])};
+const ok=o=>o&&o.i.complete&&o.i.naturalWidth;
+/* 物件在場景中的高度 */
+const OH={vein:150,vein_r:150,vein_l:150,rubble:96,cart:130,mouth:268,hut:262,forge:268,yao:256,hall:300,house:290,stall:216,gate:380,torch:156,chest:84,bed:128,board:178,herb:80,wallgate:400,yamen:300,inn:310,mansion:300,daogong:330,paifang:330,yurt:270,temple:270,tea:240,ship:400,pier:200,iron:310,snowpine:215,ice:130,bamboo:200,bones:84,grave:110,stele:150,reed:120,lavarock:130,boat:110,swordrock:150,screen:150,desk:140,counter:160,cage:170,incense:120,rack:140,lotus:60,vein_k:150,tent:230,table:112,shelf:190,hay:140,anvil:104,tree:215,pine:215,dead:180,boulder:120,crystal:112,barrel:74,fence:74,well:160,stump:64,stone:160,lamp:128,bush:76,open:92,crate:116,dug:44};
+const AL={vein2:'vein_r',rock:'rubble'};
+function prop(x,k,X,Y,s=1){if(k=='none')return true;k=AL[k]||k;const o=k=='bed'?body.bed:obj[k];if(!ok(o))return false;const h=OH[k]*s,w=h*o.w/o.h;x.drawImage(o.i,X-w/2,Y-h+6,w,h);return true}
+const propH=(k,s=1)=>(OH[AL[k]||k]||150)*s;
+/* 背景：遠景慢捲、地面同步捲，左右鏡射延伸 */
+function tiles(x,im,off,sx,sy,sh,dy,dw,dh){const p=dw*2;let o=-(((off%p)+p)%p);for(let k=0;o<x.canvas.width*3&&k<12;k++,o+=dw){const m=k%2;x.save();if(m){x.translate(o+dw,0);x.scale(-1,1)}else x.translate(o,0);x.drawImage(im,0,sy,im.naturalWidth,sh,-.5,dy,dw+1,dh);x.restore();if(o>6000)break}}
+const strip={};
+function gstrip(k){if(strip[k])return strip[k];const im=bg[k].i,W=im.naturalWidth,H=im.naturalHeight,y=Math.round(H*.7),c=document.createElement('canvas');c.width=W;c.height=H-y;const g=c.getContext('2d');g.drawImage(im,0,-y);g.globalCompositeOperation='destination-in';const q=g.createLinearGradient(0,0,0,c.height*.3);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'#000');g.fillStyle=q;g.fillRect(0,0,W,c.height);c.naturalWidth=W;return strip[k]=c}
+function scene(x,k,cam,W,H){const b=bg[k];if(!ok(b))return false;const im=b.i,hi=Math.max(780,H),dw=hi*im.naturalWidth/im.naturalHeight,top=H-hi;tiles(x,im,cam*.55+dw*.2,0,0,im.naturalHeight,top,dw,hi);const g=gstrip(k);tiles(x,g,cam+dw*.2,0,0,g.height,top+hi*.7,dw,hi*.3);return true}
+function cover(x,k,W,H,px=0){const b=bg[k];if(!ok(b))return false;const im=b.i,s=Math.max(W*1.15/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;x.drawImage(im,(W-w)/2-Math.max(-W*.06,Math.min(W*.06,px*.05)),(H-h)/2,w,h);return true}
+/* 人物：sk 樣貌鍵、pz 姿勢、p 進度 0~1 */
+function frame(sk,pz,t,p){if(sk=='yang'||sk=='yangb'){if(pz=='walk')return['y_w1','y_w2','y_w3','y_w2'][Math.floor(t/130)%4];if(pz=='dig')return p<.1?'y_idle':p<.5?'y_up':p<.86?'y_dn':'y_idle';if(pz=='slash')return p<.42?'y_up':'y_dn';if(pz=='cast')return p<.3?'y_guard':p<.9?'y_push':'y_idle';if(pz=='hit'||pz=='down')return'y_hit';if(pz=='kick')return p<.2?'y_idle':p<.85?'y_kick':'y_idle';if(pz=='mine')return(t*.0016%1)<.6?'y_up':'y_dn';if(pz=='punch')return p<.2?'y_idle':p<.85?'y_punch':'y_idle';if(pz=='guard')return'y_guard';return'y_idle'}
+ if(sk=='zei'&&(pz=='slash'||pz=='punch'||pz=='cast'))return'zei2';return sk}
+function actor(x,X,Y,k,sk,pz,t,face=1,o={}){const f=frame(sk,pz,t,o.p==null?1:o.p),b=body[f];if(!ok(b))return false;const s=.385*k,w=b.w*s,h=b.h*s,p=o.p==null?1:o.p;x.save();x.translate(X,Y);if(o.alpha!=null)x.globalAlpha*=o.alpha;x.scale(face<0?-1:1,1);let dy=0,rot=0,dx=0;
+ const yang=sk=='yang'||sk=='yangb';
+ if(pz=='walk'&&!yang){dy=-Math.abs(Math.sin(t*.011))*5;rot=Math.sin(t*.011)*.035}
+ else if(pz=='mine'&&!yang){const q=(t*.0014)%1;rot=q<.6?-.16*q/.6:-.16+.22*Math.min(1,(q-.6)/.12);dy=q>.6?2:0}
+ else if(pz=='hit'){rot=-.16*Math.sin(Math.PI*p);dx=-8*Math.sin(Math.PI*p)}
+ else if(pz=='down'){const q=Math.min(1,p);rot=-1.5*q;dy=-6*q;if(o.fade)x.globalAlpha*=1-q}
+ else if((pz=='punch'||pz=='kick'||pz=='slash'||pz=='cast')&&!yang){const q=Math.sin(Math.PI*p);dx=16*q;rot=.09*q}
+ else if(pz=='idle'||pz=='ready')x.scale(1,1+Math.sin(t*.0022)*.006);
+ x.translate(dx,dy);x.rotate(rot);x.drawImage(b.i,-w*b.a,-h,w,h);if(o.flash){x.globalCompositeOperation='lighter';x.globalAlpha*=.6;x.drawImage(b.i,-w*b.a,-h,w,h)}x.restore();return true}
+/* 俯視地面貼圖 */
+const tex={};if(typeof TEX!='undefined')for(const k in TEX)tex[k]=load(TEX[k]);
+const TXA={mine:['mine','dirt','cave'],dirt:['dirt','mine'],grass:['grass','dirt'],cave:['cave','mine'],snow:['snow','stone'],lava:['lava','cave'],wood:['wood','dirt'],stone:['stone','cave'],road:['road','dirt'],wall:['wall','cave'],water:['water']};
+const pat={};function texOf(k){for(const q of TXA[k]||[k])if(tex[q]&&tex[q].complete&&tex[q].naturalWidth)return q;return null}
+function ground(x,k,X,Y,W,H){const q=texOf(k);if(!q)return false;const p=x.createPattern(tex[q],'repeat');x.save();x.translate(X,Y);x.fillStyle=p;x.fillRect(0,0,W,H);x.restore();return true}
+function horizon(x,k,X,Y,W,H){const b=bg[k];if(!ok(b))return;const im=b.i,w=im.naturalWidth,h=im.naturalHeight*.62;const c=strip['h'+k]||(strip['h'+k]=(()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='destination-in';const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#000');q.addColorStop(.72,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,w,h);return c})());const dw=H*w/h;for(let i=0,o=0;o<W;i++,o+=dw){x.save();if(i%2){x.translate(X+o+dw,Y);x.scale(-1,1)}else x.translate(X+o,Y);x.drawImage(c,-.5,0,dw+1,H);x.restore()}}
+/* 俯視走路圖（四向三格） */
+function walk(dir,t){const b=body['yw_'+dir+'0'];if(!b||!ok(b))return null;const i=t?[0,1,0,2][Math.floor(t/130)%4]:0;return body['yw_'+dir+i]||b}
+function img(x,b,X,Y,h){const w=h*b.w/b.h;x.drawImage(b.i,X-w*b.a,Y-h,w,h)}
+const icon=k=>typeof SKICON!='undefined'&&SKICON[k]||null;
+/* 換景前先備妥背景與人物圖 */
+async function warm(k,L){const q=[];if(bg[k])q.push(bg[k].i);for(const s of L||[])if(body[s])q.push(body[s].i);await Promise.all(q.map(i=>i.decode?i.decode().catch(()=>0):0));if(ok(bg[k]))gstrip(k)}
+const has=sk=>!!body[sk=='yang'||sk=='yangb'?'y_idle':sk];
+const topH=(sk,k=1)=>{const b=body[sk=='yang'||sk=='yangb'?'y_idle':sk];return b?b.h*.385*k:150};
+return{walk,img,warm,ground,horizon,icon,texOf,tex,prop,propH,scene,cover,actor,has,topH}})();

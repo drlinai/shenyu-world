@@ -1,0 +1,121 @@
+'use strict';
+/* ═══ 玩家 Pl、行囊 Inv、功法 Arts、外觀 Look ═══（設計書第 3、5～9、15 章） */
+const Pl=(()=>{
+ const NM={str:'力量',agi:'敏捷',spi:'精神'};
+ /* 經驗單位：本作內部以「鑿火晶岩一下＝1」計。升級需求查 expcurve.js（設計書 6.3） */
+ function need(L){return EXPC.needOf(L)}
+ /* 時辰當量（設計書 6.2）：n 個「照當期主力礦挖一個時辰」的經驗，照你現在的等級換算 */
+ const hourExp=n=>Math.round(n*EXPC.hour(G.p.lv));
+ const cap10=()=>need(10)+need(11)+need(12);
+ function gearOf(k){let v=0;for(const s of['wield','armor','acc']){const id=G.p[s],it=id&&DB.T.item[id];if(it&&it.eq&&it.eq[k])v+=it.eq[k]}return v}
+ const base=k=>G.p[k];
+ /* 面板屬性＝基礎＋裝備（運功增幅另計，只在戰鬥生效） */
+ const st=k=>base(k)+gearOf(k);
+ const boost=k=>Arts.boost(k);
+ const hpMax=()=>base('str')*10+(G.p.hpx||0)+gearOf('hp');
+ const qiMax=()=>G.p.qimax||0;
+ function syncHp(full){const p=G.p;if(full)p.hp=hpMax();p.hp=Math.max(0,Math.min(p.hp,hpMax()));p.qi=Math.min(p.qi||0,qiMax())}
+ /* 戰力（6.2）：全力狀態的力量＋敏捷 */
+ const power=()=>st('str')+boost('str')+st('agi')+boost('agi');
+ function title(){const p=G.p,m=p.sex=='女';const f=World.fameOf('青山城');if(typeof Fac!='undefined'){const t=Fac.title();if(t)return t}if(p.job=='捕快')return p.sur+'捕快';if(f>=50)return p.sur+(m?'女俠':'少俠');return m?'小姑娘':'小兄弟'}
+ function gainExp(n,src='其他'){n=Math.round(n);if(!(n>0))return;const p=G.p;p.expSrc[src]=(p.expSrc[src]||0)+n;p.expDay[G.cal.day]=(p.expDay[G.cal.day]||0)+n;
+  UI.expFlash(n);
+  if(p.lv>=10&&!p.job){const c=cap10();const room=Math.max(0,c-(p.exp+p.bank));const add=Math.min(room,n);p.bank+=add;if(add<n&&!G.seenTip.bank){G.seenTip.bank=1;UI.toast('10 級未轉職：經驗先存起來，轉職時一次結算（最多到 13 級）')}return}
+  p.exp+=n;levelLoop()}
+ function levelLoop(){const p=G.p;let k=0;while(p.exp>=need(p.lv)&&!(p.lv>=10&&!p.job)){p.exp-=need(p.lv);p.lv++;k++;if(p.priv.freePts)p.pts+=1}
+  if(p.lv>=10&&!p.job&&p.exp>=need(p.lv)){p.bank+=p.exp;p.exp=0}
+  if(k){Snd.play('level');UI.sysPop(`恭喜，你已升級，獲得 ${k} 點自由屬性點`,`等級 ${p.lv}`);UI.hud();DB.emit('level',p.lv)}}
+ /* 轉職：5 點自由點；存起來的經驗一次結算（6.4） */
+ function jobChange(name,second){const p=G.p;if(second){p.job2=name;UI.toast(`並列職業：${name}（不另給自由點）`,'gold');return}p.job=name;p.pts+=5;const b=p.bank;p.bank=0;p.exp+=b;levelLoop();UI.toast(`轉職：${name}　自由屬性點 +5`,'gold')}
+ /* 加點規則（7.3、5.3、8.6） */
+ function ptCap(k){if(k=='spi')return 30;return 150}
+ function canAdd(k){const p=G.p;if(p.pts<=0)return'沒有自由屬性點';if(p[k]>=ptCap(k))return k=='spi'?'自由點只能把精神加到 30':'已到本境上限 150（加到上限會觸發突破，之後的期數開放）';return''}
+ function addPt(k){const w=canAdd(k);if(w){UI.toast(w);return false}const p=G.p;p.pts--;p[k]++;if(k=='str')p.hp+=10;Snd.play('gold');UI.hud();return true}
+ /* 品級（8.2、8.3；九品以上照附錄 I，八品以上之後的期數再校準） */
+ function rank(){const p=G.p,s=p.str+p.agi,inner=Arts.inner();const sub=(v,a,b)=>v<a?'下':v<b?'中':'上';
+  if(!inner||s<40)return{n:'不入品',sub:sub(s,16,28),k:0};
+  if(s<100||qiMax()<100)return{n:'九品',sub:sub(s,60,80),k:1};
+  if(s<145)return{n:'八品',sub:sub(s,115,130),k:2};
+  return{n:'七品',sub:sub(s,200,250),k:3}}
+ const rankTxt=()=>{const r=rank();return r.n=='不入品'?r.n:r.sub+r.n};
+ function karma(n){G.p.karma=Math.max(-1000,Math.min(1000,G.p.karma+n));UI.toast('善惡 '+(n>0?'+':'')+n)}
+ function camp(k,n){const c=G.p.camp;c[k]=Math.max(-100,Math.min(100,(c[k]||0)+n));UI.toast(k+' 聲望 '+(n>0?'+':'')+n)}
+ /* 名聲（15.1）：城→州府→省府→全國，往上一層傳 1/3（自訂） */
+ function fame(place,n,why){World.addFame(place,n,why)}
+ const money=n=>{G.p.money=Math.max(0,G.p.money+n);if(n)UI.toast((n>0?'獲得 ':'花掉 ')+fmtMoney(Math.abs(n)),n>0?'gold':'');UI.hud()};
+ function fmtMoney(w){w=Math.round(w);const t=Math.floor(w/1000),c=w%1000;return(t?t+' 兩':'')+(c||!t?(t?' ':'')+c+' 文':'')}
+ function stamina(n){const p=G.p;p.stam=Math.max(0,Math.min(100,p.stam+n));UI.hud()}
+ function heal(n){const p=G.p;p.hp=Math.max(0,Math.min(hpMax(),p.hp+n));UI.hud()}
+ function addQi(n){const p=G.p;p.qi=Math.max(0,Math.min(qiMax(),(p.qi||0)+n))}
+ /* 查看他人面板（5.4）：精神要高於對方 */
+ function canView(spi){return G.p.priv.viewPanel&&st('spi')>spi}
+ return{NM,need,hourExp,cap10,st,base,boost,gearOf,hpMax,qiMax,syncHp,power,title,gainExp,levelLoop,jobChange,ptCap,canAdd,addPt,rank,rankTxt,karma,camp,fame,money,fmtMoney,stamina,heal,addQi,canView}})();
+
+/* ═══ 行囊 ═══ 物品資料見 DB.item；數量存在 G.inv */
+const Inv={
+ count:id=>G.inv[id]||0,
+ has(id,n=1){return(G.inv[id]||0)>=n},
+ give(id,n=1,say){if(!n)return;G.inv[id]=(G.inv[id]||0)+n;if(G.inv[id]<=0)delete G.inv[id];const it=DB.T.item[id];if(say&&it)UI.toast((n>0?'獲得 ':'失去 ')+it.name+(Math.abs(n)>1||it.unit?' ×'+Math.abs(n)+(it.unit||''):''),n>0?'gold':'');UI.hud()},
+ take(id,n=1){if(!Inv.has(id,n))return false;Inv.give(id,-n);return true},
+ /* 使用：use 欄位 {hp,stam,qi,exp,artxp:'內功'|'武技',fx:'效果字串'} */
+ async use(id){const it=DB.T.item[id];if(!it||!it.use||!Inv.has(id))return false;const u=it.use;
+  if(u.pill=='培元丹')return Idle.peiyuan(id);
+  if(u.artxp){const L=Arts.list().filter(a=>u.artxp=='內功'?a.d.type=='內功':a.d.type!='內功');if(!L.length){UI.toast('沒有可以提升的'+(u.artxp=='內功'?'內功':'武學'));return false}const k=await UI.choose('選擇功法',L.map(a=>[a.d.name+'（'+a.realmName+'）',a.id]));if(k==null)return false;Inv.take(id);Arts.gain(k,u.n||50);return true}
+  /* 吃飯：一天最多 3 頓（設計書 5.1） */
+  if(u.meal){const n=G.daily.meal||0;if(n>=3){UI.toast('今天已經吃了三頓，吃不下了');return false}G.daily.meal=n+1}
+  Inv.take(id);if(u.hp)Pl.heal(u.hp);if(u.stam)Pl.stamina(u.stam);if(u.qi)Pl.addQi(u.qi);if(u.exp)Pl.gainExp(u.exp,'其他');if(u.fx)await Fx.run(u.fx);UI.toast(u.meal?`吃了${it.name}（今天第 ${G.daily.meal} 頓，體力 ＋${u.stam}）`:'使用 '+it.name);return true},
+ /* 裝備：eq 欄位 {slot:'wield'|'armor'|'acc', str, agi, atk, def, mine（鑿擊倍率）} */
+ equip(id){const it=DB.T.item[id];if(!it||!it.eq||!Inv.has(id))return;const s=it.eq.slot||'wield';G.p[s]=G.p[s]==id?null:id;Pl.syncHp();UI.toast((G.p[s]?'裝備 ':'卸下 ')+it.name);UI.hud()},
+ weaponLook(){const id=G.p.wield,it=id&&DB.T.item[id];return it&&it.eq&&it.eq.look||null},
+ pickMult(){const id=G.p.wield,it=id&&DB.T.item[id];return it&&it.eq&&it.eq.mine||0}};
+
+/* ═══ 功法 ═══ 資料見 DB.art；進度存在 G.p.arts[id]={xp,r}（r＝境界序號，0＝入門） */
+const Arts=(()=>{
+ const RN=['入門','初窺門徑','融會貫通','爐火純青','登堂入室','出神入化','超凡入聖','返璞歸真','神道境'];
+ const NEED=[100,1000,1e4,1e5,1e6,1e7,1e8,1e9];
+ const list=()=>Object.keys(G.p.arts).filter(k=>DB.T.art[k]).map(k=>({id:k,d:DB.T.art[k],s:G.p.arts[k],realmName:(DB.T.art[k].realms||RN)[G.p.arts[k].r]}));
+ const inner=()=>list().find(a=>a.d.type=='內功');
+ function learn(id,quiet){const d=DB.T.art[id];if(!d){console.warn('沒有功法 '+id);return false}
+  if(G.p.arts[id]){Arts.gain(id,100);UI.toast('重複的功法轉成經驗');return true}
+  if(d.type=='內功'&&inner()&&!d.multi){UI.toast('早期一次只能修一門內功');return false}
+  G.p.arts[id]={xp:0,r:0};if(d.type=='內功'&&!G.p.qimax&&d.qi0)G.p.qimax=d.qi0;
+  if(!quiet){Snd.play('level');UI.sysPop(`學會「${d.name}」`,`${d.tier}・${d.type}`)}UI.hud();return true}
+ function req(id){const d=DB.T.art[id];return d&&d.req?Cond.ok(d.req):true}
+ /* 加經驗／熟練度，滿了就升境界、發獎勵（9.2、9.6） */
+ function gain(id,n){const s=G.p.arts[id],d=DB.T.art[id];if(!s||!d||!(n>0))return;if(d.mult)n*=d.mult;s.xp+=n;let up=0;
+  while(s.r<NEED.length&&s.xp>=NEED[s.r]&&s.r<(d.maxR||5)){s.xp-=NEED[s.r];s.r++;up=1;reward(id,s.r)}
+  if(s.r>=(d.maxR||5)&&s.xp>NEED[s.r])s.xp=NEED[s.r];if(up)UI.hud()}
+ function reward(id,r){const d=DB.T.art[id],i=r-1,got=[];const at=a=>a&&a[i]!=null?a[i]:0;
+  const pts=at(d.pts);if(pts){G.p.pts+=pts;got.push('自由點 +'+pts)}
+  const hp=at(d.hp);if(hp){G.p.hpx+=hp;G.p.hp+=hp;got.push('生命 +'+hp)}
+  const qi=at(d.qi);if(qi){G.p.qimax=(G.p.qimax||0)+qi;got.push('氣血 +'+qi)}
+  for(const k in d.perm||{}){const v=at(d.perm[k]);if(v){G.p[k]+=v;got.push(Pl.NM[k]+' +'+v)}}
+  for(const k in d.boost||{}){const v=at(d.boost[k]);if(v)got.push('增幅'+(k=='all'?'三項':Pl.NM[k]||k)+' '+v)}
+  if(d.onRealm)Fx.run(d.onRealm[i]||'');
+  Snd.play('level');UI.sysPop(`「${d.name}」晉升${(d.realms||RN)[r]}`,got.join('、')||'')}
+ /* 增幅：取每門功法目前境界的值；同類取最高（自訂：避免多門同類疊加過頭） */
+ function boost(k){let best=0,sum=0;for(const a of list()){const b=a.d.boost||{};const v=(b[k]?b[k][a.s.r-1]||0:0)+(b.all?b.all[a.s.r-1]||0:0)+((k=='str'||k=='agi')&&b.both?b.both[a.s.r-1]||0:0);if(a.d.type=='內功')sum+=v;else best=Math.max(best,v)}return sum+best}
+ const realm=id=>G.p.arts[id]?G.p.arts[id].r:-1;
+ /* 戰鬥招式：每門武技在入門就給它的 skill */
+ function skills(){const o=[];for(const a of list()){if(a.d.skill&&!o.includes(a.d.skill))o.push(a.d.skill);for(const q of a.d.skills||[])if(a.s.r>=q[0]&&!o.includes(q[1]))o.push(q[1])}if(typeof Fac!='undefined')for(const k of Fac.battleSkills())if(!o.includes(k))o.push(k);return o}
+ /* 修煉速度（9.3）：內功每小時 5 點；武技、外功每小時精神÷10 */
+ function rate(id,room){const d=DB.T.art[id];const k=({閉關室:1.5,木人巷:1.5,演武場:1.2,練功房:1,靜室:1.1})[room]||1;if(d.type=='內功')return 5*(room=='木人巷'||room=='演武場'?1:k);return Pl.st('spi')/10*(room=='靜室'?1:k)}
+ return{RN,NEED,list,inner,learn,req,gain,boost,realm,skills,rate}})();
+
+/* ═══ 外觀：沒有膚色選項（3.1）。髮型 6 種、臉型 4 種，用水墨程序畫 ═══ */
+const Look=(()=>{
+ const HAIR=[['short','短髮'],['topknot','束髻'],['long','長髮'],['pony','馬尾'],['band','頭巾'],['bald','光頭']];
+ const FACE=['圓臉','方臉','瓜子臉','長臉'];
+ /* 建角四種造型（使用者定案 2026-12-05）：k＝地圖／戰鬥小人圖鍵（BODY），k+'p'＝立繪（ART）；光頭版再加 b（pc0b、pc0bp） */
+ const PRE=[{n:'棕色短髮',sex:'男',hair:0,face:2,k:'pc0'},{n:'黑色長馬尾',sex:'男',hair:3,face:2,k:'pc1'},{n:'黑藍長髮',sex:'女',hair:2,face:2,k:'pc2'},{n:'金色短髮',sex:'女',hair:0,face:2,k:'pc3'}];
+ const pre=p=>PRE[p.look!=null?p.look|0:(p.sex=='女'?2:0)]||PRE[0];
+ /* 和尚路線強制光頭：羅漢寺剃度（flag 剃度）、轉職武僧／狂僧 */
+ function bald(p){p=p||G&&G.p;if(!p||typeof G=='undefined'||!G||p!==G.p)return false;return!!(World.flag('剃度')||/武僧|狂僧/.test((p.job||'')+(p.job2||'')))}
+ function key(o){const p=o||G.p;return pre(p).k+(bald(p)?'b':'')}
+ const hasBody=k=>typeof BODY!='undefined'&&!!BODY[k];
+ function of(o){const p=o||G.p,f=p.sex=='女';return{robe:p.robe||'#4b3b2d',acc:'#a52c25',hair:bald(p)?'bald':HAIR[p.hair|0][0],face:p.face|0,f:f?1:0,skirt:f?1:0,h:f?.95:1,bulk:(p.face|0)==0?1.12:1,weapon:o?null:Inv.weaponLook()}}
+ function drawMap(x,X,Y,pz,t,face,yk){const k=key();if(hasBody(k)&&Spr.actor(x,X,Y,.6,k,pz,t,face,{p:yk}))return;Ink.figure(x,X,Y,.82,of(),pz,t,face,{p:yk})}
+ const cache={};
+ function portrait(o){const p=o||G.p;if(!p)return'';const k=key(p);if(typeof ART!='undefined'&&ART[k+'p'])return ART[k+'p'];if(typeof ART!='undefined'&&ART[pre(p).k+'p'])return ART[pre(p).k+'p'];const c='me_'+(p.hair|0)+'_'+(p.face|0)+'_'+p.sex+(bald(p)?'_b':'');return cache[c]||(cache[c]=Ink.portrait(c,of(p)))}
+ function battleKey(){const k=key();return hasBody(k)?k:'me'}
+ return{HAIR,FACE,PRE,of,drawMap,portrait,key,bald,battleKey}})();

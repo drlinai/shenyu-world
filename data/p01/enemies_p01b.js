@@ -1,0 +1,26 @@
+'use strict';
+/* ═══ 第 1 期敵人補充（設計書 1.3 各地「怪物與敵人」、1.3.9 巨靈門）═══ 數值暫定，外觀先用現有圖。 */
+DB.enemy({id:'野狗',name:'野狗',look:'p_wolf',str:4,agi:7,hp:40,exp:60,skills:['e_bite'],kind:'beast'});
+DB.enemy({id:'赤金螳',name:'赤金螳',look:'赤金螳',str:14,agi:16,hp:100,exp:420,skills:['e_claw','e_cut'],kind:'beast',drop:[['ore2',1,.4]]});
+DB.enemy({id:'竹節蟒',name:'竹節蟒',look:'巨型泥鰍',str:14,agi:10,hp:140,exp:480,skills:['e_bite','e_web'],kind:'beast'});
+DB.enemy({id:'黑鬃野豬',name:'黑鬃野豬',look:'冰霜力熊',str:16,agi:8,hp:160,exp:450,skills:['e_charge','e_bite'],kind:'beast'});
+DB.enemy({id:'山魈',name:'山魈',look:'白狼',str:15,agi:18,hp:150,exp:520,skills:['e_claw','e_bite'],kind:'beast'});
+DB.enemy({id:'毒蜂',name:'毒蜂群',look:'p_bat',str:5,agi:12,hp:40,exp:120,skills:['e_sting'],kind:'beast'});
+DB.enemy({id:'江獺',name:'江獺',look:'p_rat',str:5,agi:8,hp:45,exp:90,skills:['e_bite'],kind:'beast'});
+DB.enemy({id:'水蛇',name:'水蛇',look:'巨型泥鰍',str:7,agi:9,hp:55,exp:150,skills:['e_bite','e_poison'],kind:'beast'});
+DB.enemy({id:'餓狼',name:'下山的餓狼',look:'p_wolf',str:5,agi:7,hp:45,exp:90,skills:['e_bite'],kind:'beast'});
+DB.enemy({id:'水匪嘍囉',name:'水匪嘍囉',look:'漕幫惡徒',str:4,agi:5,hp:35,exp:80,skills:['e_hit'],drop:[['money',10,1]]});
+DB.enemy({id:'黑水寨水匪',name:'黑水寨水匪',look:'漕幫惡徒',str:8,agi:6,hp:80,exp:200,skills:['e_hit','e_cut'],drop:[['money',20,1]]});
+DB.enemy({id:'西郊盜匪',name:'西郊盜匪',look:'手弩盜匪',str:12,agi:8,hp:120,exp:300,skills:['e_cut','e_stab'],drop:[['money',30,1]]});
+DB.enemy({id:'小偷',name:'小偷',look:'zei2',str:4,agi:6,hp:40,exp:60,skills:['e_hit'],drop:[['money',15,1]]});
+DB.enemy({id:'蛇幫打手',name:'蛇幫打手',look:'thug',str:10,agi:6,hp:100,exp:220,skills:['e_hit']});
+DB.enemy({id:'蛇幫刀手',name:'蛇幫刀手',look:'漕幫惡徒',str:14,agi:8,hp:140,exp:320,skills:['e_cut','e_stab']});
+DB.enemy({id:'世子幫打手',name:'世子幫打手',look:'m2',str:15,agi:9,hp:150,exp:340,skills:['e_hit','e_charge']});
+DB.enemy({id:'楚家護院',name:'楚家護院',look:'城衛',str:30,agi:15,hp:300,exp:700,skills:['e_cut','e_stab','e_charge']});
+DB.enemy({id:'巨靈門外圍武者',name:'巨靈門外圍武者',look:'天狼衛',str:18,agi:10,hp:180,exp:520,skills:['e_hit','e_charge']});
+DB.enemy({id:'吳滿',name:'吳滿',look:'吳滿',str:31,agi:12,hp:310,exp:1500,skills:['e_hit','e_charge','e_roar'],boss:1});
+DB.enemy({id:'鐵興虎',name:'鐵興虎',look:'鐵興虎',str:41,agi:22,hp:410,exp:3000,skills:['e_hit','e_charge','e_roar'],boss:1});
+DB.enemy({id:'外門弟子',name:'山河宗外門弟子',look:'gd',str:10,agi:9,hp:90,exp:150,skills:['e_cut']});
+DB.enemy({id:'木人',name:'木人',look:'劍傀',str:3,agi:2,hp:30,exp:30,skills:['e_hit']});
+DB.enemy({id:'獨眼劉',name:'獨眼劉（喝醉了）',look:'np2',str:8,agi:3,hp:70,exp:150,skills:['e_hit']});
+DB.enemy({id:'莊頭家丁',name:'莊頭的家丁',look:'thug',str:7,agi:5,hp:60,exp:120,skills:['e_hit']});

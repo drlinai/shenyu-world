@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1b1a1c"><title>神域・開放世界</title><link rel="icon" href="data:,"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/world.css"></head><body>
+<canvas id="cv"></canvas>
+<div id="hud" hidden><div id="htop"><button id="hface" aria-label="角色"></button><div id="hstat"></div></div><button id="hobj" hidden></button><div id="hright"><button id="hmenu" aria-label="選單"><i></i><i></i><i></i></button><button id="mmap" aria-label="地圖"><span id="mmn"></span><canvas id="mmc" width="240" height="180"></canvas></button></div></div>
+<div id="clock" hidden></div>
+<button id="bubble" hidden></button><div id="mapname"></div><div id="qban"></div><div id="toasts"></div><div id="xpfx"></div>
+<div id="idle" hidden></div>
+<div id="bhud" hidden><div id="border"></div><details id="bgoal"></details><div id="binfo" hidden></div><div id="bside"><button id="bauto">自動</button><button id="bspd">速 ×1</button><button id="bzoom">縮放</button></div><div id="bbottom"><div id="bqi" hidden></div><div id="btip"></div><div id="bme" hidden></div><div id="bskills"></div><div id="bacts"><button id="bok" hidden>確認</button><button id="bguard">調息<i>Z</i></button><button id="bflee">撤退<i>X</i></button><button id="bitem">道具<i>V</i></button><button id="bundo">悔步<i>C</i></button></div></div></div>
+<div id="bbanner"></div>
+<div id="say" hidden><img id="sayimg" alt=""><div id="saybox"><div id="sayname"></div><div id="saytx"></div><div id="sayopt"></div><button id="sayskip">快轉</button><i id="saynext">▾</i></div></div>
+<div id="panel" hidden><div id="pcard"><header><h2 id="ptitle"></h2><button id="pclose" aria-label="關閉">✕</button></header><nav id="ptabs"></nav><section id="pbody"></section></div></div>
+<div id="pickbox" hidden></div><div id="chap" hidden></div><div id="title"></div><div id="create" hidden></div><div id="fade"></div>
+<!-- 舊引擎（從 shenyu-next 複製，見 DEV.md） -->
+<script src="js/lib/ink.js"></script><script src="js/lib/basedata.js"></script><script src="js/lib/art.js"></script><script src="js/lib/art2.js"></script><script src="js/lib/art3.js"></script><script src="js/lib/art4.js"></script><script src="js/lib/spr.js"></script><script src="js/lib/audio.js"></script>
+<script src="js/lib/oldmaps.js"></script><script src="js/lib/mapdefs.js"></script><script src="js/lib/tdmaps.js"></script><script src="js/lib/tdmaps2.js"></script>
+<!-- 底層系統 -->
+<script src="js/sys/db.js"></script><script src="js/sys/state.js"></script><script src="js/sys/clock.js"></script><script src="js/sys/expcurve.js"></script><script src="js/sys/player.js"></script><script src="js/sys/world.js"></script><script src="js/sys/events.js"></script>
+<script src="js/sys/phase.js"></script><script src="js/sys/dialog.js"></script><script src="js/sys/idle.js"></script><script src="js/sys/fight.js"></script><script src="js/sys/explore.js"></script><script src="js/sys/ui.js"></script><script src="js/sys/faction.js"></script><script src="js/sys/travel.js"></script><script src="js/sys/rank.js"></script><script src="js/sys/bounty.js"></script><script src="js/sys/forge.js"></script><script src="js/sys/ending.js"></script><script src="js/sys/pet.js"></script><script src="js/sys/exam.js"></script>
+<!-- 第 1 期內容（資料） -->
+<script src="data/p01/items.js"></script><script src="data/p01/arts.js"></script><script src="data/p01/enemies.js"></script><script src="data/p01/maps.js"></script><script src="data/p01/births.js"></script><script src="data/p01/npcs.js"></script><script src="data/p01/dialogs.js"></script><script src="data/p01/events.js"></script>
+<!-- 第 1 期：地圖、勢力、NPC、交通、出生地（另一批檔案；別人的事件檔可以接在後面） -->
+<script src="data/p01/enemies_p01b.js"></script><script src="data/p01/maps_qingshan.js"></script><script src="data/p01/maps_chijin.js"></script><script src="data/p01/maps_zhoufu.js"></script><script src="data/p01/maps_kujue.js"></script><script src="data/p01/maps_shanhe.js"></script><script src="data/p01/maps_links.js"></script><script src="data/p01/factions.js"></script><script src="data/p01/dialogs_factions.js"></script><script src="data/p01/npcs_p01b.js"></script><script src="data/p01/works.js"></script><script src="data/p01/travel.js"></script><script src="data/p01/dialogs_births.js"></script><script src="data/p01/sys_p01.js"></script><script src="data/p01/ev_a.js"></script><script src="data/p01/ev_b.js"></script><script src="data/p01/ev_c.js"></script><script src="data/p01/ev_d.js"></script><script src="data/p01/ev_e.js"></script><script src="data/p01/integ.js"></script>
+<script src="data/p02/maps2_a.js"></script>
+<script src="data/p02/maps2_b.js"></script>
+<script src="data/p02/sys_p02.js"></script>
+<script src="data/p02/ev2_a.js"></script>
+<script src="data/p02/ev2_b.js"></script>
+<script src="data/p02/ev2_c.js"></script>
+<script src="data/p02/ev2_d.js"></script>
+<script src="data/p02/ev2_e.js"></script>
+<script src="data/p02/ev2_f.js"></script>
+<script src="data/p02/integ2.js"></script>
+<!-- 戰棋、俯視地圖、主程式 -->
+<script src="js/lib/battle.js"></script><script src="js/lib/bview.js"></script><script src="js/lib/td.js"></script><script src="js/main.js"></script>
+<link rel="stylesheet" href="css/theme.css">
+</body></html>
