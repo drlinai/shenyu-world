@@ -4,7 +4,7 @@
    錢的單位是文；1 兩＝1000 文。 */
 DB.item({id:'ore',name:'火晶岩',unit:'兩',price:10,desc:'礦上最常見的礦。十兩一斤，一斤約一百文。'});
 DB.item({id:'ore2',name:'赤金',unit:'兩',price:40,desc:'比火晶岩值錢四倍。'});
-DB.item({id:'pick1',name:'破鎬子',price:50,desc:'礦上發的普通鎬子，又舊又鈍。力量 +1、攻擊 +2。',eq:{slot:'wield',str:1,atk:2,mine:1,look:'pick'}});
+DB.item({id:'pick1',name:'破鎬子',price:50,desc:'礦上發的普通鎬子，又舊又鈍。力量 +1。',eq:{slot:'wield',str:1,mine:1,look:'pick'}});
 DB.item({id:'pick2',name:'精鐵鎬子',price:200,desc:'王鐵匠打的精鐵鎬。力量 +2、攻擊 +1，鑿得比破鎬快。',eq:{slot:'wield',str:2,atk:1,mine:1.15,look:'pick'}});
 DB.item({id:'pick3',name:'精鋼鎬子',price:500,desc:'外觀和精鐵鎬一模一樣，其實是精鋼。力量 +3、攻擊 +8。',eq:{slot:'wield',str:3,atk:8,mine:1.3,look:'pick'}});
 DB.item({id:'knife',name:'精鐵短刀',price:1000,desc:'敏捷 +1、攻擊 +5。',eq:{slot:'wield',agi:1,atk:5,look:'blade'}});

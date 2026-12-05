@@ -299,7 +299,7 @@ DB.dialog('d_P1Q04_0',`
 # pick
 @if flag:_P1Q04運=1 -> lucky
 旁白：你挑了右邊那把。回去鑿了幾下，就是一把普通的精鐵鎬。
-! item pick2
+! item pick2; chance P1Q04 fail 你挑到的是普通的那把
 -> end
 # lucky
 旁白：你挑了左邊那把。回去鑿了幾下，鎬尖一點都沒捲——這不是精鐵，是精鋼！

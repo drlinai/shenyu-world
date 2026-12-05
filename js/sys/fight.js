@@ -4,11 +4,11 @@
    命中＝90＋敏捷、閃避＝敏捷（命中率＝命中−對方閃避）；暴擊 5%；傷害＝攻擊×招式倍率−防禦×0.5（至少 1，見 battle.js）。
    戰鬥資料：DB.battle({id,title,enemies:[敵人id…],lethal,flee,win,lose})；敵人：DB.enemy({...})。 */
 const Units={
- player(){const p=G.p,tired=1,wd=G.p.wield&&DB.T.item[G.p.wield],ar=G.p.armor&&DB.T.item[G.p.armor];
-  const str=Pl.st('str'),agi=Math.round(Pl.st('agi')*tired),bs=Pl.boost('str'),ba=Pl.boost('agi');
+ player(){const p=G.p,tired=G.p.stam<=0?.85:1,/* 餓肚子（使用者定案）：體力 0 時戰鬥中力量、敏捷、精神 −15% */wd=G.p.wield&&DB.T.item[G.p.wield],ar=G.p.armor&&DB.T.item[G.p.armor];
+  const str=Math.round(Pl.st('str')*tired),agi=Math.round(Pl.st('agi')*tired),bs=Pl.boost('str'),ba=Pl.boost('agi');
   const sk=['basic','kick',wd&&wd.eq&&wd.eq.look=='pick'?'zao':'punch',...Arts.skills()].filter((v,i,a)=>SK[v]&&a.indexOf(v)==i);
   const u={uid:'me',cid:'me',n:p.sur+p.name,side:0,look:Look.of(),sk0:Look.battleKey(),lv:p.lv,mov:Math.min(6,3+Math.floor((agi+ba)/100)),sk,rank:{},
-   max:Pl.hpMax(),hp:Math.max(1,p.hp),mmp:1,mp:1,atk:Math.round(str*2+((wd&&wd.eq&&wd.eq.atk)||0)+bs*2),int:Pl.st('spi'),def:Math.round((str+agi)/2+((ar&&ar.eq&&ar.eq.def)||0)),
+   max:Pl.hpMax(),hp:Math.max(1,p.hp),mmp:1,mp:1,atk:Math.round(str*2+((wd&&wd.eq&&wd.eq.atk)||0)+bs*2),int:Math.round(Pl.st('spi')*tired),def:Math.round((str+agi)/2+((ar&&ar.eq&&ar.eq.def)||0)),
    spd:Math.max(1,agi+ba),crit:5,eva:agi+ba,hit:90+agi+ba};
   if(Pl.qiMax()>0)Object.assign(u,{qi:1,mmp:Pl.qiMax(),mp:Math.max(0,p.qi)});return u},
  enemy(id,mod){const d=typeof id=='object'?id:DB.T.enemy[id]||EN[id];if(!d){console.warn('沒有敵人 '+id);return null}const k=mod||1;
@@ -22,7 +22,7 @@ const Fight=(()=>{
  const threat=(e,me)=>{const v=Math.min(2,Math.pow(e/Math.max(1,me),4));return v<.001?0:v};
  async function start(id,opt={}){const cfg=typeof id=='string'?DB.T.battle[id]:id;if(!cfg){console.warn('沒有戰鬥 '+id);return{win:false}}
   Idle.stop('force');UI.hideSay(1);const lethal=cfg.lethal!=null?cfg.lethal:!!opt.lethal;
-  const me=Units.player(),E=(cfg.enemies||[]).map(e=>Units.enemy(e,cfg.mod)).filter(Boolean);const myPow=Pl.power();/* 開場就帶的狀態（例如 fear＝驚懼：攻擊、防禦、速度、閃避 −25%，整場有效） */if(cfg.fear)E.forEach(e=>e.st0={fear:{n:999}});
+  const me=Units.player();if(G.p.stam<=0)UI.toast('餓肚子：體力 0，這場戰鬥力量、敏捷、精神 −15%');const E=(cfg.enemies||[]).map(e=>Units.enemy(e,cfg.mod)).filter(Boolean);const myPow=Pl.power();/* 開場就帶的狀態（例如 fear＝驚懼：攻擊、防禦、速度、閃避 −25%，整場有效） */if(cfg.fear)E.forEach(e=>e.st0={fear:{n:999}});
   let r,turns=0,quick=false;
   /* 快速結算（11.5）：每個敵人都不到你戰力的 10% */
   if(E.every(e=>e.pow<myPow*.1)&&!cfg.noQuick){quick=true;r={win:true,flee:false,b:{units:[me,...E.map(e=>Object.assign(e,{dead:true}))],turns:1}};turns=1;await UI.ask('快速結算',`<p>對方實力遠不如你（不到一成），一招就解決了。</p>`,[['好',1]])}

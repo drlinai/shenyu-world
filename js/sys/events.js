@@ -105,12 +105,13 @@ const Ev=(()=>{
  function miss(id,why){const e=E()[id],c=cs(id);c.log.push({try:c.try,why,day:G.cal.day});c.try++;const n=(e.tries||[]).length||3;
   if(c.try>=Math.min(3,Math.max(n,1))){c.s='沒機會';c.why=why}else{c.s='未開';c.why=why;const gap=20+Math.floor(Math.random()*21);const v=variant(id);const len=(v.days?v.days[1]-v.days[0]:(e.days[1]-e.days[0]))||7;c.from=G.cal.day+gap;c.to=c.from+len;c.heard=0}
   if(e.onMiss)Fx.run(e.onMiss[c.try-1]||'');Ex.dirty();UI.hud()}
- function cact(id,op){const e=E()[id];if(!e){console.warn('沒有機緣 '+id);return}const c=cs(id);
+ function cact(id,op,why){const e=E()[id];if(!e){console.warn('沒有機緣 '+id);return}const c=cs(id);
   if(op=='heard'){c.seen=1;if(!c.heard){c.heard=1;UI.toast(`聽說了機緣：「${e.name}」（任務日誌・機緣）`,'gold')}}
   else if(op=='track'){c.track=c.track?0:1;UI.toast(c.track?`開始追蹤「${e.name}」`:'取消追蹤')}
   else if(op=='done'){c.s='完成';c.day=G.cal.day}
   else if(op=='start'){c.s='進行中'}
   else if(op=='taken'||op=='miss')miss(id,op=='taken'?`已被${variant(id).takenBy||'某人'}拿走`:'已過期');
+  else if(op=='fail')miss(id,why||'沒把握住');
   Ex.dirty();UI.hud()}
  async function startChance(id){const c=cs(id),v=variant(id);if(Ev.running)return;Save.auto(1);Ev.running=true;const was=c.s;c.s='進行中';c.heard=1;c.seen=1;const g0=G;try{await run(v.start,{ev:id})}finally{Ev.running=false}if(G!==g0||!G||App.mode!='game')return;if(cs(id).s=='進行中')cs(id).s=was=='進行中'?'開放':was;Ex.dirty();UI.hud();Save.auto()}
  /* ── 公頻／傳聞 ── */

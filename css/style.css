@@ -111,3 +111,6 @@ body{-webkit-text-stroke:.4px currentColor}b,h1,h2,h3,#sayname,.btn{-webkit-text
 @media(max-height:480px){#hside{font-size:14px;margin-top:4px;padding:3px 18px 3px 10px}}
 @media(max-width:1000px){#btip{grid-row:2}#bme,#bacts{grid-row:3!important}#bskills{grid-row:4}#bme .stl{gap:7px;font-size:12px;flex-wrap:nowrap;white-space:nowrap}}
 @media(max-height:480px){#btip{grid-row:2}#bme,#bacts,#bskills{grid-row:3!important}#bme .stl{gap:7px;font-size:12px;flex-wrap:nowrap;white-space:nowrap}#bme .bar{height:16px;font-size:12px;margin:1px 0}#bme .bar em{line-height:16px}}
+/* 角色頁：窄螢幕頭像放最上面，表格用整個寬度 */
+@media(max-width:760px){.two{grid-template-columns:1fr;gap:6px}.two img{width:min(200px,55%);display:block;margin:0 auto}}
+.two td:first-child{white-space:nowrap;width:5em}
