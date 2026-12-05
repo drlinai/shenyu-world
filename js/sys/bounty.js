@@ -2,6 +2,7 @@
 /* ═══ 委託板與黑榜通緝 Bounty ═══（設計書 16.4～16.6、20.4；第 1 期 1.7.2、1.7.3）
    格式見 DEV.md 16.5。資料：DB.bounty({...})，kind:'委託' 或 '通緝'。
    公告牆：互動點寫 act:'call board'（看目前所在的區）或 'call board 青山城'。
+   同步的公告牆：Bounty.link('青山城','青山礦區')＝兩區的牆列同一份委託（狀態本來就共用，一邊接了另一邊就是「接下」，哪邊都能交）。
    效果：bounty post 委託id ／ bounty wanted 通緝id ／ bounty take id（直接接下）／ bounty done id（劇情裡完成委託）
          bounty catch id（劇情裡抓到）／ bounty give id 鐵衣司|府衙 ／ bounty crime 平民|鐵衣|滅門 [人數] ／ bounty clear（撤銷玩家的通緝）
    掛勾：call pk NPCid [平民|鐵衣|滅門]　對 NPC 動手（殺了就記罪）
@@ -22,7 +23,13 @@ const Bounty=(()=>{
  const fm=w=>Pl.fmtMoney(w||0);
  function rewardText(o){if(o.kind=='通緝')return`賞金 ${fm(o.money)}（交鐵衣司全額＋功勞；交府衙多兩成、名聲＋5，沒有功勞）`;const r=o.reward||{},L=[];if(r.money)L.push(fm(r.money));if(r.exp)L.push('經驗 '+(/h$/i.test(String(r.exp))?'約 '+parseFloat(r.exp)+' 個時辰的挖礦量':r.exp));if(r.fame)L.push(r.fame[0]+'名聲 +'+r.fame[1]);if(r.fac)L.push(r.fac[0]+(r.fac[2]||'貢獻')+' +'+r.fac[1]);if(r.text)L.push(r.text);return L.join('、')||'—'}
  /* 這個委託要給哪個區的公告牆看 */
- const onBoard=(o,rg)=>!o.board||!rg||[].concat(o.board).includes(rg);
+ const LINK={};const regs=rg=>[rg,...(LINK[rg]||[])];
+ const onBoard=(o,rg)=>!o.board||!rg||regs(rg).some(r=>[].concat(o.board).includes(r));
+ function link(...L){for(const a of L)LINK[a]=[...new Set([...(LINK[a]||[]),...L.filter(b=>b!=a)])]}
+ /* 同步的別區公告牆在哪（給任務追蹤「回公告牆交差」用）：[{map,x,label}] */
+ function linkedBoards(map){const M=typeof MAP!='undefined'&&MAP[map];const rg=(M&&M.rg)||map,o=[];
+  for(const r of LINK[rg]||[])for(const k in DB.T.map)for(const p of DB.T.map[k].points||[]){const a=p.act||'';const m=a.match(/^call board\s+(\S+)/);
+   if(m?m[1]==r:(/^call board$|^dialog d_公告牆$/.test(a)&&(MAP[k]||{}).rg==r))o.push({map:k,x:p.x,label:p.label||'公告牆'})}return o}
  function region(){const m=typeof MAP!='undefined'&&MAP[G.map];return(m&&m.rg)||G.map}
  function set(id,s){const b=S().b[id]||(S().b[id]={n:0});b.s=s;b.day=G.cal.day;Ex.dirty();return b}
  /* ── 自動貼出（auto:1）── */
@@ -84,6 +91,7 @@ const Bounty=(()=>{
   const pb=document.getElementById('pickbox'),close=()=>{pb.hidden=true;pb.innerHTML='';res()};
   const draw=()=>{const old=pb.querySelector('.pbox'),top=old?old.scrollTop:0;const L=Object.values(DB.T.bounty);let h='';const me=S().me;
    if(me.on)h+=`<div class="card on"><b>黑榜：${esc(G.p.sur+G.p.name)}</b>　<span class="mut">賞金 ${fm(me.amount)}</span><small>這是你的畫像。追捕隊已經來過 ${me.hunt} 支。</small></div>`;
+   if(rg&&LINK[rg])h+=`<p class="mut">這面牆和${esc(LINK[rg].join('、'))}的公告牆同步：委託是同一份，在哪邊接、哪邊交都可以。</p>`;
    const b=UI.box('公告牆'+(rg?'・'+esc((DB.T.place[rg]&&rg)||(MAP[G.map]||{}).n||rg):''),h);b.classList.add('wbox');
    {const x=document.createElement('button');x.className='pbx';x.setAttribute('aria-label','關閉');x.textContent='✕';x.onclick=close;b.prepend(x)}
    const sec=t=>{const e=document.createElement('h3');e.textContent=t;b.append(e)};
@@ -106,4 +114,4 @@ const Bounty=(()=>{
    case'crime':return crime(A[1]||'平民',A[2]);case'clear':return clear();default:console.warn('看不懂的 bounty：'+arg)}});
  Cond.add(/^bounty:([^=]+)=(.+)$/,m=>((G.bounty&&G.bounty.b[m[1]])||{}).s==m[2]);
  Cond.add(/^wanted$/,()=>!!(G.bounty&&G.bounty.me&&G.bounty.me.on));
- return{post,take,give,crime,clear,board,progress,rewardText,state:id=>(st(id)||{}).s||'',region,RULE}})();
+ return{post,take,give,crime,clear,board,progress,rewardText,link,linkedBoards,state:id=>(st(id)||{}).s||'',region,RULE}})();

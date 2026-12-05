@@ -51,7 +51,7 @@ const Track=(()=>{
   const f=g[from];if(f)L.sort((a,b)=>{const p=g[a],q=g[b];return(p?Math.hypot(p[0]-f[0],p[1]-f[1]):99)-(q?Math.hypot(q[0]-f[0],q[1]-f[1]):99)});return L.slice(0,2).map(k=>({map:k}))}
  /* 規格 → [{map, w, npc, pt, label}] */
  function res(sp,from){const o=[];for(const s of[].concat(sp||[])){if(!s)continue;
-   if(s.back){if(from&&MAP[from])o.push({map:from,label:s.label||'回去交差'});continue}
+   if(s.back){if(from&&MAP[from])o.push({map:from,label:s.label||'回去交差'});if(from&&typeof Bounty!='undefined'&&Bounty.linkedBoards)for(const q of Bounty.linkedBoards(from))if(q.map!=from)o.push({map:q.map,w:{x:q.x},label:(s.label||'回去交差')+'（'+q.label+'）'});continue}
    if(s.npc){const w=npcAt(s.npc);if(w)o.push({map:w.map,w:{x:w.x,at:w.at},npc:s.npc,label:(s.label||((DB.T.npc[s.npc]||{}).name||s.npc))+(w.off?`（${w.off[0]} 點到 ${w.off[1]} 點在這裡）`:'')});continue}
    if(s.mob){o.push(...mobMaps(s.mob,from).map(q=>Object.assign(q,{label:s.label||'怪物出沒'})));continue}
    if(s.map&&MAP[s.map])o.push({map:s.map,w:s.x!=null||s.at?{x:s.x,at:s.at}:null,pt:s.pt,label:s.label||nm(s.map)})}
