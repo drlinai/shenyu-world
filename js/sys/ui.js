@@ -179,6 +179,15 @@ function bind(){if(!$('hcol')){const c=document.createElement('div');c.id='hcol'
   if(e.key=='Tab'&&App.mode=='game'&&$('pickbox').hidden){e.preventDefault();if(e.repeat||BV.active)return;if(!$('panel').hidden)close();else if(!Ex.busy&&!modal())open();return}
   if(!$('say').hidden&&(e.key==' '||e.key=='Enter')&&sayRes){e.preventDefault();sayRes();return}
   if(!$('say').hidden&&e.key>='1'&&e.key<='9'){const b=$('sayopt').children[+e.key-1];b&&b.click()}
-  if(e.key=='Escape'){if(e.repeat)return;if(!$('pickbox').hidden){if($('pickbox').onclick)$('pickbox').onclick({target:$('pickbox')})}else if(!$('panel').hidden)close();
-   else if(App.mode=='game'&&G&&$('say').hidden&&$('chap').hidden&&(BV.active||!Ex.busy)){e.preventDefault();pauseMenu()}}})}
+  if(e.key=='Escape'){if(e.repeat)return;
+   /* 使用者 2026-12-06：有視窗或對話時，ESC＝關閉或離開。視窗：✕ → 取消、返回、離開、知道了、好 → 只有一個按鈕就按它；選單面板直接關；
+      對話：選項裡有「離開、再說吧、算了……」就選它（劇情台詞、非選不可的選項不動）；掛機中＝按停止 */
+   const pb=$('pickbox');
+   if(!pb.hidden){e.preventDefault();const B=[...pb.querySelectorAll('button')].filter(x=>!x.disabled&&x.offsetParent!==null),T=x=>x.textContent.trim();
+    const hit=pb.querySelector('.pbx')||B.find(x=>/^(取消|返回|離開|關閉|知道了|好|不用了|算了|再說吧)$/.test(T(x)));
+    if(hit)hit.click();else if(pb.onclick)pb.onclick({target:pb});else if(B.length==1)B[0].click();return}
+   if(!$('panel').hidden){close();return}
+   if(!$('say').hidden){e.preventDefault();const L=[...$('sayopt').children].filter(x=>!x.disabled);const hit=L.find(x=>/^(\d+[.、．]\s*)?(離開|再說吧|算了|告辭|不了|沒事了?|取消|節哀|先不用|改天再說|返回|走了)/.test(x.textContent.trim()));if(hit)hit.click();return}
+   if(!$('idle').hidden&&$('istop')){e.preventDefault();$('istop').click();return}
+   if(App.mode=='game'&&G&&$('chap').hidden&&(BV.active||!Ex.busy)){e.preventDefault();pauseMenu()}}})}
 return{hours5,autoBtns,addTab,addChar,toast,banner,hud,clock,expFlash,say,options,hideSay,box,pick,confirm,ask,choose,sys,sysPop,sysQueue,shop,idleShow,idleHide,idleUpdate,idleResult,trainMenu,open,close,render,title,hideTitle,drawTitle,creation,card,bind,modal,get skipping(){return false},esc}})();
