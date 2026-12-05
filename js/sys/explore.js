@@ -100,7 +100,10 @@ async function fade(f){if(black)return;busy=true;Clock.pause('fade');await fadeO
 const bar=(x,X,Y,k)=>{x.fillStyle='rgba(15,10,8,.75)';x.fillRect(X-36,Y,72,9);x.fillStyle='#e2b340';x.fillRect(X-35,Y+1,70*Math.max(0,Math.min(1,k)),7)};
 const tip=matchMedia('(pointer:coarse)').matches?'點一下':'空白鍵';
 const POS={mine:1,idle:1,walk:1,guard:1};
-function yangPose(t,mvg){if(Idle.on){const k=Idle.cur.kind;return[k=='mine'?'mine':k=='skill'||k=='outer'?'punch':'guard',k=='skill'?((t*.001)%1):1]}let yp=mvg?'walk':'idle',yk=1;if(ypose&&!mvg){yk=POS[ypose.n]&&!ypose.d?1:Math.min(1,(t-ypose.t0)/(ypose.d||420));if(yk>=1&&ypose.n!='down')ypose=null;else yp=ypose.n}return[yp,yk]}
+/* 掛機時主角的動作（有動作圖就用，沒有退回舊姿勢） */
+function idlePose(c){const k=c.kind;if(k=='mine'||k=='chant'||k=='read')return k;if(k=='inner'||k=='peiyuan'||k=='retreat')return'sit';if(k=='skill'||k=='outer')return'punch';
+ if(k=='work'){const n=(c.title||'')+(c.work||'');if(/禪定/.test(n))return'sit';if(/扛|搬|貨|包|修屋/.test(n))return'carry';if(/挑|擔|夜香|田/.test(n))return'pole';if(/鐵|鍛|風箱/.test(n))return'ham';if(/砍|柴|竹/.test(n))return'axe';if(/礦|石|鑿/.test(n))return'mine';if(/搗|藥|晒|揀|網/.test(n))return'pound'}return'guard'}
+function yangPose(t,mvg){if(Idle.on){const c=Idle.cur,pz=idlePose(c),k=Look.key();if(pz!='mine'&&pz!='punch'&&pz!='guard'&&!Spr.has(k+'_'+pz)&&!Spr.has(k+'_'+pz+'1'))return['guard',1];return[pz,pz=='punch'?((t*.001)%1):1]}let yp=mvg?'walk':'idle',yk=1;if(ypose&&!mvg){yk=POS[ypose.n]&&!ypose.d?1:Math.min(1,(t-ypose.t0)/(ypose.d||420));if(yk>=1&&ypose.n!='down')ypose=null;else yp=ypose.n}return[yp,yk]}
 function sparksDraw(x,dt){for(const q of sparks){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=.0012*dt;x.globalAlpha=Math.max(0,1-q.t/620);x.fillStyle=q.c;x.fillRect(q.x,q.y,q.r,q.r)}x.globalAlpha=1;sparks=sparks.filter(q=>q.t<620)}
 function update(dt,t){if(!m)return;T=t;if(dirtyF&&!busy)build();const mv=!busy&&!UI.modal()&&!Idle.on&&performance.now()>=swLock&&!digging;
  TD.update(dt,t,keys,mv);if(!m)return;

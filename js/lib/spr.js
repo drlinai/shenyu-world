@@ -19,10 +19,14 @@ function gstrip(k){if(strip[k])return strip[k];const im=bg[k].i,W=im.naturalWidt
 function scene(x,k,cam,W,H){const b=bg[k];if(!ok(b))return false;const im=b.i,hi=Math.max(780,H),dw=hi*im.naturalWidth/im.naturalHeight,top=H-hi;tiles(x,im,cam*.55+dw*.2,0,0,im.naturalHeight,top,dw,hi);const g=gstrip(k);tiles(x,g,cam+dw*.2,0,0,g.height,top+hi*.7,dw,hi*.3);return true}
 function cover(x,k,W,H,px=0){const b=bg[k];if(!ok(b))return false;const im=b.i,s=Math.max(W*1.15/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;x.drawImage(im,(W-w)/2-Math.max(-W*.06,Math.min(W*.06,px*.05)),(H-h)/2,w,h);return true}
 /* 人物：sk 樣貌鍵、pz 姿勢、p 進度 0~1 */
-function frame(sk,pz,t,p){if(sk=='yang'||sk=='yangb'){if(pz=='walk')return['y_w1','y_w2','y_w3','y_w2'][Math.floor(t/130)%4];if(pz=='dig')return p<.1?'y_idle':p<.5?'y_up':p<.86?'y_dn':'y_idle';if(pz=='slash')return p<.42?'y_up':'y_dn';if(pz=='cast')return p<.3?'y_guard':p<.9?'y_push':'y_idle';if(pz=='hit'||pz=='down')return'y_hit';if(pz=='kick')return p<.2?'y_idle':p<.85?'y_kick':'y_idle';if(pz=='mine')return(t*.0016%1)<.6?'y_up':'y_dn';if(pz=='punch')return p<.2?'y_idle':p<.85?'y_punch':'y_idle';if(pz=='guard')return'y_guard';return'y_idle'}
+/* 動作圖（art5.js）：鍵_動作1／鍵_動作2 兩格輪播，或單格 鍵_動作 */
+const ACTS={mine:[.0016,.6],ham:[.0014,.55],axe:[.0014,.55],chant:[.0018,.5],read:[.00035,.8],farm:[.0012,.6],drill:[.0011,.5],net:[.0009,.6],pound:[.0015,.5],carry:[.002,.5],sit:[0,1],pole:[0,1],punch:[.001,.75]};
+const isAct=pz=>!!ACTS[pz];
+function actFrame(sk,pz,t,p){const A=ACTS[pz];if(!A)return null;if(body[sk+'_'+pz+'1']){if(!body[sk+'_'+pz+'2'])return sk+'_'+pz+'1';return((t*A[0])%1)<A[1]?sk+'_'+pz+'1':sk+'_'+pz+'2'}if(body[sk+'_'+pz]){if(pz=='punch')return p<.15||p>.92?sk:sk+'_punch';return sk+'_'+pz}return null}
+function frame(sk,pz,t,p){const af=actFrame(sk,pz,t,p);if(af)return af;if(sk=='yang'||sk=='yangb'){if(pz=='walk')return['y_w1','y_w2','y_w3','y_w2'][Math.floor(t/130)%4];if(pz=='dig')return p<.1?'y_idle':p<.5?'y_up':p<.86?'y_dn':'y_idle';if(pz=='slash')return p<.42?'y_up':'y_dn';if(pz=='cast')return p<.3?'y_guard':p<.9?'y_push':'y_idle';if(pz=='hit'||pz=='down')return'y_hit';if(pz=='kick')return p<.2?'y_idle':p<.85?'y_kick':'y_idle';if(pz=='mine')return(t*.0016%1)<.6?'y_up':'y_dn';if(pz=='punch')return p<.2?'y_idle':p<.85?'y_punch':'y_idle';if(pz=='guard')return'y_guard';return'y_idle'}
  if(sk=='zei'&&(pz=='slash'||pz=='punch'||pz=='cast'))return'zei2';return sk}
 function actor(x,X,Y,k,sk,pz,t,face=1,o={}){const f=frame(sk,pz,t,o.p==null?1:o.p),b=body[f];if(!ok(b))return false;const s=.385*k,w=b.w*s,h=b.h*s,p=o.p==null?1:o.p;x.save();x.translate(X,Y);if(o.alpha!=null)x.globalAlpha*=o.alpha;x.scale(face<0?-1:1,1);let dy=0,rot=0,dx=0;
- const yang=sk=='yang'||sk=='yangb';
+ const yang=sk=='yang'||sk=='yangb'||f.indexOf(sk+'_')==0;
  if(pz=='walk'&&!yang){dy=-Math.abs(Math.sin(t*.011))*5;rot=Math.sin(t*.011)*.035}
  else if(pz=='mine'&&!yang){const q=(t*.0014)%1;rot=q<.6?-.16*q/.6:-.16+.22*Math.min(1,(q-.6)/.12);dy=q>.6?2:0}
  else if(pz=='hit'){rot=-.16*Math.sin(Math.PI*p);dx=-8*Math.sin(Math.PI*p)}
@@ -44,4 +48,4 @@ const icon=k=>typeof SKICON!='undefined'&&SKICON[k]||null;
 async function warm(k,L){const q=[];if(bg[k])q.push(bg[k].i);for(const s of L||[])if(body[s])q.push(body[s].i);await Promise.all(q.map(i=>i.decode?i.decode().catch(()=>0):0));if(ok(bg[k]))gstrip(k)}
 const has=sk=>!!body[sk=='yang'||sk=='yangb'?'y_idle':sk];
 const topH=(sk,k=1)=>{const b=body[sk=='yang'||sk=='yangb'?'y_idle':sk];return b?b.h*.385*k:150};
-return{walk,img,warm,ground,horizon,icon,texOf,tex,prop,propH,scene,cover,actor,has,topH}})();
+return{isAct,walk,img,warm,ground,horizon,icon,texOf,tex,prop,propH,scene,cover,actor,has,topH}})();

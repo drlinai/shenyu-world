@@ -265,3 +265,19 @@ if(DB.T.npc.池清瑤)DB.npc({id:'池清瑤',panel:{native:1}});
   L.splice(fo,0,'# _m');
   d.text=L.join('\n');d._p=null}
 })();
+
+/* ── 工作中的 NPC 動作（2026-12-05）：在工作地點的時段加 ps，有動作圖（art5.js）就播動作 ── */
+(()=>{
+ const A={王叔:{mine:['vein']},楊凌:{mine:['vein']},張偉:{mine:['vein']},王二:{mine:['赤金礦']},張豪:{mine:['vein']},陳旭:{mine:['3號礦洞','赤金礦','vein']},
+  陳國慶:{mine:['赤金礦','vein']},李天野:{mine:['赤金礦']},王浩東:{mine:['赤金礦']},吳萌:{mine:['vein']},高琛:{mine:['赤金礦洞群東']},王騰:{mine:['vein']},
+  趙老栓:{mine:['寒鐵坑一層']},方芸:{mine:['寒鐵坑一層'],drill:['演劍坪']},薑天愛:{mine:['省府礦洞一層']},張妍:{mine:['赤金礦']},李俊:{mine:['赤金礦']},
+  慧能:{mine:['vein'],chant:['大雄寶殿']},王鐵匠:{ham:['village@7']},鐵牛:{ham:['武市鐵匠鋪']},徐責罡:{ham:['劍爐']},
+  明心:{chant:['講經堂']},慧悟:{chant:['講經堂']},苦覺方丈:{sit:['方丈室']},江伯:{net:['蘆花灣']},江小魚:{net:['蘆花灣']},
+  沈青梧:{read:['藏書樓一層']},何書硯:{read:['星社社房']},張寧:{read:['講堂']},顧濰州:{read:['明倫堂']},
+  戶房書吏:{read:['青山府衙戶房']},會館執事:{read:['會館執事院']},青石驛驛丞:{read:['青石驛館']},田老漢:{farm:['苦竹寺田']},
+  覺明:{drill:['武僧堂練功場']},覺忘:{drill:['武僧堂練功場']},徐山:{drill:['山河宗演武場']},紅英:{drill:['山河宗演武場']},
+  葉霜遲:{drill:['木人劍陣','演劍坪']},慧空:{drill:['羅漢堂演武場']},慧石:{drill:['羅漢堂演武場']},戒海:{drill:['達摩院','行宮演武場']},
+  戴懷瑾:{pound:['醫館']},秦長老:{pound:['死人谷藥鋪']},了因:{carry:['火工院']}};
+ for(const id in A){const n=DB.T.npc[id];if(!n||!n.sched)continue;
+  for(const ps in A[id])for(const w of A[id][ps]){const[m,h]=w.split('@');for(const s of n.sched)if(s.map==m&&!s.ps&&(h==null||(s.h&&s.h[0]==+h)))s.ps=ps}}
+})();
