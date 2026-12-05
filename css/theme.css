@@ -163,3 +163,116 @@ tr:hover td{background:#fffaf055}
  #hobj{max-width:calc(100vw - 148px)}
 }
 @media(prefers-reduced-motion:reduce){.card,.opt,.sk,#sayopt button,#title .btn{transition:none}}
+
+/* ═══════════ 排版 2.0（2026-12-05）：電腦、手機重新排版 ═══════════
+   頂部狀態卡（頭像＋名字＋三條＋時辰）實心底；任務是卡片下方一條小標籤；選單鈕＋小地圖固定右上；
+   對話時 HUD 淡出、立繪站在對話框左上、對話框高度跟字數走；提示文字從上方滑出。 */
+#hud{padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));transition:opacity .25s}
+body:has(#say:not([hidden])) #hud,body:has(#say:not([hidden])) #bubble{opacity:0;pointer-events:none}
+body:has(#say:not([hidden])) #hud *{pointer-events:none}
+/* 狀態卡 */
+#htop{display:flex;align-items:center;gap:0;width:max-content;max-width:calc(100vw - 280px);box-sizing:border-box;background:linear-gradient(#211b16f4,#15110ef4);border:1px solid #c9a24a8c;border-radius:12px;box-shadow:0 4px 18px #000a,inset 0 0 0 1px #000,inset 0 1px 0 #f0d38c38;padding:9px 16px 9px 9px}
+#htop #hface{width:66px;height:66px;flex:none;margin-right:12px}
+#hcol{display:flex;flex-direction:column;min-width:0}
+#hstat{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;font-size:16px;line-height:1.35;min-width:250px}
+#hstat b{font-size:19px;letter-spacing:.08em}
+#hstat .hn{gap:.5em}
+#hstat .hn span{font-size:.86em;color:#e8d9b4}
+#hstat .hg{grid-template-columns:auto minmax(110px,1fr) auto;font-size:.8em;margin-top:5px;gap:4px 9px}
+#hstat .hg .hb{height:7px}
+#clock{position:static!important;transform:none!important;left:auto!important;right:auto!important;top:auto!important;background:none!important;box-shadow:none!important;border:0!important;border-top:1px solid #c9a24a40!important;border-radius:0!important;margin-top:6px;padding:5px 0 0!important;font-size:13px!important;color:#e8d9b4;white-space:nowrap;letter-spacing:.03em;z-index:auto}
+#clock[hidden]{display:none}
+#clock em{font-size:11.5px;padding:0 6px;margin-left:8px;border-radius:3px}
+/* 任務標籤 */
+#hobj{margin-top:8px;max-width:min(470px,calc(100vw - 280px));box-sizing:border-box;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;background:#15110ee8!important;border:1px solid #c9a24a59;border-left:3px solid #e2b340;border-radius:0 9px 9px 0;padding:6px 12px 6px 9px!important;font-size:15px!important;line-height:1.3;box-shadow:0 3px 12px #0008}
+#hobj b{display:inline!important;flex:none;font-size:12.5px!important;color:#f0cd72;padding:1px 6px;border:1px solid #e2b34088;border-radius:3px;letter-spacing:.04em}
+#hobj span{flex:0 0 auto;max-width:60%;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#fff}
+#hobj small{display:inline!important;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px!important;color:#e8d9b4!important}
+#hobj small:empty{display:none!important}
+#hobj::after{content:'›';flex:none;color:#e2b340;font-size:18px;line-height:1}
+/* 右上：選單鈕＋小地圖 */
+#hright{right:max(12px,env(safe-area-inset-right))!important;top:max(10px,env(safe-area-inset-top))!important;flex-direction:row!important;align-items:flex-start!important;gap:10px!important}
+#hright #hmenu{width:50px!important;height:50px!important;background:linear-gradient(#211b16f4,#15110ef4)!important;border:1px solid #c9a24a8c;border-radius:12px!important;box-shadow:0 4px 18px #000a,inset 0 1px 0 #f0d38c38!important;gap:6px!important;filter:none!important}
+#hright #hmenu i{width:24px!important;height:3px!important;background:#f0d38c!important;border-radius:2px}
+#mmap{width:180px!important;border-radius:12px!important;padding:5px 6px 6px!important}
+/* 提示文字：上方中間依序滑出 */
+#toasts{top:calc(max(10px,env(safe-area-inset-top)) + 4px);bottom:auto!important;width:min(440px,calc(100vw - 680px));min-width:280px;gap:6px}
+.toast{border-radius:7px;border:1px solid #c9a24a55;border-left:3px solid #8d8678;box-shadow:0 4px 16px #0009;padding:7px 18px;font-size:15px}
+.toast.gold{border-left-color:#e2b340}
+/* 對話：立繪站在對話框左上，對話框高度跟字走 */
+#say{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;box-sizing:border-box;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#say[hidden]{display:none}
+#sayimg{position:relative!important;left:auto!important;bottom:auto!important;align-self:flex-start;flex:0 1 auto;min-height:0;margin:0 0 -16px max(0px,calc(50% - 500px))!important;height:auto!important;width:auto!important;max-width:min(40vw,440px)!important;max-height:min(48vh,500px)!important;object-fit:contain;object-position:left bottom;z-index:0}
+#saybox{position:relative!important;left:auto!important;bottom:auto!important;transform:none!important;flex:none;width:min(1000px,100%)!important;box-sizing:border-box;min-height:0!important;padding:24px 30px 20px!important;z-index:1}
+#saytx{font-size:clamp(17px,1.9vw,21px)!important;line-height:1.7}
+#sayskip{top:-42px!important}
+/* 戰鬥：時鐘跟著 HUD 藏起來 */
+.inbattle #clock{display:none!important}
+
+/* ── 平板、小筆電（641～1100）── */
+@media(min-width:641px) and (max-width:1100px){
+ #toasts{top:calc(max(10px,env(safe-area-inset-top)) + 176px);width:min(440px,92vw)}
+}
+/* ── 手機直式 ── */
+@media(max-width:640px){
+ #htop{width:auto;max-width:none;margin-right:62px;padding:7px 10px 7px 7px;border-radius:10px}
+ #htop #hface{width:50px;height:50px;margin-right:9px}
+ #hstat{min-width:0;font-size:14px}
+ #hstat b{font-size:16px}
+ #hstat .hn i{padding-left:.6em}
+ #hstat .hg{grid-template-columns:auto minmax(60px,1fr) auto;font-size:.82em;gap:3px 7px;margin-top:4px}
+ #hstat .hv{min-width:0}
+ #clock{font-size:11.5px!important;margin-top:4px;padding-top:4px!important;white-space:normal}
+ #hobj{max-width:calc(100vw - 150px);font-size:13.5px!important;padding:5px 9px 5px 7px!important;margin-top:7px}
+ #hobj b{font-size:11.5px!important;padding:0 4px}
+ #hobj small{font-size:12px!important}
+ #hright{flex-direction:column!important;align-items:flex-end!important;gap:8px!important}
+ #hright #hmenu{width:48px!important;height:48px!important}
+ #mmap{width:118px!important;margin-top:74px!important;padding:3px 4px 4px!important;border-radius:9px!important}
+ #mmap span{font-size:11.5px}
+ #toasts{top:calc(max(10px,env(safe-area-inset-top)) + 236px);width:92vw;min-width:0}
+ .toast{font-size:14px;padding:6px 14px}
+ #say{padding-left:8px;padding-right:8px}
+ #sayimg{max-width:68vw!important;max-height:36vh!important;margin:0 0 -12px 2px!important}
+ #saybox{padding:22px 16px 16px!important}
+ #saytx{font-size:17px!important;line-height:1.65}
+ #sayname{font-size:17px!important;padding:3px 14px!important;top:-17px!important;left:14px!important}
+ #sayskip{top:-38px!important;right:8px!important;font-size:13px!important;min-height:30px!important;padding:4px 12px!important}
+ #sayopt button{font-size:16px;padding:9px 12px;min-height:42px}
+ /* 戰鬥直式：右側按鈕改成上方一排，不擋戰場右緣 */
+ #bside{flex-direction:row!important;top:calc(max(8px,env(safe-area-inset-top)) + 46px)!important;right:8px!important;gap:5px!important}
+ #bside button{min-width:50px!important;min-height:34px!important;font-size:13px!important;padding:0 8px!important}
+ #bgoal{margin-top:38px!important;width:auto!important;max-width:150px;font-size:12px!important}
+ #bgoal summary{font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #binfo{top:94px!important;margin-right:0!important}
+}
+/* ── 手機橫式、矮螢幕 ── */
+@media(max-height:480px){
+ #htop{max-width:calc(100vw - 260px);padding:5px 12px 5px 5px;border-radius:10px}
+ #htop #hface{width:46px;height:46px;margin-right:9px}
+ #hstat{min-width:220px;font-size:13.5px}
+ #hstat b{font-size:15.5px}
+ #hstat .hg{font-size:.8em;gap:2px 8px;margin-top:3px}
+ #hstat .hg .hb{height:6px}
+ #clock{font-size:11px!important;margin-top:3px;padding-top:3px!important}
+ #hobj{margin-top:5px;font-size:13px!important;padding:4px 9px 4px 7px!important;max-width:min(400px,calc(100vw - 260px))}
+ #hobj b{font-size:11px!important}
+ #hright{gap:8px!important}
+ #hright #hmenu{width:42px!important;height:42px!important;border-radius:10px!important}
+ #mmap{width:128px!important;padding:3px 4px 4px!important;border-radius:9px!important}
+ #mmap span{font-size:11.5px}
+ #toasts{top:calc(max(8px,env(safe-area-inset-top)) + 2px);width:min(330px,calc(100vw - 560px));min-width:240px}
+ .toast{font-size:13px;padding:5px 12px}
+ #say{padding-top:6px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ #sayimg{max-width:28vw!important;max-height:56vh!important;margin-bottom:-10px!important}
+ #saybox{padding:18px 22px 12px!important;width:min(1000px,100%)!important}
+ #saytx{font-size:16px!important;line-height:1.55}
+ #sayname{font-size:16px!important;padding:2px 14px!important;top:-15px!important}
+ #sayskip{top:-34px!important;min-height:28px!important;padding:3px 12px!important;font-size:13px!important}
+ #sayopt{gap:5px;margin-top:6px}
+ #sayopt button{font-size:15px;padding:6px 12px;min-height:36px}
+}
+
+/* 氣血還沒解鎖：照樣顯示一行，灰色 0/0 */
+#hstat .hl.dim,#hstat .hv.dim{color:#8f8678!important;opacity:1}
+#hstat .hl.dim+.hb{opacity:.45}

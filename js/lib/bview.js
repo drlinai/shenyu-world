@@ -111,9 +111,11 @@ function hud(){if(!b)return;const od=$('border');od.innerHTML='';b.order(innerWi
 function qiRow(u,my){const r=$('bqi'),L=u&&!u.vip?u.sk.filter(s=>SK[s].free):[];r.hidden=!L.length;r.innerHTML='';for(const s of L){const k=SK[s],on=k.eff.some(e=>u.st[e[0]])&&/^q_/.test(s),cd=u.cd[s]||0,ok=my&&b.can(cur,s),c=b.mpc(u,s),d=document.createElement('button');d.className='qp'+(on?' on':'')+(sel==s&&my?' sel':'')+(ok||on&&k.tog?'':' no');d.innerHTML=`${k.n.replace(/^運功：/,'')}${c?`<var>${c}</var>`:''}${cd>0?`<u>${cd}</u>`:''}`;d.onclick=()=>{if(!my||busy)return;if(k.tog&&on){for(const e of k.eff)delete u.st[e[0]];Snd.play('click');UI.toast('收功：'+k.n);hud();return}if(!ok){UI.toast(b.why(cur,s));return}if(sel==s){confirm2();return}setMode('skill',s);area=b.area(cur,s,cells[0][0],cells[0][1]);hud()};r.append(d)}}
 const CAT=['普攻','招式','絕招','輕功','內功'];function cat(k){return k.id=='basic'?0:k.t=='身'?3:k.kind=='buff'||k.t=='內'&&k.pw<=1?4:k.g>=3||k.cd>=3||k.pw>=1.95?2:1}
 const bh=()=>(innerWidth<700?innerHeight*.3:170)+($('bqi')&&!$('bqi').hidden?34:0);
-function focus(u){const p=upos(u),z=cam.z,vw=App.w/z,vh=(App.h-bh()-50)/z,w=b.W*TW,h=b.H*TH;const clamp=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,v));cam.tx=clamp(p[0],-TW+vw/2-TW*.5,w-TW/2-vw/2+TW);cam.ty=clamp(p[1],-TH*1.6+vh/2-40,h-TH/2-vh/2+TH*.6)}
-function fit(){const W=App.w,H=App.h;const z=Math.min((W-(W>1000?110:0))/((b.W+.6)*TW),(H-bh()-60)/((b.H+1.7)*TH));cam.z=Math.max(W<H?.5:.46,Math.min(1.15,z));if(W<H)cam.z=Math.max(cam.z,.58);cam.x=cam.tx=(b.W-1)*TW/2;cam.y=cam.ty=(b.H-1)*TH/2-20;if(cur){focus(cur);cam.x=cam.tx;cam.y=cam.ty}}
-const cy0=()=>(App.h-bh()+36)/2;
+/* 上方保留給出手順序與自動／速度／縮放鈕（矮螢幕、手機直式），戰場不被蓋住 */
+const tr=()=>App.h<=480?46:App.w<App.h?92:0;
+function focus(u){const p=upos(u),z=cam.z,vw=App.w/z,vh=(App.h-bh()-50-tr())/z,w=b.W*TW,h=b.H*TH;const clamp=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,v));cam.tx=clamp(p[0],-TW+vw/2-TW*.5,w-TW/2-vw/2+TW);cam.ty=clamp(p[1],-TH*1.6+vh/2-40,h-TH/2-vh/2+TH*.6)}
+function fit(){const W=App.w,H=App.h;const z=Math.min((W-(W>1000?110:0))/((b.W+.6)*TW),(H-bh()-60-tr())/((b.H+1.7)*TH));cam.z=Math.max(W<H?.5:.46,Math.min(1.15,z));if(W<H)cam.z=Math.max(cam.z,.48);cam.x=cam.tx=(b.W-1)*TW/2;cam.y=cam.ty=(b.H-1)*TH/2-20;if(cur){focus(cur);cam.x=cam.tx;cam.y=cam.ty}}
+const cy0=()=>(App.h-bh()+36+tr())/2;
 const toW=(sx,sy)=>[(sx-App.w/2)/cam.z+cam.x,(sy-cy0())/cam.z+cam.y];
 function draw(x,t,dt){tnow=t;const W=App.w,H=App.h;cam.x+=(cam.tx-cam.x)*.1;cam.y+=(cam.ty-cam.y)*.1;x.fillStyle='#14110f';x.fillRect(0,0,W,H);
  x.save();const sh=shake>0?shake:0;shake=Math.max(0,shake-dt*.045);x.translate(W/2+(Math.random()-.5)*sh,cy0()+(Math.random()-.5)*sh);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);x.drawImage(board.c,-board.ox,-board.oy,board.W,board.H);Spr.horizon(x,b.cfg.bg,-board.ox,-TH*.5-650,board.W,700);x.fillStyle=sc.th.dark?'rgba(8,6,6,.3)':'rgba(20,14,8,.1)';x.fillRect(-board.ox,-board.oy-600,board.W,board.H+600);

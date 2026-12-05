@@ -16,9 +16,9 @@ function hud(){if(!G||App.mode!='game'){$('hud').hidden=true;$('clock').hidden=t
  const row=(n,v,m,c,t,dim)=>`<span class="hl${dim?' dim':''}">${n}</span>${bar(v,m,c)}<span class="hv${dim?' dim':''}">${t}</span>`;
  $('hstat').innerHTML=`<div class="hn"><b>${esc(p.sur+p.name)}</b><span>Lv${p.lv}</span><span>${Pl.rankTxt()}</span><i>${Pl.fmtMoney(p.money)}</i></div>`+
   (p.pts?`<div class="hpt"><em>自由點 ${p.pts}</em></div>`:'')+
-  `<div class="hg">${row('生命',p.hp,mx,'hp',Math.round(p.hp)+'/'+mx)}${row('體力',p.stam,100,'st',Math.round(p.stam)+'/100')}${qm?row('氣血',p.qi,qm,'qi',Math.round(p.qi)+'/'+qm):row('氣血',0,1,'qi','練內功後才有',1)}${row('經驗',xpv,xpm,'xp',Math.floor(xpv/Math.max(1,xpm)*100)+'%'+(p.lv>=10&&!p.job?'（待轉職）':''))}</div>`;
- clock();const f=Quest.focus();$('hobj').hidden=!f;if(f)$('hobj').innerHTML=`<b>${esc(f.t)}</b>${esc(f.h)}<small>${esc(f.s||'')}</small>`}
-function clock(){if(!G||App.mode!='game')return;const w=Clock.why();$('clock').innerHTML=`${Clock.display()}${w=='暫停中'?'<em class="ps">暫停中</em>':w=='野外'?'<em class="wd">野外</em>':''}${Idle.on?'<em class="id">掛機中</em>':''}`}
+  `<div class="hg">${row('生命',p.hp,mx,'hp',Math.round(p.hp)+'/'+mx)}${row('體力',p.stam,100,'st',Math.round(p.stam)+'/100')}${qm?row('氣血',p.qi,qm,'qi',Math.round(p.qi)+'/'+qm):row('氣血',0,1,'qi','0/0',1)}${row('經驗',xpv,xpm,'xp',Math.floor(xpv/Math.max(1,xpm)*100)+'%'+(p.lv>=10&&!p.job?'（待轉職）':''))}</div>`;
+ clock();const f=Quest.focus();$('hobj').hidden=!f;if(f)$('hobj').innerHTML=`<b>${esc(f.t)}</b><span>${esc(f.h)}</span><small>${esc(f.s||'')}</small>`}
+function clock(){if(!G||App.mode!='game')return;const w=Clock.why();$('clock').innerHTML=`${Clock.display().replace(/^神域・開服/,'')}${w=='暫停中'?'<em class="ps">暫停中</em>':w=='野外'?'<em class="wd">野外</em>':''}${Idle.on?'<em class="id">掛機中</em>':''}`}
 setInterval(()=>{if(G&&App.mode=='game')clock()},500);
 /* 經驗：冰涼氣息（6.1）——畫面邊緣閃冷光、浮出數字 */
 let xpAcc=0,xpT=null;
@@ -141,7 +141,7 @@ function creation(){const c=$('create');c.hidden=false;$('title').hidden=true;co
   const ft=el('div','row end');const bk=el('button','btn ln','返回');bk.onclick=()=>{c.hidden=true;title()};const go=el('button','btn red','進入神域');go.onclick=()=>{const bad=!o.sur||!o.name||[...o.sur].length>2||[...o.name].length>2;if(bad){toast('姓和名各要 1～2 個字');return}c.hidden=true;App.newGame(o)};ft.append(bk,go);w.append(ft);c.append(w)};draw()}
 /* ── 開場字卡：黑畫面浮現冰涼的系統字 ── */
 function card(lines){return new Promise(r=>{const c=$('chap');c.hidden=false;c.innerHTML='';const d=el('div','');for(const l of lines)d.append(el('b','',esc(l)));d.append(el('small','','點擊繼續'));c.append(d);Snd.play('gong');const go=()=>{removeEventListener('keydown',kd,true);c.onclick=null;c.hidden=true;r()};const kd=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();e.stopPropagation();go()}};addEventListener('keydown',kd,true);c.onclick=go})}
-function bind(){$('hmenu').onclick=()=>open('角色');$('mmap').onclick=()=>open('地圖');$('hface').onclick=()=>open('角色');$('hobj').onclick=()=>open('任務');$('pclose').onclick=close;$('panel').onclick=e=>{if(e.target==$('panel'))close()};$('say').onclick=()=>{Snd.init();if(sayRes)sayRes()};
+function bind(){if(!$('hcol')){const c=document.createElement('div');c.id='hcol';$('hstat').before(c);c.append($('hstat'),$('clock'))}$('hmenu').onclick=()=>open('角色');$('mmap').onclick=()=>open('地圖');$('hface').onclick=()=>open('角色');$('hobj').onclick=()=>open('任務');$('pclose').onclick=close;$('panel').onclick=e=>{if(e.target==$('panel'))close()};$('say').onclick=()=>{Snd.init();if(sayRes)sayRes()};
  $('sayskip').onclick=e=>{e.stopPropagation();skip=!skip;$('sayskip').classList.toggle('on',skip);if(skip&&sayRes){sayRes();sayRes&&sayRes()}};
  addEventListener('keydown',e=>{Snd.init();
   if(e.key=='Tab'&&App.mode=='game'&&$('pickbox').hidden){e.preventDefault();if(e.repeat||BV.active)return;if(!$('panel').hidden)close();else if(!Ex.busy&&!modal())open();return}
