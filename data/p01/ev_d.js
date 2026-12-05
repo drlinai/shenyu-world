@@ -794,7 +794,8 @@ for(const[m,x,rg,l]of[['vein',640,'青山礦區','收礦台告示板'],['會館�
 const W=o=>DB.bounty(Object.assign({kind:'通緝',list:'鐵衣司黑榜',auto:1},o));
 W({id:'P1W01',name:'「囚人屠」張豪',rank:'九品下',crime:'劫囚車殺押解官差，滅一家七口',where:'火晶岩礦（化名混在礦工裡，白天在礦脈；開服第 14 天前）',money:100000,merit:50,enemy:['張豪'],city:'青山城',
  cond:'day<14,!flag:張豪死,!flag:張豪被抓',meet:'你喊出「張豪」兩個字，那個沉默寡言的礦工猛地轉過身，眼神一下子變了。',
- give:{鐵衣司:'flag 苦覺寺盯上; call dZhangGive 活',府衙:'flag 苦覺寺盯上; call dLater 1 silence P1W01'},giveDead:{鐵衣司:'flag 苦覺寺盯上; call dZhangGive 死',府衙:'flag 苦覺寺盯上; call dZhangGive 死'}});
+ /* 交人後不跳彈窗：苦覺寺、慧能的事要到第 17 天 P1E02 才發生，事前不預告（使用者 2026-12-06） */
+ give:{鐵衣司:'flag 苦覺寺盯上',府衙:'flag 苦覺寺盯上; call dLater 1 silence P1W01'},giveDead:{鐵衣司:'flag 苦覺寺盯上',府衙:'flag 苦覺寺盯上'}});
 W({id:'P1W02',name:'「血狼」屠剛',rank:'九品中',crime:'鬼王寨強盜，滅一支商隊二十三人',where:'青山城往州府的官道（州府官道二，白天）',money:150000,merit:60,enemy:['屠剛'],city:'長河州府',
  meet:'屠剛把刀往肩上一扛：「海捕文書？上一個拿這玩意兒找我的捕快，墳頭草都三尺高了。」',give:{府衙:'call dLater 10 escape P1W02'}});
 W({id:'P1W03',name:'「白面郎」柳無痕',rank:'九品下',crime:'採花賊，殺受害人全家滅口',where:'長河州府南城（爛泥巷口，入夜後）',money:120000,enemy:['柳無痕'],city:'長河州府',
@@ -815,7 +816,7 @@ W({id:'P1W06',name:'惡僧覺癡',rank:'下八品',crime:'苦覺寺叛僧，殺�
  extra:[{t:'交給苦覺寺（功德 80、免考入寺）',fx:'call dJuechi'}]});
 W({id:'P1W07',name:'「狼牙」拓跋烈',rank:'九品上',crime:'戎族巨靈門外圍，屠了赤金礦北山一個獵戶村',where:'城外破廟（深夜）、赤金礦北山',money:200000,enemy:['拓跋烈'],city:'青山城',
  meet:'拓跋烈用生硬的中原話說：「中原人，你一個人來？好膽。」',
- give:{鐵衣司:'flag 知道鐵興虎要來; flag 巨靈門暗樁; sys 鐵衣司連夜審了拓跋烈。他供出巨靈門在青山城的兩個暗樁，鐵衣司當夜就把人拿了。他還吐出一個名字：鐵興虎，巨靈門的人。鐵衣司已經在城裡布下眼線，等這個人露面。',府衙:'call dLater 1 silence P1W07'},
+ give:{鐵衣司:'flag 知道鐵興虎要來; flag 巨靈門暗樁; sys 鐵衣司連夜審了拓跋烈。他供出巨靈門在青山城的兩個暗樁，鐵衣司當夜就把人拿了。',府衙:'call dLater 1 silence P1W07'},
  giveDead:{鐵衣司:'sys 拓跋烈的首級驗明了正身。鐵衣司從他身上搜出一塊刻著巨人圖騰的銅牌，收進了卷宗。'}});
 W({id:'P1W08',name:'「屠戶」鄭大刀',rank:'下八品',crime:'洪坤城民變時帶土匪洗劫楊家，滅門',where:'洪坤城廢墟・楊家舊宅',money:300000,merit:120,city:'長河州府',
  battle:{id:'bounty_P1W08',title:'通緝犯：鄭大刀',enemies:['鄭大刀','w_bandit'],flee:true,lethal:false},meet:'鄭大刀坐在楊家正堂的太師椅上，慢慢抽出那把剁骨刀。',
@@ -841,11 +842,6 @@ DB.hook('dCatch',async id=>{const o=DB.T.bounty[id],n=WANT[id];if(!o)return;
  if(id=='P1W09'&&!F('史信大搜捕')){Inv.give('孫瘸子帳簿',1,true);await UI.ask('孫瘸子的帳簿','<p>當鋪櫃檯底下的暗格裡，有一本帳簿：吳缺的火晶岩什麼時候進地窖、什麼時候從暗道運走、交給哪幾個戎族人，記得清清楚楚。</p>',[['收好',1]])}
  if(id=='P1W10'&&s=='已擒'){World.set('秦五供出埋屍處',1);await UI.ask('秦五招了','<p>秦五哆哆嗦嗦地招了：五哥這兩年在 1 號礦洞殺了四個人，屍體都埋在第三個岔口往左的廢坑裡。</p><p class="mut">交人的時候，這份口供會一起交上去。</p>',[['記下了',1]])}
  Ex.dirty()});
-/* 張豪交人（P1W01）：活的／首級兩版；慧能搜礦（P1E02）還沒發生，就講明之後會來 */
-DB.hook('dZhangGive',async k=>{const later=!Ev.isDone('P1E02')&&(G.ev.P1E02||{}).s!='進行中';
- const a=k=='死'?'張豪的首級驗明正身，掛上了城門。第二天，兩個苦覺寺的和尚來衙門問他的下落，聽說人已經死了，臉色很難看，轉身就走。':'張豪押進鐵衣司大牢的第二天，兩個苦覺寺的和尚上門要見他，被擋了回去。';
- const b=later?'旁人說，苦覺寺丟了一部經書，跟張豪脫不了關係。寺裡的慧能和尚過幾天就要親自到火晶岩礦搜礦。':'';
- await Fx.run('sys '+a+b)});
 /* 秦五交人（P1W10，只有活捉才有口供）：衙役照口供起出屍骨 */
 DB.hook('dQinwu',async()=>{if(!F('秦五供出埋屍處'))return;World.set('廢坑起屍',1);await Fx.run('sys 衙役照秦五的口供，到 1 號礦洞的廢坑裡起出四具屍骨，總算讓死者入土為安。')});
 DB.hook('dJuechi',async()=>{World.set('覺癡伏法',1);World.set('覺癡交苦覺寺',1);await Fx.run('call facContrib 苦覺寺 +80 交出覺癡; fav 覺忘 +20; mem 覺忘 你把覺癡交給了寺裡');

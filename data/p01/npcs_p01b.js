@@ -5,7 +5,8 @@
    如果別的檔案已經寫了 d_<id> 對話，就用那個，不另外產生。 */
 const P1NPC=(id,name,look,sched,line,o={})=>{const talk=o.talk||'d_'+id;
  DB.npc({id,name,look,port:o.port||name,talk,sched,cond:o.cond,romance:o.romance,crime:o.crime,panel:o.panel||{native:1,str:6,agi:6,spi:5}});
- if(DB.T.dialog[talk])return;const F=(o.fac||[]).map(f=>`? 門內事務（${f}） {call facMenu ${f}} -> end`).join('\n');
+ if(DB.T.dialog[talk])return;/* 已入門：門內事務；還沒入門：我想入門（使用者 2026-12-06：只有負責人能收，其他人說明條件後帶你過去） */const F=(o.fac||[]).map(f=>`? 門內事務（${f}） [?fac:${f}] {call facMenu ${f}} -> end
+? 我想入門（${f}） [?!fac:${f}] {call facMenu ${f}} -> end`).join('\n');
  DB.dialog(talk,`
 # start
 ${name}：${line}

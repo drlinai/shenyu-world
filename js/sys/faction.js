@@ -3,6 +3,7 @@
    資料寫在 data/pNN/factions.js：
    DB.faction({id,name,job（轉職後的職業）,kind,cname（貢獻的叫法：功勞／功德／貢獻／礦股貢獻／份例）,
      master（上司 NPC id）,hall（總部地圖 id）,joinDialog（入門對話 id）,
+     enroll:[負責收人的 NPC id，第一個是帶路的目標],enrollDlg:{NPC id:這個人的入門對話},guide:{line（門人的話）,cond（條件說明）,opts(npc)→[[文字,函式,不能選]]},
      ranks:[{name,c（晉升要的貢獻）,cond（其他條件）,need（給玩家看的條件說明）,pay（月俸，文）,grey:[最少,最多]（灰色收入）,
              shares（礦股）,fen（份例）,give:[配發物品],arts:[配發功法],onJob（轉職時自動升到這一階）,cap（本期上限，不能再往上）}],
      jobRank（第幾階起可以轉職，預設 0）,skill:{id,name,desc,uses:[各階每天次數]},battle:[戰鬥招式 id],
@@ -95,7 +96,20 @@ const Fac=(()=>{
  function useSkill(n){const k='sk_'+n;const u=uses(n);const used=G.daily[k]||0;if(used>=u){UI.toast(`「${n}」今天已經用了 ${used} 次（每天 ${u} 次）`);return false}G.daily[k]=used+1;return true}
  function battleSkills(){const o=[];for(const k of jobbed())for(const b of D(k).battle||[])o.push(b);return o}
  /* ── 勢力選單（上司 NPC 對話裡 call facMenu 勢力）── */
- async function menu(id){const d=D(id);if(!d)return;if(!member(id)){const c=canJoin(id);if(st(id)&&(st(id).left||st(id).enemy)){await Dlg.line((DB.T.npc[d.master]||{}).name||d.name,st(id).enemy?'叛徒還敢回來？滾！':'你已經不是我們的人了。');return}if(d.joinDialog&&c.ok)return Dlg.run(d.joinDialog,d.master);UI.toast(c.why||'不能加入');return}
+ /* 入門（使用者 2026-12-06）：只有負責收人的人（enroll）能當面辦；其他門人說明條件，再把你瞬移到負責人面前（不花時間），這樣也記得宗門在哪 */
+ async function goMeet(id,E,dlg){const d=D(id),w=World.where(E),u=(typeof Track!='undefined'&&Track.npcAt(E))||{};const map=(w&&w.map)||u.map||d.hall;if(!map||!MAP[map])return;
+  if(G.map!=map){await Ex.fadeOut();Ex.enter(map,(w&&w.x)||u.x||500,true);await Ex.reveal()}
+  if(!w||w.map!=map){const n=(DB.T.npc[E]||{}).name||E;await Dlg.line('旁白',`${n}這個時辰不在。`+(u.h?`平常 ${u.h[0]} 點到 ${u.h[1]} 點在這裡。`:''));return}
+  await Dlg.run(dlg||(d.enrollDlg&&d.enrollDlg[E])||d.joinDialog,E)}
+ async function guide(id,who){const d=D(id),g=d.guide||{},E=d.enroll[0],en=(DB.T.npc[E]||{}).name||E,me=(DB.T.npc[who]||{}).name||who;
+  await Dlg.line(me,g.line||`入門的事，得找${en}，別人說了不算。`);
+  const B=(g.opts?g.opts(who):[]).map(o=>[o[0],o[1],o[2]]);B.push([`帶我去見${en}（瞬移過去，不花時間）`,'go']);B.push(['我再想想',0]);
+  const c=await UI.ask('想入'+d.name,`<p>${UI.esc(g.cond||'')}</p>`,B);
+  if(c=='go')await goMeet(id,E);else if(typeof c=='function')await c()}
+ async function menu(id,ctx){const d=D(id);if(!d)return;if(!member(id)){const c=canJoin(id);if(st(id)&&(st(id).left||st(id).enemy)){await Dlg.line((DB.T.npc[d.master]||{}).name||d.name,st(id).enemy?'叛徒還敢回來？滾！':'你已經不是我們的人了。');return}
+  if(!c.ok){UI.toast(c.why||'不能加入');return}const who=ctx&&ctx.npc;
+  if(d.enroll&&who&&!d.enroll.includes(who))return guide(id,who);
+  const dlg=(d.enrollDlg&&who&&d.enrollDlg[who])||d.joinDialog;if(dlg)return Dlg.run(dlg,who||d.master);UI.toast('不能加入');return}
   for(;;){const s=st(id),q=nextNeed(id),L=[['職位與'+(d.cname||'貢獻'),'info']];
    if(cand().includes(id))L.push(['轉職：'+d.job,'job']);
    if(!q.none)L.push([`申請晉升「${q.n.name}」${q.miss.length?'<small>還差：'+UI.esc(q.miss.join('、'))+'</small>':''}`,'up']);
@@ -126,7 +140,7 @@ const Fac=(()=>{
   const gone=Object.keys(S()).filter(k=>!member(k));if(gone.length)b.append(el('p','mut','曾經待過：'+gone.map(k=>D(k).name+(st(k).enemy?'（叛門）':'（已辭別）')).join('、')))}
  /* ── 掛勾 ── */
  DB.hook('facJoin',(id,opt)=>{join(id,opt)});
- DB.hook('facMenu',async id=>{await menu(id)});
+ DB.hook('facMenu',async(id,ctx)=>{await menu(id,ctx)});
  DB.hook('facJob',()=>checkJob(true));
  DB.hook('facContrib',(id,n,...w)=>{const c=w.filter(x=>typeof x=='string');addC(id,+n,c.join(' '))});
  DB.hook('facPromote',id=>{promote(id)});
@@ -142,7 +156,7 @@ const Fac=(()=>{
  /* 勘脈（礦師）：標出 20 格內的礦脈 */
  DB.hook('kanmai',()=>{if(!hasSkill('勘脈')){UI.toast('你不會勘脈');return}if(!useSkill('勘脈'))return;const V=Ex.sp.filter(s=>s.vein&&Math.hypot(s.X-G.px,s.Y-G.py)<20*TD.TS);for(const v of V)v.q=1;setTimeout(()=>{for(const v of V)v.q=0},30000);UI.toast(V.length?`勘脈：附近 20 格內有 ${V.length} 處礦脈（標上金色記號 30 秒）`:'勘脈：附近沒有礦脈','gold')});
  setTimeout(()=>{if(typeof UI!='undefined'&&UI.addTab)UI.addTab('勢力',tab,'任務')},0);
- return{member,rank,contrib,rankName,list,mainId,jobTxt,sync,title,canJoin,join,checkJob,doJob,addC,nextNeed,promote,setRank,duty,leave,betray,disc,skills,hasSkill,uses,useSkill,battleSkills,menu,tab,st,PAR}})();
+ return{member,rank,contrib,rankName,list,mainId,jobTxt,sync,title,canJoin,join,checkJob,doJob,addC,nextNeed,promote,setRank,duty,leave,betray,disc,skills,hasSkill,uses,useSkill,battleSkills,menu,goMeet,guide,tab,st,PAR}})();
 
 /* ═══ 出力打工 Work ═══（設計書各地「練級點」：扛包、拉風箱、挑水、砍竹、補網、採石、搬藥……）
    DB.work({id,name,rate（經驗倍率：1.0＝在火晶岩礦表層挖一個時辰）,pay（每時辰工錢，文）,cut（被抽走的比例）,cap（每天最多幾個時辰）,

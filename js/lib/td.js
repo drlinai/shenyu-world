@@ -226,6 +226,34 @@ function cell(k){prep(k);const c=Ink.cv(240,180),x=c.getContext('2d'),M=MAP[k],t
   dr=(a,b)=>{const[p,q]=P(a,b),w=9,h=13;x.save();x.lineJoin='round';x.beginPath();x.moveTo(p-w,q+h/2);x.lineTo(p-w,q-h/2+w*.2);x.arc(p,q-h/2+w*.2,w,Math.PI,0);x.lineTo(p+w,q+h/2);x.closePath();x.fillStyle='#fff6dc';x.fill();x.lineWidth=5;x.strokeStyle='#fff6dc';x.stroke();x.fillStyle='#8a5a24';x.fill();x.beginPath();x.moveTo(p-w*.5,q+h/2);x.lineTo(p-w*.5,q-h/2+w*.45);x.arc(p,q-h/2+w*.45,w*.5,Math.PI,0);x.lineTo(p+w*.5,q+h/2);x.closePath();x.fillStyle='#2a1a0c';x.fill();x.restore()};
  (t.doors||[]).forEach(d=>{if(typeof d[5]!='function'||d[5]())dr(d[0],d[1])});(M.spot||[]).forEach(s=>{if(s[1].startsWith('cave')&&Ex.spotOk(s)){const q=beside(s[0],-TS*2.1,M);dr(q[0]/TS,q[1]/TS)}});if(t.stone&&G.flags['st_'+k])mk(t.stone[0],t.stone[1],'◆','#2f7fb5',24);(t.chests||[]).forEach((c,i)=>{if(!(G.chest||{})[k+'c'+i]&&(G.flags['vis_'+k+i]))mk(c[0],c[1],'■','#b98a2e',16)});(t.boss||[]).forEach(b=>{if(Ex.bossOk(b)&&bossUp(b))mk(b.at[0],b.at[1],'✹','#b5322a',24)});
  for(const q of Ex.mapMarks(k))mk(q[0],q[1],q[2],q[3],26);if(k==G.map){mk(G.px/TS,G.py/TS,'●','#c02a1a',24);edgeLabels(x,k)}return c}
+/* ── 全圖（使用者 2026-12-06）：WORLD 大區排成一張大圖，每區 3×3；去過的格子才有縮圖和地名，沒去過的是霧。
+   在室內就標它所在的室外格子。不在 WORLD 裡的區（苦覺山、石家坳、各段官道…）另外列在「其他地方」，附上大約方位 ── */
+function worldGrid(b){const SEEN=G.seen||{};let here=G.map,n=0;while(here&&MAP[here]&&MAP[here].par&&n++<8)here=MAP[here].par;
+ /* WORLD 寫的名字跟區代號不一定一樣（長河州府 → 長河州府內城） */const RK=R=>R&&(REG[R]?R:Object.keys(REG).find(k=>k.startsWith(R)));
+ const inW=new Set(WORLD.flat().filter(Boolean).map(RK).filter(Boolean)),cols=Math.max(...WORLD.map(r=>r.length))*3,rows=WORLD.length*3;
+ const mk=(k,cls)=>{const d=document.createElement('div');d.className='rc'+(cls||'');if(!k){d.classList.add('none');return d}
+  if(SEEN[k]){try{d.append(cell(k))}catch(e){}d.append(Object.assign(document.createElement('span'),{textContent:MAP[k].n}));d.title=MAP[k].n}else d.classList.add('fog');
+  if(k==here)d.classList.add('here');return d};
+ const h=document.createElement('h3');h.textContent='神域全圖';b.append(h);
+ const wrap=document.createElement('div');wrap.className='wmapw';const w=document.createElement('div');w.className='rmap wmap';w.style.gridTemplateColumns=`repeat(${cols},72px)`;let hereEl=null;
+ for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){const R=RK((WORLD[Math.floor(gy/3)]||[])[Math.floor(gx/3)]),i=gx%3,j=gy%3,rg=R&&REG[R];const k=rg&&rg.grid[j]?rg.grid[j][i]:null;
+  const d=mk(k,R?(i==0?' rL':'')+(j==0?' rT':''):'');if(R&&!rg)d.classList.add('none');
+  if(R&&rg&&i==0&&j==0&&rg.grid.flat().some(c=>c&&SEEN[c]))d.append(Object.assign(document.createElement('b'),{className:'rn',textContent:rg.n||R}));
+  if(k&&k==here)hereEl=d;w.append(d)}
+ wrap.append(w);b.append(wrap);
+ if(hereEl)setTimeout(()=>{wrap.scrollLeft=Math.max(0,hereEl.offsetLeft-wrap.clientWidth/2+36);wrap.scrollTop=Math.max(0,hereEl.offsetTop-wrap.clientHeight/2+27)},0);
+ const lg=document.createElement('p');lg.className='mut';lg.innerHTML='<b style="color:#c02a1a">紅框</b>：你所在的格子（在室內就標所在的室外格子）　斜紋：還沒去過　粗線：大區的邊界。可以左右、上下捲動。';b.append(lg);
+ /* 其他地方：不在大圖上的區，去過才列出 */
+ const RG={};for(const R of Object.keys(REG).sort((x,y)=>inW.has(x)-inW.has(y)))REG[R].grid.forEach(r=>r.forEach(c=>{if(c)RG[c]=R}));/* 同一格掛在兩個區時，算大圖上的那一區 */const L=TDGEN.links||{};
+ /* 這一區連著哪些去過的區：照地圖出口算（座標推的方位不準，不用） */
+ const nb=R=>{const o=new Set();for(const c of REG[R].grid.flat().filter(Boolean)){const t=[];for(const d of'nsew'){const q=L[c+':'+d];if(q)t.push(q[0])}for(const e of(MAP[c]&&MAP[c].exit)||[])t.push(e[1]);for(const x of t){const r=RG[x];if(r&&r!=R&&REG[r].grid.flat().some(z=>z&&SEEN[z]))o.add(REG[r].n||r)}}return[...o]};
+ const O=Object.keys(REG).filter(R=>!inW.has(R)&&REG[R].grid.flat().some(c=>c&&SEEN[c]));
+ if(O.length){const h2=document.createElement('h3');h2.textContent='其他地方（不在大圖上的區）';b.append(h2);const box=document.createElement('div');box.className='wother';
+  for(const R of O){const rg=REG[R],nn=nb(R),dir=nn.length?'連著：'+nn.join('、'):'';
+   const blk=document.createElement('div');blk.className='wblk';blk.append(Object.assign(document.createElement('h4'),{textContent:(rg.n||R)+(dir?'（'+dir+'）':'')}));
+   const mg=document.createElement('div');mg.className='rmap wmap';mg.style.gridTemplateColumns=`repeat(${Math.max(...rg.grid.map(r=>r.length))},72px)`;
+   for(const r of rg.grid)for(let i=0;i<Math.max(...rg.grid.map(x=>x.length));i++)mg.append(mk(r[i]));blk.append(mg);box.append(blk)}
+  b.append(box)}}
 /* 地圖四邊通往哪裡（使用者 2026-12-06：小地圖要寫出上下左右往哪個地圖） */
 /* 這張圖哪幾邊走得出去：從主路起點往外漫開，碰得到最外一排（北 j=0、南 j=H-1、西 i=0、東 i=W-1）的才算
    （使用者 2026-12-06：地圖四邊只寫走得過去的，牆擋住的不寫） */
@@ -248,5 +276,5 @@ function edgeLabels(x,k){const o=edges(k);x.save();x.font='700 17px KaiTi,"DFKai
  const V=(s,p)=>{const L=[...s];const y0=90-(L.length-1)*8.5;L.forEach((ch,i)=>T(ch,p,y0+i*17))};
  if(o.w)V('◀'+enm(o.w).slice(0,6),11);if(o.e)V('▶'+enm(o.e).slice(0,6),229);x.restore()}
 let mmT=0;function mini(t){const b=$('mmap');if(!G||t-mmT<200)return;mmT=t;const M=MAP[G.map],R=m?region():null;{const n=M?M.n:'',r=R&&n.indexOf(R.r.n)<0&&(R.r.n+n).length<=9?R.r.n+'　':'';$('mmn').textContent=r+n}const c=$('mmc');c.hidden=!td;if(!td)return;const q=cell(G.map),x=c.getContext('2d');x.clearRect(0,0,240,180);x.drawImage(q,0,0);for(const s of Ex.sp)if(s.mob&&s.X!=null){x.fillStyle='#b5322a';x.beginPath();x.arc(s.X/(W*TS)*240,s.Y/(H*TS)*180,4,0,7);x.fill()}}
-return{lineOf,PS,prep,cross,reach,edges,mini,audit,flood,rescue,keep,enter,leave,build,place,update,draw,tap,at,inv,beside,moveYang,setStick,nearest,scr,zoom,regionMap,go,region,spawn,loot,TS,open,free,near2,get on(){return!!td},get dir(){return dir},set dir(v){dir=v},get cam(){return cam},get moving(){return!!waitMv},cancel(){path=ptar=null;waitMv=null},mobDead(s){G.mobt[s.mob]=G.clk+180;mobs=mobs.filter(o=>o!==s)},pushMob(s,t){s.give=t+2600;const a=Math.atan2(G.py-s.Y,G.px-s.X),p=near2(G.px+Math.cos(a)*70,G.py+Math.sin(a)*70);G.px=p[0];G.py=p[1]},bossUp,gen,groundOf,get mobs(){return mobs}}
+return{lineOf,PS,prep,cross,reach,edges,mini,audit,flood,rescue,keep,enter,leave,build,place,update,draw,tap,at,inv,beside,moveYang,setStick,nearest,scr,zoom,regionMap,worldGrid,go,region,spawn,loot,TS,open,free,near2,get on(){return!!td},get dir(){return dir},set dir(v){dir=v},get cam(){return cam},get moving(){return!!waitMv},cancel(){path=ptar=null;waitMv=null},mobDead(s){G.mobt[s.mob]=G.clk+180;mobs=mobs.filter(o=>o!==s)},pushMob(s,t){s.give=t+2600;const a=Math.atan2(G.py-s.Y,G.px-s.X),p=near2(G.px+Math.cos(a)*70,G.py+Math.sin(a)*70);G.px=p[0];G.py=p[1]},bossUp,gen,groundOf,get mobs(){return mobs}}
 })();

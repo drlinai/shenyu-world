@@ -159,7 +159,8 @@ const Quest=(()=>{
    const P=Ev.progress();
    for(const e of Object.values(DB.T.event)){if(e.kind!='big'&&e.kind!='fac')continue;if(e.kind=='fac'&&!(typeof Fac!='undefined'&&Fac.member(e.fac)))continue;const s=Ev.st(e.id).s;if((s=='未到'||s=='預告')&&!(soon(e)&&(P.nextAll.includes(e)||e.kind=='fac'&&Ev.base(e)!=null)))continue;
     const hid=!!HID[s],sub=e.kind=='fac'?('勢力主線・'+(((DB.T.faction[e.fac]||{}).name)||e.fac)):(e.line||'世界主線');const L=[];
-    if(s=='未到'||s=='預告')L.push(when(e)+'　地點：'+Ev.placeName(e));else L.push('地點：'+Ev.placeName(e));
+    /* 使用者 2026-12-06：勢力主線（例如山河宗「入門：誰帶你進門」）也要寫方位 */const dw=(()=>{const m=(e.where||{}).map;if(!m||typeof Track=='undefined')return'';if(m==G.map)return'（就在這張地圖）';const t=Track.dir(G.map,m,'你這裡').replace(/^在你這裡的/,'在你的');return t?'（'+t+'）':''})();
+    if(s=='未到'||s=='預告')L.push(when(e)+'　地點：'+Ev.placeName(e)+dw);else L.push('地點：'+Ev.placeName(e)+dw);
     if(s=='預告'&&e.notice&&e.notice.text)L.push('傳聞：'+Txt.fill(e.notice.text));
     if(hid&&e.kind=='fac'&&e.by)L.push('要在下一件世界主線大事開始前處理');
     if(hid&&e.join)L.push('參加條件：'+e.join);
