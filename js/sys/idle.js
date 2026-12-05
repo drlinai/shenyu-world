@@ -61,7 +61,7 @@ const Idle=(()=>{
  const WHY={done:'這一段跑完了',cap:'今天的修煉總量已滿（6 個時辰）',cap_inner:'今天的內功已練滿上限，體力回滿（可以代替睡眠）',stam:'體力用完了',encounter:'遭遇敵人！',stop:'你停了下來'};
  function finish(reason){const s=cur();if(!s)return;G.idle=null;UI.idleHide();
   if(s.kind=='work'){const fr=s.acc/SH-s.round;if(fr>0.05)Work.round(s,fr);Work.end(s)}
-  if(s.kind=='mine'){const fr=s.acc/SH-s.round;if(fr>0.01){const r=Mine.part(s.spot,s.ore,s.cave,fr);s.g.exp+=r.exp;s.g.ore+=r.ore;s.g.hits+=r.hits}}
+  if(s.kind=='mine'){const fr=s.acc/SH-s.round;if(fr>0.01){const r=Mine.part(s.spot,s.ore,s.cave,fr);s.g.exp+=r.exp;s.g.ore+=r.ore;s.g.hits+=r.hits;if(r.short)(s.g.notes||(s.g.notes=[])).push('最後一輪不滿半個時辰就停了，沒挖出礦（要挖滿半輪以上才拿得到）')}}
   if(s.kind=='chant'||s.kind=='read'){const fr=s.acc/SH-s.round;if(fr>0.01){const r=Recite.round(s,fr);s.g.exp+=r.exp}}
   if(reason=='cap_inner'){Pl.stamina(100);G.daily.slept=1}
   const g=s.g,L=[];L.push(`${s.title}：經過 ${(s.done/SH).toFixed(1)} 個時辰`);
@@ -91,9 +91,11 @@ const Mine={
  expPer(ore,cave){return(this.MULT[ore]||1)*(cave?2:1)},
  /* 中途停下的那一段（不滿一輪）：照比例給鑿擊數、經驗、礦石（礦石零頭累積到下次） */
  part(spot,ore,cave,fr){const hits=Math.round(this.hitsPer()*fr),n=(G.daily.vein[spot]||0),f=n<4?1:Math.pow(.75,n-3);const exp=hits*this.expPer(ore,cave);
-  if(G.p.priv.mineExp)Pl.gainExp(exp,'挖礦');const o=hits>0?Math.ceil(hits/70*1.5*f*(cave?1.5:1)-1e-9):0;if(o)Inv.give(ore,o);G.stats.mine+=hits;return{hits,exp,ore:o}},
+  if(G.p.priv.mineExp)Pl.gainExp(exp,'挖礦');
+  /* 使用者 2026-12-06：不滿半輪就按結束，拿不到礦（原本挖一秒就停也有 1 兩）；滿半輪才照比例四捨五入、至少 1 兩，而且算這個礦點挖過一輪 */
+  let o=0;if(fr>=.5){o=Math.max(1,Math.round(hits/70*1.5*f*(cave?1.5:1)));G.daily.vein[spot]=n+1}if(o)Inv.give(ore,o);G.stats.mine+=hits;return{hits,exp,ore:o,short:fr<.5}},
  round(spot,ore,cave){const hits=this.hitsPer(),n=(G.daily.vein[spot]||0);const f=n<4?1:Math.pow(.75,n-3);G.daily.vein[spot]=n+1;
-  const exp=Math.round(hits*this.expPer(ore,cave));/* 使用者 2026-12-06：產量無條件進位（不擲骰、不四捨五入），挖滿一輪至少 1 兩 */const o=Math.max(1,Math.ceil(hits/70*1.5*f*(cave?1.5:1)-1e-9));
+  const exp=Math.round(hits*this.expPer(ore,cave));/* 使用者 2026-12-06：產量四捨五入（不擲骰、不無條件進位），挖滿一輪至少 1 兩 */const o=Math.max(1,Math.round(hits/70*1.5*f*(cave?1.5:1)));
   if(G.p.priv.mineExp)Pl.gainExp(exp,'挖礦');if(o)Inv.give(ore,o);G.stats.mine+=hits;
-  if(n>=3&&!G.seenTip.vein){G.seenTip.vein=1;UI.toast('這個礦點今天挖太多了，產量會越來越少（換個礦點，或過幾天恢復）')}
+  if(n>=3&&!G.seenTip.vein){G.seenTip.vein=1;UI.toast('這個礦點今天挖太多了，產量會越來越少（換個礦點，或明天再來，隔天全部恢復）')}
   return{hits,exp,ore:o}}};

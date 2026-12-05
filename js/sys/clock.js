@@ -49,8 +49,7 @@ const Cal=(()=>{
  /* 子時（00:00）換日 */
  function newDay(day){const c=G.cal,was=c.day;c.day=day;
   /* 每天重置（4.3） */
-  G.daily={cult:0,inner:0,chat:{},gift:{},insight:0,vein:G.daily.vein||{},chant:0,read:0,work:0,meal:0};
-  for(const k in G.daily.vein)G.daily.vein[k]=Math.max(0,G.daily.vein[k]-2);
+  G.daily={cult:0,inner:0,chat:{},gift:{},insight:0,vein:{}/* 使用者 2026-12-06：礦點產量每天全部恢復 */,chant:0,read:0,work:0,meal:0};
   /* 每月初一子時 */
   const m=Clock.md(day);if(m.d==1&&day>1){c.month=m.m;monthly(m.m)}
   realDay();
