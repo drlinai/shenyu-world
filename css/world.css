@@ -41,3 +41,4 @@ button,.card,#say,#chap,#bhud,#bhud *,#pickbox,#panel{touch-action:manipulation}
 
 /* 區域地圖下方：追蹤中的任務 */
 .trk{margin-top:6px;display:flex;flex-direction:column;gap:3px}.trk>b{font-size:14px}.trk small{line-height:1.45}
+.pbox p.warn{color:#a8322a;font-weight:700;margin:4px 0 2px}

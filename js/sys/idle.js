@@ -91,10 +91,9 @@ const Mine={
  expPer(ore,cave){return(this.MULT[ore]||1)*(cave?2:1)},
  /* 中途停下的那一段（不滿一輪）：照比例給鑿擊數、經驗、礦石（礦石零頭累積到下次） */
  part(spot,ore,cave,fr){const hits=Math.round(this.hitsPer()*fr),n=(G.daily.vein[spot]||0),f=n<4?1:Math.pow(.75,n-3);const exp=hits*this.expPer(ore,cave);
-  if(G.p.priv.mineExp)Pl.gainExp(exp,'挖礦');G.p.oreAcc=(G.p.oreAcc||0)+hits/70*1.5*f*(cave?1.5:1);const o=Math.floor(G.p.oreAcc);if(o){G.p.oreAcc-=o;Inv.give(ore,o)}G.stats.mine+=hits;return{hits,exp,ore:o}},
+  if(G.p.priv.mineExp)Pl.gainExp(exp,'挖礦');const o=hits>0?Math.ceil(hits/70*1.5*f*(cave?1.5:1)-1e-9):0;if(o)Inv.give(ore,o);G.stats.mine+=hits;return{hits,exp,ore:o}},
  round(spot,ore,cave){const hits=this.hitsPer(),n=(G.daily.vein[spot]||0);const f=n<4?1:Math.pow(.75,n-3);G.daily.vein[spot]=n+1;
-  const exp=Math.round(hits*this.expPer(ore,cave));/* 使用者 2026-12-06：不再擲骰取整（會整輪沒礦）；零頭累積到下一輪，挖滿一輪至少 1 兩 */G.p.oreAcc=(G.p.oreAcc||0)+Math.max(0,hits/70*1.5*f*(cave?1.5:1));const o=Math.max(1,Math.floor(G.p.oreAcc));G.p.oreAcc=Math.max(0,G.p.oreAcc-o);
+  const exp=Math.round(hits*this.expPer(ore,cave));/* 使用者 2026-12-06：產量無條件進位（不擲骰、不四捨五入），挖滿一輪至少 1 兩 */const o=Math.max(1,Math.ceil(hits/70*1.5*f*(cave?1.5:1)-1e-9));
   if(G.p.priv.mineExp)Pl.gainExp(exp,'挖礦');if(o)Inv.give(ore,o);G.stats.mine+=hits;
-  if(n>=4){const c=G.idle;if(c&&c.g){const t=`這個礦點今天已經挖了 ${n} 輪，礦越挖越少（產量剩 ${Math.round(f*10)} 成，換個礦點或明天再來）`;c.g.notes=(c.g.notes||[]).filter(x=>!/這個礦點今天/.test(x));c.g.notes.push(t)}}
   if(n>=3&&!G.seenTip.vein){G.seenTip.vein=1;UI.toast('這個礦點今天挖太多了，產量會越來越少（換個礦點，或過幾天恢復）')}
   return{hits,exp,ore:o}}};

@@ -37,7 +37,7 @@ function pick(t,opts){const b=box(t);opts.forEach(([n,d,f])=>{const c=el('button
 function confirm(t,f){pick(t,[['確定','',f]])}
 /* ask：一定要選一個；choose：可以取消（回 null） */
 function ask(title,html,btns){return new Promise(r=>{const b=box(title,html);btns.forEach(([t,v,off])=>{const x=el('button','card'+(off?' dis':''),'<b>'+t+'</b>');x.disabled=!!off;x.onclick=()=>{shut();Snd.play('click');r(v)};b.append(x)})})}
-function choose(title,list){return new Promise(r=>{const b=box(esc(title));list.forEach(([t,v,off])=>{const x=el('button','card'+(off?' dis':''),'<b>'+t+'</b>');x.disabled=!!off;x.onclick=()=>{shut();Snd.play('click');r(v)};b.append(x)});const c=el('button','btn ln','取消');c.onclick=()=>{shut();r(null)};b.append(c);$('pickbox').onclick=e=>{if(e.target==$('pickbox')){shut();r(null)}}})}
+function choose(title,list,note){return new Promise(r=>{const b=box(esc(title),note?`<p class="warn">${esc(note)}</p>`:'');list.forEach(([t,v,off])=>{const x=el('button','card'+(off?' dis':''),'<b>'+t+'</b>');x.disabled=!!off;x.onclick=()=>{shut();Snd.play('click');r(v)};b.append(x)});const c=el('button','btn ln','取消');c.onclick=()=>{shut();r(null)};b.append(c);$('pickbox').onclick=e=>{if(e.target==$('pickbox')){shut();r(null)}}})}
 /* 系統視窗（20.2）：await UI.sys(文字) */
 const sys=t=>ask('系統',`<p class="systx">${esc(t)}</p>`,[['確定',1]]);
 function sysPop(a,b){banner(a,b);toast(a+(b?'　'+b:''),'gold')}

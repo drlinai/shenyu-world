@@ -712,14 +712,14 @@ C({id:'P2委-押運神兵閣',name:'押運・神兵閣兵器車',giver:'神兵�
  desc:'押一車兵器走官道。照距離算錢，遇匪另加。',need:{cond:'flag:_d2押運到',text:'押到'},reward:{money:150000,fx:'call d2Fac 神兵閣 3'},onTake:'call d2Escort 神兵閣'});
 bd('P2委-押運神兵閣','蘇洋');
 C({id:'P2委-礦蟲二層',name:'礦蟲清剿・省府礦洞二層',giver:'雲紋省府鐵衣司',board:RG.雲紋.slice(),repeat:0,cond:'flag:第1期結束',
- desc:'清掉省府礦洞二層的礦蟲十隻。',need:{cond:()=>bugGot()>=10,get text(){return G?`礦蟲 ${Math.min(10,bugGot())}／10`:''}},
+ desc:'清掉省府礦洞二層的礦蟲三十隻。',need:{cond:()=>bugGot()>=30,get text(){return G?`礦蟲 ${Math.min(30,bugGot())}／30`:''}},
  reward:{money:150000,exp:'1h',fx:'call facContrib 鐵衣司 +40 礦蟲清剿; flag P2Q10=二層; quest P2Q10 stage 1'},onTake:'call d2BugBase; quest P2Q10 start'});
 C({id:'P2委-礦蟲三層',name:'礦蟲清剿・省府礦洞三層與母巢',giver:'雲紋省府鐵衣司',board:RG.雲紋.slice(),repeat:0,cond:'flag:P2Q10=二層',
- desc:'清掉三層礦蟲十隻，燒了母巢。全清另有賞。',need:{cond:()=>bugGot()>=10&&!!F('_d2母巢'),get text(){return G?`礦蟲 ${Math.min(10,bugGot())}／10；母巢${F('_d2母巢')?'已除':'未除'}`:''}},
+ desc:'清掉三層礦蟲二十隻，燒了母巢。全清另有賞。',need:{cond:()=>bugGot()>=20&&!!F('_d2母巢'),get text(){return G?`礦蟲 ${Math.min(20,bugGot())}／20；母巢${F('_d2母巢')?'已除':'未除'}`:''}},
  reward:{money:350000,exp:'2h',fx:'call facContrib 鐵衣司 +60 礦蟲全清; item 蟲蛹 +10; item 省府通行令; flag P2Q10=全清; call d2WhiteChest; quest P2Q10 done'},onTake:'call d2BugBase'});
 bd('P2委-礦蟲二層','雲紋');bd('P2委-礦蟲三層','雲紋');
 C({id:'P2委-礦幫清剿',name:'礦蟲清剿・礦幫',giver:'礦幫會館',board:['會館街','赤金礦'],level:'九品',cond:'flag:第1期結束',
- desc:'礦洞指定層的礦蟲又多了，清十二隻。',need:{kill:['scorp',12]},reward:{money:250000,exp:'1.5h',fac:['礦幫',5]}});
+ desc:'礦洞指定層的礦蟲又多了，清三十隻。',need:{kill:['scorp',30]},reward:{money:250000,exp:'1.5h',fac:['礦幫',5]}});
 
 DB.hook('d2WhiteChest',async()=>{if(Math.random()<.3&&DB.T.chest&&DB.T.chest['白箱']&&DB.T.hook.openChest)await DB.T.hook.openChest('白箱')});
 DB.hook('d2MsgTake',()=>{S('_d2傳訊到',undefined);S('_d2傳訊起',G.t);Inv.give('密信',1,true)});

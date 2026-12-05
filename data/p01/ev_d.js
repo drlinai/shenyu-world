@@ -3,7 +3,7 @@
    支線代理負責（DEV.md 16.1）。只改這個檔案；要碰別人的 NPC 對話時，開機（DOMContentLoaded）在對話裡插選項／插一行 call dScene，不改原檔。
 
    這個檔案登記的東西：
-   ─ 支線 P1Q：P1Q01 王叔（礦工失蹤）、P1Q02 張偉瀕死（小機緣，第 9 天一天）、P1Q03 補「退貨」分歧、P1Q04 兩把鎬子（小機緣＋兩次再出現）、
+   ─ 支線 P1Q：P1Q01 王叔（礦工失蹤）、P1Q02 張偉瀕死（小機緣，第 5 天一天）、P1Q03 補「退貨」分歧、P1Q04 兩把鎬子（小機緣＋兩次再出現）、
      P1Q05 礦精怎麼處置、P1Q06 失蹤者名單、P1Q07 馬猴、P1Q10 芸娘的舊契紙、P1Q13 溫遊、P1Q14 鐵牛的好刀、P1Q16 黑水寨、
      P1Q17 苦竹村狼群、P1Q18 爛泥巷的孩子、P1Q19 楊家、P1Q20 湯告。
      （P1Q08 在 ev_b、P1Q09 在 ev_b 的 P1E07-a、P1Q11 在 ev_b／ev_e 的 P1E06-d、P1Q12 在 ev_c／ev_e、P1Q15 在 ev_e，這裡不重做）
@@ -218,13 +218,13 @@ DB.dialog('d_王叔進城',`
 -> start
 `);
 
-/* ═══════════════ P1Q02 張偉被打到瀕死（開服第 9 天，只有當天）═══════════════
-   不救：楊凌救他（照原樣）；楊凌已死：張偉第 10 天餓死（張偉線=死）。只有一次，不再出現（人救不救得活就這一天）。 */
-DB.event({id:'P1Q02',kind:'chance',name:'張偉被打到瀕死',days:[9,9],tries:[{}],
+/* ═══════════════ P1Q02 張偉被打到瀕死（開服第 5 天，只有當天；使用者 2026-12-06 從第 9 天提前）═══════════════
+   不救：楊凌救他（照原樣）；楊凌已死：張偉第 6 天餓死（張偉線=死）。只有一次，不再出現（人救不救得活就這一天）。 */
+DB.event({id:'P1Q02',kind:'chance',name:'張偉被打到瀕死',days:[5,5],tries:[{}],
  where:{map:'village',x:760,area:'礦工村',label:'倒在泥地上的張偉'},
  loud:'礦工村有人說，張偉交不夠定額，被打得趴在泥地上起不來了。',need:'金瘡藥，或分他幾兩火晶岩湊定額',
  get takenBy(){return yangDead()?null:'楊凌'},start:'d_P1Q02',onMiss:['call dP1Q02miss']});
-DB.npc({id:'張偉',sched:[{h:[0,24],hide:1,cond:'day=9,!chance:P1Q02=完成'}]});
+DB.npc({id:'張偉',sched:[{h:[0,24],hide:1,cond:'day=5,!chance:P1Q02=完成'}]});
 DB.hook('dP1Q02miss',()=>{const f=G.flags;if(f.P1Q02)return;
  if(yangDead()){World.set('張偉線','死');World.set('張偉死',1);World.npcSet('張偉','dead');Ev.news('礦工村的張偉沒撐過去。他交不夠定額，被打得爬不起來，第二天早上就沒氣了。','傳聞');return}
  World.set('P1Q02','楊凌救');World.set('楊凌救張偉',1);World.set('張偉線','活');World.mem('張偉','楊凌救過他');if(f._P1Q02見過)World.mem('張偉','你從旁邊走過去');
@@ -728,11 +728,11 @@ const C=o=>DB.bounty(Object.assign({kind:'委託',auto:1,repeat:1,level:'不入�
 const workH=(...ids)=>G=>{const w=G.daily.work||{};return ids.reduce((s,k)=>s+(w[k]||0),0)};
 C({id:'P1委-交礦火晶岩',name:'交礦定額・火晶岩',giver:'火晶岩礦收礦台',board:['青山礦區'],desc:'礦上今天的定額還差一截，急收火晶岩一斤（十兩），照三倍價給三百文（牛管事平常一兩收十文）。',need:{item:['ore',10]},reward:{money:300,exp:'1h',fx:'fav 牛管事 +1'}});
 C({id:'P1委-交礦赤金',name:'交礦定額・赤金',giver:'赤金礦帳房',board:['赤金礦'],desc:'帳房急收赤金半斤（五兩），照三倍價給三兩銀子（平常一兩赤金二百文）。',need:{item:['ore2',5]},reward:{money:3000,exp:'1h'}});
-C({id:'P1委-清礦鼠',name:'礦洞清怪・礦鼠',giver:'火晶岩礦管事',board:['青山礦區','青山城'],desc:'礦洞裡的礦鼠又多起來了，清掉十隻。',need:{kill:['w_rat',10]},reward:{money:1000,exp:'1.5h'}});
-C({id:'P1委-清礦蟲',name:'礦洞清怪・礦蟲',giver:'火晶岩礦管事',board:['青山礦區'],desc:'5 號礦洞的礦蟲爬到坑道口來了，清掉八隻。',need:{kill:['scorp',8]},reward:{money:1500,exp:'2h'}});
-C({id:'P1委-清赤金鼠',name:'礦洞清怪・赤金礦鼠',giver:'赤金礦帳房',board:['赤金礦'],desc:'赤金礦洞裡的礦鼠咬斷了好幾條繩梯，清掉十隻。',need:{kill:['w_rat',10]},reward:{money:2000,exp:'1.5h',fac:['山河宗',3]}});
-C({id:'P1委-清蜘蛛',name:'礦洞清怪・鐵刺蜘蛛',giver:'礦幫會館',board:['赤金礦','會館街'],level:'九品',desc:'赤金 2 號礦洞的鐵刺蜘蛛又結網了，清掉六隻。',need:{kill:['鐵刺蜘蛛',6]},reward:{money:1000,exp:'2h',fac:['礦幫',5]}});
-C({id:'P1委-清赤金螳',name:'礦洞清怪・赤金螳',giver:'山河宗',board:['赤金礦'],level:'九品',desc:'赤金 1 號礦洞深處的赤金螳又冒出來了，清掉六隻。',need:{kill:['赤金螳',6]},reward:{money:1000,exp:'2h',fac:['山河宗',5]}});
+C({id:'P1委-清礦鼠',name:'礦洞清怪・礦鼠',giver:'火晶岩礦管事',board:['青山礦區','青山城'],desc:'礦洞裡的礦鼠又多起來了，清掉四十隻。',need:{kill:['w_rat',40]},reward:{money:1000,exp:'1.5h'}});
+C({id:'P1委-清礦蟲',name:'礦洞清怪・礦蟲',giver:'火晶岩礦管事',board:['青山礦區'],desc:'5 號礦洞的礦蟲爬到坑道口來了，清掉三十隻。',need:{kill:['scorp',30]},reward:{money:1500,exp:'2h'}});
+C({id:'P1委-清赤金鼠',name:'礦洞清怪・赤金礦鼠',giver:'赤金礦帳房',board:['赤金礦'],desc:'赤金礦洞裡的礦鼠咬斷了好幾條繩梯，清掉四十隻。',need:{kill:['w_rat',40]},reward:{money:2000,exp:'1.5h',fac:['山河宗',3]}});
+C({id:'P1委-清蜘蛛',name:'礦洞清怪・鐵刺蜘蛛',giver:'礦幫會館',board:['赤金礦','會館街'],level:'九品',desc:'赤金 2 號礦洞的鐵刺蜘蛛又結網了，清掉二十隻。',need:{kill:['鐵刺蜘蛛',20]},reward:{money:1000,exp:'2h',fac:['礦幫',5]}});
+C({id:'P1委-清赤金螳',name:'礦洞清怪・赤金螳',giver:'山河宗',board:['赤金礦'],level:'九品',desc:'赤金 1 號礦洞深處的赤金螳又冒出來了，清掉二十隻。',need:{kill:['赤金螳',20]},reward:{money:1000,exp:'2h',fac:['山河宗',5]}});
 const MARKS=['赤金3號礦洞','赤金4號礦洞','赤金5號礦洞','石家坳一號洞','石家坳二號洞'];
 const markN=G=>MARKS.filter(m=>G.flags['_D標點:'+m]).length;
 C({id:'P1委-標礦點',name:'礦洞標點',giver:'礦幫會館',board:['會館街','赤金礦'],desc:'到赤金 3～5 號礦洞、石家坳一二號洞找新礦點，標出三處，每處二兩。看得懂岩紋的才接（礦幫勘脈技能，或精神 12）。',
