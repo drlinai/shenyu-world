@@ -284,7 +284,13 @@ body:has(#say:not([hidden])) #hud *{pointer-events:none}
  #sayskip{top:-34px!important;min-height:28px!important;padding:3px 12px!important;font-size:13px!important}
  #sayopt{gap:5px;margin-top:6px}
  #sayopt button{font-size:15px;padding:6px 12px;min-height:36px}
+ /* 使用者 2026-12-06：橫向時對話框佔了 2/3 螢幕，要一半到 1/3——選項排兩欄、再壓矮一點 */
+ #sayopt{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px}
+ #sayopt button{font-size:14.5px;line-height:1.35;padding:5px 12px;min-height:34px}
+ #saybox{padding:16px 22px 10px!important}
 }
+/* iPhone 橫向會自動把字放大，對話框的字照設定的大小（使用者 2026-12-06） */
+#say{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 /* 氣血還沒解鎖：照樣顯示一行，灰色 0/0 */
 #hstat .hl.dim,#hstat .hv.dim{color:#8f8678!important;opacity:1}
