@@ -44,5 +44,5 @@ const Dev={
  go(map,x){Ex.fade(()=>Ex.enter(map,x||300))},
  state(){return{day:G.cal.day,progress:Ev.progress(),ev:G.ev,chance:G.chance}},
  /* 跳到第 n 期開頭：前一期的世界、勢力節點和公告全記成完成，設「第(n-1)期結束」；lv 有給就補到那一級（順便轉職成 job） */
- toPhase(n,lv,job){const P='P'+(n-1);for(const id in DB.T.event){const e=DB.T.event[id];if(!id.startsWith(P)||!/big|fac|notice/.test(e.kind))continue;G.ev[id]=Object.assign(G.ev[id]||{},{s:'完成',day:G.cal.day})}
-  World.set('第'+(n-1)+'期結束',1);if(lv){if(!G.p.job)Pl.jobChange(job||'刀衛');while(G.p.lv<lv){Pl.gainExp(Math.max(1,Pl.need(G.p.lv)-G.p.exp),'其他')}}Phase.sync();Ev.check(true);UI.hud();Ex.dirty();return Phase.cur()}};
+ toPhase(n,lv,job){for(let k=1;k<n;k++){const P='P'+k;for(const id in DB.T.event){const e=DB.T.event[id];if(!id.startsWith(P)||!/big|fac|notice/.test(e.kind))continue;if(!(G.ev[id]&&/完成|自動|放棄/.test(G.ev[id].s)))G.ev[id]=Object.assign(G.ev[id]||{},{s:'完成',day:G.cal.day})}World.set('第'+k+'期結束',1)}
+ if(lv){if(!G.p.job)Pl.jobChange(job||'刀衛');while(G.p.lv<lv){Pl.gainExp(Math.max(1,Pl.need(G.p.lv)-G.p.exp),'其他')}}Phase.sync();Ev.check(true);UI.hud();Ex.dirty();return Phase.cur()}};

@@ -271,35 +271,37 @@ DB.dialog('d_P1Q03退貨',`
 `);
 
 /* ═══════════════ P1Q04 兩把一樣的鎬子（小機緣；楊凌開服第 12 天買走）═══════════════
-   第一次在王鐵匠的鋪子；錯過後 20～40 天換樣子再出現兩次（西市外地鐵匠、官道翻倒的貨車），條件比第一次難。 */
+   只在王鐵匠的鋪子。挑錯了（買到普通的那把），王鐵匠補一把新的精鐵鎬掛回去，照剩下天數再給機會，最多共 3 次；第 12 天楊凌買走就沒了。 */
 DB.event({id:'P1Q04',kind:'chance',name:'兩把一樣的鎬子',days:[1,11],
  where:{map:'village',npc:'王鐵匠',area:'礦工村・王鐵匠的鐵匠鋪'},need:'約 200 文；眼力好（精神 5）才看得出差別',takenBy:'楊凌',start:'d_P1Q04_0',
- onMiss:['flag 楊凌精鋼鎬; news 聽說楊凌在王鐵匠那兒花兩百文買了把精鐵鎬，回去一用才發現是精鋼的。'],
- tries:[{},
-  {where:{map:'as4',x:900,area:'青山城・西市',label:'外地鐵匠的攤子'},need:'眼力好（精神 5）；五斤火晶岩（50 兩）或 500 文',takenBy:'路過的玩家',
-   rumor:'聽說青山城西市來了個外地鐵匠擺攤，貨堆裡混著一把好鎬子，他自己都不知道。',start:'d_P1Q04_1'},
-  {where:{map:'青山城外官道',x:1100,area:'青山城外官道',label:'翻倒的貨車'},need:'先打跑兩個流寇',takenBy:'路過的商隊',
-   rumor:'青山城外官道有輛鐵器貨車翻了，車夫被流寇圍著喊救命……',start:'d_P1Q04_2'}]});
+ onMiss:['flag 楊凌精鋼鎬; news 聽說楊凌在王鐵匠那兒花兩百文買了把精鐵鎬，回去一用才發現是精鋼的。'],tries:[{}]});
 DB.dialog('d_P1Q04_0',`
 # start
+@if flag:_P1Q04補貨=1 -> again
 王鐵匠：要打什麼？貨都在牆上，自己挑。
 旁白：牆角靠著兩把鎬子，木柄、鎬頭一模一樣，掛著同一塊價牌：精鐵鎬，兩百文。
+-> menu
+# again
+王鐵匠：上回那把好用吧？精鐵鎬又打了一把，掛回去了。
+旁白：牆角又靠著兩把一模一樣的鎬子：一把是新打的，一把是上回剩下的。王鐵匠隨手一掛，已經分不出哪把是哪把了。
+-> menu
+# menu
 ? 仔細看看那兩把鎬子 -> look
-? 看看其他貨 {shop smith} -> start
+? 看看其他貨 {shop smith} -> menu
 ? 閒聊 {call chat 王鐵匠} -> chat
 ? 離開 -> end
 # chat
 王鐵匠：鎬子要常磨。鈍了的鎬子，力氣全白費。
--> start
+-> menu
 # look
 @if spi>=5 -> see
 旁白：你拿起來掂了掂，兩把一樣重，一樣沉。看不出差別。
 ? 隨便挑一把（200 文） [money>=200] {money -200; call dRoll 50 _P1Q04運} -> pick
-? 算了 -> start
+? 算了 -> menu
 # pick
 @if flag:_P1Q04運=1 -> lucky
 旁白：你挑了右邊那把。回去鑿了幾下，就是一把普通的精鐵鎬。
-! item pick2; chance P1Q04 fail 你挑到的是普通的那把
+! item pick2; flag _P1Q04補貨=1; chance P1Q04 fail 你挑到的是普通的那把
 -> end
 # lucky
 旁白：你挑了左邊那把。回去鑿了幾下，鎬尖一點都沒捲——這不是精鐵，是精鋼！
@@ -310,7 +312,7 @@ DB.dialog('d_P1Q04_0',`
 系統：精鋼鎬子：力量 +3、攻擊 +8，比精鐵鎬（力量 +2、攻擊 +1）好得多。
 ? 不吭聲，照精鐵鎬的價錢買下（200 文） [money>=200] {money -200; item pick3; flag P1Q04=撿漏; flag 精鋼鎬=玩家; chance P1Q04 done} -> buy
 ? 告訴王鐵匠真相 -> truth
-? 再想想 -> start
+? 再想想 -> menu
 # buy
 王鐵匠：兩百文，收好。鎬子用壞了再來。
 -> end
@@ -328,38 +330,6 @@ DB.dialog('d_P1Q04_0',`
 -> end
 `);
 DB.hook('dP1Q04truth',()=>{if(F('_P1Q04說破'))return;World.set('_P1Q04說破',1);World.addFav('王鐵匠',20);World.mem('王鐵匠','你老實告訴他鎬子是精鋼的')});
-DB.dialog('d_P1Q04_1',`
-# start
-旁白：西市角落有個外地鐵匠擺攤，地上的鐵器堆成小山：菜刀、鋤頭、馬蹄鐵……底下壓著一把鎬子。
-外地鐵匠：看看，都是好鐵！走過路過別錯過！
-@if spi>=5 -> see
-旁白：那堆鐵器看起來都差不多，你挑不出什麼名堂。
--> end
-# see
-旁白：那把鎬子的鎬尖泛著青光——是精鋼，和王鐵匠鋪子裡那把是同一批貨。
-外地鐵匠：那把？精鐵的，五百文。……沒錢？我缺火晶岩回去打貨，五斤火晶岩也換。
-? 給他五百文 [money>=500] {money -500} -> got
-? 拿五斤火晶岩（50 兩）換 [has:ore>=50] {item ore -50} -> got
-? 下次再說 -> end
-# got
-! item pick3; flag P1Q04=西市; flag 精鋼鎬=玩家; chance P1Q04 done
-外地鐵匠：成交！這把鎬子好用，你會回來謝我的。
-`);
-DB.dialog('d_P1Q04_2',`
-# start
-旁白：官道邊翻了一輛貨車，鋤頭、鐮刀撒了一地。兩個流寇正拿刀抵著車夫的脖子。
-車夫：好漢救命！
-? 動手 {battle P1Q04_流寇2} -> after
-? 繞開走 -> end
-# after
-@if flag:_勝=1 -> win
-旁白：流寇搶了東西揚長而去。車夫哭喪著臉在路邊撿剩下的鐵器。
--> end
-# win
-車夫：多謝好漢！我也沒什麼好謝的……這把鎬子是城裡鐵匠鋪託我送的貨，好鋼，您拿去吧，損耗我自己認了。
-! item pick3; flag P1Q04=貨車; flag 精鋼鎬=玩家; chance P1Q04 done; karma +10
-`);
-
 /* ═══════════════ P1Q05 火晶岩礦精怎麼處置（拿到礦精後自動開始）═══════════════ */
 DB.map({id:'hut',points:[{id:'d埋礦精',x:700,label:'床底下的泥地',prop:'stele',cond:'has:kuangjing,!flag:P1Q05｜flag:礦精埋藏',act:'call dBuryJing'}]});
 DB.hook('dBuryJing',async()=>{
@@ -866,7 +836,7 @@ DB.hook('dJuechi',async()=>{World.set('覺癡伏法',1);World.set('覺癡交苦�
  else await UI.ask('交給苦覺寺','<p>戒律院的老僧收下覺癡，朝你深深合十。寺裡記你一大功。</p>',[['好',1]])});
 
 /* ═══════════════ 小機緣再出現（tries）═══════════════
-   原機緣三次機會的第 2、3 次。原機緣狀態變「沒機會」（錯過或被搶走）那天起，20～40 天後開放；再錯過，再隔 20～40 天換下一個樣子。
+   原機緣是一次性的劇情場面（礦洞伏擊、礦蟲群），錯過後換成新的機緣再給兩次機會。原機緣狀態變「沒機會」（錯過或被搶走）那天起，20～40 天後開放（任務日誌會寫幾天後）；再錯過，再隔 20～40 天換下一個樣子。
    pre 寫一個不存在的節點，讓系統不要自己排日期，日期由下面的 day 掛勾填。 */
 const RE=[{src:'P1E01-c',ids:['P1E01-c-再1','P1E01-c-再2']},{src:'P1E02-b',ids:['P1E02-b-再1','P1E02-b-再2']}];
 const NOPRE='_d再出現排程';
@@ -882,12 +852,15 @@ DB.event({id:'P1E02-b-再1',kind:'chance',name:'廢棄坑道的礦蟲巢（5 號
 DB.event({id:'P1E02-b-再2',kind:'chance',name:'西市的舊書攤（5 號礦洞礦蟲群・第 3 次機會）',pre:NOPRE,days:[0,6],tries:[{}],
  where:{map:'as4',x:1300,area:'青山城・西市',label:'舊書攤'},need:'五十兩銀子，還要替攤主打發三個搶書的流寇',takenBy:'路過的玩家',
  rumor:'青山城西市來了個收破爛的，攤子上有本燒焦的舊書，聽說是從火晶岩礦底下挖出來的。',start:'d_P1E02b再2'});
-DB.on('day',day=>{if(!G)return;
- for(const r of RE){let prev=r.src;for(const id of r.ids){const p=G.chance[prev];const c=Ev.cs(id);
-   if(c.from==null&&c.s=='未開'&&p&&p.s=='沒機會'){const e=DB.T.event[id],gap=20+Math.floor(Math.random()*21);c.from=day+gap;c.to=c.from+(e.days[1]-e.days[0])}
+for(const r of RE){let p=r.src;for(const id of r.ids){DB.T.event[p].next=id;p=id}}
+/* 原機緣（或上一個再出現）一沒機會就排日期，任務日誌才能馬上寫「幾天後」 */
+const reSched=day=>{for(const r of RE){let prev=r.src;for(const id of r.ids){const p=G.chance[prev];const c=Ev.cs(id);
+   if(c.from==null&&c.s=='未開'&&p&&p.s=='沒機會'){const e=DB.T.event[id],gap=20+Math.floor(Math.random()*21);c.from=(p.day||day)+gap;c.to=c.from+(e.days[1]-e.days[0])}
    /* 系統只在第 2 次以後的 tries 發傳聞；這裡的再出現版是新 id（try 0），開放那天自己發 */
-   if(c.s=='開放'&&!c._rum){c._rum=1;c.heard=1;const e=DB.T.event[id];if(e.rumor)Ev.news(e.rumor,'傳聞')}
-   prev=id}}});
+   if(c.s=='開放'&&!c._rum){c._rum=1;c.heard=1;c.seen=1;const e=DB.T.event[id];if(e.rumor)Ev.news(e.rumor,'傳聞')}
+   prev=id}}};
+DB.on('day',day=>{if(G)reSched(day)});
+DB.on('chanceLost',()=>{if(G)reSched(G.cal.day)});
 DB.dialog('d_P1E01c再1',`
 # start
 旁白：溶洞深處燒著一堆火，三個礦賊圍著火堆分贓，地上攤著好幾袋火晶岩。帶頭的那個，你在五哥身邊見過。
