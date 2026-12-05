@@ -766,9 +766,9 @@ DB.map({id:'藥材收購行',points:[{id:'d交藥車',x:600,label:'交藥車',pr
 DB.hook('dCart',async kind=>{const drug=kind=='藥車';
  if(drug||Math.random()<.2){await Dlg.line('旁白',drug?'藥車剛停穩，幾個蒙面盜匪就從巷子裡竄了出來！':'快到地方時，路邊竄出兩個流寇，要劫礦車！');await Fight.start(drug?'委_押藥':'委_劫礦車')}
  World.set(drug?'_D藥車到':'_D礦車到',1);UI.toast((drug?'藥車':'礦車')+'送到了，回公告牆交差','gold');Ex.dirty()});
-DB.map({id:'蛇幫宅邸門前',points:[{id:'d扒手',x:1500,label:'鬼鬼祟祟的人',look:'thug',cond:'bounty:P1委-抓小偷=接下',act:'call dFightPt 委_小偷 扒手撞了你一下，轉身就跑——就是他！'}]});
-DB.map({id:'州府南門碼頭',points:[{id:'d鬥毆',x:1300,label:'打成一團的力工',look:'m2',cond:'bounty:P1委-平鬥毆=接下',act:'call dFightPt 委_鬥毆 兩個力工打紅了眼，誰勸就打誰。'}]});
-DB.hook('dFightPt',async(id,...t)=>{const s=t.filter(x=>typeof x=='string').join(' ');if(s)await Dlg.line('旁白',s);await Fight.start(id)});
+DB.map({id:'蛇幫宅邸門前',points:[{id:'d扒手',x:1500,label:'鬼鬼祟祟的人',look:'thug',cond:'bounty:P1委-抓小偷=接下,!bountyok:P1委-抓小偷',act:'call dFightPt 委_小偷 扒手撞了你一下，轉身就跑——就是他！'}]});
+DB.map({id:'州府南門碼頭',points:[{id:'d鬥毆',x:1300,label:'打成一團的力工',look:'m2',cond:'bounty:P1委-平鬥毆=接下,!bountyok:P1委-平鬥毆',act:'call dFightPt 委_鬥毆 兩個力工打紅了眼，誰勸就打誰。'}]});
+DB.hook('dFightPt',async(id,...t)=>{const s=t.filter(x=>typeof x=='string').join(' ');if(s)await Dlg.line('旁白',s);await Fight.start(id);if(typeof Ex!='undefined')Ex.build()/* 打完馬上重畫：目標達成的人當場消失（使用者 2026-12-06） */});
 DB.map({id:'青山城外荒野',points:[{id:'d貨郎',x:1700,label:'坐在樹下的貨郎',look:'小販',cond:'bounty:P1委-尋人=接下,!flag:_D尋人',act:'dialog d_委尋人'}]});
 DB.dialog('d_委尋人',`
 旁白：老樹底下坐著一個貨郎，腳踝腫得像饅頭，擔子倒在一邊。

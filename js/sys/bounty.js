@@ -113,5 +113,7 @@ const Bounty=(()=>{
    case'catch':set(id,'已擒');Quest.act(id,'stage',1);return;case'give':return give(id,A[2]||'鐵衣司');
    case'crime':return crime(A[1]||'平民',A[2]);case'clear':return clear();default:console.warn('看不懂的 bounty：'+arg)}});
  Cond.add(/^bounty:([^=]+)=(.+)$/,m=>((G.bounty&&G.bounty.b[m[1]])||{}).s==m[2]);
+ /* bountyok:委託id：完成條件已經達成（還沒交差）——打怪地點用它讓目標打完就消失（使用者 2026-12-06） */
+ Cond.add(/^bountyok:(.+)$/,m=>!!(G.bounty&&G.bounty.b[m[1]]&&D(m[1])&&progress(m[1]).ok));
  Cond.add(/^wanted$/,()=>!!(G.bounty&&G.bounty.me&&G.bounty.me.on));
  return{post,take,give,crime,clear,board,progress,rewardText,link,linkedBoards,state:id=>(st(id)||{}).s||'',region,RULE}})();
