@@ -1,7 +1,7 @@
 :root{--ink:#1b1a1c;--paper:#efe5cf;--paper2:#e2d4b6;--cin:#a52c25;--gold:#a87c22;--jade:#4d7a62;--f:KaiTi,"DFKai-SB","標楷體","Kaiti TC","STKaiti","Noto Serif TC",serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#14110f;color:var(--ink);font-family:var(--f);font-size:17px;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 [hidden]{display:none!important}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hud{position:fixed;inset:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}#hud>*,#hface{pointer-events:auto}
 .inbattle #hud,.inbattle #bubble{display:none}
 #htop{display:inline-flex;gap:10px;align-items:center}#hface{width:62px;height:62px;border-radius:50%;background:var(--paper) center 8%/150% no-repeat;border:2px solid #f3e6c4;box-shadow:0 2px 12px #0008}

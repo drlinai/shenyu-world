@@ -178,7 +178,7 @@ function update(dt,t,keys,mv){
 function nearest(){let best=null,bd=86;for(const s of Ex.sp){if(!s.act||s.X==null)continue;const d=Math.hypot(s.X-G.px,(s.Y-G.py)*1.15)-(s.q?34:0)-(s.prop=='vein'?14:0);if(d<bd){bd=d;best=s}}return best}
 const scr=(X,Y)=>{const z=zoom();return[(X-cam[0])*z,(Y-cam[1])*z-lift*z]};
 let lift=0;
-function tap(sx,sy){const z=zoom(),X=sx/z+cam[0],Y=sy/z+cam[1]+lift;let hit=null,bd=64;for(const s of Ex.sp){if(!s.act||s.X==null)continue;const h=s.prop?Spr.propH(s.prop,s.s||1)*.5:60,d=Math.min(Math.hypot(s.X-X,s.Y-Y),Math.hypot(s.X-X,s.Y-h*.6-Y)*.85);if(d<bd){bd=d;hit=s}}ptar=hit;if(hit&&Math.hypot(hit.X-G.px,hit.Y-G.py)<70){ptar=null;path=null;Ex.pickup(hit);return}path=find(G.px,G.py,hit?hit.X:X,hit?hit.Y+14:Y);if(path&&!path.length)path=null}
+function tap(sx,sy){const z=zoom(),X=sx/z+cam[0],Y=sy/z+cam[1]+lift;let hit=null,bd=64;for(const s of Ex.sp){if(!s.act||s.X==null)continue;const h=s.prop?Spr.propH(s.prop,s.s||1)*.5:60,d=Math.min(Math.hypot(s.X-X,s.Y-Y),Math.hypot(s.X-X,s.Y-h*.6-Y)*.85);if(d<bd){bd=d;hit=s}}/* 2026-12-05 使用者：不能點地面移動（手機點按鈕會誤觸走路）。只有點到身邊的人或物才互動，其餘不動 */ptar=null;path=null;if(hit&&Math.hypot(hit.X-G.px,hit.Y-G.py)<70)Ex.pickup(hit)}
 /* ── 繪製 ── */
 const SC=.6;
 function shadow(x,X,Y,w){x.fillStyle='rgba(0,0,0,.36)';x.beginPath();x.ellipse(X,Y,w,w*.34,0,0,7);x.fill()}

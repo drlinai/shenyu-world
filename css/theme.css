@@ -298,3 +298,17 @@ body:has(#say:not([hidden])) #hud *{pointer-events:none}
 .pausebox>.btn small{font-size:12px;letter-spacing:0;opacity:.85;margin-top:2px}
 .pausebox>.btn:disabled{opacity:.45}
 .pausebox>p.mut{font-size:13px;margin:6px 0 0;text-align:center}
+
+/* 加到主畫面（全螢幕）時點擊位置偏移：頁面本身釘死、不准捲動，畫面和點擊用同一個原點 */
+html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
+/* 任務提示可往左收合（手機） */
+#hobj .hx{display:none}
+@media(max-width:640px),(max-height:480px){
+ #hobj .hx{display:flex;align-items:center;justify-content:center;flex:none;width:28px;align-self:stretch;margin:-5px -9px -5px 2px;border-left:1px solid #c9a24a40;color:#e2b340;font-size:20px;font-style:normal;line-height:1}
+ #hobj::after{display:none}
+ #hobj.min{max-width:none!important;padding-right:4px!important;border-radius:0 9px 9px 0;margin-left:calc(-1 * max(12px,env(safe-area-inset-left)))!important;padding-left:max(12px,env(safe-area-inset-left))!important}
+ #hobj.min span,#hobj.min small{display:none!important}
+ #hobj.min .hx{border-left:0;margin-left:-4px}
+}
+#hobj b u{text-decoration:none}
+@media(max-width:640px),(max-height:480px){#hobj.min b u{display:none}}
