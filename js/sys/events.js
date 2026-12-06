@@ -100,6 +100,8 @@ const Ev=(()=>{
  const variant=id=>{const e=E()[id],c=cs(id);return Object.assign({},e,e.tries&&e.tries[c.try]||{})};
  function cTick(e,day){const c=cs(e.id);if(c.s=='完成'||c.s=='沒機會'||c.s=='進行中')return;const v=variant(e.id);
   if(c.from==null){const b=base(e);if(b==null)return;c.from=b+v.days[0];c.to=b+v.days[1]}
+  /* 先聽說、但離開始還遠的（使用者 2026-12-06：第 7 天就提示第 13 天的事）：到開始前 3 天才記進日誌 */
+  if(c.hl&&day>=c.from-3){c.hl=0;if(!c.heard){c.heard=1;c.seen=1;UI.toast(`聽說了機緣：「${e.name}」（任務日誌・機緣）`,'gold')}}
   if(c.s=='未開'&&day>=c.from&&day<=c.to&&(!v.req||Cond.ok(v.req))){c.s='開放';c.why=null;if(v.loud&&!c.heard){c.heard=1;c.seen=1;news(Txt.fill(v.loud),'傳聞')}if(c.try>0&&v.rumor){news(Txt.fill(v.rumor),'傳聞');if(c.seen)c.heard=1}if(c.track){Idle.stop('追蹤中的小機緣開始：'+e.name);UI.toast(`追蹤中的機緣「${e.name}」開始了`,'gold')}Ex.dirty()}
   if((c.s=='開放'||c.s=='未開')&&day>c.to)miss(e.id,v.takenBy?`已被${v.takenBy}拿走`:'已過期')}
  function miss(id,why){const e=E()[id],c=cs(id);c.log.push({try:c.try,why,day:G.cal.day});c.try++;const n=(e.tries||[]).length||3;
@@ -115,7 +117,7 @@ const Ev=(()=>{
  /* 這個機緣沒了之後，接著出現的「再出現」機緣（next）：回傳 {e, c}；還沒排日期就是 c.from==null */
  function nextChance(id){let e=E()[id];while(e&&e.next){const n=E()[e.next];if(!n)return null;const c=cs(n.id);if(c.s!='沒機會')return{e:n,c};e=n}return null}
  function cact(id,op,why){const e=E()[id];if(!e){console.warn('沒有機緣 '+id);return}const c=cs(id);
-  if(op=='heard'){c.seen=1;if(!c.heard){c.heard=1;UI.toast(`聽說了機緣：「${e.name}」（任務日誌・機緣）`,'gold')}}
+  if(op=='heard'){if(!c.heard&&c.s=='未開'&&!c.why&&(c.from==null||c.from-G.cal.day>3)){c.hl=1}else{c.seen=1;if(!c.heard){c.heard=1;UI.toast(`聽說了機緣：「${e.name}」（任務日誌・機緣）`,'gold')}}}
   else if(op=='track'){c.track=c.track?0:1;UI.toast(c.track?`開始追蹤「${e.name}」`:'取消追蹤')}
   else if(op=='done'){c.s='完成';c.day=G.cal.day}
   else if(op=='start'){c.s='進行中'}
@@ -173,7 +175,7 @@ const Quest=(()=>{
     if(s=='自動')L.push('你沒有參加的資格，照預設結果發展。');
     o.push({title:hid?(s=='待發生'?'有事在等你':s=='等勢力'?'快要有大事':'近日有事'):e.name,sub,state:hid?(s=='未到'||s=='預告'?'近日':s):s,lines:L,btns:btn,t:Ev.due(e)||Ev.st(e.id).since||0})}
    for(const id in G.quests){const q=DB.T.quest[id];if(q&&/主線/.test(q.tab||'')&&!/開局目標/.test(q.tab||''))o.push(qEntry(id))}}
-  else if(tab=='機緣'){const d=G.cal.day;for(const e of Object.values(DB.T.event)){if(e.kind!='chance')continue;const c=Ev.cs(e.id);if(!c.seen&&c.s!='完成')continue;const v=Ev.variant(e.id),L=[],tb=v.takenBy||'別人';
+  else if(tab=='機緣'){const d=G.cal.day;for(const e of Object.values(DB.T.event)){if(e.kind!='chance')continue;const c=Ev.cs(e.id);if(!c.seen&&c.s!='完成')continue;if(c.s=='未開'&&!c.why&&c.from!=null&&c.from-d>3)continue;const v=Ev.variant(e.id),L=[],tb=v.takenBy||'別人';
     const wait=c.s=='未開'&&c.why&&!c.end;
     if(c.why&&c.s!='完成'){L.push(c.why+'。');
      if(wait){L.push(`下次機會：${Math.max(0,c.from-d)} 天後（開服第 ${c.from} 天）`+(c.n?'，同一個地方':'')+'。');if(c.n)L.push(`還有 ${3-c.n} 次機會；開服第 ${c.to+1} 天就會被${tb}拿走。`)}
@@ -184,7 +186,9 @@ const Quest=(()=>{
       else if(nx.c.s=='完成')L.push(`類似的機會「${nx.e.name}」你已經拿到了。`);
       else if(nx.c.from!=null)L.push(`類似的機會：${Math.max(0,nx.c.from-d)} 天後（開服第 ${nx.c.from} 天）會在別處出現。`);
       else L.push('之後還會有類似的機會，到時候會有傳聞。')}}
-    if(c.heard&&(c.s=='開放'||wait||c.s=='未開'&&!c.why)){L.push('區域：'+((v.where||{}).area||Ev.placeName(v)));if(c.s=='開放')L.push(`還剩 ${Math.max(0,c.to-d)} 天`);else if(c.from!=null&&!c.why)L.push(`約第 ${c.from} 天開始`);if(v.need)L.push('條件：'+v.need)}
+    if(c.heard&&(c.s=='開放'||wait||c.s=='未開'&&!c.why)){L.push('區域：'+((v.where||{}).area||Ev.placeName(v)));/* 使用者 2026-12-06：「約第 13 天」看不懂是第 12 天去可不可以——寫成確切的哪幾天、還有幾天 */
+     const span=c.from==c.to?`只有開服第 ${c.from} 天這一天`:`開服第 ${c.from}～${c.to} 天`,gone=`，過了就會被${tb}拿走`;
+     if(c.s=='開放')L.push(c.to-d<=0?`時間：${c.from==c.to?'只有今天':'今天是最後一天'}${gone}`:`時間：到開服第 ${c.to} 天為止（還剩 ${c.to-d} 天）${gone}`);else if(c.from!=null&&!c.why)L.push(`時間：${span}（${c.from-d<=0?'今天':'還有 '+(c.from-d)+' 天'}），早去沒有用${gone}`);if(v.need)L.push('條件：'+v.need)}
     if(c.s=='完成')L.push('已經拿到。');
     const k=(c.n||0)+c.try,live=c.s=='開放'||wait;
     const btn=[];if(c.s=='開放'||c.s=='未開'&&!c.end)btn.push([c.track?'取消追蹤':'追蹤',()=>Ev.cact(e.id,'track')]);
