@@ -215,7 +215,8 @@ const Ev=(()=>{
   for(const e of ofKind('chance')){const c=cs(e.id);if(c.s!='開放')continue;const v=variant(e.id),w=v.where||{};if(w.map!=map)continue;o.push({kind:'chance',id:e.id,w,label:w.label||qt(e),mark:!v.when||Cond.ok(v.when)?'note':null,npc:w.npc})}
   return o}
  /* 區域地圖、小地圖：[格x,格y,字,顏色]；小機緣只標大概區域 */
- function mapMarks(map){const o=[];for(const s of spots(map)){if(!s.mark)continue;const p=Ex.posOf(s.w,map);if(!p)continue;o.push([p[0],p[1],s.mark=='q'?'！':'？',s.mark=='q'?'#c99a10':'#2f7fb5'])}return o}
+ /* 小地圖（使用者 2026-12-07）：主線金色！、機緣藍色！；掛在人身上而人這個時辰不在的不標 */
+ function mapMarks(map){const o=[];for(const s of spots(map)){if(!s.mark)continue;if(s.npc&&DB.T.npc[s.npc]&&(World.where(s.npc)||{}).map!=map)continue;const p=Ex.posOf(s.w,map);if(!p)continue;o.push([p[0],p[1],'！',s.mark=='q'?'#c99a10':'#2f7fb5',s.mark=='q'?5:4])}return o}
  /* 舊介面相容：已經沒有「擋劇情日」這回事 */
  const blocking=()=>[];
  return{wday,plan,nextLv,lvOk,state,pendingBig,pendingFac,facBlockers,blocking,newDay,hourly,check,tryHere,startBig,skip,act,cstate,variant,cact,retry,nextChance,startChance,news,spots,mapMarks,placeName,whenTxt,lastDay,isLim,limWin,limShow,limLines,limRows,limFail,qt,dirTxt,joinTxt,running:false,st,cs,miss,due,base,isDone,progress,curve}})();

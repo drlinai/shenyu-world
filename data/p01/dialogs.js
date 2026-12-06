@@ -199,7 +199,7 @@ DB.dialog('d_趙侯',`
 ? 太貴了，一百五 [money>=150] {money -150; item map5; fav 趙侯 -5; quest P1Q03 done} -> haggle
 ? 洞察 [?skill:洞察] {call insight 趙侯} -> start
 ? 偷看面板 {call view 趙侯} -> start
-? 再說吧 {quest P1Q03 start} -> end
+? 再說吧 [?!has:map5,qlv:P1Q03] {quest P1Q03 start} -> end
 # bought
 趙侯：爽快！
 -> end

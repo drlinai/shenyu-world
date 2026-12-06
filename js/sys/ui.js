@@ -214,7 +214,7 @@ function tSys(b){const hc=G.mode=='硬核';const g=el('div','grid');
  b.append(el('h3','','設定'));for(const[k,n]of[['bgm','音樂'],['sfx','音效']]){const d=el('div','row',`<span style="width:60px">${n}</span>`);const i=el('input');i.type='range';i.min=0;i.max=1;i.step=.05;i.value=G.set[k];i.setAttribute('aria-label',n);i.style.touchAction='none';i.oninput=()=>{G.set[k]=+i.value;Snd.vol()};d.append(i);b.append(d)}
  {const row=el('div','sysend');if(typeof Ending!='undefined'){const eb=el('button','btn ln','結局圖鑑');eb.onclick=()=>Ending.album();row.append(eb)}
   const t=el('button','btn ln','回標題');t.onclick=()=>{close();App.toTitle()};const q=el('button','btn ln','退出遊戲');q.onclick=()=>{close();quitGame()};row.append(t,q);b.append(row)}
- b.append(el('p','mut','操作：WASD／方向鍵移動；手機按住螢幕拖曳就是搖桿（點地面不會走路）。空白鍵／E 互動、挖礦（按一下鑿一下）。Tab 開關面板。Esc 暫停（存檔、讀取、回標題、退出遊戲）。戰鬥：點藍格移動、點敵人攻擊，1–9 選招，空白鍵確認，Z 調息、X 撤退、V 道具、C 悔步、Q 自動。'))}
+ b.append(el('p','mut','操作：WASD／方向鍵移動；手機按住螢幕拖曳就是搖桿（點地面不會走路）。空白鍵／E 互動、挖礦（按一下鑿一下）。Tab 開關面板，M 開關地圖。Esc 暫停（存檔、讀取、回標題、退出遊戲）。戰鬥：點藍格移動、點敵人攻擊，1–9 選招，空白鍵確認，Z 調息、X 撤退、V 道具、C 悔步、Q 自動。'))}
 /* ── 暫停視窗（Esc）：存檔、讀取、回標題、退出遊戲 ── */
 function quitGame(){App.toTitle();try{window.close()}catch(e){}
  setTimeout(()=>{if(window.closed)return;const d=box('已退出遊戲');d.append(el('p','','進度已經自動存好了。'),el('p','mut','瀏覽器不允許網頁自己關閉分頁，請直接關掉這個分頁或視窗。下次打開按「繼續」就能接著玩。'));const y=el('button','btn ln','知道了');y.onclick=shut;d.append(y);$('pickbox').onclick=e=>{if(e.target==$('pickbox'))shut()}},250)}
@@ -276,4 +276,4 @@ function bind(){if(!$('hcol')){const c=document.createElement('div');c.id='hcol'
    if(!$('say').hidden){e.preventDefault();const L=[...$('sayopt').children].filter(x=>!x.disabled);const hit=L.find(x=>/^(\d+[.、．]\s*)?(離開|再說吧|算了|告辭|不了|沒事了?|取消|節哀|先不用|改天再說|返回|走了)/.test(x.textContent.trim()));if(hit)hit.click();return}
    if(!$('idle').hidden&&$('istop')){e.preventDefault();$('istop').click();return}
    if(App.mode=='game'&&G&&$('chap').hidden&&(BV.active||!Ex.busy)){e.preventDefault();pauseMenu()}}})}
-return{Dot,hours5,autoBtns,addTab,addChar,toast,banner,hud,clock,expFlash,say,options,hideSay,box,sure,pick,confirm,ask,choose,sys,sysPop,sysQueue,shop,idleShow,idleHide,idleUpdate,idleResult,trainMenu,open,close,render,title,hideTitle,drawTitle,creation,card,bind,modal,get skipping(){return false},esc}})();
+return{Dot,hours5,autoBtns,addTab,addChar,toast,banner,hud,clock,expFlash,say,options,hideSay,box,sure,pick,confirm,ask,choose,sys,sysPop,sysQueue,shop,idleShow,idleHide,idleUpdate,idleResult,trainMenu,open,close,get tab(){return $('panel').hidden?null:tab},render,title,hideTitle,drawTitle,creation,card,bind,modal,get skipping(){return false},esc}})();

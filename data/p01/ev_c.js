@@ -324,7 +324,7 @@ DB.dialog('c_錢家娘子',`
 @if flag:P1Q12進度>=1 -> going
 錢家娘子：（眼睛哭得紅腫）這位{公子姑娘}，你見過我家老錢嗎？三天了，他一句話都沒捎回來……
 錢家娘子：他走那晚還說帳房的帳不對，要連夜理清楚。我勸他別管閒事，他不聽……
-? 我幫你找找 {quest P1Q12 start; flag P1Q12進度=1} -> help
+? 我幫你找找 [?qlv:P1Q12] {quest P1Q12 start; flag P1Q12進度=1} -> help
 ? 洞察 [?skill:洞察] {call insight 錢家娘子} -> start
 ? 偷看面板 {call view 錢家娘子} -> start
 ? 節哀 -> end

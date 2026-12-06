@@ -97,15 +97,21 @@ const Bounty=(()=>{
    const b=UI.box('公告牆'+(rg?'・'+esc((DB.T.place[rg]&&rg)||(MAP[G.map]||{}).n||rg):''),h);b.classList.add('wbox');
    {const x=document.createElement('button');x.className='pbx';x.setAttribute('aria-label','關閉');x.textContent='✕';x.onclick=close;b.prepend(x)}
    const sec=t=>{const e=document.createElement('h3');e.textContent=t;b.append(e)};
-   const card=(o,body,btns)=>{const c=document.createElement('div');c.className='card';c.innerHTML=body;for(const[t,f,off]of btns){const x=document.createElement('button');x.className='btn sm '+(off?'ln':'red');x.textContent=t;x.disabled=!!off;x.onclick=async()=>{await f();draw()};c.append(x)}b.append(c)};
+   /* 卡片排版（使用者 2026-12-07：接下和交付按鈕同顏色分不清楚）：右上角寫狀態；按鈕放右下——接下黑色、交付紅色、還交不了的淡框不能按；能交付的卡片左邊紅條、排最上面 */
+   const TAG={可接:'var(--ink)',進行中:'#7a6a55',追緝中:'#7a6a55',可交付:'var(--cin)'};
+   const card=(head,tag,body,btns)=>{const c=document.createElement('div');c.className='card'+(tag=='可交付'?' on':'');c.innerHTML=`<div class="row" style="justify-content:space-between;gap:6px"><b>${head}</b><span style="font-weight:700;font-size:15px;color:${TAG[tag]}">${tag}</span></div>${body}`;
+    const r=document.createElement('div');r.className='row end';r.style.marginTop='8px';for(const[t,f,k]of btns){const x=document.createElement('button');x.className='btn sm'+(k=='give'?' red':k=='off'?' ln':'');x.textContent=t;x.disabled=k=='off';x.onclick=async()=>{await f();draw()};r.append(x)}if(btns.length)c.append(r);b.append(c)};
+   const rk=t=>t=='可交付'?0:t=='進行中'||t=='追緝中'?1:2;
    const W=L.filter(o=>o.kind=='通緝'&&st(o.id)&&st(o.id).s!='完成'&&st(o.id).s!='放走'&&st(o.id).s!='失敗'&&onBoard(o,rg));
    sec('鐵衣司黑榜・府衙海捕');if(!W.length)b.append(Object.assign(document.createElement('p'),{className:'mut',textContent:'目前沒有貼出的通緝。'}));
-   for(const o of W){const s=st(o.id).s;const btn=[];if(s=='貼出')btn.push(['揭下畫像（接下）',()=>take(o.id)]);if(s=='已擒'||s=='已殺'){btn.push(['交給鐵衣司',()=>give(o.id,'鐵衣司')]);btn.push(['交給府衙',()=>give(o.id,'府衙')]);for(const x of o.extra||[])if(!x.cond||Cond.ok(x.cond))btn.push([x.t,async()=>{set(o.id,'完成');Quest.act(o.id,'done');await Fx.run(x.fx)}])}
-    card(o,`<b>${esc(o.name)}</b>　<span class="mut">${esc(o.list||'黑榜')}・${esc(o.rank||'')}・${s}</span><small>${esc(o.crime||'')}；出沒：${esc(o.where||'不明')}</small><small>賞金 ${fm(o.money)}</small>`,btn)}
+   const wt=s=>s=='貼出'?'可接':s=='已擒'||s=='已殺'?'可交付':'追緝中';W.sort((a,c)=>rk(wt(st(a.id).s))-rk(wt(st(c.id).s)));
+   for(const o of W){const s=st(o.id).s;const btn=[];if(s=='貼出')btn.push(['揭下畫像（接下）',()=>take(o.id),'take']);if(s=='已擒'||s=='已殺'){btn.push(['交給鐵衣司',()=>give(o.id,'鐵衣司'),'give']);btn.push(['交給府衙',()=>give(o.id,'府衙'),'give']);for(const x of o.extra||[])if(!x.cond||Cond.ok(x.cond))btn.push([x.t,async()=>{set(o.id,'完成');Quest.act(o.id,'done');await Fx.run(x.fx)},'give'])}
+    card(esc(o.name),wt(s),`<small class="mut">${esc(o.list||'黑榜')}・${esc(o.rank||'')}${s=='已擒'?'・已擒':s=='已殺'?'・已殺':''}</small><small>${esc(o.crime||'')}；出沒：${esc(o.where||'不明')}</small><small>賞金 ${fm(o.money)}</small>`,btn)}
    const C=L.filter(o=>o.kind!='通緝'&&st(o.id)&&(st(o.id).s=='貼出'||st(o.id).s=='接下')&&onBoard(o,rg));
    sec('委託');if(!C.length)b.append(Object.assign(document.createElement('p'),{className:'mut',textContent:'今天沒有新的委託。'}));
-   for(const o of C){const s=st(o.id).s,btn=[];let pg='';if(s=='貼出')btn.push(['接下',()=>take(o.id)]);else{const q=progress(o.id);pg=q.txt?`<small>進度：${esc(q.txt)}</small>`:'';btn.push(['交付',()=>finish(o.id),!q.ok])}
-    card(o,`<b>${esc(o.name)}</b>　<span class="mut">${esc(o.giver||'')}${o.level?'・建議 '+esc(o.level):''}・${s}</span><small>${esc(o.desc||'')}</small><small>報酬：${esc(rewardText(o))}</small>${pg}`,btn)}
+   const ct=o=>{const s=st(o.id).s;if(s=='貼出')return'可接';let ok=false;try{ok=progress(o.id).ok}catch(e){}return ok?'可交付':'進行中'};C.sort((a,c)=>rk(ct(a))-rk(ct(c)));
+   for(const o of C){const s=st(o.id).s,t=ct(o),btn=[];let pg='';if(s=='貼出')btn.push(['接下',()=>take(o.id),'take']);else{const q=progress(o.id);pg=q.txt?`<small>進度：${esc(q.txt)}</small>`:'';btn.push([q.ok?'交付':'交付（還沒完成）',()=>finish(o.id),q.ok?'give':'off'])}
+    card(esc(o.name),t,`<small class="mut">${esc(o.giver||'')}${o.level?'・建議 '+esc(o.level):''}</small><small>${esc(o.desc||'')}</small><small>報酬：${esc(rewardText(o))}</small>${pg}`,btn)}
    const ft=document.createElement('div');ft.className='row end';const x=document.createElement('button');x.className='btn ln';x.textContent='離開';x.onclick=close;ft.append(x);b.append(ft)};/* 使用者 2026-12-06：右上角 ✕、接下後不跳回頂部、離開在右下 */
   draw()})}
  DB.hook('board',(rg,ctx)=>board(typeof rg=='string'?rg:null));

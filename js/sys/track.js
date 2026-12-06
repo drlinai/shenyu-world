@@ -7,7 +7,10 @@
      {back:1, label}　回接任務的地方
    Track.def(任務id, [第0階段目標, 第1階段目標, ...])；每階段可以是一個目標、陣列（幾個都標）、或函式 (狀態)=>目標。
    委託（DB.bounty）：完成條件達到就自動指回公告牆；互動點條件含「bounty:id」且成立的、通緝犯 NPC 也會自動標。
-   標記：場上藍色？、小地圖藍色？；任務日誌和左上提示寫「在接任務處（某地）的東北方」。 */
+   標記（使用者 2026-12-07）：支線藍色、主線金色；新任務「！」、現在去就能推進或交付「？」、做到一半還交不了「灰色？」。
+     同一個人身上只顯示一個：可交付？＞新任務！＞灰？；同一層主線蓋過支線。人這個時辰不在，什麼都不標。
+     目標可以寫 ready:()=>布林（交付條件：要湊東西、等日子、等等級），不成立就是灰色？。
+   任務日誌和左上提示寫「在接任務處（某地）的東北方」。 */
 const Track=(()=>{
  const T={};
  const def=(id,st)=>{T[id]=st};
@@ -54,16 +57,16 @@ const Track=(()=>{
     對話裡完全沒提到這個任務的（辦戶籍、交礦、入門這類一直都在的選項），照標。 */
  const RC=new Map();
  function npcLive(npc,qid){if(!qid)return true;const n=DB.T.npc[npc],d=n&&n.talk&&DB.T.dialog[n.talk];if(!d||typeof Dlg=='undefined')return true;if(!d._p)d._p=Dlg.parse(d.text);
-  let L=RC.get(d._p);if(!L)RC.set(d._p,L={});const k=qid;if(!L[k])L[k]=d._p.L.filter(c=>(c.k=='opt'||c.k=='if')&&(c.cond||'').includes(qid));
+  let L=RC.get(d._p);if(!L)RC.set(d._p,L={});const k=qid;if(!L[k])L[k]=d._p.L.filter(c=>(c.k=='opt'||c.k=='if')&&(c.cond||'').replace(/qlv:[^,｜\]\s]+/g,'')/* 接任務那句的 qlv 不算（接了以後它一定不成立） */.includes(qid));
   return!L[k].length||L[k].some(c=>Cond.ok(c.cond))}
  const live=(tg,qid)=>tg.filter(t=>!t.npc||npcLive(t.npc,qid));
  /* 規格 → [{map, w, npc, pt, label}] */
- function res(sp,from){const o=[];for(const s of[].concat(sp||[])){if(!s)continue;
-   if(s.back){if(from&&MAP[from]){const bp=(DB.T.map[from]&&DB.T.map[from].points||[]).find(p=>/^call board|^dialog d_公告牆$/.test(p.act||''));o.push({map:from,pt:bp?(bp.id||bp.label):null,w:bp?{x:bp.x,at:bp.at}:null,label:s.label||'回去交差'})/* pt：直接標在公告牆上，不要照座標貼到旁邊站著的人（使用者 2026-12-07：林國梁頭上有？卻沒任務） */}if(from&&typeof Bounty!='undefined'&&Bounty.linkedBoards)for(const q of Bounty.linkedBoards(from))if(q.map!=from)o.push({map:q.map,w:{x:q.x},label:(s.label||'回去交差')+'（'+q.label+'）'});continue}
-   if(s.npc){const w=npcAt(s.npc);if(w)o.push({map:w.map,w:{x:w.x,at:w.at},npc:s.npc,label:(s.label||((DB.T.npc[s.npc]||{}).name||s.npc))+(w.off?`（${Clock.at(w.off[0])}～${Clock.at(w.off[1])}在這裡）`:'')});continue}
-   if(s.mob){o.push(...mobMaps(s.mob,from).map(q=>Object.assign(q,{label:s.label||'怪物出沒'})));continue}
+ function res(sp,from){const o=[];for(const s of[].concat(sp||[])){if(!s)continue;const n0=o.length;res1(s,from,o);let w=0;if(s.ready)try{w=!s.ready()}catch(e){}if(w)for(let i=n0;i<o.length;i++)o[i].wait=1}return o}
+ function res1(s,from,o){
+   if(s.back){if(from&&MAP[from]){const bp=(DB.T.map[from]&&DB.T.map[from].points||[]).find(p=>/^call board|^dialog d_公告牆$/.test(p.act||''));o.push({map:from,bk:1,pt:bp?(bp.id||bp.label):null,w:bp?{x:bp.x,at:bp.at}:null,label:s.label||'回去交差'})/* pt：直接標在公告牆上，不要照座標貼到旁邊站著的人（使用者 2026-12-07：林國梁頭上有？卻沒任務） */}if(from&&typeof Bounty!='undefined'&&Bounty.linkedBoards)for(const q of Bounty.linkedBoards(from))if(q.map!=from)o.push({map:q.map,bk:1,w:{x:q.x},label:(s.label||'回去交差')+'（'+q.label+'）'});return}
+   if(s.npc){const w=npcAt(s.npc);if(w)o.push({map:w.map,w:{x:w.x,at:w.at},npc:s.npc,label:(s.label||((DB.T.npc[s.npc]||{}).name||s.npc))+(w.off?`（${Clock.at(w.off[0])}～${Clock.at(w.off[1])}在這裡）`:'')});return}
+   if(s.mob){o.push(...mobMaps(s.mob,from).map(q=>Object.assign(q,{label:s.label||'怪物出沒'})));return}
    if(s.map&&MAP[s.map])o.push({map:s.map,w:s.x!=null||s.at?{x:s.x,at:s.at}:null,pt:s.pt,label:s.label||nm(s.map)})}
-  return o}
  /* 一個任務現在的目標規格 */
  function specOf(id,s){const t=T[id],B=DB.T.bounty&&DB.T.bounty[id];const tv=(...a)=>t?(typeof t=='function'?t(...a):t):null;
   if(B&&typeof Bounty!='undefined'){const b=(G.bounty&&G.bounty.b[id])||{};
@@ -77,7 +80,7 @@ const Track=(()=>{
  let cA=null,cT=0,cG=null;
  function all(){const n=performance.now();if(cA&&cG===G&&n-cT<600)return cA;cA=all0();cT=n;cG=G;return cA}
  function all0(){const o=[];if(!G||!G.quests)return o;
-  for(const id in G.quests){const s=G.quests[id];if(s.s!='進行中')continue;const q=DB.T.quest[id];if(!q)continue;let sp=null;try{sp=specOf(id,s)}catch(e){console.warn('追蹤 '+id,e)}const tg=live(res(sp,s.from),id);if(tg.length)o.push({id,name:q.name,from:s.from,tg})}
+  for(const id in G.quests){const s=G.quests[id];if(s.s!='進行中')continue;const q=DB.T.quest[id];if(!q)continue;let sp=null;try{sp=specOf(id,s)}catch(e){console.warn('追蹤 '+id,e)}const tg=live(res(sp,s.from),id);if(tg.length)o.push({id,name:q.name,from:s.from,tg,main:isMain(id)})}
   /* 追蹤中的小機緣 */
   for(const e of Object.values(DB.T.event)){if(e.kind!='chance')continue;const c=G.chance&&G.chance[e.id];if(!c||!c.track||c.s!='開放')continue;const v=Ev.variant(e.id),w=v.where||{};if(!w.map)continue;
    const tg=w.npc?res({npc:w.npc,label:w.label||e.qt||e.name}):res({map:w.map,x:w.x,at:w.at,label:w.label||e.qt||e.name});if(tg.length)o.push({id:e.id,name:e.qt||e.name,tg,chance:1})}
@@ -88,12 +91,36 @@ const Track=(()=>{
  function short(id){const s=G.quests[id];if(!s)return'';let sp=null;try{sp=specOf(id,s)}catch(e){}const t0=res(sp,s.from),t=live(t0,id)[0]||t0[0];if(!t)return'';
   if(t.map==G.map)return`目標就在這張地圖（${t.label}）`;const d=dir(G.map,t.map,'你這裡'),m=d.match(/的(.+?)方/);return m?`往${m[1]}走到${nm(t.map)}`:`目標在${nm(t.map)}`}
  /* 這張地圖上的目標 */
- function on(map){const o=[];for(const q of all())for(const t of q.tg)if(t.map==map)o.push(Object.assign({qid:q.id,qn:q.name},t));return o}
+ function on(map){const o=[];for(const q of all())for(const t of q.tg)if(t.map==map)o.push(Object.assign({qid:q.id,qn:q.name,main:q.main,chance:q.chance},t));return o}
+ const isMain=id=>/^主線/.test((DB.T.quest[id]||{}).tab||'');
+ /* 灰色？：任務做到一半、現在回去也交不了的人——發任務的人（giver）、下一階段要回報的人、接了委託的公告牆 */
+ function grayOf(id,s,tg){const o=[],q=DB.T.quest[id]||{},has=n=>tg.some(t=>t.npc==n&&!t.wait);
+  const add=n=>{if(!n||!DB.T.npc[n]||has(n)||o.some(t=>t.npc==n))return;const w=npcAt(n);if(w&&w.map)o.push({map:w.map,w:{x:w.x,at:w.at},npc:n})};
+  for(const n of String(q.giver||'').split(/[、，,]/))add(n.trim());
+  const t=T[id];if(Array.isArray(t))for(let i=(s.stage||0)+1;i<t.length;i++){const a=[].concat(t[i]||[]);if(a.length==1&&a[0]&&a[0].npc)add(a[0].npc);break}
+  const B=DB.T.bounty&&DB.T.bounty[id];if(B&&!tg.some(x=>x.bk)){const b=(G.bounty&&G.bounty.b[id])||{};if(b.s=='接下'||b.s=='追緝')o.push(...res({back:1,label:'公告牆'},s.from))}
+  return o}
+ let cR=null,cRT=0,cRG=null;
+ function grays(){const n=performance.now();if(cR&&cRG===G&&n-cRT<600)return cR;cR=[];cRT=n;cRG=G;if(!G||!G.quests)return cR;
+  for(const id in G.quests){const s=G.quests[id];if(s.s!='進行中'||!DB.T.quest[id])continue;let sp=null;try{sp=specOf(id,s)}catch(e){}const tg=live(res(sp,s.from),id);try{for(const t of grayOf(id,s,tg))cR.push(Object.assign({qid:id,main:isMain(id)},t))}catch(e){console.warn('灰？ '+id,e)}}
+  return cR}
+ const grayOn=map=>grays().filter(t=>t.map==map);
+ /* 新任務！：NPC 對話裡接任務的選項（條件寫 qlv:任務id；只認這個，對話深處「接下」那一步不算），條件成立、任務還沒接 */
+ let OFN=null;const OC=new Map();
+ function offerOpts(npc){const n=DB.T.npc[npc],d=n&&n.talk&&DB.T.dialog[n.talk];if(!d||typeof Dlg=='undefined'||typeof d.text!='string')return[];if(!d._p)d._p=Dlg.parse(d.text);
+  let L=OC.get(d._p);if(!L){L=[];for(const c of d._p.L){if(c.k!='opt')continue;const m=(c.cond||'').match(/qlv:([^,｜\]\s]+)/);if(m&&DB.T.quest[m[1]])L.push({c,q:m[1]})}OC.set(d._p,L)}return L}
+ function offerOf(npc){if((G.npcs[npc]||{}).dead)return null;for(const{c,q}of offerOpts(npc)){if(G.quests[q])continue;if(!c.cond||Cond.ok(c.cond))return q}return null}
+ function offers(map){if(!G||!G.quests)return[];if(!OFN)OFN=Object.keys(DB.T.npc).filter(n=>offerOpts(n).length);const o=[];
+  for(const n of OFN){const w=World.where(n);if(!w||w.map!=map)continue;const q=offerOf(n);if(q)o.push({npc:n,qid:q,main:isMain(q),w:{x:w.x,at:w.at}})}return o}
+ /* 標記等級：7 金？ 6 藍？ 5 金！ 4 藍！ 2 灰？ → [字, 場上顏色, 小地圖顏色] */
+ const mkStyle=v=>v>=6?['？',v&1?'#f2c440':'#6fb8ff',v&1?'#c99a10':'#2f7fb5']:v>=4?['！',v&1?'#f2c440':'#6fb8ff',v&1?'#c99a10':'#2f7fb5']:['？','#b4b4b4','#8d8d8d'];
  /* 目標的格子位置；整張圖的目標（打怪、鑿礦、採藥）沒有位置，回傳 null */
  function posT(t,map){let p=null;if(t.w)p=Ex.posOf(t.w,map);if(!p&&t.pt){const sp=map==G.map&&Ex.sp.find(s=>s.id=='p_'+t.pt);if(sp)p=[sp.X/48,sp.Y/48];else{const q=((DB.T.map[map]||{}).points||[]).find(q=>q.id==t.pt||q.label==t.pt);if(q)p=Ex.posOf({x:q.x,at:q.at},map)}}return p}
  /* 小地圖：[格x,格y,字,顏色]。整張圖的目標不畫在正中間（使用者 2026-12-06：沒東西沒人卻有藍問號），改由區域地圖把那一格框起來 */
- function marks(map){const o=[],M=MAP[map];if(!M||!M.td)return o;for(const t of on(map)){const p=posT(t,map);if(!p)continue;/* NPC 這個時辰不在（下班、睡覺）：灰色？，不要讓人以為他就站在那裡 */const away=t.npc&&(World.where(t.npc)||{}).map!=map;o.push([p[0],p[1],'？',away?'#8d8d8d':'#2f7fb5'])}return o}
+ function marks(map){const o=[],M=MAP[map];if(!M||!M.td)return o;const away=t=>t.npc&&(World.where(t.npc)||{}).map!=map/* 人這個時辰不在（下班、睡覺）：不標（使用者 2026-12-07） */;
+  const put=(t,v)=>{if(away(t))return;const p=posT(t,map);if(!p)return;const k=mkStyle(v);o.push([p[0],p[1],k[0],k[2],v])};
+  for(const t of on(map))if(!t.chance)put(t,t.wait?2:t.main?7:6);for(const t of grayOn(map))put(t,2);for(const t of offers(map))put(t,t.main?5:4);return o}
  /* 這張圖有沒有「整張圖」的目標 */
  function whole(map){const M=MAP[map];if(!M||!M.td)return false;return on(map).some(t=>!posT(t,map))}
- const fresh=()=>{cA=null};
- return{fresh,def,T,grid,dir,nm,npcAt,all,on,marks,whole,lines,short,specOf,res,npcLive}})();
+ const fresh=()=>{cA=null;cR=null};
+ return{fresh,def,T,grid,dir,nm,npcAt,all,on,grayOn,offers,mkStyle,isMain,marks,whole,lines,short,specOf,res,npcLive}})();

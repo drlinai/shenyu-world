@@ -18,6 +18,8 @@ function enter(id,x,quiet,pos){if(!MAP[id]){console.warn('沒有地圖 '+id);id=
 function showName(){if(!mapn)return;const t=$('mapname');t.innerHTML=`<b>${mapn}</b>`;mapn='';t.className='';void t.offsetWidth;t.className='show'}
 const dirty=()=>{dirtyF=1};
 /* ── 場上物件：地圖原有＋NPC＋事件 ── */
+/* 頭上的標記等級（track.js mkStyle）：7 金？ 6 藍？ 5 金！ 4 藍！ 2 灰？；同一個人只留最高的 */
+const setMk=(s,v)=>{if(v&&(!s.mk||s.mk<v))s.mk=v};
 function build(){if(!m)return;dirtyF=0;const keep={};for(const s of sp)if(s.id)keep[s.id]=s;sp=[];TD.build(sp);
  const M=md(G.map),here=Ev.spots(G.map);
  /* NPC（依作息） */
@@ -27,17 +29,19 @@ function build(){if(!m)return;dirtyF=0;const keep={};for(const s of sp)if(s.id)k
   /* 人物互動點（使用者 2026-12-06：貨郎不要畫成墳）：look 寫 LOOK 或 BODY 的鍵 */
   if(p.look){const k=(window.BODY&&BODY[p.look])||LOOK[p.look]?p.look:'np';o.look=LOOK[k]||LOOK.np;o.sk=k;o.ph=Ink.hash(o.id)%900;o.prop=undefined;if(p.f)o.f=p.f}
   sp.push(o)}
- /* 事件標記：大事件金色！、小機緣藍色？ */
+ /* 事件標記（使用者 2026-12-07）：主線大事、勢力主線金色！，機緣藍色！；掛在人身上的，人這個時辰不在就不標 */
  for(const e of here){const w=e.w;const tgt=w.npc?sp.find(s=>s.npc==w.npc):null;
-  if(tgt){if(e.mark=='q')tgt.q=1;else if(e.mark=='note')tgt.note=1;continue}
-  const o={id:'e_'+e.id,x:w.x||0,label:e.kind=='big'?'❖ '+e.label:(e.mark?e.label:(w.label||'看看')),q:e.mark=='q'?1:0,note:e.mark=='note'?1:0,prop:w.prop,act:()=>e.kind=='big'?bigHere(e.id):Ev.startChance(e.id)};if(w.at){o.X=w.at[0]*TS;o.Y=w.at[1]*TS}
+  if(tgt){if(e.mark=='q'){tgt.q=1;setMk(tgt,5)}else if(e.mark=='note')setMk(tgt,4);continue}
+  const o={id:'e_'+e.id,x:w.x||0,label:e.kind=='big'?e.label:(e.mark?e.label:(w.label||'看看')),q:e.mark=='q'?1:0,mk:e.mark&&!(w.npc&&DB.T.npc[w.npc])?(e.mark=='q'?5:4):0,prop:w.prop,act:()=>e.kind=='big'?bigHere(e.id):Ev.startChance(e.id)};if(w.at){o.X=w.at[0]*TS;o.Y=w.at[1]*TS}
   /* 事件地點畫人（使用者 2026-12-07：「躺在地上的張偉」畫面上是空的）：where 寫 look（LOOK／BODY 的鍵），ps:'down' 倒在地上 */
   if(w.look){const k=(window.BODY&&BODY[w.look])||LOOK[w.look]?w.look:'np';o.look=LOOK[k]||LOOK.np;o.sk=k;o.ph=Ink.hash(o.id)%900;o.prop=undefined;if(w.f)o.f=w.f;if(w.ps){o.ps=w.ps;o.pt=0}}
   sp.push(o)}
  TD.place(sp);
- /* 任務追蹤（track.js）：目標身上加藍色？ */
+ /* 任務追蹤（track.js）：目標身上加？（支線藍、主線金；還交不了的灰） */
  if(typeof Track!='undefined'){Track.fresh();/* 不用 0.6 秒內的快取，免得剛接的任務沒標到 */}
- if(typeof Track!='undefined')for(const t of Track.on(G.map)){let s=null;if(t.npc)s=sp.find(o=>o.npc==t.npc);if(!s&&t.pt)s=sp.find(o=>o.id=='p_'+t.pt);if(!s&&t.w){const p=posOf(t.w,G.map);if(p){let bd=TS*1.6;for(const o of sp){if(o.X==null||!o.act||o.npc)continue;/* 照座標找最近的互動物件；不挑 NPC（要標人會寫 npc） */const d=Math.hypot(o.X-p[0]*TS,o.Y-p[1]*TS);if(d<bd){bd=d;s=o}}}}if(s){if(!s.q)s.note=1}}}
+ if(typeof Track!='undefined')for(const t of Track.on(G.map)){let s=null;if(t.npc)s=sp.find(o=>o.npc==t.npc);if(!s&&t.pt)s=sp.find(o=>o.id=='p_'+t.pt);if(!s&&t.w){const p=posOf(t.w,G.map);if(p){let bd=TS*1.6;for(const o of sp){if(o.X==null||!o.act||o.npc)continue;/* 照座標找最近的互動物件；不挑 NPC（要標人會寫 npc） */const d=Math.hypot(o.X-p[0]*TS,o.Y-p[1]*TS);if(d<bd){bd=d;s=o}}}}if(s&&!t.chance)setMk(s,t.wait?2:t.main?7:6)}
+ /* 灰色？（做到一半的發任務人、要回報的人、接了委託的公告牆）、新任務！ */
+ if(typeof Track!='undefined'){for(const t of Track.grayOn(G.map)){const s=t.npc?sp.find(o=>o.npc==t.npc):t.pt?sp.find(o=>o.id=='p_'+t.pt):null;if(s)setMk(s,2)}for(const t of Track.offers(G.map)){const s=sp.find(o=>o.npc==t.npc);if(s)setMk(s,t.main?5:4)}}}
 async function bigHere(id){const s=Ev.st(id).s;if(s=='待發生')return Ev.startBig(id);const e=DB.T.event[id];const d=Ev.due(e);UI.toast(d==null?`「${e.name}」要等前一段主線完成後才會排定`:`「${e.name}」約在開服第 ${d} 天發生`)}
 async function runAct(a,p){if(!a)return;if(typeof a=='function')return a(p);if(DB.T.dialog[a])return Dlg.run(a);return Fx.run(a)}
 /* ── 跟 NPC 說話：先看有沒有掛在他身上的事件 ── */
@@ -64,7 +68,8 @@ async function fightBoss(b){if(busy)return;const c=await UI.ask('首領：'+b.n,
 function mobOk(b,i){const M=md(G.map);if(M.mobs===false)return false;return!!(DB.T.enemy[b[0]]||EN[b[0]])}
 /* 寶物表（DB.loot）：[物品id 或 money／exp, 數量或[最少,最多], 機率] */
 function loot(t,how){const L=DB.T.loot[t]||DB.T.loot.common;if(!L){UI.toast(how+'：空的');return}const got=[];for(const q of L.items||L){if(q[2]!=null&&Math.random()>q[2])continue;const n=Array.isArray(q[1])?q[1][0]+Math.round(Math.random()*(q[1][1]-q[1][0])):q[1];if(!n)continue;if(/^gear:/.test(q[0])){const id=GearDrop.roll(+q[0].slice(5));Inv.give(id,1);got.push(DB.T.item[id].name)}else if(q[0]=='money'){G.p.money+=n;got.push(Pl.fmtMoney(n))}else if(q[0]=='exp'){Pl.gainExp(n,'其他');got.push('經驗 +'+n)}else if(DB.T.item[q[0]]){Inv.give(q[0],n);got.push(DB.T.item[q[0]].name+' ×'+n)}}Snd.play('gold');UI.toast(how+'：'+(got.join('、')||'空的'),'gold');UI.hud()}
-function mapMarks(k){const a=Ev.mapMarks(k);if(typeof Track=='undefined')return a;for(const q of Track.marks(k))if(!a.some(p=>Math.hypot(p[0]-q[0],p[1]-q[1])<1.2))a.push(q);return a}
+/* 小地圖：[格x,格y,字,顏色,等級]；靠得很近的只留等級高的 */
+function mapMarks(k){const L=Ev.mapMarks(k).concat(typeof Track=='undefined'?[]:Track.marks(k)).sort((a,b)=>(b[4]||0)-(a[4]||0)),o=[];for(const q of L)if(!o.some(p=>Math.hypot(p[0]-q[0],p[1]-q[1])<1.2))o.push(q);return o}
 /* 事件位置 → 格座標 */
 function posOf(w,map){if(!w)return null;if(w.npc){const q=World.where(w.npc);return q&&q.map==map?posOf(q,map):null}if(w.at)return w.at;if(w.x!=null&&MAP[map]&&MAP[map].td){const p=TD.at(w.x,MAP[map]);return[p[0]/TS,p[1]/TS]}return null}
 /* ── 採礦：第一次手動，一下一下鑿（教學）；之後可選手動或掛機 ── */
@@ -121,7 +126,7 @@ function update(dt,t){if(!m)return;T=t;if(dirtyF&&!busy)build();const mv=!busy&&
  if(manual){const s=sp.find(q=>q.vein==manual);if(!s||Math.hypot(s.X-G.px,s.Y-G.py)>130){manual=null;UI.toast('結束手動採礦')}}
  near=mv?TD.nearest():null;const b=$('bubble');
  if(digging||near){const o=digging?{X:G.px,Y:G.py}:near,q=TD.scr(o.X,o.Y),hh=digging?150:o.look?Spr.topH(o.sk,.6)+34:o.prop&&o.prop!='none'?Math.min(120,Spr.propH(o.prop,(o.s||1)*.72)+18):46;b.hidden=false;
-  b.textContent=digging?`${digging.btn}　${tip}　${digging.n}/${digging.need}`:(near.q?'❖ ':near.note?'？ ':'')+(near.vein&&(manual==near.vein||(G.flags.挖礦教學||0)<20)?'鑿一下':near.label||'查看')+'　'+tip;
+  b.textContent=digging?`${digging.btn}　${tip}　${digging.n}/${digging.need}`:(near.mk?Track.mkStyle(near.mk)[0]+' ':near.q?'！ ':'')+(near.vein&&(manual==near.vein||(G.flags.挖礦教學||0)<20)?'鑿一下':near.label||'查看')+'　'+tip;
   b.style.left=Math.max(90,Math.min(App.w-90,q[0]))+'px';b.style.top=Math.max(70,q[1]-hh*TD.zoom())+'px'}else b.hidden=true}
 function draw(x,t,dt){update(dt,t);if(!m)return;TD.mini(t);TD.draw(x,t,dt)}
 function mark(x,X,Y,t){x.fillStyle='#f3e9d3';for(let i=0;i<3;i++){x.beginPath();x.arc(X-11+i*11,Y+Math.sin(t*.008+i)*3,3.6,0,7);x.fill()}}
@@ -129,6 +134,8 @@ function label(x,X,Y,s,c){if(!s)return;x.font='700 17px KaiTi,"DFKai-SB","標楷
 function pickup(s){if(busy||UI.modal()||Idle.on)return;if(s.act)s.act(s)}
 function tap(sx,sy){if(digging)return digHit();if(busy||UI.modal()||!m||Idle.on)return;if(manual){const s=sp.find(q=>q.vein==manual);if(s&&Math.hypot(s.X-G.px,s.Y-G.py)<130)return hitVein(s)}TD.tap(sx,sy)}
 function bind(){addEventListener('keydown',e=>{if(BV.active||App.mode!='game')return;const k=e.key.length==1?e.key.toLowerCase():e.key;keys[k]=1;if(digging){if(k==' '||k=='Enter'){e.preventDefault();if(!e.repeat)digHit()}return}
+  /* M：打開選單的地圖頁；地圖頁開著再按一次就關掉（使用者 2026-12-07） */
+  if(k=='m'&&!e.repeat&&!busy&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){if(UI.tab=='地圖'){UI.close();return}if(!UI.modal()||UI.tab){UI.open('地圖');return}}
   if(e.repeat&&(k==' '||k=='e'||k=='Enter'))return;if((k==' '||k=='e'||k=='Enter')&&!UI.modal()&&!busy&&m){e.preventDefault();if(near)pickup(near)}});
  addEventListener('keyup',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key;keys[k]=0});addEventListener('blur',()=>keys={});$('bubble').onclick=()=>digging?digHit():near&&pickup(near)}
 const api={OPEN,hide:false,stones:false,dig,get digging(){return digging},enter,build,dirty,draw,tap,bind,fade,reveal,fadeOut,fadeIn,get black(){return black},talk,talkTo,

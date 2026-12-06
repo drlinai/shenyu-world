@@ -8,9 +8,9 @@ D('P2Q01',[{npc:'張妍'}]);
 D('P2Q02',[{npc:'羅宇'},{npc:'羅宇',label:'羅宇（護場）'}]);
 D('P2Q03',[{npc:'溫遊'},{npc:'溫遊',label:'溫遊（出頭）'}]);
 D('P2Q04',[{npc:'賀翔'}]);
-D('P2Q05',[[{npc:'溫空懸',label:'溫空懸（交貨）'},{npc:'黃四海',label:'黃四海（交貨）'}]]);
+{const has=()=>Inv.count('奇花異草')>0;D('P2Q05',[[{npc:'溫空懸',label:'溫空懸（交貨）',ready:has},{npc:'黃四海',label:'黃四海（交貨）',ready:has}]])}
 D('P2Q06',[{map:'州府碼頭貨棧',pt:'d2曾記倉',x:1500,label:'曾記倉庫'}]);
-D('P2Q08',[{npc:'鐵牛'},{npc:'鐵牛',label:'鐵牛（到期取刀）'}]);
+D('P2Q08',[{npc:'鐵牛'},{npc:'鐵牛',label:'鐵牛（到期取刀）',ready:()=>G.cal.day>=(+G.flags.P2Q08取刀日||0)}]);
 D('P2Q09',[{map:'鯰魚灣',pt:'d2鯰魚窩',x:1250,label:'河灣最渾的那一段'}]);
 /* 先清二層（滿了回公告牆交差）→ 回公告牆接三層 → 清三層礦蟲 → 燒母巢 → 交差 */
 const bq=id=>Bounty.state(id)=='接下',bok=id=>{try{return Bounty.progress(id).ok}catch(e){return false}};
@@ -22,7 +22,7 @@ D('P2Q13',[{map:'老礦洞三層',pt:'d2綿正東',x:900,label:'綿正東和礦�
 D('P2Q14',[{npc:'崔鶯'}]);
 D('P2Q16',[{npc:'秦長老'}]);
 D('P2Q20',[{npc:'了因'}]);
-D('P2委-收購死人谷',{npc:'秦長老',label:'秦長老（交奇花異草）'});
+D('P2委-收購死人谷',{npc:'秦長老',label:'秦長老（交奇花異草）',ready:()=>Inv.count('奇花異草')>0});
 D('P2委-礦蟲二層',{map:'省府礦洞二層',label:'礦洞二層（礦蟲）'});
 D('P2委-礦蟲三層',{map:'省府礦洞三層',label:'礦洞三層（礦蟲）'});
 D('P2委-礦幫清剿',{mob:'scorp',label:'礦蟲出沒'});

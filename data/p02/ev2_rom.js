@@ -51,7 +51,7 @@ ROM.吉賽兒={like:['herb','moss','鐵刺蜘蛛毒囊'],gate:{}};
 P1NPC('吉賽兒','吉賽兒','ji',[AT('village',1660,[7,21]),HIDE([21,7])],'啊、你好……我叫吉賽兒，是礦工村的醫女。受了傷要說喔，不可以硬撐。',{
  port:'ji',romance:true,chat:'今天的藥草曬得很好，你聞聞看，是不是香香的？……我、我剛剛才不是在想你呢。',
  panel:{job:'醫女',str:4,agi:6,spi:11,native:1},
- opts:['? 「要幫忙嗎？」 [?!flag:吉賽兒委託] -> q1','? 把三份草藥交給她 [?flag:吉賽兒委託=1] -> q1g',
+ opts:['? 「要幫忙嗎？」 [?!flag:吉賽兒委託,qlv:JI1] -> q1','? 把三份草藥交給她 [?flag:吉賽兒委託=1] -> q1g',
   '? 「最近還好嗎？」 [?flag:吉賽兒委託=2,fav:吉賽兒>=15,qlv:JI2] -> q2','? 把解毒丸交給她 [?flag:吉賽兒委託=3] -> q2g',
   '? 「還有什麼要幫忙的？」 [?flag:吉賽兒委託=4,fav:吉賽兒>=25,qlv:JI3] -> q3','? 告訴她礦蟲打完了 [?flag:吉賽兒委託=5] -> q3g'],
  sec:`# q1
@@ -805,7 +805,7 @@ addEventListener('DOMContentLoaded',()=>{try{
  if(miss.length)console.info('ev2_rom：這些感情線角色沒有對話可以插（可能是還沒開放的時期）：'+miss.join('、'));
  /* 任務追蹤點 */
  const T=Track.def;
- T('JI1',[{npc:'吉賽兒',label:'吉賽兒（交三份草藥）'}]);T('JI2',[{npc:'吉賽兒',label:'吉賽兒（交解毒丸）'}]);
+ T('JI1',[{npc:'吉賽兒',label:'吉賽兒（交三份草藥）',ready:()=>Inv.count('herb')>=3}]);T('JI2',[{npc:'吉賽兒',label:'吉賽兒（交解毒丸）',ready:()=>Inv.count('jdw')>=1}]);
  /* 先打滿六隻礦蟲，才指回吉賽兒（同一階段的先後步驟只標當下那一步） */
  T('JI3',[()=>((G.stats.kills||{}).scorp||0)-(+F('吉賽兒礦蟲基')||0)>=6?{npc:'吉賽兒',label:'吉賽兒（交毒囊）'}:{map:'cave1',label:'礦洞（打礦蟲）'}]);
  T('NANA1',[{map:'青山城外官道',pt:'娜娜鏢銀',x:1500,label:'賊人的蹤跡'},{npc:'金娜娜',label:'金娜娜（還鏢銀）'}]);
