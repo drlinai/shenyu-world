@@ -248,7 +248,8 @@ const Quest=(()=>{
   else for(const id in G.quests){const q=DB.T.quest[id];if(q&&(q.tab||'支線')==tab)o.push(qEntry(id))}
   return o}
  /* 委託進度（使用者 2026-12-06：任務日誌、左上提示和公告牆同步） */
- const prog=(id,s)=>{if(!s||s.s!='進行中'||!DB.T.bounty||!DB.T.bounty[id]||typeof Bounty=='undefined')return'';const b=(G.bounty&&G.bounty.b[id])||{};if(b.s!='接下')return'';try{return Bounty.progress(id).txt||''}catch(e){return''}};
+ /* 打怪任務的擊殺進度（使用者 2026-12-06：「所有打怪任務都要寫現在打了幾隻 例如 3/6」）：任務資料寫 prog:s=>'礦蟲 3／6'，進行中才顯示 */
+ const prog=(id,s)=>{const q=DB.T.quest[id];if(s&&s.s=='進行中'&&q&&typeof q.prog=='function'){try{const t=q.prog(s);if(t)return t}catch(e){}}if(!s||s.s!='進行中'||!DB.T.bounty||!DB.T.bounty[id]||typeof Bounty=='undefined')return'';const b=(G.bounty&&G.bounty.b[id])||{};if(b.s!='接下')return'';try{return Bounty.progress(id).txt||''}catch(e){return''}};
  function qEntry(id){const q=DB.T.quest[id],s=G.quests[id];const L=[];if(q.stages)L.push({d:q.stages[Math.min(s.stage,q.stages.length-1)]});if(q.giver)L.push({k:'委託',v:q.giver});{const pg=prog(id,s);if(pg)L.push({k:'進度',v:pg})}
   if(s.s=='進行中'&&typeof Track!='undefined')for(const t of Track.lines(id)){const m=t.match(/^目標：(.*?)(?:（([^（）]*(?:（[^（）]*）[^（）]*)*)）)?$/);L.push(m?{k:'目標',v:m[1],h:m[2]||''}:t)}
   if(q.reward)L.push({k:'獎勵',v:q.reward});const tb=q.tab||'支線',m=tb.match(/^(.*?)（(.*)）$/);return{title:q.name,tag:m?m[1]:tb,org:m?m[2]:'',state:s.s,badge:s.s,lines:L,btns:[],t:s.day||0}}
