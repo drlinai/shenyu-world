@@ -35,7 +35,7 @@ const Idle=(()=>{
   if(CULT[s.kind]){d.cult=(d.cult||0)+min;if(s.kind=='inner')d.inner=(d.inner||0)+min}
   if(s.kind=='inner'||s.kind=='skill'||s.kind=='outer'){const id=s.art;if(id){const v=Arts.rate(id,s.room)*h;Arts.gain(id,v);s.g.xp+=v}}
   /* 念經附帶少量內功經驗、讀書附帶少量精神類功法經驗：練內功速度的 20%，不算進每日上限；武僧、狂僧念經，童生讀書 ＋50% */
-  if(s.kind=='chant'||s.kind=='read'){const id=s.kind=='chant'?(Arts.inner()||{}).id:spiritArt();if(id){const job=G.p.job||'',bonus=(s.kind=='chant'&&/武僧|狂僧/.test(job))||(s.kind=='read'&&/童生/.test(job))?1.5:1;const v=Arts.rate(id,s.room)*h*.2*bonus;Arts.gain(id,v);s.g.xp+=v;s.g.xpId=id}}
+  if(s.kind=='chant'||s.kind=='read'){const id=s.kind=='chant'?(Arts.inner()||{}).id:spiritArt();if(id){const job=G.p.job||'',bonus=(s.kind=='chant'&&/武僧|狂僧/.test(job))||(s.kind=='read'&&/童生/.test(job))?1.5:1;/* 隱藏悟道點（hidden.js）：附帶的功法經驗 ×2，記進每天 2 個時辰 */const v=Arts.rate(id,s.room)*h*.2*bonus*(s.hidw?2:1);Arts.gain(id,v);s.g.xp+=v;s.g.xpId=id}if(s.hidw)d.hwu=(d.hwu||0)+min}
   if(s.kind=='peiyuan'){const id=s.art;if(id){const v=500*min/(36*SH);Arts.gain(id,v);s.g.xp+=v}}
   if(s.kind=='skill'||s.kind=='outer'){const v=-10*min/SH;Pl.stamina(v);s.g.stam+=v}
   /* 挖礦、念經、讀書、出力打工：每時辰 20 體力，照分鐘連續扣（中途停下也照比例扣） */

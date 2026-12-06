@@ -92,11 +92,11 @@ async function hitVein(o){const v=G.vein[o.vein];if(!v)return;
  const per=Mine.hitsPer(),L=[['手動鑿（一下一下，按一下鑿一下）','m']];for(const n of[1,2,4])L.push([`掛機挖 ${n} 輪（${n} 個時辰，現實約 ${n*4} 分鐘）`,n]);
  /* 使用者 2026-12-06：同一個礦點挖滿 4 輪後，選輪數的視窗就寫出產量剩幾成（不是挖完才說） */
  const dn=G.daily.vein[o.vein]||0,warn=dn>=4?`這個礦點今天已經挖了 ${dn} 輪，產量剩 ${Math.round(Math.pow(.75,dn-3)*10)} 成，換個礦點或明天再來。`:'';
- const c=await UI.choose(`採礦　每時辰約 ${per} 下　經驗每下 ${Mine.expPer(oreOf(),inCave())}`,L,warn);if(c==null)return;
+ const c=await UI.choose(`採礦　每時辰約 ${per} 下　經驗每下 ${Mine.expPer(o.ore||oreOf(),inCave())}`,L,warn);if(c==null)return;
  if(c=='m'){manual=o.vein;UI.toast('手動模式：靠近礦脈按空白鍵（手機點一下）鑿一下，走開就結束');return chisel(o,false)}
- Idle.start({kind:'mine',min:c*Idle.SH,spot:o.vein,ore:oreOf(),cave:inCave(),title:`挖礦（${(DB.T.item[oreOf()]||{}).name||'礦'}）`})}
+ /* 隱藏礦脈（hidden.js）的 o.ore 比這張圖高一級 */const ore=o.ore||oreOf();Idle.start({kind:'mine',min:c*Idle.SH,spot:o.vein,ore,cave:inCave(),title:`挖礦（${(DB.T.item[ore]||{}).name||'礦'}）`})}
 /* 鑿一下：給一下的經驗，扣這一下的遊戲時間（每時辰鑿擊數換算），礦石照比例累積 */
-function chisel(o,tut){const k=o.vein,ore=oreOf(),cave=inCave();return swing('',()=>{if(G.p.stam<=0){UI.toast('體力用完了，鑿不動了。先吃點東西或睡一覺');return}const per=Mine.hitsPer(),e=Mine.expPer(ore,cave);
+function chisel(o,tut){const k=o.vein,ore=o.ore||oreOf(),cave=inCave();return swing('',()=>{if(G.p.stam<=0){UI.toast('體力用完了，鑿不動了。先吃點東西或睡一覺');return}const per=Mine.hitsPer(),e=Mine.expPer(ore,cave);
   if(G.p.priv.mineExp)Pl.gainExp(e,'挖礦');Clock.advance(120/per,'挖礦');Pl.stamina(-20/per);G.stats.mine++;
   const v=G.vein[k];v.hits=(v.hits||0)+1;if(v.hits%per==0){G.daily.vein[k]=(G.daily.vein[k]||0)+1}
   const n=G.daily.vein[k]||0,f=n<4?1:Math.pow(.75,n-3);G.p.oreAcc=(G.p.oreAcc||0)+1.5/70*f*(cave?1.5:1);if(G.p.oreAcc>=1){const w=Math.floor(G.p.oreAcc);G.p.oreAcc-=w;Inv.give(ore,w,true);setTimeout(()=>Snd.play('coin'),200)}

@@ -150,7 +150,7 @@ const Arts=(()=>{
  /* 戰鬥招式：每門武技在入門就給它的 skill */
  function skills(){const o=[];for(const a of list()){if(a.d.skill&&!o.includes(a.d.skill))o.push(a.d.skill);for(const q of a.d.skills||[])if(a.s.r>=q[0]&&!o.includes(q[1]))o.push(q[1])}if(typeof Fac!='undefined')for(const k of Fac.battleSkills())if(!o.includes(k))o.push(k);return o}
  /* 修煉速度（9.3）：內功每小時 5 點；武技、外功每小時精神÷10 */
- function rate(id,room){const d=DB.T.art[id];const k=({閉關室:1.5,木人巷:1.5,演武場:1.2,練功房:1,靜室:1.1})[room]||1;if(d.type=='內功')return 5*(room=='木人巷'||room=='演武場'?1:k);return Pl.st('spi')/10*(room=='靜室'?1:k)}
+ function rate(id,room){const d=DB.T.art[id];const k=({閉關室:1.5,木人巷:1.5,演武場:1.2,練功房:1,靜室:1.1,隱修:1.2})[room]||1;/* 隱修＝精神隱藏靜修點（hidden.js），只用來練內功 */if(d.type=='內功')return 5*(room=='木人巷'||room=='演武場'?1:k);return Pl.st('spi')/10*(room=='靜室'?1:k)}
  return{RN,NEED,list,inner,learn,learnNow,study,bookOf,req,gain,boost,realm,skills,rate}})();
 
 /* ═══ 外觀：沒有膚色選項（3.1）。髮型 6 種、臉型 4 種，用水墨程序畫 ═══ */
