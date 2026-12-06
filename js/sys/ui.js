@@ -112,11 +112,29 @@ async function trainMenu(room){if(Idle.on)return;const A=Arts.list();if(!A.lengt
  const h=await choose('練多久？',opts);if(!h)return;Idle.start({kind,art:id,min:h*Idle.SH,room,title:(kind=='inner'?'練內功：':'練武技：')+a.name})}
 /* ── 面板 ── */
 function open(t){if(Ex.busy||App.mode!='game'||BV.active)return;tab=t||tab;$('panel').hidden=false;render();Snd.play('page')}
-function close(){$('panel').hidden=true;hud()}
+function close(){$('panel').hidden=true;hud();Dot.paint(true)}
+/* ═══ 未讀紅點（使用者 2026-12-06）═══
+   任務：主線／支線／機緣／委託各自有異動（新出現一則、狀態改變、進度到下一步；每天變的「剩 N 天」不算），看過那個子分頁就消失；
+   角色：還有沒加的自由屬性點就一直亮；傳聞：有新的公告、公頻、傳聞，打開看過就消失；
+   排行：前十名的名次順序變了、有人上榜或掉出榜（等級數字變不算），打開看過就消失。
+   右上的選單按鈕：上面任何一個亮就亮。其他分頁不放紅點。已讀紀錄存在 G.unread（G.seen 是舊引擎的地圖已探索，不能用）。 */
+const Dot=(()=>{
+ const QT=()=>typeof Quest!='undefined'?Quest.TABS:[];
+ const qsig=t=>{try{return Quest.entries(t).map(e=>e.title+'|'+e.state+'|'+(e.lines||[]).map(l=>l&&l.d||'').join('')).sort().join('|')}catch(x){return''}};
+ const nsig=()=>{const n=G.news&&G.news[0];return n?n.day+'|'+n.ch+'|'+n.t:''};
+ const rsig=()=>{try{return typeof Rank!='undefined'&&Rank.open()?Rank.board().slice(0,10).map(e=>e.name).join('|'):''}catch(x){return''}};
+ function S(){if(!G.unread){G.unread={q:{},news:nsig(),rank:rsig()};for(const t of QT())G.unread.q[t]=qsig(t)}return G.unread}
+ let cache=null,at=0;
+ function calc(force){if(!G)return{q:{}};const now=performance.now();if(!force&&cache&&now-at<1000)return cache;at=now;const s=S(),q={};for(const t of QT()){const g=qsig(t);if(s.q[t]==null)s.q[t]=g;q[t]=g!=s.q[t]}
+  cache={q,任務:QT().some(t=>q[t]),角色:(G.p.pts||0)>0,傳聞:nsig()!=s.news,排行:rsig()!=s.rank};cache.any=cache.任務||cache.角色||cache.傳聞||cache.排行;return cache}
+ function see(t,qt){if(!G)return;const s=S();if(t=='傳聞')s.news=nsig();if(t=='排行')s.rank=rsig();if(t=='任務'&&qt)s.q[qt]=qsig(qt);cache=null}
+ function paint(force){if(!G||App.mode!='game')return;const m=$('hmenu');if(m)m.classList.toggle('dot',!!calc(force).any)}
+ setInterval(()=>paint(),1500);
+ return{calc,see,paint}})();
 const TABS={角色:tChar,武學:tArt,行囊:tInv,任務:tQuest,傳聞:tNews,好感:tFav,地圖:tMap,系統:tSys};
 /* 其他模組加分頁：UI.addTab(名稱,繪製函式,插在哪個分頁前面)；繪製函式掛 .show＝()=>布林，false 時不顯示這個分頁（不劇透） */
 function addTab(n,f,before){const E=Object.entries(TABS);for(const k in TABS)delete TABS[k];let put=0;for(const[k,v]of E){if(k==before&&!put){TABS[n]=f;put=1}TABS[k]=v}if(!put)TABS[n]=f}
-function render(){if(TABS[tab]&&TABS[tab].show&&!TABS[tab].show())tab='角色';$('ptitle').textContent=tab;const n=$('ptabs');n.innerHTML='';for(const k in TABS){if(TABS[k].show&&!TABS[k].show())continue;const b=el('button',k==tab?'on':'',k);b.onclick=()=>{tab=k;render();Snd.play('click')};n.append(b)}const b=$('pbody'),st=b.scrollTop,last=b.dataset.t;b.innerHTML='';TABS[tab](b);b.scrollTop=last==tab?st:0;b.dataset.t=tab}
+function render(){if(TABS[tab]&&TABS[tab].show&&!TABS[tab].show())tab='角色';$('ptitle').textContent=tab;Dot.see(tab,qtab);const DC=Dot.calc(true);const n=$('ptabs');n.innerHTML='';for(const k in TABS){if(TABS[k].show&&!TABS[k].show())continue;const b=el('button',(k==tab?'on':'')+(DC[k]&&(k!=tab||k=='角色')?' dot':''),k);b.onclick=()=>{tab=k;render();Snd.play('click')};n.append(b)}const b=$('pbody'),st=b.scrollTop,last=b.dataset.t;b.innerHTML='';TABS[tab](b);b.scrollTop=last==tab?st:0;b.dataset.t=tab}
 /* 其他系統在角色分頁加段落：UI.addChar(b=>{…}) */
 const CHX=[];function addChar(f){CHX.push(f)}
 const row=(a,b)=>`<tr><td class="mut">${a}</td><td>${b}</td></tr>`;
@@ -158,14 +176,14 @@ function icat(k){const it=DB.T.item[k]||{},u=it.use||{};if(ICAT_FIX[k]||ICAT_FIX
  if(!it.price)return'任務道具';if(/礦|草|藥材|殼|毒囊|皮|骨|鐵|晶|苔|竹|石|精|血|筋/.test(it.name||''))return'材料';return'其他'}
 function tInv(b){const n=el('div','who');for(const c of ICAT){const k=c=='全部'?Object.keys(G.inv).length:Object.keys(G.inv).filter(x=>icat(x)==c).length;if(c!='全部'&&!k)continue;const x=el('button',c==itab?'on':'',`${c} ${k}`);x.onclick=()=>{itab=c;render()};n.append(x)}b.append(n);if(itab!='全部'&&!Object.keys(G.inv).some(x=>icat(x)==itab))itab='全部';b.append(el('p','',`身上 <b>${Pl.fmtMoney(G.p.money)}</b>　手持 ${['wield','wield2'].map(x=>G.p[x]&&DB.T.item[G.p[x]]?esc(DB.T.item[G.p[x]].name):'').filter(Boolean).join('、')||'空手'}`));const g=el('div','grid');for(const k in G.inv){const it=DB.T.item[k];if(!it)continue;if(itab!='全部'&&icat(k)!=itab)continue;const on=Gear.worn(k)>0;const c=el('div','card'+(on?' on':''),`<b>${esc(it.name)}</b>${G.inv[k]>1||it.unit?' ×'+G.inv[k]+(it.unit||''):''}${on?'　<span class="mut">（裝備中）</span>':''}<small>${esc(it.desc||'')}</small>`);
  if(it.use){const x=el('button','btn sm red',it.book?'學習':'使用');x.onclick=async()=>{const u=it.use;if(u.pill||u.artxp||u.fx){close();await Inv.use(k);return}await Inv.use(k);render()};c.append(x)}if(it.eq){/* 有兩個以上（例如兩枚指環、兩把刀）時，還有空格就能再裝一件 */const fr=Gear.worn(k)<Inv.count(k)&&Gear.slotsOf(k).find(x=>!G.p[x]);if(!on||fr){const x=el('button','btn sm',on?'再裝一件':'裝備');x.onclick=()=>{fr?Gear.put(k,fr):Inv.equip(k);render()};c.append(x)}if(on){const x=el('button','btn sm','卸下');x.onclick=()=>{Inv.equip(k);render()};c.append(x)}}g.append(c)}if(!Object.keys(G.inv).length)g.append(el('p','mut','空空如也'));b.append(g)}
-function tQuest(b){const n=el('div','who');for(const k of Quest.TABS){const x=el('button',k==qtab?'on':'',k);x.onclick=()=>{qtab=k;render()};n.append(x)}b.append(n);const E=Quest.entries(qtab);if(!E.length)b.append(el('p','mut',qtab=='主線'?'目前沒有可以做的主線。能做的時候會出現在這裡。':qtab=='限時'?'目前沒有限時的支線或機緣。開始前 3 天會出現在這裡。':'沒有'));
+function tQuest(b){const n=el('div','who'),DC=Dot.calc();for(const k of Quest.TABS){const x=el('button',(k==qtab?'on':'')+(k!=qtab&&DC.q[k]?' dot':''),k);x.onclick=()=>{qtab=k;render()};n.append(x)}b.append(n);const E=Quest.entries(qtab);if(!E.length)b.append(el('p','mut',qtab=='主線'?'目前沒有可以做的主線。能做的時候會出現在這裡。':qtab=='機緣'?'目前沒有機緣。開始前 3 天會出現在這裡。':'沒有'));
  /* 排序（使用者 2026-12-06：新的、沒完成的在最上面，舊的、完成的在最下面，完成的淡一點）：
     進行中的照時間新到舊；完成、放棄、失敗、錯過的收到最下面「已完成」，卡片變淡 */
  const DONE=/^(完成|放棄|自動|失敗|支線失敗|錯過|沒機會|放走)$/,ord=L=>L.sort((a,b)=>(b[0].t||0)-(a[0].t||0)||b[1]-a[1]).map(x=>x[0]);
  const IX=E.map((q,i)=>[q,i]),LIVE=ord(IX.filter(([q])=>!DONE.test(q.state))),FIN=ord(IX.filter(([q])=>DONE.test(q.state)));
  /* 卡片排版（使用者 2026-12-06：顏色、字大小都一樣，不易讀；參考其他遊戲）：
     標題列＝分類標籤（顏色分類）＋標題＋右上狀態徽章；內容＝左欄小標籤、右欄內容（換行對齊右欄）；補充說明小灰字；已結束的縮成一行，點了才展開 */
- const TC={主線:'#a8322a',勢力主線:'#9a6b1f',限時:'#c0582a',支線:'#4f7a3a',委託:'#3f6a86'};
+ const TC={主線:'#a8322a',勢力主線:'#9a6b1f',機緣:'#c0582a',支線:'#4f7a3a',委託:'#3f6a86'};
  const BC=t=>/^(完成)$/.test(t)?'#4f7a3a':/失敗|錯過|沒機會/.test(t)?'#a8322a':/^(放棄|自動|放走)$/.test(t)?'#7a6a52':/後開始|先處理/.test(t)?'#8a6a3a':'#a8322a';
  const tm=x=>esc(x).replace(/([子丑寅卯辰巳午未申酉戌亥]時 [AP]M \d\d:\d\d)/g,'<span class="nw">$1</span>');
  const body=q=>{let h='',kv='',nt='';for(const l of q.lines){const o=typeof l=='string'?((m=>m?{k:m[1],v:m[2]}:{d:l})(l.match(/^(.{1,4})：(.+)$/))):l;
@@ -255,4 +273,4 @@ function bind(){if(!$('hcol')){const c=document.createElement('div');c.id='hcol'
    if(!$('say').hidden){e.preventDefault();const L=[...$('sayopt').children].filter(x=>!x.disabled);const hit=L.find(x=>/^(\d+[.、．]\s*)?(離開|再說吧|算了|告辭|不了|沒事了?|取消|節哀|先不用|改天再說|返回|走了)/.test(x.textContent.trim()));if(hit)hit.click();return}
    if(!$('idle').hidden&&$('istop')){e.preventDefault();$('istop').click();return}
    if(App.mode=='game'&&G&&$('chap').hidden&&(BV.active||!Ex.busy)){e.preventDefault();pauseMenu()}}})}
-return{hours5,autoBtns,addTab,addChar,toast,banner,hud,clock,expFlash,say,options,hideSay,box,sure,pick,confirm,ask,choose,sys,sysPop,sysQueue,shop,idleShow,idleHide,idleUpdate,idleResult,trainMenu,open,close,render,title,hideTitle,drawTitle,creation,card,bind,modal,get skipping(){return false},esc}})();
+return{Dot,hours5,autoBtns,addTab,addChar,toast,banner,hud,clock,expFlash,say,options,hideSay,box,sure,pick,confirm,ask,choose,sys,sysPop,sysQueue,shop,idleShow,idleHide,idleUpdate,idleResult,trainMenu,open,close,render,title,hideTitle,drawTitle,creation,card,bind,modal,get skipping(){return false},esc}})();
