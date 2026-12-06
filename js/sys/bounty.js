@@ -29,7 +29,7 @@ const Bounty=(()=>{
  /* 同步的別區公告牆在哪（給任務追蹤「回公告牆交差」用）：[{map,x,label}] */
  function linkedBoards(map){const M=typeof MAP!='undefined'&&MAP[map];const rg=(M&&M.rg)||map,o=[];
   for(const r of LINK[rg]||[])for(const k in DB.T.map)for(const p of DB.T.map[k].points||[]){const a=p.act||'';const m=a.match(/^call board\s+(\S+)/);
-   if(m?m[1]==r:(/^call board$|^dialog d_公告牆$/.test(a)&&(MAP[k]||{}).rg==r))o.push({map:k,x:p.x,label:p.label||'公告牆'})}return o}
+   if(m?m[1]==r:(/^call board$|^dialog d_公告牆$/.test(a)&&(MAP[k]||{}).rg==r))o.push({map:k,x:p.x,pt:p.id||p.label,label:p.label||'公告牆'})}return o}
  function region(){const m=typeof MAP!='undefined'&&MAP[G.map];return(m&&m.rg)||G.map}
  function set(id,s){const b=S().b[id]||(S().b[id]={n:0});b.s=s;b.day=G.cal.day;Ex.dirty();return b}
  /* ── 自動貼出（auto:1）── */
