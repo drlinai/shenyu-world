@@ -108,9 +108,11 @@ const Ev=(()=>{
   return`開服第 ${A}～${B} 天`+(plain?'':d<A?`（還有 ${A-d} 天開始）`:d>=B?'（今天是最後一天）':`（還剩 ${B-d} 天）`)}
  function limAfter(e,W){const v=e.kind=='chance'?variant(e.id):e;if(W&&W.u)return W.u.hour>=24?`開服第 ${W.B} 天一過完，就會被${v.takenBy||'別人'}拿走`:`開服第 ${W.B} 天${Clock.at(W.u.hour)}，${v.takenBy||'別人'}就會去拿走`;return e.kind=='chance'?`過了就會被${v.takenBy||'別人'}拿走`:'過了就照預設結果發展'}
  /* 任務日誌用的欄位：{k 標籤, v 內容, h 小字補充}／{n 底部小字} */
- function limRows(e,W){const ch=e.kind=='chance',v=ch?variant(e.id):e,L=[];L.push({k:'地點',v:(v.where||{}).area||placeName(v),h:dirTxt(v)});L.push({k:'日期',v:limDate(e,W,true)});L.push({k:'時段',v:limWhen(e)});const nd=ch?v.need:e.join;if(nd)L.push({k:ch?'條件':'參加',v:nd});if(W.B!=null)L.push({n:limAfter(e,W)+'。'});return L}
+ /* 資格（使用者 2026-12-06：「參加：人在火晶岩礦」看不懂）：標籤改叫「資格」；只寫「人在某地」的跟地點重複，不列；「人在某地（誰誰）」只留括號裡的人 */
+ function joinTxt(e){const j=e&&e.join;if(!j)return'';if(/^人在(火晶岩礦|赤金礦|長河州府|青山城)$/.test(j))return'';const m=j.match(/^人在[^（）；，、]+（([^（）]+)）$/);return m?m[1]:j}
+ function limRows(e,W){const ch=e.kind=='chance',v=ch?variant(e.id):e,L=[];L.push({k:'地點',v:(v.where||{}).area||placeName(v),h:dirTxt(v)});L.push({k:'日期',v:limDate(e,W,true)});L.push({k:'時段',v:limWhen(e)});const nd=ch?v.need:joinTxt(e);if(nd)L.push({k:ch?'條件':'資格',v:nd});if(W.B!=null)L.push({n:limAfter(e,W)+'。'});return L}
  /* 提示視窗用的文字 */
- function limLines(e,W){const ch=e.kind=='chance',v=ch?variant(e.id):e,L=[];L.push('地點：'+((v.where||{}).area||placeName(v)));L.push('日期：'+limDate(e,W));L.push('時段：'+limWhen(e));const nd=ch?v.need:e.join;if(nd)L.push((ch?'條件：':'誰能參加：')+nd);if(W.B!=null)L.push(limAfter(e,W)+'。');return L}
+ function limLines(e,W){const ch=e.kind=='chance',v=ch?variant(e.id):e,L=[];L.push('地點：'+((v.where||{}).area||placeName(v)));L.push('日期：'+limDate(e,W));L.push('時段：'+limWhen(e));const nd=ch?v.need:joinTxt(e);if(nd)L.push((ch?'條件：':'資格：')+nd);if(W.B!=null)L.push(limAfter(e,W)+'。');return L}
  function limTick(){if(!G)return;const L0=LIM();
   for(const e of Object.values(E())){if(!isLim(e))continue;const W=limWin(e);if(!W)continue;
    const ch=e.kind=='chance',c=ch?cs(e.id):null,s=ch?null:st(e.id);
@@ -191,7 +193,7 @@ const Ev=(()=>{
  function mapMarks(map){const o=[];for(const s of spots(map)){if(!s.mark)continue;const p=Ex.posOf(s.w,map);if(!p)continue;o.push([p[0],p[1],s.mark=='q'?'！':'？',s.mark=='q'?'#c99a10':'#2f7fb5'])}return o}
  /* 舊介面相容：已經沒有「擋劇情日」這回事 */
  const blocking=()=>[];
- return{wday,plan,state,pendingBig,pendingFac,facBlockers,blocking,newDay,hourly,check,tryHere,startBig,skip,act,cstate,variant,cact,retry,nextChance,startChance,news,spots,mapMarks,placeName,whenTxt,lastDay,isLim,limWin,limShow,limLines,limRows,limFail,qt,dirTxt,running:false,st,cs,miss,due,base,isDone,progress,curve}})();
+ return{wday,plan,state,pendingBig,pendingFac,facBlockers,blocking,newDay,hourly,check,tryHere,startBig,skip,act,cstate,variant,cact,retry,nextChance,startChance,news,spots,mapMarks,placeName,whenTxt,lastDay,isLim,limWin,limShow,limLines,limRows,limFail,qt,dirTxt,joinTxt,running:false,st,cs,miss,due,base,isDone,progress,curve}})();
 
 /* ═══ 任務日誌 ═══ 分頁：主線、限時、支線、委託 */
 const Quest=(()=>{
@@ -213,7 +215,7 @@ const Quest=(()=>{
  function nodeEntry(e,named){const S=Ev.st(e.id),s=S.s;if(s=='未到'||s=='預告')return null;
   const fac=e.kind=='fac',tag=fac?'勢力主線':e.line=='支線'?'支線':'主線',org=fac?(((DB.T.faction[e.fac]||{}).name)||e.fac):'',L=[],btn=[],live=s=='待發生'||s=='等勢力'||s=='進行中';
   if(s=='等勢力'){const f=Ev.facBlockers(e.id)[0];if(f)L.push({d:`要先到${Ev.placeName(f)}處理勢力主線，或選不參加。`})}
-  if(live){L.push({k:'地點',v:Ev.placeName(e),h:Ev.dirTxt(e)});const w=Ev.whenTxt(e);if(w)L.push({k:'時段',v:w,h:'其他時間去不會開始'});if(e.join)L.push({k:'參加',v:e.join});if(e.note)L.push({n:e.note})}
+  if(live){L.push({k:'地點',v:Ev.placeName(e),h:Ev.dirTxt(e)});const w=Ev.whenTxt(e);if(w)L.push({k:'時段',v:w,h:'其他時間去不會開始'});{const j=Ev.joinTxt(e);if(j)L.push({k:'資格',v:j})}if(e.note)L.push({n:e.note})}
   if(s=='待發生')btn.push(['不參加',()=>UI.confirm('不參加這件事？事情會照預設結果發展。',()=>Ev.skip(e.id))]);
   if(s=='放棄')L.push({d:S.why?Txt.fill(e.defText||'錯過了，照預設結果發展。'):'你沒有參加，照預設結果發展。'});
   if(s=='自動')L.push({d:'你沒有參加的資格，照預設結果發展。'});
