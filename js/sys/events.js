@@ -127,7 +127,9 @@ const Ev=(()=>{
  function news(t,ch='公頻'){G.news.unshift({day:G.cal.day,ch,t});G.news=G.news.slice(0,60);UI.toast(`【${ch}】${t}`)}
  /* ── 地圖上要放的東西：節點（金色！）、小機緣（藍色？與互動點）── */
  function spots(map){const o=[];
-  for(const e of big().concat(facNodes())){const s=st(e.id).s;if(s!='預告'&&s!='待發生'&&s!='等勢力')continue;const w=e.where||{};if(w.map!=map)continue;o.push({kind:'big',id:e.id,w,label:w.label||(e.kind=='fac'?'勢力主線':'主線大事'),mark:'q',npc:w.npc})}
+  /* 只標「現在去就會發生」的（使用者 2026-12-06：五哥頭上有！，講話卻沒反應——那是明天才開始的預告）：
+     待發生、而且在它要的時段內才掛金色！；預告、等勢力不標，也不放可點的點（點了只會說「約在第幾天」）。待發生但時段未到：點還在，不掛！。 */
+  for(const e of big().concat(facNodes())){const s=st(e.id).s;if(s!='待發生')continue;const w=e.where||{};if(w.map!=map)continue;const now=!e.when||Cond.ok(e.when);o.push({kind:'big',id:e.id,w,label:w.label||(e.kind=='fac'?'勢力主線':'主線大事'),mark:now?'q':null,npc:w.npc})}
   for(const e of ofKind('chance')){const c=cs(e.id);if(c.s!='開放')continue;const v=variant(e.id),w=v.where||{};if(w.map!=map)continue;o.push({kind:'chance',id:e.id,w,label:w.label||e.name,mark:c.heard?'note':null,npc:w.npc})}
   return o}
  /* 區域地圖、小地圖：[格x,格y,字,顏色]；小機緣只標大概區域 */
