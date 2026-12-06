@@ -33,7 +33,8 @@ const Bounty=(()=>{
  function region(){const m=typeof MAP!='undefined'&&MAP[G.map];return(m&&m.rg)||G.map}
  function set(id,s){const b=S().b[id]||(S().b[id]={n:0});b.s=s;b.day=G.cal.day;Ex.dirty();return b}
  /* ── 自動貼出（auto:1）── */
- function autoPost(){for(const id in DB.T.bounty){const o=D(id);if(!o.auto||st(id))continue;if(o.cond&&!Cond.ok(o.cond))continue;set(id,'貼出')}
+ /* 出現等級（data/lv.js，使用者 2026-12-06）：委託到了等級才貼出；黑榜通緝是 0，開服就貼 */
+ function autoPost(){for(const id in DB.T.bounty){const o=D(id);if(!o.auto||st(id))continue;if(o.cond&&!Cond.ok(o.cond))continue;if(o.lv&&G.p.lv<o.lv)continue;set(id,'貼出')}
   for(const id in S().b){const b=S().b[id],o=D(id);if(o&&o.repeat&&(b.s=='完成'||b.s=='失敗')&&G.cal.day>b.day)b.s='貼出';if(o&&o.days&&b.s=='接下'&&G.cal.day>b.took+o.days){b.s='失敗';b.day=G.cal.day;Quest.act(id,'fail')}}}
  /* ── 貼出 ── */
  function post(id){const o=D(id);if(!o){console.warn('沒有委託 '+id);return}const b=st(id);if(b&&b.s!='完成'&&b.s!='失敗'&&b.s!='放走')return;set(id,'貼出');

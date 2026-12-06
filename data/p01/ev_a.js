@@ -5,13 +5,13 @@
 
    這個檔案登記的事件：
      P1E01-a-王叔   訪客：第 7 天傍晚王叔提醒（取代舊範例 V王叔警告）
-     P1E01-a        支線 big：五哥勒索（開服第 8 天，最晚到第 11 天）
+     P1E01-a        支線 big：五哥勒索（4 級出現，出現後最多等 3 天）
      P1E01-b        支線 big：張偉告密、五哥要打斷手臂（第 12 天，加班被看見才有）
      P1E01-c        小機緣：1 號礦洞伏擊（第 13 天，一天；楊凌當天拿走）
      P1E02-a        公告：張豪被吳監事打倒（第 14 天，人在礦區）
      P1E02-告示州府／P1E02-告示亭江／P1E02-慧能下山   其他出生地得知 P1E02
      P1E02-b        小機緣：5 號礦洞礦蟲群與經書（第 15～16 天；楊凌第 16 天拿走）
-     P1E02          世界主線節點：經書失竊・慧能搜礦（開服第 17 天）
+     P1E02          世界主線節點：經書失竊・慧能搜礦（7 級出現）
      P1E01-d        公告：王敬開挖 1 號礦洞（P1E02 後第 3 天）
      P1N-救援小組   公告：陳國慶等人入遊（P1E02 後第 9 天）
      P1E04          支線 big：林國梁搶礦（P1E02 後第 11 天上午，只有當天）
@@ -41,7 +41,7 @@ DB.art({id:'張家腿法',name:'張家腿法',tier:'三流',type:'武技',sub:'�
 /* 數值照設計書 1.3.2、1.6（舊範例的五哥、礦賊比設計書強，這裡改回設計書數值） */
 DB.enemy({id:'五哥',name:'五哥',look:'wu5',str:7,agi:3,spi:2,hp:70,exp:300,skills:['e_hit','e_roar']});
 DB.enemy({id:'礦賊',name:'礦賊',look:'礦賊',str:7,agi:5,hp:75,exp:160,skills:['e_hit','e_cut']});
-DB.enemy({id:'吳缺',name:'吳缺',look:'富商',str:24,agi:8,spi:3,hp:120,exp:1500,skills:['k_heihu','e_hit'],boss:1});   // 力 12，運功（黑虎拳登堂入室 +12）後 24
+DB.enemy({id:'吳缺',name:'吳缺',look:'富商',str:20,agi:8,spi:3,hp:120,exp:1500,skills:['k_heihu','e_hit'],boss:1});   // 力 12，運功（黑虎拳）後 20（使用者 2026-12-06 等級總表：原本 24，調到 10 級打得過）
 DB.enemy({id:'蒙面護衛',name:'蒙面護衛',look:'thug',str:11,agi:6,hp:110,exp:320,skills:['e_hit','e_cut']});
 DB.enemy({id:'礦蟲群',name:'礦蟲群',look:'scorp',str:9,agi:6,hp:120,exp:250,skills:['e_sting'],kind:'beast'});
 DB.enemy({id:'土著礦工',name:'土著礦工',look:'thug',str:8,agi:5,hp:80,exp:100,skills:['e_hit']});
@@ -53,7 +53,7 @@ DB.battle({id:'P1E01-c_伏擊',title:'1 號礦洞伏擊',enemies:['礦賊','礦�
 DB.battle({id:'P1E01-c_助楊凌',title:'1 號礦洞：幫楊凌',enemies:['礦賊','礦賊','五哥'],lethal:false,flee:true,fleeFx:'flag _逃=1',loseText:'你被一棍砸倒。迷迷糊糊中，聽見刀子入肉的聲音。'});
 DB.battle({id:'P1E01-c_活口',title:'假意入夥：抓活口',enemies:['礦賊','礦賊'],lethal:false,flee:false,lose:DIE,loseText:'你一個人打不過兩個。'});
 DB.battle({id:'P1E02-b_卡口',title:'守卡口：礦蟲群',enemies:['礦蟲群','礦蟲群'],lethal:false,flee:true,fleeFx:'flag _逃=1',lose:DIE,loseText:'黑色的潮水漫過了窄道。',H:5});
-DB.battle({id:'P1E01-e_馬車',title:'馬車裡的生死鬥',enemies:['吳缺','蒙面護衛','蒙面護衛'],lethal:false,flee:false,lose:DIE,loseText:'車廂太窄，躲無可躲。',W:7,H:5});
+DB.battle({id:'P1E01-e_馬車',title:'馬車裡的生死鬥',enemies:['吳缺','蒙面護衛'],lethal:false,flee:false,lose:DIE,loseText:'車廂太窄，躲無可躲。',W:7,H:5});
 DB.battle({id:'P1E04_搶礦',title:'搶礦：六對十的群毆',enemies:['土著礦工','土著礦工','土著礦工'],lethal:false,flee:true,loseText:'你被一群礦工按在地上揍了一頓。'});
 DB.battle({id:'P1E04_護土著',title:'護著土著礦工',enemies:['搶礦玩家','搶礦玩家','搶礦玩家'],lethal:false,flee:true,loseText:'雙拳難敵四手。'});
 
@@ -63,7 +63,7 @@ DB.npc({id:'慧能',sched:[{h:[6,18],map:'vein',x:1500,cond:p02on}]});
 DB.npc({id:'王敬',sched:[{h:[6,18],map:'vein',x:1680,cond:p02on}]});
 
 /* ═══ 地圖互動點 ═══ */
-const zhOk=()=>G.cal.day>=14&&!!G.flags.張豪被抓&&!G.flags.張豪死&&!G.flags.張豪落網&&!Ev.isDone('P1E02')&&(G.ev['P1E02']||{}).s!='進行中';
+const zhOk=()=>!!G.flags.張豪被抓&&!G.flags.張豪死&&!G.flags.張豪落網&&!Ev.isDone('P1E02')&&(G.ev['P1E02']||{}).s!='進行中';
 const buryOk=w=>()=>Inv.count('jgjing')>0||(F().經書處置=='埋書'&&F().經書埋處==w&&!F().經書被挖);
 DB.map({id:'qs1',points:[{x:700,label:'柴房',prop:'crate',act:'d_P1E02_柴房',cond:zhOk}]});
 DB.map({id:'cave1',points:[{x:1500,label:'廢坑',prop:'crate',act:'call p1Bury 1號',cond:buryOk('1號')}]});
@@ -162,8 +162,8 @@ DB.hook('p1E04Def',()=>{const f=F();f.P1E04='預設';
 const STALE=[{id:'P1E01-a',span:3,defIf:()=>G.p.birth=='礦區'||!!F().礦區早到},{id:'P1E01-b',span:0,defIf:'flag:加班被看見'},{id:'P1E04',span:0}];
 DB.on('day',d=>{if(!G)return;const f=F();
  for(const o of STALE){const e=DB.T.event[o.id];if(!e||Ev.isDone(o.id))continue;const s=Ev.st(o.id).s;if(s=='進行中')continue;const du=Ev.due(e);if(du==null||d<=du+o.span)continue;if(!o.defIf||Cond.ok(o.defIf))Ev.skip(o.id,'過期')}
- /* 半夜偷偷加班：每晚 20% 被看見（五哥死前、第 12 天前） */
- if((f.夜裡加班||f.新人稅=='加班')&&!f.五哥死&&!f.加班被看見&&d<=12&&Math.random()<.2){if(f.張偉線!='死'&&World.fav('張偉')>=40)f.張偉猶豫=1;else f.加班被看見=1}
+ /* 半夜偷偷加班：每晚 20% 被看見（五哥死前、張偉告密之前） */
+ if((f.夜裡加班||f.新人稅=='加班')&&!f.五哥死&&!f.加班被看見&&!['完成','放棄','自動','進行中'].includes((G.ev['P1E01-b']||{}).s)&&Math.random()<.2){if(f.張偉線!='死'&&World.fav('張偉')>=40)f.張偉猶豫=1;else f.加班被看見=1}
  /* 五哥的屍體留在洞裡：隔天就被發現 */
  if(f.五哥屍體=='留'&&f._屍留日!=null&&d>f._屍留日){f.五哥屍體='發現';news('礦工在 1 號礦洞裡發現了五哥一夥的屍體。山河宗派人來問話，礦上人心惶惶。')}
  /* 舉報五哥：吳缺放他「逃走」，再滅口 */
@@ -176,7 +176,7 @@ DB.on('day',d=>{if(!G)return;const f=F();
 DB.on('hour',(d,h)=>{if(!G)return;const f=F();if(f.五哥死||f.加班被看見||d>12||d<2)return;
  if((h>=20||h<4)&&G.idle&&G.idle.kind=='mine'&&inMine()&&Math.random()<.06){if(f.張偉線!='死'&&World.fav('張偉')>=40)f.張偉猶豫=1;else f.加班被看見=1}});
 DB.on('enter',(id,was)=>{if(!G)return;const f=F();
- if(inMine(id)&&G.cal.day<=8)f.礦區早到=1;
+ /* 五哥上門（P1E01-a）以前就到了礦場 */if(inMine(id)&&((G.ev['P1E01-a']||{}).s||'未到')=='未到')f.礦區早到=1;
  /* 第 13 天走進 1 號礦洞：伏擊自動開始 */
  if(id=='cave1'&&Ev.cstate('P1E01-c')=='開放')setTimeout(()=>{if(G&&G.map=='cave1'&&!Ev.running&&!Ex.busy&&!UI.modal()&&Ev.cstate('P1E01-c')=='開放')Ev.startChance('P1E01-c')},1500);
  if(id=='cave5'&&G.p.hp<34)UI.toast('警告：礦蟲一螫就是三十多點生命。你現在生命不到 34，往裡走可能會沒命。記得帶解毒丸。','gold');
@@ -191,7 +191,7 @@ DB.event({id:'P1E01-a-王叔',kind:'visit',day:7,hour:18,late:0,req:()=>(G.p.bir
 DB.event({id:'P1E01-a',kind:'big',line:'支線',name:'五哥勒索',day:8,req:P1E01a_req,
  where:{map:'vein',npc:'五哥',x:2300,area:'火晶岩礦脈'},when:'hour:6-18',whenText:'白天（卯時到酉時）',
  notice:{days:1,text:'礦工之間傳開了：五哥嫌新來的交得少，明天要找人「算帳」。',ch:'傳聞'},
- join:'礦區出生，或開服第 8 天以前（含第 8 天）就來到礦場',stances:['交出一半（順從）','表面順從、暗中加班','拒絕，動手'],
+ join:'礦區出生，或五哥上門以前就來到礦場',stances:['交出一半（順從）','表面順從、暗中加班','拒絕，動手'],
  start:'d_P1E01a',def:'flag P1E01a=避開; flag 五哥記仇',defText:'你這幾天都沒在礦脈露面，五哥的人撲了個空，放話說「躲得了初一，躲不過十五」。'});
 DB.event({id:'P1E01-b',kind:'big',line:'支線',name:'張偉告密',day:12,req:'flag:加班被看見',
  where:{map:'village',npc:'五哥',x:2250,area:'礦工村'},when:'hour:17-23',whenText:'傍晚到亥時',
@@ -577,7 +577,7 @@ DB.dialog('d_P1E02_柴房',`
 # menu
 ? 把吃的遞給他 [?has:bing｜has:noodle] {call p1Feed} -> feed
 ? 「經書在哪？」 -> ask
-? 四下無人……解開他的鐵鍊 [?night,day>=16] -> free
+? 四下無人……解開他的鐵鍊 [?night,d後:P1E02-a+2] -> free
 ? 離開 -> end
 # feed
 張豪：……多少年沒人給我送過吃的了。

@@ -65,7 +65,7 @@ S('k_jingang12','十二路金剛腿',{t:'腿',pw:1.9,cd:2,push:1,fx:'fist',d:'�
 DB.art({id:'混鐵功',name:'混鐵功',tier:'不入流',type:'內功',req:'str>=10',boost:{str:[7,9,11,14,18]},qi:[10,20,40,60,100],qi0:5,desc:'戎族巨靈門的入門內功：運功時力量 +7 起。'});
 DB.art({id:'蛇幫刀法',name:'蛇幫刀法',tier:'不入流',type:'武技',sub:'刀',req:'agi>=6',boost:{agi:[3,5,8,11,16]},skill:'k_shedao',desc:'蛇幫打手學的刀法（原創）。'});
 DB.art({id:'十二路金剛腿',name:'十二路金剛腿',tier:'三流',type:'武技',sub:'腿',req:'str>=15,agi>=12',boost:{both:[5,10,16,24,36]},skill:'k_jingang12',desc:'雙母蛛金箱裡的腿法。第 3 期風神金剛腿的前置。'});
-DB.enemy({id:'大母赤金螳',name:'大母赤金螳',look:'赤金螳',str:22,agi:20,hp:320,exp:900,skills:['e_claw','e_cut','e_charge'],kind:'beast',boss:1});
+DB.enemy({id:'大母赤金螳',name:'大母赤金螳',look:'赤金螳',str:16,agi:14,hp:320,exp:900,skills:['e_claw','e_cut','e_charge'],kind:'beast',boss:1});
 DB.enemy({id:'巨靈門伏兵頭目',name:'巨靈門伏兵頭目',look:'天狼衛百長',str:25,agi:14,hp:260,exp:800,skills:['e_hit','e_charge','e_roar']});
 DB.enemy({id:'齊大龍',name:'齊大龍',look:'富商',str:16,agi:8,spi:4,hp:160,exp:300,skills:['e_hit','e_cut']});
 DB.enemy({id:'霸王鬼蛛',name:'霸王鬼蛛（公）',look:'蛛母',lv:101,str:129,agi:67,spi:13,hp:1290,exp:2000,skills:['e_bite','e_web','e_charge','e_poison'],kind:'beast',boss:1});
@@ -1228,7 +1228,7 @@ DB.dialog('d_B鬼蛛',`
 `);
 /* 雙母蛛：公蛛死後就能打；楊凌在 P1E09＋P1E10 完成後第 1 天白天拿走 */
 DB.event({id:'P1E07-c',kind:'chance',name:'雙母蛛',pre:['P1E05-c','P1E06-a'],days:[2,9999],tries:[{}],req:'flag:公蛛死,!flag:石窟封存',
- where:{map:'鬼蛛石窟',x:1500,area:'赤金礦 36 號礦洞深處・鬼蛛石窟更深處',label:'更深處的岩洞'},need:'霸王鬼蛛已死；等級 25 以上',takenBy:'楊凌',start:'d_B母蛛',
+ where:{map:'鬼蛛石窟',x:1500,area:'赤金礦 36 號礦洞深處・鬼蛛石窟更深處',label:'更深處的岩洞'},need:'霸王鬼蛛已死；等級 20 以上',takenBy:'楊凌',start:'d_B母蛛',
  until:()=>{if(!B.lingMine()||F('母蛛死')||F('石窟封存'))return null;const d=Ev.due(DB.T.event['V楊凌母蛛']);return d==null?null:{day:d,hour:16}}});
 DB.event({id:'V楊凌母蛛',kind:'visit',pre:['P1E09','P1E10'],gap:1,hour:16,req:G=>B.lingMine()&&!!F('公蛛死')&&!F('母蛛死')&&!F('石窟封存'),start:'call B凌殺母蛛'});
 DB.dialog('d_B母蛛',`
@@ -1242,7 +1242,7 @@ DB.dialog('d_B母蛛',`
 系統：霸王鬼蛛（母）×2　等級 110　力量 143　敏捷 68　精神 16　生命 1430
 -> pick
 # pick
-? 動手（引牠們輪流撞牆） [lv>=25] -> f
+? 動手（引牠們輪流撞牆） [lv>=20] -> f
 ? 先退出去 -> end
 # f
 ! battle B母蛛_引

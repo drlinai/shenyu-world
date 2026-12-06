@@ -106,9 +106,9 @@ if(!DB.T.item['礦幫暗帳'])DB.item({id:'礦幫暗帳',name:'礦幫的暗帳',
 if(!DB.T.item['戴懷瑾投資冊'])DB.item({id:'戴懷瑾投資冊',name:'戴懷瑾的投資冊',price:0,desc:'死人谷戴懷瑾的小冊子，記著他送過培元丹的人。'});
 const F2E=(id,o)=>{if(!DB.T.enemy[id])DB.enemy(Object.assign({id},o))};
 F2E('宋平',{name:'宋平',look:'cop',str:30,agi:18,hp:380,xh:.3,skills:['e_cut','e_stab']});
-F2E('曲衡',{name:'曲衡',look:'gd',str:45,agi:30,hp:650,xh:.6,skills:['e_cut','e_stab','e_charge']});
-F2E('山河九品師弟',{name:'山河宗九品弟子',look:'gd',str:30,agi:20,hp:360,xh:.25,skills:['e_cut']});
-F2E('假礦賊',{name:'「礦賊」',look:'礦賊',str:30,agi:18,hp:350,xh:.25,skills:['e_hit','e_cut']});
+F2E('曲衡',{name:'曲衡',look:'gd',str:36,agi:24,hp:450,xh:.6,skills:['e_cut','e_stab','e_charge']});
+F2E('山河九品師弟',{name:'山河宗九品弟子',look:'gd',str:22,agi:15,hp:250,xh:.25,skills:['e_cut']});
+F2E('假礦賊',{name:'「礦賊」',look:'礦賊',str:26,agi:16,hp:350,xh:.25,skills:['e_hit','e_cut']});
 F2E('楊志文暗樁',{name:'楊志文的暗樁',look:'thug',str:30,agi:20,hp:360,xh:.25,skills:['e_cut','e_stab']});
 F2E('戎族殘黨',{name:'戎族殘黨',look:'天狼衛',str:45,agi:30,hp:650,xh:.4,skills:['e_cut','e_charge']});
 F2E('巨靈門九品',{name:'巨靈門武者',look:'天狼衛',str:30,agi:20,hp:360,xh:.25,skills:['e_cut','e_stab']});
@@ -122,7 +122,7 @@ DB.battle({id:'F2_堵師弟',title:'金剛竹林：堵截兩名師弟',enemies:[
 DB.battle({id:'F2_私窖蟲',title:'廢礦洞：礦蟲',enemies:['深層礦蟲','深層礦蟲'],lethal:false,flee:true});
 DB.battle({id:'F2_私窖樁',title:'私窖：楊志文的暗樁',enemies:['楊志文暗樁','楊志文暗樁'],lethal:false,flee:true,loseText:'你被逼出了洞口。'});
 DB.battle({id:'F2_私窖戎',title:'私窖：戎族殘黨',enemies:['戎族殘黨','戎族殘黨','戎族殘黨'],lethal:false,flee:true,loseText:'你被逼出了洞口。'});
-DB.battle({id:'F2_押車',title:'官道劫車：「礦賊」',enemies:['假礦賊','假礦賊','假礦賊','假礦賊'],lethal:false,flee:false,loseText:'「礦賊」砍斷車轅，把一車赤金拉走了。'});
+DB.battle({id:'F2_押車',title:'官道劫車：「礦賊」',enemies:['假礦賊','假礦賊','假礦賊'],lethal:false,flee:false,loseText:'「礦賊」砍斷車轅，把一車赤金拉走了。'});
 DB.battle({id:'F2_護送戴',title:'護送戴懷瑾：巨靈門伏擊',enemies:['巨靈門九品','巨靈門九品'],lethal:false,flee:false,loseText:'戴懷瑾被補了一刀，好在沒傷到要害。'});
 DB.battle({id:'F2_護送戴1',title:'護送戴懷瑾：巨靈門伏擊',enemies:['巨靈門九品'],lethal:false,flee:false,loseText:'戴懷瑾被補了一刀，好在沒傷到要害。'});
 DB.battle({id:'F2_遺骨',title:'36 號礦洞深處：礦蟲',enemies:['深層礦蟲','深層礦蟲','深層礦蟲'],lethal:false,flee:true,loseText:'礦蟲太多，你退回了上一層。'});

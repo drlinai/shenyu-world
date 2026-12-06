@@ -34,7 +34,7 @@ DB.dialog('d_join_鐵衣司',`
 ? 我有戶籍、到了 10 級，還有介紹信 [huji,lv>=10,has:jieshao] -> exam
 ? 這是五兩，請捕頭關照（報出徐青或牛管事的名號） [money>=5000,fav:徐青>=15｜money>=5000,fav:牛管事>=15] {money -5000} -> exam
 ? 我抓到一名通緝犯，人已經交到衙門了 [?flag:抓到通緝犯] -> direct
-? 楊捕頭說，要我來找他報到 [?day>=54,fav:楊凌>=30] -> direct
+? 楊捕頭說，要我來找他報到 [?node:P1E06-d宴,fav:楊凌>=30] -> direct
 ? 要什麼條件？ -> rule
 ? 我再想想 -> end
 # rule

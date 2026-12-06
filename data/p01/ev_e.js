@@ -63,8 +63,8 @@ DB.battle({id:'F_地窖',title:'走私查帳：當鋪地窖',enemies:['巨靈門
 DB.battle({id:'F_押藥',title:'押藥：西郊官道劫道',enemies:['西郊盜匪','西郊盜匪'],lethal:false,flee:false,loseText:'盜匪搶走了兩車藥材。'});
 DB.battle({id:'F_護院',title:'夜護錢掌櫃：楚家護院',enemies:['楚家護院','楚家護院'],lethal:false,flee:false,loseText:'你被打暈在巷口，醒來時錢掌櫃已經不見了。'});
 DB.battle({id:'F_蛇幫',title:'白之行的私仇：蛇幫刀手',enemies:['蛇幫刀手','蛇幫打手'],lethal:false,flee:true});
-DB.battle({id:'F_山河追捕',title:'宗主殿：拒捕',enemies:['山河追殺','山河追殺'],lethal:false,flee:true});
-DB.battle({id:'F_秋決逃',title:'大搜捕：衝出包圍',enemies:['鐵衣追捕','鐵衣追捕'],lethal:false,flee:true,loseText:'你被按倒在地，上了枷鎖。'});
+DB.battle({id:'F_山河追捕',title:'宗主殿：拒捕',enemies:[0,0].map(()=>Object.assign({},DB.T.enemy['山河追殺'],{str:18,agi:16,hp:180})),lethal:false,flee:true});
+DB.battle({id:'F_秋決逃',title:'大搜捕：衝出包圍',enemies:[0,0].map(()=>Object.assign({},DB.T.enemy['鐵衣追捕'],{str:18,agi:14,hp:180})),lethal:false,flee:true,loseText:'你被按倒在地，上了枷鎖。'});
 
 /* ═══════════════════════ 1.5.1 鐵衣司 ═══════════════════════ */
 

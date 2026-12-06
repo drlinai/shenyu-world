@@ -87,7 +87,7 @@ ENM({id:'曾權打手',name:'曾權的打手',look:'thug',str:24,agi:16,hp:260,e
 ENM({id:'銅十',name:'銅十',look:'天狼衛',lv:40,str:60,agi:52,spi:20,hp:1400,exp:7000,skills:['e_cut','e_stab','e_poison'],boss:1});
 ENM({id:'銅十三',name:'銅十三',look:'天狼衛',lv:46,str:84,agi:70,spi:36,hp:2600,exp:12000,skills:['e_cut','e_charge','e_roar'],boss:1});
 ENM({id:'柳十七',name:'柳十七',look:'書生2',lv:42,str:58,agi:66,spi:24,hp:1500,exp:7500,skills:['e_stab','e_cut','e_charge'],boss:1});
-ENM({id:'覺嗔',name:'惡僧覺嗔',look:'hn',lv:34,str:48,agi:24,spi:8,hp:900,exp:3600,skills:['e_hit','e_charge','e_roar'],boss:1});
+ENM({id:'覺嗔',name:'惡僧覺嗔',look:'hn',lv:34,str:42,agi:22,spi:8,hp:600,exp:3600,skills:['e_hit','e_charge','e_roar'],boss:1});
 ENM({id:'禹春春',name:'禹春春',look:'大嬸',lv:27,str:24,agi:30,spi:18,hp:600,exp:2600,skills:['e_stab','e_poison'],boss:1});
 ENM({id:'海獅',name:'冰洞海獅',look:'巨型泥鰍',kind:'beast',lv:40,str:80,agi:40,spi:4,hp:2400,exp:4000,skills:['e_bite','e_charge']});
 ENM({id:'礦蟲母巢',name:'礦蟲母巢',look:'b_queen',kind:'beast',lv:30,str:40,agi:16,spi:4,hp:1600,exp:4000,skills:['e_bite','e_poison'],boss:1});
@@ -103,7 +103,7 @@ BT({id:'d2賀翔供奉',title:'降龍幫的試招',enemies:['巨靈門外圍武�
 BT({id:'d2曾權倉庫',title:'曾權的倉庫',enemies:['曾權打手','曾權打手'],lethal:false,flee:true,loseText:'打手把你扔出倉庫，火油味沾了一身。'});
 BT({id:'d2名冊',title:'名冊抓捕',enemies:['名冊奸細','名冊奸細'],lethal:false,flee:true,loseText:'奸細翻牆跑了。'});
 BT({id:'d2名冊頭目',title:'名冊抓捕：暗樁頭目',enemies:['名冊奸細頭目','名冊奸細'],lethal:false,flee:true,loseText:'暗樁頭目跳進水溝逃了。'});
-BT({id:'d2大鯰魚',title:'鯰魚灣：大鯰魚',enemies:['大鯰魚'],lethal:false,flee:false,loseText:'一張比門還大的嘴朝你合了下來……'});
+BT({id:'d2大鯰魚',title:'鯰魚灣：大鯰魚',enemies:[Object.assign({},DB.T.enemy['大鯰魚']||EN['大鯰魚'],{str:70,agi:40,hp:900})],lethal:false,flee:false,loseText:'一張比門還大的嘴朝你合了下來……'});
 BT({id:'d2母巢',title:'礦洞三層：母巢',enemies:['礦蟲母巢','省府礦蟲','省府礦蟲'],lethal:false,flee:true,loseText:'蟲潮湧上來，你只能往上層退。'});
 BT({id:'d2祁三',title:'水鬼祁三',enemies:['祁三','祁三水匪','祁三水匪'],lethal:false,flee:true,loseText:'祁三一篙把你挑進江裡，等你爬上船，貨少了三箱。'});
 BT({id:'d2斷後',title:'老礦洞：引開海獅',enemies:['海獅'],lethal:false,flee:true,loseText:'你被海獅拍進冰縫，好不容易才爬出來。'});
@@ -1149,7 +1149,7 @@ DB.dialog('d2_張妍',`
 DB.dialog('d2_曹俊雄',`
 # start
 曹俊雄：漕幫的船，天元河上跑了三十年。有事？
-? 押船去蘇洋 [?d後:P1E11+3,!node:P2E11,!flag:P2Q11結] {dialog d2_P2Q11} -> end
+? 押船去蘇洋 [?d後:P1E11+3,!node:P2E11,!flag:P2Q11結,qlv:P2Q11] {dialog d2_P2Q11} -> end
 ? 離開 -> end
 `);
 NPC2('張妍','張妍','張妍',[AT2('赤金礦',1100,[7,19],'flag:第1期結束'),{h:[0,24],hide:1}],'d2_張妍');
@@ -1199,14 +1199,14 @@ if(typeof TDGEN!='undefined')TDGEN.after(()=>{
  /* 支線互動點 */
  pt('州府碼頭貨棧',{id:'d2曾記倉',x:1500,label:'曾記倉庫',prop:'crate',cond:'flag:P2Q06=查,!flag:曾權倉庫',act:'dialog d2_P2Q06倉'});
  for(const m of ROSTER_MAPS)pt(m,{id:'d2名冊:'+m,x:1350,label:'名冊上的人',look:'np',cond:`bounty:P2委-名冊=接下,flag:_d2名冊地=${m},!flag:_d2名冊結`,act:'dialog d2_名冊'});
- pt('鯰魚灣',{id:'d2鯰魚窩',x:1250,label:'河灣最渾的那一段',prop:'reed',cond:DB.T.npc.秦末?'flag:P2Q09=接':'flag:P2Q09=接｜flag:第1期結束,!flag:P2Q09',act:'dialog d2_P2Q09魚'});
+ pt('鯰魚灣',{id:'d2鯰魚窩',x:1250,label:'河灣最渾的那一段',prop:'reed',cond:DB.T.npc.秦末?'flag:P2Q09=接':'flag:P2Q09=接｜flag:第1期結束,!flag:P2Q09,qlv:P2Q09',act:'dialog d2_P2Q09魚'});
  pt('老礦洞三層',{id:'d2綿正東',x:900,label:'綿正東和礦幫弟子',look:'綿正東',cond:'d2洞日:3-4,!flag:麒麟鐵,!flag:P2Q13',act:'dialog d2_P2Q13'});
  pt('神宗營地',{id:'d2傳訊',x:1100,label:'神宗營地的守衛',look:'城衛',cond:'bounty:P2委-傳訊=接下,!flag:_d2傳訊到,has:密信',act:'call d2Msg'});
  for(const m of SEEK)pt(m,{id:'d2尋人:'+m,x:1500,label:'雪地裡的腳印',prop:'rubble',cond:`bounty:P2委-尋人=接下,flag:_d2尋人地=${m},!flag:_d2尋人到`,act:'call d2Seek'});
  const yw=regs(RX.雲紋);const ywc=yw.length?center(yw[0]):null;
  const mine3=yw.flatMap(regMaps).concat(Object.keys(MAP).filter(k=>/雲紋|省府/.test(k)&&/礦/.test(k))).find(k=>/礦/.test(k+(MAP[k].n||''))&&/三/.test(k+(MAP[k].n||'')))||ywc;
  pt(mine3,{id:'d2母巢',x:1600,label:'礦洞三層的母巢',prop:'rubble',cond:'bounty:P2委-礦蟲三層=接下,!flag:_d2母巢',act:'dialog d2_母巢'});
- if(!DB.T.npc.秦長老)pt(ywc,{id:'d2秦長老',x:1300,label:'死人谷的收藥攤',prop:'stall',cond:'d後:P2E11+1',act:'dialog d2_P2Q16'});
+ if(!DB.T.npc.秦長老)pt(ywc,{id:'d2秦長老',x:1300,label:'死人谷的收藥攤',prop:'stall',cond:'d後:P2E11+1,qlv:P2Q16',act:'dialog d2_P2Q16'});
  /* 通緝犯出沒點 */
  for(const id in WANT_AT){let m=null;for(const c of WANT_AT[id]){if(c[0]=='@'){const L=regs(RX[c.slice(1)]).flatMap(regMaps);m=L.find(k=>/鐵匠|黑市|聽雨|貧民|港/.test(k+(MAP[k].n||'')))||L[0]||null}else if(mapOk(c))m=c;if(m)break}
   if(m)pt(m,{id:'d2犯:'+id,x:1700,label:'通緝犯：'+WANT[id],look:'thug',cond:`bounty:${id}=追緝`,act:'call d2Catch '+id})}});
@@ -1215,17 +1215,17 @@ if(typeof TDGEN!='undefined')TDGEN.after(()=>{
 Cond.add(/^d2今天未:(.+)$/,m=>+World.flag(m[1])!==G.cal.day);
 const INJ={};
 const opt=(id,...L)=>{(INJ[id]=INJ[id]||[]).push(...L)};
-opt('羅宇','? 互助會的事 [?node:P2E02,!flag:P2Q02｜d後:P1E11+3,!flag:P2Q02] {dialog d2_P2Q02} -> end','? 護場 [?flag:P2Q02=護場,d2今天未:_d2護場日] {dialog d2_P2Q02護場} -> end');
-opt('溫遊','? 溫遊好像有話要說 [?node:P2E02,!node:P2E04a,!flag:P2Q03｜d後:P1E11+3,!node:P2E04a,!flag:P2Q03] {dialog d2_P2Q03} -> end','? 替世子幫出頭 [?flag:P2Q03=接受,!flag:P2Q03出頭>=3,d2今天未:_d2出頭日] {dialog d2_P2Q03出頭} -> end');
-opt('賀翔','? 賀翔請你進屋談 [?flag:第1期結束,!flag:P2Q04,!node:P2E04d,!flag:賀東風落網] {dialog d2_P2Q04} -> end');
-opt('溫空懸','? 藥幫的收購約 [?node:P2E04a,!node:P2E11,!flag:P2Q05] {dialog d2_P2Q05} -> end','? 交收購約的貨 [?flag:P2Q05=簽] {contract deliver P2Q05} -> start','? 還藥幫的欠款 [?flag:欠款:藥幫] {call d2還藥幫} -> start');
+opt('羅宇','? 互助會的事 [?node:P2E02,!flag:P2Q02,qlv:P2Q02｜d後:P1E11+3,!flag:P2Q02,qlv:P2Q02] {dialog d2_P2Q02} -> end','? 護場 [?flag:P2Q02=護場,d2今天未:_d2護場日] {dialog d2_P2Q02護場} -> end');
+opt('溫遊','? 溫遊好像有話要說 [?node:P2E02,!node:P2E04a,!flag:P2Q03,qlv:P2Q03｜d後:P1E11+3,!node:P2E04a,!flag:P2Q03,qlv:P2Q03] {dialog d2_P2Q03} -> end','? 替世子幫出頭 [?flag:P2Q03=接受,!flag:P2Q03出頭>=3,d2今天未:_d2出頭日] {dialog d2_P2Q03出頭} -> end');
+opt('賀翔','? 賀翔請你進屋談 [?flag:第1期結束,!flag:P2Q04,!node:P2E04d,!flag:賀東風落網,qlv:P2Q04] {dialog d2_P2Q04} -> end');
+opt('溫空懸','? 藥幫的收購約 [?node:P2E04a,!node:P2E11,!flag:P2Q05,qlv:P2Q05] {dialog d2_P2Q05} -> end','? 交收購約的貨 [?flag:P2Q05=簽] {contract deliver P2Q05} -> start','? 還藥幫的欠款 [?flag:欠款:藥幫] {call d2還藥幫} -> start');
 opt('黃四海','? 交收購約的貨 [?flag:P2Q05=簽] {contract deliver P2Q05} -> start','? 還藥幫的欠款 [?flag:欠款:藥幫] {call d2還藥幫} -> start');
 opt('鐵牛','? 訂製飛刀 [?flag:第1期結束,!flag:P2Q08=訂] {call d2Knife} -> start','? 取飛刀 [?flag:P2Q08=訂] {call d2KnifeGet} -> start');
-opt('秦末','? 秦末說起鯰魚灣 [?!flag:P2Q09] {dialog d2_P2Q09} -> end');
-opt('曹俊雄','? 押船去蘇洋 [?d後:P1E11+3,!node:P2E11,!flag:P2Q11結] {dialog d2_P2Q11} -> end');
+opt('秦末','? 秦末說起鯰魚灣 [?!flag:P2Q09,qlv:P2Q09] {dialog d2_P2Q09} -> end');
+opt('曹俊雄','? 押船去蘇洋 [?d後:P1E11+3,!node:P2E11,!flag:P2Q11結,qlv:P2Q11] {dialog d2_P2Q11} -> end');
 opt('綿正東','? 老礦洞的麒麟鐵 [?d2洞日:3-4,!flag:麒麟鐵,!flag:P2Q13] {dialog d2_P2Q13} -> end');
-opt('秦長老','? 收藥、鑑寶的事 [?d後:P2E11+1] {dialog d2_P2Q16} -> end','? 交收購約的貨（死人谷） [?contract:P2委約-死人谷=簽約] {contract deliver P2委約-死人谷} -> start');
-opt('了因','? 了因欲言又止 [?d2掛單,!flag:P2Q20] {dialog d2_P2Q20} -> end');
+opt('秦長老','? 收藥、鑑寶的事 [?d後:P2E11+1,qlv:P2Q16] {dialog d2_P2Q16} -> end','? 交收購約的貨（死人谷） [?contract:P2委約-死人谷=簽約] {contract deliver P2委約-死人谷} -> start');
+opt('了因','? 了因欲言又止 [?d2掛單,!flag:P2Q20,qlv:P2Q20] {dialog d2_P2Q20} -> end');
 opt('慧空','? 篝火邊，以冰水代酒 [?fav:慧空>=60,!flag:慧空結義] {dialog d2_慧空結義} -> end');
 opt('慧石','? 請慧石陪練 [?d2今天未:_d2陪練日] {call d2Spar} -> start');
 for(const id in WANT)if(WANT[id]!='賀翔')opt(WANT[id],`? 亮出海捕文書：「${WANT[id]}，跟我走一趟。」 [?bounty:${id}=追緝] {call d2Catch ${id}} -> end`);

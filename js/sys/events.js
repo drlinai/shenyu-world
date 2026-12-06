@@ -31,8 +31,26 @@ const Ev=(()=>{
  /* 世界日（wday）：照「世界主線節點等你」扣掉延後的天數，換回小說的參考日。NPC 作息、地點開放這類「照劇情時間」的條件用它，不要用 day。
     預定日＝前置節點的預定完成日＋gap；延後＝最近完成的世界主線節點「實際完成日－預定完成日」。 */
  const PLAN={};function plan(e){if(!e)return 0;if(PLAN[e.id]!=null)return PLAN[e.id];let d;if(!e.pre)d=e.day!=null?e.day:(e.gap||0);else{d=0;for(const p of[].concat(e.pre)){if(p=='開服')continue;const q=E()[p];d=Math.max(d,plan(q)+((q&&q.len)||1)-1)}d+=e.gap||0}return PLAN[e.id]=d}
- function wday(){let best=-1,delay=0;for(const id in G.ev){const e=E()[id];if(!e||e.kind!='big'||(e.line&&e.line!='世界主線'))continue;const dd=doneDay(id);if(dd==null)continue;const pd=plan(e)+(e.len||1)-1;if(pd>best){best=pd;delay=Math.max(0,dd-pd)}}return G.cal.day-delay}
- function due(e){if(e.day!=null&&!e.pre)return e.day;const b=base(e);return b==null?null:b+(e.gap||0)}
+ /* 改成照等級出現之後（使用者 2026-12-06），主線可能比小說早做完：世界日可以往前跑（延後是負的），但不會超過下一個還沒做完的世界主線節點的預定日 */
+ function wday(){let best=-1,delay=0,nx=Infinity;for(const e of big()){if(e.line&&e.line!='世界主線')continue;const dd=doneDay(e.id);if(dd==null){if(e.id[1]<='2')nx=Math.min(nx,plan(e));continue}const pd=plan(e)+(e.len||1)-1;if(pd>best){best=pd;delay=dd-pd}}return Math.min(G.cal.day-delay,nx)}
+ /* ═══ 出現等級（使用者 2026-12-06）：任務改用「主角幾級」決定什麼時候出現，不再看開服第幾天 ═══
+    e.lv 在 data/lv.js 填。前置做完、等級也到了，那天就是「出現日」（記在 G.lvap）。
+    gap、機緣 days（前置做完後第幾天）是故事裡的相對時間（隔天、三天沒回家……），照算（使用者定案：保留相對時間，只拿掉開服第幾天）。
+    沒有 pre 的 day、沒有 pre 的機緣 days（開服第幾天）不再看，改由等級決定。
+    e.dueFn:()=>日 的（楊凌哪天去拿機緣這種）照它算，不看等級。
+    沒有 id 的臨時物件（排行榜的 until 之類）照舊算法。 */
+ const lvOk=e=>!e||!e.lv||!G||G.p.lv>=e.lv;
+ const relG=(e,g)=>g||0;
+ function apDay(e){const A=G.lvap||(G.lvap={});if(A[e.id]!=null)return A[e.id];if(base(e)==null||!lvOk(e))return null;return A[e.id]=G.cal.day}
+ function due(e){if(!e.id){if(e.day!=null&&!e.pre)return e.day;const b=base(e);return b==null?null:b+(e.gap||0)}
+  const b=base(e);if(b==null)return null;
+  if(e.dueFn){const v=e.dueFn();return v==null?null:Math.max(b,v)}
+  /* 有預告（notice）的節點：等級到了那天先發預告，照原本提前的天數之後才發生（例如王叔、傳聞說「明天」五哥要來算帳） */
+  const a=apDay(e);if(a==null)return null;const lead=e.notice&&a>b?(e.notice.days||5):0;return e.pre?Math.max(a+lead,b+relG(e,e.gap)):a+lead}
+ /* 下一步目標：前置都做完、只差等級的任務裡，最低的出現等級（沒有就 null） */
+ function nextLv(){if(!G)return null;let n=null;for(const e of Object.values(E())){if(!e.lv||lvOk(e)||e.id[0]=='P'&&e.id[1]>'2')continue;
+   if(e.kind=='chance'){if(cs(e.id).from!=null&&cs(e.id).s!='未開')continue}else{const s=(G.ev[e.id]||{}).s;if(s&&s!='未到')continue;if(e.kind=='fac'&&!member(e.fac))continue;if(e.kind=='mark'||e.kind=='首達')continue}
+   if(base(e)==null)continue;if(n==null||e.lv<n)n=e.lv}return n}
  const member=f=>typeof Fac!='undefined'&&Fac.member(f);
  const facNodes=()=>ofKind('fac').filter(e=>member(e.fac));
  const pendingBig=()=>big().filter(e=>st(e.id).s=='待發生');
@@ -59,7 +77,8 @@ const Ev=(()=>{
   if(e.kind=='fac'){if(!member(e.fac))return;/* 加入時已經過期：照預設結果 */if(e.by&&isDone(e.by)){auto(e,day,true);return}}
   if(e.req&&!Cond.ok(e.req))return;
   const d=due(e);if(d==null)return;
-  if(s.s=='未到'&&e.notice&&day>=d-(e.notice.days||5)&&day<d){s.s='預告';s.day=day;if(e.notice.text)news(Txt.fill(e.notice.text),e.notice.ch||'傳聞')}
+  /* 照等級出現的節點大多當天就到期，預告的傳聞照樣發一次 */
+  if(s.s=='未到'&&e.notice&&day>=d-(e.notice.days||5)){s.s='預告';s.day=day;if(e.notice.text)news(Txt.fill(e.notice.text),e.notice.ch||'傳聞')}
   if(day<d)return;
   s.due=d;
   /* 沒資格參加：時間到就照預設結果自動完成 */
@@ -154,7 +173,11 @@ const Ev=(()=>{
  const cstate=id=>(G.chance[id]||{}).s||'未開';
  const variant=id=>{const e=E()[id],c=cs(id);return Object.assign({},e,e.tries&&e.tries[c.try]||{})};
  function cTick(e,day){const c=cs(e.id);if(c.s=='完成'||c.s=='沒機會'||c.s=='進行中')return;const v=variant(e.id);
-  if(c.from==null){const b=base(e);if(b==null)return;c.from=b+v.days[0];c.to=b+v.days[1]}
+  /* 出現日起算（使用者 2026-12-06「期限要改成出現那天起算幾天」）：出現那天就列進日誌，原本提前 3 天列出的，照樣 3 天後開始；期限長度不變 */
+  if(c.from==null){const b=base(e);if(b==null)return;const a=apDay(e);if(a==null)return;const d0=v.days[0];
+   c.from=e.pre&&e.pre!='開服'?Math.max(b+relG(e,d0),a+Math.min(3,d0)):a+Math.max(0,Math.min(3,d0-1));c.to=c.from+(v.days[1]-d0)}
+  /* 日期是別處排的（再出現的機緣）、到了等級卻還不夠：等到等級夠才開始，期限跟著往後挪 */
+  if(c.s=='未開'&&c.from!=null&&day>=c.from&&!lvOk(e)&&c.to<9000){const L=c.to-c.from;c.from=day+1;c.to=c.from+L;c.heard=0}
   /* 先聽說、但離開始還遠的（使用者 2026-12-06：第 7 天就提示第 13 天的事）：到開始前 3 天才記進日誌 */
   if(c.hl&&day>=c.from-3){c.hl=0;if(!c.heard){c.heard=1;c.seen=1;UI.toast(`聽說了機緣：「${qt(e)}」（任務日誌・機緣）`,'gold')}}
   if(c.s=='未開'&&day>=c.from&&day<=c.to&&(!v.req||Cond.ok(v.req))){c.s='開放';c.why=null;if(v.loud&&!c.heard){c.heard=1;c.seen=1;news(Txt.fill(v.loud),'傳聞')}if(c.try>0&&v.rumor){news(Txt.fill(v.rumor),'傳聞');if(c.seen)c.heard=1}if(c.track){Idle.stop('追蹤中的小機緣開始：'+qt(e));UI.toast(`追蹤中的機緣「${qt(e)}」開始了`,'gold')}Ex.dirty()}
@@ -193,7 +216,7 @@ const Ev=(()=>{
  function mapMarks(map){const o=[];for(const s of spots(map)){if(!s.mark)continue;const p=Ex.posOf(s.w,map);if(!p)continue;o.push([p[0],p[1],s.mark=='q'?'！':'？',s.mark=='q'?'#c99a10':'#2f7fb5'])}return o}
  /* 舊介面相容：已經沒有「擋劇情日」這回事 */
  const blocking=()=>[];
- return{wday,plan,state,pendingBig,pendingFac,facBlockers,blocking,newDay,hourly,check,tryHere,startBig,skip,act,cstate,variant,cact,retry,nextChance,startChance,news,spots,mapMarks,placeName,whenTxt,lastDay,isLim,limWin,limShow,limLines,limRows,limFail,qt,dirTxt,joinTxt,running:false,st,cs,miss,due,base,isDone,progress,curve}})();
+ return{wday,plan,nextLv,lvOk,state,pendingBig,pendingFac,facBlockers,blocking,newDay,hourly,check,tryHere,startBig,skip,act,cstate,variant,cact,retry,nextChance,startChance,news,spots,mapMarks,placeName,whenTxt,lastDay,isLim,limWin,limShow,limLines,limRows,limFail,qt,dirTxt,joinTxt,running:false,st,cs,miss,due,base,isDone,progress,curve}})();
 
 /* ═══ 任務日誌 ═══ 分頁：主線、限時、支線、委託 */
 const Quest=(()=>{
@@ -239,6 +262,7 @@ const Quest=(()=>{
  /* 給面板用：分頁 → 條目 [{title, sub, lines[], state, buttons[]}] */
  function entries(tab){const o=[],EV=Object.values(DB.T.event);
   if(tab=='主線'){
+   {const n=idleLv();if(n)o.push({title:'下一步目標',tag:'主線',org:'',state:'',badge:`${n} 級`,lines:[{d:`達到 ${n} 級，下一個任務就會出現。可以練等，或是去做任何你想做的事。`},{k:'現在',v:`${G.p.lv} 級`}],btns:[],t:1e9})}
    /* 使用者 2026-12-06：第一天引導是主線第 1 則、活下去是第 2 則，再來才是世界主線 */
    for(const id of Object.keys(G.quests).filter(id=>{const q=DB.T.quest[id];return q&&/開局目標/.test(q.tab||'')}).sort((a,b)=>((DB.T.quest[a].pri||99)-(DB.T.quest[b].pri||99))))o.push(qEntry(id));
    for(const e of EV){if(!(e.kind=='fac'&&typeof Fac!='undefined'&&Fac.member(e.fac)||e.kind=='big'&&e.line!='支線'))continue;const r=nodeEntry(e,false);if(r)o.push(r)}
@@ -267,8 +291,16 @@ const Quest=(()=>{
   for(const e of Object.values(DB.T.event)){if(e.kind!='chance')continue;const c=Ev.cs(e.id);if(c.track&&c.s=='開放'){const W=Ev.limWin(e),n=W&&W.B!=null?W.B-G.cal.day:null;return{t:'追蹤中的機緣',h:Ev.qt(e),s:'區域：'+((Ev.variant(e.id).where||{}).area||'')+dw(Ev.variant(e.id))+(n==null?'':n<=0?'　今天是最後一天':`　剩 ${n} 天`)}}}
   for(const id of Object.keys(G.quests).sort((a,b)=>(((DB.T.quest[a]||{}).pri||99)-((DB.T.quest[b]||{}).pri||99)))){const s=G.quests[id];if(s.s=='進行中')return qf(id)}
   if(LA[0])return lf(LA[0]);
+  {const n=idleLv();if(n)return{t:'下一步目標',h:`達到 ${n} 級`,s:'可以練等，或是去做任何你想做的事'}}
   return null}
- return{TABS,act,entries,focus}})();
+ /* 下一步目標（使用者 2026-12-06）：完全沒有任務可做（沒有待發生的節點、進行中的任務、開放中的機緣）時，回傳下一個任務的出現等級 */
+ function idleLv(){if(!G)return null;const EV=Object.values(DB.T.event);
+  if(Ev.pendingBig().length||Ev.pendingFac().length)return null;
+  if(EV.some(e=>e.kind=='big'&&Ev.st(e.id).s=='等勢力'))return null;
+  for(const id in G.quests)if(G.quests[id].s=='進行中')return null;
+  if(EV.some(e=>Ev.isLim(e)&&Ev.limShow(e)))return null;
+  return Ev.nextLv()}
+ return{TABS,act,entries,focus,idleLv}})();
 
 /* ── 期末保底（設計書 6.3，使用者定案）：親自完成了這一期一半以上的世界主線節點，期末等級不到楊凌的 1.1 倍就補到 1.1 倍 ──
    用法：call phaseFloor 1（參數＝期數；節點 id 以 P{期}E 開頭、kind:'big'、不是支線） */

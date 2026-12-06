@@ -131,7 +131,7 @@ battle({id:'e2_名額比劍',title:'宗門比劍：最後一個名額',enemies:[
 battle({id:'e2_雪谷伏擊',title:'雪谷：觀星書院的絆馬索',enemies:['e2觀星伏擊','e2觀星伏擊'],mod:.85,lethal:false,flee:true,lose:'call e2eNoop',loseText:'你被絆倒在雪裡，等爬起來，人已經走了。'});
 battle({id:'e2_銀三',title:'千佛市暗巷：送信的灰衣僧',enemies:['e2銀三'],lethal:false,flee:true,lose:'call e2eNoop',loseText:'灰衣僧翻過屋脊，不見了。'});
 battle({id:'e2_慧石三招',title:'甲板上：和慧石過三招（撐過時限）',enemies:['e2慧石'],survive:30,lethal:false,flee:false,lose:'call e2eNoop',loseText:'慧石一拳把你打得坐倒在甲板上，自己哈哈大笑。'});
-battle({id:'e2_逃寺',title:'羅漢寺：打出山門',enemies:['e2羅漢武僧','e2羅漢武僧'],lethal:false,flee:false,lose:'call e2eNoop',loseText:'羅漢堂的武僧把你按在了山門前的石階上。'});
+battle({id:'e2_逃寺',title:'羅漢寺：打出山門',enemies:[0,0].map(()=>Object.assign({},DB.T.enemy['e2羅漢武僧'],{str:52,agi:32,hp:900})),lethal:false,flee:false,lose:'call e2eNoop',loseText:'羅漢堂的武僧把你按在了山門前的石階上。'});
 
 /* ════════ 勢力資料 ════════ */
 DB.faction({id:'大衍劍宗',name:'大衍劍宗',job:'劍客',kind:'二流',cname:'劍功',master:'聞人折',hall:'大衍殿',joinDialog:'d_e2_join衍',jobRank:1,

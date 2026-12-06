@@ -63,13 +63,13 @@ DB.hook('dFenyue',async mode=>{const fromItem=mode!=='now',back=()=>{if(fromItem
 DB.enemy({id:'孫老蔫',name:'孫老蔫',look:'m3',str:5,agi:3,hp:50,exp:60,skills:['e_hit']});
 DB.enemy({id:'馬猴',name:'馬猴',look:'zei2',str:9,agi:9,hp:90,exp:260,skills:['e_hit','e_stab']});
 DB.enemy({id:'馬猴跟班',name:'馬猴的跟班',look:'thug',str:6,agi:5,hp:55,exp:100,skills:['e_hit']});
-DB.enemy({id:'水寨頭目',name:'水寨頭目「翻江鬼」',look:'江岸水匪頭',str:18,agi:12,hp:220,exp:700,skills:['e_cut','e_stab','e_charge'],drop:[['money',2000,1]]});
-DB.enemy({id:'苦竹狼王',name:'狼王',look:'p_wolf',lv:10,str:12,agi:16,hp:260,exp:900,skills:['e_bite','e_claw','e_charge'],kind:'beast',boss:1});
-DB.enemy({id:'人牙子',name:'人牙子',look:'手弩盜匪',str:14,agi:10,hp:150,exp:420,skills:['e_cut','e_stab'],drop:[['money',1500,1]]});
-DB.enemy({id:'礦賊頭子',name:'礦賊頭子',look:'礦賊',str:13,agi:9,hp:150,exp:420,skills:['e_hit','e_cut','e_charge']});
+DB.enemy({id:'水寨頭目',name:'水寨頭目「翻江鬼」',look:'江岸水匪頭',str:10,agi:7,hp:120,exp:700,skills:['e_cut','e_stab','e_charge'],drop:[['money',2000,1]]});
+DB.enemy({id:'苦竹狼王',name:'狼王',look:'p_wolf',lv:10,str:8,agi:9,hp:150,exp:900,skills:['e_bite','e_claw','e_charge'],kind:'beast',boss:1});
+DB.enemy({id:'人牙子',name:'人牙子',look:'手弩盜匪',str:9,agi:7,hp:100,exp:420,skills:['e_cut','e_stab'],drop:[['money',1500,1]]});
+DB.enemy({id:'礦賊頭子',name:'礦賊頭子',look:'礦賊',str:10,agi:7,hp:100,exp:420,skills:['e_hit','e_cut','e_charge']});
 DB.enemy({id:'鬥毆力工',name:'打紅了眼的力工',look:'m2',str:7,agi:5,hp:60,exp:90,skills:['e_hit']});
 /* 通緝犯（1.7.3 的屬性：力／敏／精） */
-DB.enemy({id:'張豪',name:'「囚人屠」張豪',look:'m3',str:13,agi:18,spi:3,hp:180,exp:1200,skills:['e_hit','k_zhangtui'],boss:1});
+DB.enemy({id:'張豪',name:'「囚人屠」張豪',look:'m3',str:9,agi:12,spi:3,hp:90,exp:1200,skills:['e_hit','k_zhangtui'],boss:1});
 DB.enemy({id:'屠剛',name:'「血狼」屠剛',look:'流寇頭子',str:34,agi:20,spi:4,hp:340,exp:2200,skills:['e_cut','e_stab','e_charge'],boss:1});
 DB.enemy({id:'柳無痕',name:'「白面郎」柳無痕',look:'書生2',str:22,agi:30,spi:8,hp:240,exp:2000,skills:['e_stab','e_cut'],boss:1});
 DB.enemy({id:'魏大',name:'「黑水雙煞」魏大',look:'江岸水匪頭',str:28,agi:18,spi:4,hp:280,exp:1800,skills:['e_cut','e_charge'],boss:1});
@@ -86,15 +86,15 @@ DB.battle({id:'P1Q07_老礦工',title:'教訓孫老蔫',enemies:['孫老蔫'],le
 DB.battle({id:'P1Q07_馬猴',title:'教訓馬猴',enemies:['馬猴','馬猴跟班'],lethal:false,flee:true,loseText:'馬猴踩著你的手，笑得前仰後合。'});
 DB.battle({id:'P1Q10_倉庫',title:'碼頭倉庫',enemies:['蛇幫打手','蛇幫打手'],lethal:false,flee:true,loseText:'你被兩個打手扔出了倉庫。'});
 DB.battle({id:'P1Q13_打手',title:'世子幫打手',enemies:['世子幫打手','世子幫打手'],lethal:false,flee:true,loseText:'世子幫的打手把你按在地上，溫遊踩著你的背揚長而去。'});
-DB.battle({id:'P1Q16_水寨',title:'黑水寨的快船',enemies:['黑水寨水匪','黑水寨水匪','水寨頭目'],lethal:false,flee:true,loseText:'你被一槳打落江裡，好不容易才爬上岸。'});
+DB.battle({id:'P1Q16_水寨',title:'黑水寨的快船',enemies:['黑水寨水匪','水寨頭目'],lethal:false,flee:true,loseText:'你被一槳打落江裡，好不容易才爬上岸。'});
 DB.battle({id:'P1Q16_官兵',title:'黑水寨（捕快助陣）',enemies:['黑水寨水匪','水寨頭目'],lethal:false,flee:true});
-DB.battle({id:'P1Q17_狼王',title:'苦竹林子：狼王',enemies:['苦竹狼王','w_wolf','w_wolf'],lethal:false,flee:true,loseText:'狼王一口咬在你肩上，你滾下山坡才逃過一劫。'});
-DB.battle({id:'P1Q18_窩棚',title:'西郊：人牙子的窩棚',enemies:['人牙子','西郊盜匪','西郊盜匪'],lethal:false,flee:true,loseText:'你被打暈在窩棚外，醒來時人牙子已經換了地方。'});
+DB.battle({id:'P1Q17_狼王',title:'苦竹林子：狼王',enemies:['苦竹狼王','w_wolf'],lethal:false,flee:true,loseText:'狼王一口咬在你肩上，你滾下山坡才逃過一劫。'});
+DB.battle({id:'P1Q18_窩棚',title:'西郊：人牙子的窩棚',enemies:['人牙子',Object.assign({},DB.T.enemy['西郊盜匪'],{str:8,agi:6,hp:80})],lethal:false,flee:true,loseText:'你被打暈在窩棚外，醒來時人牙子已經換了地方。'});
 DB.battle({id:'P1E01c再1',title:'溶洞裡的礦賊',enemies:['zei','zei','礦賊頭子'],lethal:false,flee:true});
 DB.battle({id:'P1E01c再2a',title:'放哨的流寇',enemies:['w_bandit','w_bandit'],lethal:false,flee:true});
 DB.battle({id:'P1E01c再2b',title:'流寇頭子',enemies:['bx_流寇頭子'],lethal:false,flee:true});
-DB.battle({id:'P1E02b再1',title:'廢棄坑道的礦蟲巢',enemies:['礦蟲群','礦蟲群','b_queen'],lethal:false,flee:true});
-DB.battle({id:'P1E02b再2',title:'搶書的流寇',enemies:['w_bandit','w_bandit','w_bandit'],lethal:false,flee:true});
+DB.battle({id:'P1E02b再1',title:'廢棄坑道的礦蟲巢',enemies:['礦蟲群',Object.assign({},DB.T.enemy.b_queen,{str:9,agi:7,hp:150})],lethal:false,flee:true});
+DB.battle({id:'P1E02b再2',title:'搶書的流寇',enemies:['w_bandit','w_bandit'],lethal:false,flee:true});
 DB.battle({id:'委_劫礦車',title:'劫礦車的流寇',enemies:['w_bandit','w_bandit'],lethal:false,flee:true,loseText:'流寇搶了些碎銀子就跑了，礦車倒是還在。'});
 DB.battle({id:'委_押藥',title:'劫藥車的盜匪',enemies:['西郊盜匪','西郊盜匪'],lethal:false,flee:true,loseText:'盜匪搶了些碎銀子就跑了，藥車倒是還在。'});
 DB.battle({id:'委_小偷',title:'抓扒手',enemies:['小偷'],lethal:false,flee:true});
@@ -219,7 +219,7 @@ DB.dialog('d_王叔進城',`
 -> start
 `);
 
-/* ═══════════════ P1Q02 張偉被打到瀕死（開服第 5 天，只有當天；使用者 2026-12-06 從第 9 天提前）═══════════════
+/* ═══════════════ P1Q02 張偉被打到瀕死（3 級出現，3 天後的那一天；使用者 2026-12-06 從第 9 天提前到第 5 天，後來改照等級）═══════════════
    不救：楊凌救他（照原樣）；楊凌已死：張偉第 6 天餓死（張偉線=死）。只有一次，不再出現（人救不救得活就這一天）。 */
 DB.event({id:'P1Q02',kind:'chance',name:'張偉被打到瀕死',days:[5,5],tries:[{}],
  where:{map:'village',x:760,area:'礦工村',label:'倒在泥地上的張偉'},
@@ -272,7 +272,7 @@ DB.dialog('d_P1Q03退貨',`
 旁白：遠處收礦台的牛管事抬頭看了這邊一眼。
 `);
 
-/* ═══════════════ P1Q04 兩把一樣的鎬子（小機緣；楊凌開服第 12 天買走）═══════════════
+/* ═══════════════ P1Q04 兩把一樣的鎬子（小機緣；出現後第 11 天楊凌買走）═══════════════
    只在王鐵匠的鋪子。挑錯了（買到普通的那把），王鐵匠補一把新的精鐵鎬掛回去，照剩下天數再給機會，最多共 3 次；第 12 天楊凌買走就沒了。 */
 DB.event({id:'P1Q04',kind:'chance',name:'兩把一樣的鎬子',days:[1,11],
  where:{map:'village',npc:'王鐵匠',area:'礦工村・王鐵匠的鐵匠鋪'},need:'約 200 文；眼力好（精神 5）才看得出差別',takenBy:'楊凌',start:'d_P1Q04_0',
@@ -679,7 +679,7 @@ DB.dialog('d_P1Q18回報',`
 ! fav 獨眼劉 +20; rep 長河州府 +5; karma +20; flag P1Q18進度=3; quest P1Q18 stage 2; quest P1Q18 done; mem 獨眼劉 你救回了爛泥巷的孩子
 `);
 
-/* ═══════════════ P1Q19 牛管事：「你是洪坤城楊家的人嗎？」（開服第 5 天起，第一次找他交礦時）═══════════════
+/* ═══════════════ P1Q19 牛管事：「你是洪坤城楊家的人嗎？」（3 級起，第一次找他交礦時）═══════════════
    ev_a 選替死鬼時讀 P1Q19（不是「否認」就算被懷疑）和 楊家子弟。 */
 DB.dialog('d_P1Q19',`
 # start
@@ -796,8 +796,8 @@ for(const[m,x,rg,l]of[['vein',640,'青山礦區','收礦台告示板'],['會館�
 /* ═══════════════ 黑榜通緝（1.7.3）═══════════════
    抓人：接下（揭下畫像）後，到出沒地跟犯人說話，選「亮出海捕文書」→ 打贏 → 押走／就地正法／放走（bounty.js）。交人在公告牆。 */
 const W=o=>DB.bounty(Object.assign({kind:'通緝',list:'鐵衣司黑榜',auto:1},o));
-W({id:'P1W01',name:'「囚人屠」張豪',rank:'九品下',crime:'劫囚車殺押解官差，滅一家七口',where:'火晶岩礦（化名混在礦工裡，白天在礦脈；開服第 14 天前）',money:100000,merit:50,enemy:['張豪'],city:'青山城',
- cond:'day<14,!flag:張豪死,!flag:張豪被抓',meet:'你喊出「張豪」兩個字，那個沉默寡言的礦工猛地轉過身，眼神一下子變了。',
+W({id:'P1W01',name:'「囚人屠」張豪',rank:'不入品',crime:'劫囚車殺押解官差，滅一家七口',where:'火晶岩礦（化名混在礦工裡，白天在礦脈；被吳監事抓走以前）',money:100000,merit:50,enemy:['張豪'],city:'青山城',
+ cond:'!node:P1E02,!flag:張豪死,!flag:張豪被抓',meet:'你喊出「張豪」兩個字，那個沉默寡言的礦工猛地轉過身，眼神一下子變了。',
  /* 交人後不跳彈窗：苦覺寺、慧能的事要到第 17 天 P1E02 才發生，事前不預告（使用者 2026-12-06） */
  give:{鐵衣司:'flag 苦覺寺盯上',府衙:'flag 苦覺寺盯上; call dLater 1 silence P1W01'},giveDead:{鐵衣司:'flag 苦覺寺盯上',府衙:'flag 苦覺寺盯上'}});
 W({id:'P1W02',name:'「血狼」屠剛',rank:'九品中',crime:'鬼王寨強盜，滅一支商隊二十三人',where:'青山城往州府的官道（州府官道二，白天）',money:150000,merit:60,enemy:['屠剛'],city:'長河州府',
@@ -806,9 +806,9 @@ W({id:'P1W03',name:'「白面郎」柳無痕',rank:'九品下',crime:'採花賊�
  meet:'白衣公子收起摺扇，笑容一點一點冷下去：「可惜了，本想跟你交個朋友。」',
  give:{鐵衣司:'fav 雲若 +10; mem 雲若 你抓了採花賊柳無痕; sys 雲若親自審了柳無痕，一夜之間問出三樁舊案。她出來時只說了一句：「抓得好。」'},
  giveDead:{鐵衣司:'fav 雲若 +3; mem 雲若 你殺了採花賊柳無痕; sys 雲若看了一眼柳無痕的首級：「死了也好。只是他身上那幾樁舊案，再也問不出來了。」'}});
-W({id:'P1W04a',name:'「黑水雙煞」魏大',rank:'九品下',crime:'劫江，滅蘆花灣一戶漁家',where:'亭江城江邊沉船（入夜後）',money:80000,city:'亭江城',cond:'wday>=30',
+W({id:'P1W04a',name:'「黑水雙煞」魏大',rank:'九品下',crime:'劫江，滅蘆花灣一戶漁家',where:'亭江城江邊沉船（入夜後）',money:80000,city:'亭江城',
  battle:{id:'bounty_P1W04a',title:'通緝犯：魏大',enemies:['魏大','黑水寨水匪'],flee:true,lethal:false},meet:'魏大一腳踩在船舷上：「老二，又來了個送死的！」',give:{府衙:'call dLater 5 escape P1W04a'}});
-W({id:'P1W04b',name:'「黑水雙煞」魏二',rank:'九品下',crime:'劫江，滅蘆花灣一戶漁家',where:'亭江城江邊沉船（入夜後）',money:80000,city:'亭江城',cond:'wday>=30',
+W({id:'P1W04b',name:'「黑水雙煞」魏二',rank:'九品下',crime:'劫江，滅蘆花灣一戶漁家',where:'亭江城江邊沉船（入夜後）',money:80000,city:'亭江城',
  battle:{id:'bounty_P1W04b',title:'通緝犯：魏二',enemies:['魏二','黑水寨水匪'],flee:true,lethal:false},meet:'魏二咧嘴一笑，從船底抽出一把魚叉。',give:{府衙:'call dLater 5 escape P1W04b'}});
 W({id:'P1W05',name:'「毒娘子」苗三娘',rank:'九品下',crime:'毒殺夫家滿門；藥幫叛徒',where:'槐陰鎮藥材市場（白天裝成藥販）、採藥山林的藏身處',money:150000,enemy:['苗三娘'],city:'槐陰鎮',
  meet:'藥販大嬸的笑容僵在臉上，手指悄悄摸向腰間的藥囊。',give:{鐵衣司:'fav 黃四海 +10; call facContrib 藥幫 +10 交出苗三娘; sys 藥幫的人聽說苗三娘落網，黃四海特地派人來道謝。'},
@@ -963,7 +963,7 @@ function sync(){if(!G||!G.flags)return;
  /* P1Q14：殺鐵刺蜘蛛 → 毒囊 */
  if(F('P1Q14')=='接'){const k=(G.stats.kills||{})['鐵刺蜘蛛']||0,b=+F('_P1Q14基準')||0;if(k>b){Inv.give('鐵刺蜘蛛毒囊',k-b,true);World.set('_P1Q14基準',k)}}
  /* 通緝犯已經被別人（劇情）處理掉 */
- if(G.bounty){if(F('張豪死')||F('張豪被抓')||G.cal.day>=14)failBounty('P1W01');if(F('孫瘸子落網'))failBounty('P1W09');if(F('覺癡伏法'))failBounty('P1W06')}}
+ if(G.bounty){if(F('張豪死')||F('張豪被抓')||Ev.isDone('P1E02'))failBounty('P1W01');if(F('孫瘸子落網'))failBounty('P1W09');if(F('覺癡伏法'))failBounty('P1W06')}}
 DB.on('day',day=>{if(!G)return;tickDay(day);sync()});
 DB.on('hour',()=>sync());
 DB.on('enter',()=>sync());
@@ -978,23 +978,23 @@ opt('牛管事','? 把火晶岩礦精交給牛管事 [?has:kuangjing,!flag:P1Q05
 opt('孫瘸子','? 出手一顆火晶岩礦精 [?has:kuangjing,!flag:P1Q05] {dialog d_P1Q05孫} -> end');
 opt('吳缺','? 把火晶岩礦精獻給監事大人 [?has:kuangjing,!flag:P1Q05] {dialog d_P1Q05吳} -> end');
 for(const id in P1Q06L)opt(id,`? 你在不在失蹤者名單上？ [?flag:P1Q06=找,!flag:P1Q06:${id},!flag:P1Q06數>=5] {call dP1Q06 ${id}} -> end`);
-opt('陳國慶','? 你們在找什麼人？ [?d後:P1E02+9,!flag:P1Q06] {dialog d_P1Q06} -> end','? 失蹤者名單的事 [?flag:P1Q06=找,!flag:P1Q06結] {dialog d_P1Q06} -> end');
+opt('陳國慶','? 你們在找什麼人？ [?d後:P1E02+9,!flag:P1Q06,qlv:P1Q06] {dialog d_P1Q06} -> end','? 失蹤者名單的事 [?flag:P1Q06=找,!flag:P1Q06結] {dialog d_P1Q06} -> end');
 opt('馬猴','? 馬猴好像有事找你 [?!flag:P1Q07] {dialog d_P1Q07} -> end');
-opt('林言','? 林捕頭今天心不在焉 [?d後:P1E06-c+6,!flag:P1Q10,!flag:P1Q10進度] {dialog d_P1Q10} -> end','? 芸娘的事辦好了 [?flag:P1Q10進度=2] {dialog d_P1Q10回報} -> end');
+opt('林言','? 林捕頭今天心不在焉 [?d後:P1E06-c+6,!flag:P1Q10,!flag:P1Q10進度,qlv:P1Q10] {dialog d_P1Q10} -> end','? 芸娘的事辦好了 [?flag:P1Q10進度=2] {dialog d_P1Q10回報} -> end');
 opt('溫遊','? 頂回去：「路是你家開的？」 [?!flag:頂撞世子幫,!flag:P1Q13] {dialog d_P1Q13衝突} -> end');
-opt('鐵牛','? 你說的「真正的好刀」是什麼？ [?!flag:P1Q14] {dialog d_P1Q14} -> end','? 毒囊和赤金帶來了 [?flag:P1Q14=接] {dialog d_P1Q14交} -> end','? 來取刀 [?flag:P1Q14=刀,d到:P1Q14取刀日] {dialog d_P1Q14取} -> end');
-opt('江伯','? 江伯，你在發什麼愁？ [?!flag:P1Q16進度] {dialog d_P1Q16} -> end','? 黑水寨的事辦完了 [?flag:P1Q16進度=2] {dialog d_P1Q16回報} -> end');
+opt('鐵牛','? 你說的「真正的好刀」是什麼？ [?!flag:P1Q14,qlv:P1Q14] {dialog d_P1Q14} -> end','? 毒囊和赤金帶來了 [?flag:P1Q14=接] {dialog d_P1Q14交} -> end','? 來取刀 [?flag:P1Q14=刀,d到:P1Q14取刀日] {dialog d_P1Q14取} -> end');
+opt('江伯','? 江伯，你在發什麼愁？ [?!flag:P1Q16進度,qlv:P1Q16] {dialog d_P1Q16} -> end','? 黑水寨的事辦完了 [?flag:P1Q16進度=2] {dialog d_P1Q16回報} -> end');
 opt('王世昌','? 請總捕頭出兵黑水寨 [?flag:P1Q16進度=1] {dialog d_P1Q16官兵} -> end');
-opt('田老漢','? 田大爺，怎麼愁眉苦臉的？ [?!flag:P1Q17進度] {dialog d_P1Q17} -> end','? 狼的事解決了 [?flag:P1Q17進度=2] {dialog d_P1Q17回報} -> end');
+opt('田老漢','? 田大爺，怎麼愁眉苦臉的？ [?!flag:P1Q17進度,qlv:P1Q17] {dialog d_P1Q17} -> end','? 狼的事解決了 [?flag:P1Q17進度=2] {dialog d_P1Q17回報} -> end');
 opt('覺忘','? 苦竹村後山的狼群，能請武僧堂幫忙嗎？ [?flag:P1Q17進度=1] {dialog d_P1Q17武僧} -> end');
-opt('獨眼劉','? 劉老大今天怎麼沒去收錢？ [?!flag:P1Q18進度] {dialog d_P1Q18} -> end','? 孩子帶回來了 [?flag:P1Q18進度=2] {dialog d_P1Q18回報} -> end');
-opt('徐青','? 湯告的事 [?d後:P1E06-c+4,!flag:P1Q20,flag:山河監事｜d後:P1E06-c+4,!flag:P1Q20,fac:山河宗] {dialog d_P1Q20} -> end');
+opt('獨眼劉','? 劉老大今天怎麼沒去收錢？ [?!flag:P1Q18進度,qlv:P1Q18] {dialog d_P1Q18} -> end','? 孩子帶回來了 [?flag:P1Q18進度=2] {dialog d_P1Q18回報} -> end');
+opt('徐青','? 湯告的事 [?d後:P1E06-c+4,!flag:P1Q20,flag:山河監事,qlv:P1Q20｜d後:P1E06-c+4,!flag:P1Q20,fac:山河宗,qlv:P1Q20] {dialog d_P1Q20} -> end');
 for(const id of ['牛管事','徐青'])opt(id,`? 請你寫一封去鐵衣司的介紹信 [?fav:${id}>=25,!flag:介紹信,!has:jieshao,!fac:鐵衣司] {dialog d_介紹信${id}} -> end`);
 opt('湯告','? 跟湯告談談礦上的事 [?flag:P1Q20=接] {dialog d_P1Q20湯} -> end');
 for(const id in WANT)opt(WANT[id],`? 亮出海捕文書：「${WANT[id]}，跟我走一趟。」 [?bounty:${id}=追緝] {call dCatch ${id}} -> end`);
 /* 劇情要先跑的：P1Q19 牛管事問楊家、P1Q13 溫遊求和、P1Q01 王叔進城後 */
 DB.hook('dScene',async id=>{const f=G.flags;
- if(id=='牛管事'&&!f.P1Q19&&G.cal.day>=5&&!Ev.isDone('P1E01-e')){await Dlg.run('d_P1Q19',id);return}
+ if(id=='牛管事'&&!f.P1Q19&&G.p.lv>=3&&!Ev.isDone('P1E01-e')){await Dlg.run('d_P1Q19',id);return}
  if(id=='溫遊'&&f.頂撞世子幫&&!f.P1Q13&&Cond.ok('d過:溫遊衝突日>=1')){await Dlg.run('d_P1Q13和解',id);return'end'}
  if(id=='王叔'&&f.王叔進城){await Dlg.run('d_王叔進城',id);return'end'}});
 addEventListener('DOMContentLoaded',()=>{try{

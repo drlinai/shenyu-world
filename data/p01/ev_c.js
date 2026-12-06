@@ -1486,7 +1486,7 @@ DB.hook('cScene',async id=>{if(P1C_SEEN[id]===G.t)return;P1C_SEEN[id]=G.t;DB.T.h
   if(id=='慧悟'&&P1C.target()!='玩家'&&(Fac.member('苦覺寺')||F('P1E03')=='助慧悟')){await Dlg.run('c_慧悟邀約',id);return'end'}
   if(id=='慧悟同伴'&&Pl.st('spi')>=12){await Dlg.run('c_慧悟同伴偷聽',id);return}}
  if(id=='羅宇'&&F('羅宇到礦')&&!Ev.isDone('P1E10')&&!F('山河監事')&&!F('羅宇拉攏')){await Dlg.run('c_羅宇拉攏',id);return'end'}
- if(id=='張偉'&&!F('c張偉見面')&&G.cal.day>=10&&F('張偉線')!='死'){
+ if(id=='張偉'&&!F('c張偉見面')&&G.p.lv>=4&&F('張偉線')!='死'){
   if(P1C.zwSaved()&&!P1C.zwSnitched()){World.set('c張偉見面','感激');await Dlg.run('c_張偉感激',id);return'end'}
   if(!P1C.zwSaved()){World.set('c張偉見面','冷淡');await Dlg.run('c_張偉冷淡',id);return'end'}}
  if(ROM[id]&&await DB.T.hook.cRom(id))return'end'});

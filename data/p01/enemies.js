@@ -11,7 +11,7 @@ DB.enemy({id:'zei',name:'礦賊',look:'礦賊',str:10,agi:8,hp:100,exp:240,skill
 DB.enemy({id:'scorp',name:'礦蟲',look:'scorp',str:8,agi:8,hp:80,exp:190,skills:['e_sting']});
 DB.enemy({id:'w_spider',name:'岩蛛',look:'岩蛛',str:12,agi:10,hp:120,exp:260,skills:['e_bite','e_web']});
 DB.enemy({id:'鐵刺蜘蛛',name:'鐵刺蜘蛛',look:'鐵刺蜘蛛',str:18,agi:12,hp:180,exp:380,skills:['e_bite','e_poison']});
-DB.enemy({id:'bx_流寇頭子',name:'流寇頭子',look:'流寇頭子',str:22,agi:14,hp:600,exp:1200,skills:['e_cut','e_stab','e_charge'],boss:1});
+DB.enemy({id:'bx_流寇頭子',name:'流寇頭子',look:'流寇頭子',str:12,agi:9,hp:200,exp:1200,skills:['e_cut','e_stab','e_charge'],boss:1});
 DB.enemy({id:'b_queen',name:'礦蟲王',look:'礦蟲王',str:24,agi:14,hp:700,exp:1300,skills:['e_sting','e_claw','e_charge'],boss:1});
 DB.enemy({id:'b_spider',name:'洞底蛛母',look:'蛛母',str:26,agi:16,hp:800,exp:1500,skills:['e_bite','e_web','e_poison'],boss:1});
 DB.enemy({id:'b_eagle',name:'斷崖金雕',look:'鷹主',str:24,agi:22,hp:700,exp:1500,skills:['e_claw','e_charge'],boss:1});
