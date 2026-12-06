@@ -6,7 +6,7 @@
    這個檔案登記的事件：
      P1E01-a-王叔   訪客：第 7 天傍晚王叔提醒（取代舊範例 V王叔警告）
      P1E01-a        支線 big：五哥勒索（4 級出現，出現後最多等 3 天）
-     P1E01-b        支線 big：張偉告密、五哥要打斷手臂（第 12 天，加班被看見才有）
+     P1E01-b        支線 big：張偉告密、五哥要打斷手臂（被看見加班的隔天、五哥上門之後；加班被看見才有）
      P1E01-c        小機緣：1 號礦洞伏擊（第 13 天，一天；楊凌當天拿走）
      P1E02-a        公告：張豪被吳監事打倒（第 14 天，人在礦區）
      P1E02-告示州府／P1E02-告示亭江／P1E02-慧能下山   其他出生地得知 P1E02
@@ -159,11 +159,11 @@ DB.hook('p1E04Def',()=>{const f=F();f.P1E04='預設';
 
 /* ═══ 世界掛勾 ═══ */
 /* 過了時限的支線事件：照預設結果（defIf 不成立的就當沒發生） */
-const STALE=[{id:'P1E01-a',span:3,defIf:()=>G.p.birth=='礦區'||!!F().礦區早到},{id:'P1E01-b',span:0,defIf:'flag:加班被看見'},{id:'P1E04',span:0}];
+const STALE=[{id:'P1E01-a',span:3,defIf:()=>G.p.birth=='礦區'||!!F().礦區早到},{id:'P1E01-b',span:1,defIf:'flag:加班被看見'},{id:'P1E04',span:0}];
 DB.on('day',d=>{if(!G)return;const f=F();
  for(const o of STALE){const e=DB.T.event[o.id];if(!e||Ev.isDone(o.id))continue;const s=Ev.st(o.id).s;if(s=='進行中')continue;const du=Ev.due(e);if(du==null||d<=du+o.span)continue;if(!o.defIf||Cond.ok(o.defIf))Ev.skip(o.id,'過期')}
  /* 半夜偷偷加班：每晚 20% 被看見（五哥死前、張偉告密之前） */
- if((f.夜裡加班||f.新人稅=='加班')&&!f.五哥死&&!f.加班被看見&&!['完成','放棄','自動','進行中'].includes((G.ev['P1E01-b']||{}).s)&&Math.random()<.2){if(f.張偉線!='死'&&World.fav('張偉')>=40)f.張偉猶豫=1;else f.加班被看見=1}
+ if((f.夜裡加班||f.新人稅=='加班')&&!f.五哥死&&!f.加班被看見&&!['完成','放棄','自動','進行中'].includes((G.ev['P1E01-b']||{}).s)&&Math.random()<.2){if(f.張偉線!='死'&&World.fav('張偉')>=40)f.張偉猶豫=1;else{f.加班被看見=1;f._加班被看見日=d}}
  /* 五哥的屍體留在洞裡：隔天就被發現 */
  if(f.五哥屍體=='留'&&f._屍留日!=null&&d>f._屍留日){f.五哥屍體='發現';news('礦工在 1 號礦洞裡發現了五哥一夥的屍體。山河宗派人來問話，礦上人心惶惶。')}
  /* 舉報五哥：吳缺放他「逃走」，再滅口 */
@@ -173,8 +173,8 @@ DB.on('day',d=>{if(!G)return;const f=F();
  /* 跳車逃走 10 天後，吳缺另找替死鬼 */
  if(f.P1E01e=='逃'&&f._逃日!=null&&d>=+f._逃日+10&&!f._另找){f._另找=1;news('聽說吳監事又帶了一個礦工進城。那個人再也沒回來。')}});
 /* 半夜在礦區掛機挖礦：有機會被五哥的人看見 */
-DB.on('hour',(d,h)=>{if(!G)return;const f=F();if(f.五哥死||f.加班被看見||d>12||d<2)return;
- if((h>=20||h<4)&&G.idle&&G.idle.kind=='mine'&&inMine()&&Math.random()<.06){if(f.張偉線!='死'&&World.fav('張偉')>=40)f.張偉猶豫=1;else f.加班被看見=1}});
+DB.on('hour',(d,h)=>{if(!G)return;const f=F();if(f.五哥死||f.加班被看見||Ev.isDone('P1E01-b')||d<2)return;
+ if((h>=20||h<4)&&G.idle&&G.idle.kind=='mine'&&inMine()&&Math.random()<.06){if(f.張偉線!='死'&&World.fav('張偉')>=40)f.張偉猶豫=1;else{f.加班被看見=1;f._加班被看見日=d}}});
 DB.on('enter',(id,was)=>{if(!G)return;const f=F();
  /* 五哥上門（P1E01-a）以前就到了礦場 */if(inMine(id)&&((G.ev['P1E01-a']||{}).s||'未到')=='未到')f.礦區早到=1;
  /* 第 13 天走進 1 號礦洞：伏擊自動開始 */
@@ -197,6 +197,11 @@ DB.event({id:'P1E01-b',kind:'big',line:'支線',name:'張偉告密',day:12,req:'
  where:{map:'village',npc:'五哥',x:2250,area:'礦工村'},when:'hour:17-23',whenText:'傍晚到亥時',
  join:'在礦區，且半夜加過班',stances:['動手','賠錢','挨打'],
  start:'d_P1E01b',def:'flag P1E01b=避開',defText:'五哥的人在礦工村堵了你兩個晚上，沒堵到，只好撂下狠話走了。'});
+/* 張偉告密的時間（使用者 2026-12-07：開服第 2 天就跳「五哥的人堵了你兩個晚上」，五哥上門卻還沒來）：
+   原本固定第 12 天；改成被看見加班的隔天，而且在五哥上門（勒索）之後；等級照 lv.js。五哥的人堵兩個晚上（STALE span 1） */
+DB.T.event['P1E01-b'].dueFn=()=>{const f=F();if(!f.加班被看見)return null;if(f._加班被看見日==null)f._加班被看見日=G.cal.day;/* 舊存檔沒記日子：從現在算 */const sa=G.ev['P1E01-a']||{};
+ const aDone=Ev.isDone('P1E01-a');if(!aDone&&(G.p.birth=='礦區'||f.礦區早到))return null;
+ return Math.max(+f._加班被看見日+1,aDone&&sa.day!=null?sa.day+1:0)};
 DB.event({id:'P1E01-c',kind:'chance',name:'1 號礦洞的伏擊',days:[13,13],
  where:{map:'cave1',x:1900,area:'1 號礦洞深處',label:'岔路深處的紅光'},need:'帶著礦洞地圖下 1 號礦洞',takenBy:'楊凌',
  start:'d_P1E01c',tries:[{}],onMiss:['call p1E01cMiss']});

@@ -44,7 +44,7 @@ const Ev=(()=>{
  function apDay(e){const A=G.lvap||(G.lvap={});if(A[e.id]!=null)return A[e.id];if(base(e)==null||!lvOk(e))return null;return A[e.id]=G.cal.day}
  function due(e){if(!e.id){if(e.day!=null&&!e.pre)return e.day;const b=base(e);return b==null?null:b+(e.gap||0)}
   const b=base(e);if(b==null)return null;
-  if(e.dueFn){const v=e.dueFn();return v==null?null:Math.max(b,v)}
+  if(e.dueFn){const v=e.dueFn();if(v==null)return null;const a=apDay(e);return a==null?null:Math.max(b,a,v)}
   /* 有預告（notice）的節點：等級到了那天先發預告，照原本提前的天數之後才發生（例如王叔、傳聞說「明天」五哥要來算帳） */
   const a=apDay(e);if(a==null)return null;const lead=e.notice&&a>b?(e.notice.days||5):0;return e.pre?Math.max(a+lead,b+relG(e,e.gap)):a+lead}
  /* 下一步目標：前置都做完、只差等級的任務裡，最低的出現等級（沒有就 null） */
