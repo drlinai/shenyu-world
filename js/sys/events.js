@@ -88,7 +88,7 @@ const Ev=(()=>{
 日期：${z==day?'只有今天':'到開服第 '+z+' 天為止（還剩 '+(z-day)+' 天）'}，過了就照預設結果發展。`:'')+(w?`
 時段：${w}，其他時間去不會開始。`:''))}Idle.stop(`${L}「${qt(e)}」可以開始了`,1)}
  /* 自動完成（沒資格、過期）：照原長度走完 */
- async function auto(e,day,quiet){const s=st(e.id);s.s='自動';s.day=Math.max(day,(s.due||day)+(e.len||1)-1);if(e.def)await Fx.run(e.def,{ev:e.id});if(!quiet)news(Txt.fill(e.autoText||e.defText||`「${e.name}」照原本的樣子發展了。`),'傳聞');Ex.dirty();UI.hud()}
+ async function auto(e,day,quiet){const s=st(e.id);s.s='自動';s.day=Math.max(day,(s.due||day)+(e.len||1)-1);if(e.def)await Fx.run(e.def,{ev:e.id});if(!quiet&&!e.noNews)news(Txt.fill(e.autoText||e.defText||`「${e.name}」照原本的樣子發展了。`),'傳聞');Ex.dirty();UI.hud()}
  /* 世界節點因為勢力主線而等待：勢力主線處理完，就放行 */
  function release(){for(const e of big()){const s=st(e.id);if(s.s=='等勢力'&&!facBlockers(e.id).length){s.s='未到';nodeTick(e,G.cal.day)}}}
  const visitQ=[];
@@ -152,7 +152,7 @@ const Ev=(()=>{
  async function startBig(id){const e=E()[id],s=st(id);if(Ev.running||s.s!='待發生')return;if(e.when&&!Cond.ok(e.when)){UI.toast(`「${qt(e)}」要在${whenTxt(e)}才會開始`);return}Save.auto(1);Ev.running=true;s.s='進行中';Idle.stop();const g0=G;try{await run(e.start,{ev:id,lethal:e.lethal})}finally{Ev.running=false}/* 事件中死掉、讀檔或回標題：G 已經換掉，不要再記完成或存檔 */if(G!==g0||!G||App.mode!='game')return;if(st(id).s=='進行中'){st(id).s='完成';st(id).day=G.cal.day}if(e.after)await Fx.run(e.after);if(e.kind=='fac')release();UI.hud();Ex.dirty();Save.auto();check(false)}
  async function run(start,ctx){if(!start)return;if(typeof start=='string'&&DB.T.dialog[start])return Dlg.run(start,ctx.npc,ctx);if(typeof start=='function')return start(ctx);return Fx.run(start,ctx)}
  /* 不參加：照預設結果；多天的節點照原長度走完 */
- async function skip(id,why){const e=E()[id],s=st(id);if(!e||DONE[s.s])return;const day=G.cal.day;s.s='放棄';if(why)s.why=why;if(why=='過期')limFail(e,Txt.fill(e.defText||'時間過了，照預設結果發展'));s.day=Math.max(day,(s.due||day)+(e.len||1)-1);if(e.def)await Fx.run(e.def,{ev:id});news(Txt.fill(e.defText||`你沒有參加「${e.name}」，事情照原本的樣子發展了。`),'傳聞');if(e.kind=='fac')release();UI.hud();Ex.dirty();check(false)}
+ async function skip(id,why){const e=E()[id],s=st(id);if(!e||DONE[s.s])return;const day=G.cal.day;s.s='放棄';if(why)s.why=why;if(why=='過期')limFail(e,Txt.fill(e.defText||'時間過了，照預設結果發展'));s.day=Math.max(day,(s.due||day)+(e.len||1)-1);if(e.def)await Fx.run(e.def,{ev:id});/* noNews：錯過了也不發傳聞 */if(!e.noNews)news(Txt.fill(e.defText||`你沒有參加「${e.name}」，事情照原本的樣子發展了。`),'傳聞');if(e.kind=='fac')release();UI.hud();Ex.dirty();check(false)}
  /* 效果 event ID done|skip|start */
  function act(id,op){const e=E()[id];if(!e){console.warn('沒有事件 '+id);return}if(op=='done'){st(id).s='完成';st(id).day=G.cal.day;if(e.kind=='fac')release()}else if(op=='skip')skip(id);else if(op=='start'){if((e.kind=='big'||e.kind=='fac')&&st(id).s=='待發生')startBig(id)}Ex.dirty()}
  /* ── 主線進度（任務日誌、HUD 用）── */

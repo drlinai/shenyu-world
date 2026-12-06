@@ -196,9 +196,9 @@ DB.event({id:'P1E01-a',kind:'big',line:'支線',name:'五哥勒索',day:8,req:P1
 DB.event({id:'P1E01-b',kind:'big',line:'支線',name:'張偉告密',day:12,req:'flag:加班被看見',
  where:{map:'village',npc:'五哥',x:2250,area:'礦工村'},when:'hour:17-23',whenText:'傍晚到亥時',
  join:'在礦區，且半夜加過班',stances:['動手','賠錢','挨打'],
- start:'d_P1E01b',def:'flag P1E01b=避開',defText:'五哥的人在礦工村堵了你兩個晚上，沒堵到，只好撂下狠話走了。'});
+ start:'d_P1E01b',def:'flag P1E01b=避開',noNews:1/* 使用者 2026-12-07：「五哥的人在礦工村堵了你兩個晚上」這則傳聞刪掉 */});
 /* 張偉告密的時間（使用者 2026-12-07：開服第 2 天就跳「五哥的人堵了你兩個晚上」，五哥上門卻還沒來）：
-   原本固定第 12 天；改成被看見加班的隔天，而且在五哥上門（勒索）之後；等級照 lv.js。五哥的人堵兩個晚上（STALE span 1） */
+   原本固定第 12 天；改成被看見加班的隔天，而且在五哥上門（勒索）之後；等級照 lv.js。五哥的人等兩個晚上（STALE span 1） */
 DB.T.event['P1E01-b'].dueFn=()=>{const f=F();if(!f.加班被看見)return null;if(f._加班被看見日==null)f._加班被看見日=G.cal.day;/* 舊存檔沒記日子：從現在算 */const sa=G.ev['P1E01-a']||{};
  const aDone=Ev.isDone('P1E01-a');if(!aDone&&(G.p.birth=='礦區'||f.礦區早到))return null;
  return Math.max(+f._加班被看見日+1,aDone&&sa.day!=null?sa.day+1:0)};
