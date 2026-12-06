@@ -141,7 +141,7 @@ const Ev=(()=>{
    if(!limShow(e))continue;
    const L=L0[e.id]||(L0[e.id]={});const P=[['p3',W.start-3*1440],['pa',W.start],['pb',W.B!=null&&W.B>W.A?W.lastStart:null]];let pick=null;
    for(const[k,t]of P)if(t!=null&&G.t>=t&&!L[k]){L[k]=1;pick=k}
-   if(!pick)continue;const d=G.cal.day,head=pick=='p3'?`「${qt(e)}」再 ${W.A-d} 天開始。`:pick=='pa'?`「${qt(e)}」開始了${W.B==W.A?'，只有今天':''}。`:`「${qt(e)}」今天是最後一天。`;
+   if(!pick)continue;const d=G.cal.day,head=pick=='p3'?(W.A>d?`「${qt(e)}」再 ${W.A-d} 天開始。`:`「${qt(e)}」今天開始。`):pick=='pa'?`「${qt(e)}」開始了${W.B==W.A?'，只有今天':''}。`:`「${qt(e)}」今天是最後一天。`;
    UI.sysQueue('機緣',head+'\n'+limLines(e,W).join('\n'));if(pick!='p3')Idle.stop('機緣：'+qt(e));Ex.dirty()}}
  /* 失敗時跳一次（有列出來過的才跳） */
  function limFail(e,why){if(!G||!isLim(e))return;const L=LIM()[e.id];if(!L||L.pf)return;L.pf=1;const nx=e.kind=='chance'?nextChance(e.id):null;
@@ -173,9 +173,11 @@ const Ev=(()=>{
  const cstate=id=>(G.chance[id]||{}).s||'未開';
  const variant=id=>{const e=E()[id],c=cs(id);return Object.assign({},e,e.tries&&e.tries[c.try]||{})};
  function cTick(e,day){const c=cs(e.id);if(c.s=='完成'||c.s=='沒機會'||c.s=='進行中')return;const v=variant(e.id);
-  /* 出現日起算（使用者 2026-12-06「期限要改成出現那天起算幾天」）：出現那天就列進日誌，原本提前 3 天列出的，照樣 3 天後開始；期限長度不變 */
+  /* 出現日起算（使用者 2026-12-06「期限要改成出現那天起算幾天」；2026-12-07 定案 1A、2B）：
+     等級到了（有前置的再加上原本的相對天數）當天就開始，不再提前 3 天預告；期限長度不變，
+     但只有一天的機緣至少開到隔天結束（深夜才升級也來得及） */
   if(c.from==null){const b=base(e);if(b==null)return;const a=apDay(e);if(a==null)return;const d0=v.days[0];
-   c.from=e.pre&&e.pre!='開服'?Math.max(b+relG(e,d0),a+Math.min(3,d0)):a+Math.max(0,Math.min(3,d0-1));c.to=c.from+(v.days[1]-d0)}
+   c.from=e.pre&&e.pre!='開服'?Math.max(b+relG(e,d0),a):a;c.to=c.from+Math.max(1,v.days[1]-d0)}
   /* 日期是別處排的（再出現的機緣）、到了等級卻還不夠：等到等級夠才開始，期限跟著往後挪 */
   if(c.s=='未開'&&c.from!=null&&day>=c.from&&!lvOk(e)&&c.to<9000){const L=c.to-c.from;c.from=day+1;c.to=c.from+L;c.heard=0}
   /* 先聽說、但離開始還遠的（使用者 2026-12-06：第 7 天就提示第 13 天的事）：到開始前 3 天才記進日誌 */

@@ -872,7 +872,7 @@ DB.event({id:'P1E02-b-再2',kind:'chance',name:'西市的舊書攤（5 號礦洞
 for(const r of RE){let p=r.src;for(const id of r.ids){DB.T.event[p].next=id;p=id}}
 /* 原機緣（或上一個再出現）一沒機會就排日期，任務日誌才能馬上寫「幾天後」 */
 const reSched=day=>{for(const r of RE){let prev=r.src;for(const id of r.ids){const p=G.chance[prev];const c=Ev.cs(id);
-   if(c.from==null&&c.s=='未開'&&p&&p.s=='沒機會'){const e=DB.T.event[id],gap=20+Math.floor(Math.random()*21);c.from=(p.day||day)+gap;c.to=c.from+(e.days[1]-e.days[0])}
+   if(c.from==null&&c.s=='未開'&&p&&p.s=='沒機會'){const e=DB.T.event[id],gap=20+Math.floor(Math.random()*21);c.from=(p.day||day)+gap;c.to=c.from+Math.max(1,e.days[1]-e.days[0])/* 只有一天的至少開到隔天（使用者 2026-12-07） */}
    /* 系統只在第 2 次以後的 tries 發傳聞；這裡的再出現版是新 id（try 0），開放那天自己發 */
    if(c.s=='開放'&&!c._rum){c._rum=1;c.heard=1;c.seen=1;const e=DB.T.event[id];if(e.rumor)Ev.news(e.rumor,'傳聞')}
    prev=id}}};
