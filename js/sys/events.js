@@ -171,7 +171,7 @@ const Quest=(()=>{
     if(s=='等勢力'){const f=Ev.facBlockers(e.id)[0];if(f)L.push(`要先到${Ev.placeName(f)}處理勢力主線，或選放棄。`)}
     if(s=='放棄')L.push('你沒有參加，照預設結果發展。');
     if(s=='自動')L.push('你沒有參加的資格，照預設結果發展。');
-    o.push({title:hid?(s=='待發生'?'有事在等你':s=='等勢力'?'快要有大事':'近日有事'):e.name,sub,state:hid?(s=='未到'||s=='預告'?'近日':s):s,lines:L,btns:btn})}
+    o.push({title:hid?(s=='待發生'?'有事在等你':s=='等勢力'?'快要有大事':'近日有事'):e.name,sub,state:hid?(s=='未到'||s=='預告'?'近日':s):s,lines:L,btns:btn,t:Ev.due(e)||Ev.st(e.id).since||0})}
    for(const id in G.quests){const q=DB.T.quest[id];if(q&&/主線/.test(q.tab||'')&&!/開局目標/.test(q.tab||''))o.push(qEntry(id))}}
   else if(tab=='機緣'){const d=G.cal.day;for(const e of Object.values(DB.T.event)){if(e.kind!='chance')continue;const c=Ev.cs(e.id);if(!c.seen&&c.s!='完成')continue;const v=Ev.variant(e.id),L=[],tb=v.takenBy||'別人';
     const wait=c.s=='未開'&&c.why&&!c.end;
@@ -188,12 +188,12 @@ const Quest=(()=>{
     if(c.s=='完成')L.push('已經拿到。');
     const k=(c.n||0)+c.try,live=c.s=='開放'||wait;
     const btn=[];if(c.s=='開放'||c.s=='未開'&&!c.end)btn.push([c.track?'取消追蹤':'追蹤',()=>Ev.cact(e.id,'track')]);
-    o.push({title:e.name+(live&&k?`（第 ${k+1} 次機會）`:''),sub:'小機緣',state:c.s=='未開'?(c.end?'錯過':c.why?'等下次機會':'未開始'):c.s,lines:L,btns:btn,track:c.track})}}
+    o.push({title:e.name+(live&&k?`（第 ${k+1} 次機會）`:''),sub:'小機緣',state:c.s=='未開'?(c.end?'錯過':c.why?'等下次機會':'未開始'):c.s,lines:L,btns:btn,track:c.track,t:c.from||0})}}
   else for(const id in G.quests){const q=DB.T.quest[id];if(q&&(q.tab||'支線')==tab)o.push(qEntry(id))}
   return o}
  /* 委託進度（使用者 2026-12-06：任務日誌、左上提示和公告牆同步） */
  const prog=(id,s)=>{if(!s||s.s!='進行中'||!DB.T.bounty||!DB.T.bounty[id]||typeof Bounty=='undefined')return'';const b=(G.bounty&&G.bounty.b[id])||{};if(b.s!='接下')return'';try{return Bounty.progress(id).txt||''}catch(e){return''}};
- function qEntry(id){const q=DB.T.quest[id],s=G.quests[id];const L=[];if(q.giver)L.push('委託人：'+q.giver);if(q.stages)L.push(q.stages[Math.min(s.stage,q.stages.length-1)]);{const pg=prog(id,s);if(pg)L.push('進度：'+pg)}if(s.s=='進行中'&&typeof Track!='undefined')L.push(...Track.lines(id));if(q.reward)L.push('獎勵：'+q.reward);return{title:q.name,sub:q.tab||'支線',state:s.s,lines:L,btns:[]}}
+ function qEntry(id){const q=DB.T.quest[id],s=G.quests[id];const L=[];if(q.giver)L.push('委託人：'+q.giver);if(q.stages)L.push(q.stages[Math.min(s.stage,q.stages.length-1)]);{const pg=prog(id,s);if(pg)L.push('進度：'+pg)}if(s.s=='進行中'&&typeof Track!='undefined')L.push(...Track.lines(id));if(q.reward)L.push('獎勵：'+q.reward);return{title:q.name,sub:q.tab||'支線',state:s.s,lines:L,btns:[],t:s.day||0}}
  /* HUD 左上的目標提示：待發生的節點優先，其次等勢力、追蹤的機緣、進行中的任務，最後是下一個節點 */
  function focus(){/* 使用者 2026-12-06：第一天引導（pri:1）是主線第 1 則，左上一定先顯示它 */const qf=id=>{const s=G.quests[id],q=DB.T.quest[id],pg=prog(id,s);const tr=typeof Track!='undefined'?Track.short(id):'';return{t:q.tab||'支線',h:q.name,s:(pg?'進度 '+pg+'　':'')+(tr?tr+'　':'')+(q.stages?q.stages[Math.min(s.stage,q.stages.length-1)]:'')}};
   for(const id in G.quests)if(G.quests[id].s=='進行中'&&(DB.T.quest[id]||{}).pri==1)return qf(id);
