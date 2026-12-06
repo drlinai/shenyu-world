@@ -27,17 +27,17 @@ function hud(){if(!G||App.mode!='game'){$('hud').hidden=true;$('clock').hidden=t
   `<div class="hg">${row('生命',p.hp,mx,'hp',Math.round(p.hp)+'/'+mx)}${row('體力',p.stam,100,'st',Math.round(p.stam)+'/100')}${qm?row('氣血',p.qi,qm,'qi',Math.round(p.qi)+'/'+qm):row('氣血',0,1,'qi','0/0',1)}${row('經驗',xpv,xpm,'xp',bk?`存 ${Math.floor(p.bank)}（轉職升 Lv${bk.lv}）`:Math.floor(xpv)+'/'+xpm)}</div>`;
  clock();const f=Quest.focus();$('hobj').hidden=!f;if(f){const mn=!!(G.set&&G.set.hobjMin);$('hobj').classList.toggle('min',mn);$('hobj').innerHTML=`<b>${esc(f.t.replace(/（.*$/,''))}<u>${esc((f.t.match(/（.*$/)||[''])[0])}</u></b><span>${esc(f.h)}</span><small>${esc(f.s||'')}</small><i class="hx" aria-label="${mn?'展開任務提示':'收合任務提示'}">${mn?'›':'‹'}</i>`}}
 function clock(){if(!G||App.mode!='game')return;const w=Clock.why();$('clock').innerHTML=`${(t=>{const i=t.indexOf('　');return i<0?esc(t):'<span class="cd">'+esc(t.slice(0,i))+'</span>　<span class="cd">'+esc(t.slice(i+1))+'</span>'})(Clock.display().replace(/^神域・開服/,''))}${w=='暫停中'?'<em class="ps">暫停中</em>':w=='野外'?'<em class="wd">野外</em>':''}${Idle.on?'<em class="id">掛機中'+(G.idle&&G.idle.x10?' ×10':'')+'</em>':''}`}
-setInterval(()=>{if(G&&App.mode=='game')clock()},500);
+setInterval(()=>{if(G&&App.mode=='game')clock();logBtn()},500);
 /* 經驗：冰涼氣息（6.1）——畫面邊緣閃冷光、浮出數字 */
 let xpAcc=0,xpT=null;
 function expFlash(n){xpAcc+=n;const f=$('xpfx');f.className='';void f.offsetWidth;f.className='on';clearTimeout(xpT);xpT=setTimeout(()=>{const d=el('div','xpnum','+'+xpAcc+' 經驗');$('toasts').append(d);setTimeout(()=>d.remove(),1600);xpAcc=0},250)}
 /* ── 對話框 ── */
-function say(kind,name,t,img){return new Promise(r=>{const s=$('say');s.hidden=false;s.className=kind=='sys'?'sys':kind=='nar'?'nar':'';const im=$('sayimg');if(img){im.hidden=false;im.src=img}else im.hidden=true;if(typeof Jig!='undefined')Jig.set(img||null);$('sayname').textContent=name||'';$('sayopt').innerHTML='';$('saynext').hidden=false;const tx=$('saytx');clearInterval(typing);let i=0;
+function say(kind,name,t,img){t=Clock.tag(String(t==null?'':t));logLine(kind,name,t);queueMicrotask(logBtn);return new Promise(r=>{const s=$('say');s.hidden=false;s.className=kind=='sys'?'sys':kind=='nar'?'nar':'';const im=$('sayimg');if(img){im.hidden=false;im.src=img}else im.hidden=true;if(typeof Jig!='undefined')Jig.set(img||null);$('sayname').textContent=name||'';$('sayopt').innerHTML='';$('saynext').hidden=false;const tx=$('saytx');clearInterval(typing);let i=0;
  sayRes=()=>{if(i<t.length){i=t.length;clearInterval(typing);tx.textContent=t;return}clearInterval(typing);sayRes=null;r()};
  if(skip){tx.textContent=t;i=t.length;setTimeout(()=>sayRes&&sayRes(),60);return}tx.textContent='';typing=setInterval(()=>{i+=2;tx.textContent=t.slice(0,i);if(i>=t.length)clearInterval(typing)},24)})}
 /* 選項：接在目前的對話下面；dis＝不符條件（變灰） */
-function options(list){skip=false;$('sayskip').classList.remove('on');return new Promise(r=>{const s=$('say');s.hidden=false;$('saynext').hidden=true;sayRes=null;clearInterval(typing);const b=$('sayopt');b.innerHTML='';list.forEach((o,i)=>{const d=el('button',o.dis?'dis':'');d.textContent=(i+1)+'. '+o.t;d.disabled=!!o.dis;d.onclick=e=>{e.stopPropagation();Snd.play('page');b.innerHTML='';r(i)};b.append(d)})})}
-function hideSay(soft){$('say').hidden=true;if(!soft){skip=false;$('sayskip').classList.remove('on')}}
+function options(list){skip=false;$('sayskip').classList.remove('on');return new Promise(r=>{const s=$('say');s.hidden=false;$('saynext').hidden=true;sayRes=null;clearInterval(typing);const b=$('sayopt');b.innerHTML='';list.forEach((o,i)=>{const d=el('button',o.dis?'dis':'');d.textContent=(i+1)+'. '+Clock.tag(o.t);d.disabled=!!o.dis;d.onclick=e=>{e.stopPropagation();Snd.play('page');logLine('opt','',Clock.tag(o.t));b.innerHTML='';r(i)};b.append(d)})})}
+function hideSay(soft){$('say').hidden=true;if(lbtn)queueMicrotask(logBtn);if(!soft){skip=false;$('sayskip').classList.remove('on')}}
 /* ── 彈窗 ── */
 /* 捲動位置（使用者 2026-12-06：按了按鈕不要跳回最頂端）：同一個視窗重畫時，留在原本捲到的地方；
    中途跳出別的小視窗（確認、結果）再回來，也回到原本的位置。fresh＝換了一份清單，從頂端開始 */
@@ -131,7 +131,31 @@ const Dot=(()=>{
  function paint(force){if(!G||App.mode!='game')return;const m=$('hmenu');if(m)m.classList.toggle('dot',!!calc(force).any)}
  setInterval(()=>paint(),1500);
  return{calc,see,paint}})();
-const TABS={角色:tChar,武學:tArt,行囊:tInv,任務:tQuest,傳聞:tNews,好感:tFav,地圖:tMap,系統:tSys};
+/* ═══ 對話回看（使用者 2026-12-07：要能看過去的對話內容，參考其他遊戲；放選單「回看」，右下角放小快捷鍵）═══
+   記：NPC 台詞（名字＋內容）、旁白、系統台詞、你選的選項。不記「獲得…」「好感 +2」這類提示。
+   G.log 存進存檔，最多 300 句；照「第 N 天・時辰」分段，最新的在最下面，打開時捲到底。
+   右下角「回看」：平常打開選單的回看頁；對話進行到一半按，疊一層視窗在對話上面，關掉回到原本的對話。 */
+function logLine(k,n,t){if(!G||!t)return;const L=G.log||(G.log=[]);L.push({m:Math.floor(G.t||0),k:k||'say',n:n||'',t});if(L.length>300)L.splice(0,L.length-300)}
+function logFill(b){const L=(G&&G.log)||[];if(!L.length){b.append(el('p','mut','還沒有對話紀錄。'));return}
+ b.append(el('p','mut',`最近 ${L.length} 句對話（最多留 300 句）・最新的在最下面`));let card=null,key=null;
+ for(const e of L){const d=Math.floor(e.m/1440)+1,h=Math.floor(e.m%1440/60),k=d+':'+h;
+  if(k!==key){key=k;card=el('div','card',`<small class="mut">第 ${d} 天・${Clock.tm(e.m)}</small>`);b.append(card)}
+  card.append(el('div','logl',e.k=='opt'?`<span style="color:var(--cin)">▶ 你選了：${esc(e.t)}</span>`:e.k=='nar'||!e.n?`<span style="color:#6b5a45">${esc(e.t)}</span>`:`<b style="color:var(--deep)">${esc(e.n)}</b>：${esc(e.t)}`))}}
+function tLog(b){logFill(b);queueMicrotask(()=>{b.scrollTop=b.scrollHeight})}
+/* 對話中：疊在對話上面的回看視窗（ESC、✕、點外面都會關） */
+function logBox(){if($('logov'))return;const o=el('div','');o.id='logov';const b=el('div','pbox','<h2>回看</h2>');const x=el('button','pbx','✕');x.setAttribute('aria-label','關閉');b.prepend(x);logFill(b);o.append(b);document.body.append(o);
+ const kd=e=>{if(['Escape',' ','Enter','Tab'].includes(e.key)||/^[1-9]$/.test(e.key)){e.preventDefault();e.stopImmediatePropagation();if(e.key=='Escape')done()}};
+ const done=()=>{o.remove();removeEventListener('keydown',kd,true);Snd.play('click')};addEventListener('keydown',kd,true);
+ x.onclick=e=>{e.stopPropagation();done()};o.onclick=e=>{e.stopPropagation();if(e.target===o)done()};queueMicrotask(()=>{b.scrollTop=b.scrollHeight})}
+/* 右下角的「回看」小按鈕；順便讓畫面上所有文字的時辰都補上 AM/PM 時:分（對話框的字在 say() 先補好） */
+let lbtn=null;
+function tagNode(n){if(n.nodeType==3){const p=n.parentNode;if(!p||p.closest&&p.closest('#saytx,script,style,textarea'))return;const v=n.nodeValue;if(!/[子丑寅卯辰巳午未申酉戌亥]時/.test(v))return;const w=Clock.tag(v);if(w!==v)n.nodeValue=w;return}
+ if(n.nodeType!=1||/^(SCRIPT|STYLE|TEXTAREA|INPUT|CANVAS|IMG)$/.test(n.tagName)||n.id=='saytx')return;const W=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),A=[];let t;while(t=W.nextNode())A.push(t);for(const q of A)tagNode(q)}
+function logBtn(){if(!lbtn){lbtn=el('button','','回看');lbtn.id='logbtn';lbtn.title='回看過去的對話';document.body.append(lbtn);
+  lbtn.onclick=e=>{e.stopPropagation();Snd.play('click');if(!$('say').hidden||Ex.busy||!$('pickbox').hidden)return logBox();if(tab=='回看'&&!$('panel').hidden)return close();open('回看')};
+  tagNode(document.body);new MutationObserver(M=>{for(const m of M){if(m.type=='characterData')tagNode(m.target);else for(const a of m.addedNodes)tagNode(a)}}).observe(document.body,{childList:true,subtree:true,characterData:true})}
+ lbtn.hidden=!(G&&App.mode=='game'&&!BV.active);/* 對話中右下角是對話框（▾ 在那裡）：移到「快轉」左邊 */const sk=$('sayskip'),st=lbtn.style;if(!lbtn.hidden&&!$('say').hidden&&sk&&sk.offsetParent){const r=sk.getBoundingClientRect();st.top=Math.round(r.top+(r.height-28)/2)+'px';st.right=Math.round(innerWidth-r.left+8)+'px';st.bottom='auto'}else{st.top='';st.right='';st.bottom=''}}
+const TABS={角色:tChar,武學:tArt,行囊:tInv,任務:tQuest,傳聞:tNews,好感:tFav,地圖:tMap,回看:tLog,系統:tSys};
 /* 其他模組加分頁：UI.addTab(名稱,繪製函式,插在哪個分頁前面)；繪製函式掛 .show＝()=>布林，false 時不顯示這個分頁（不劇透） */
 function addTab(n,f,before){const E=Object.entries(TABS);for(const k in TABS)delete TABS[k];let put=0;for(const[k,v]of E){if(k==before&&!put){TABS[n]=f;put=1}TABS[k]=v}if(!put)TABS[n]=f}
 function render(){if(TABS[tab]&&TABS[tab].show&&!TABS[tab].show())tab='角色';$('ptitle').textContent=tab;Dot.see(tab,qtab);const DC=Dot.calc(true);const n=$('ptabs');n.innerHTML='';for(const k in TABS){if(TABS[k].show&&!TABS[k].show())continue;const b=el('button',(k==tab?'on':'')+(DC[k]&&(k!=tab||k=='角色')?' dot':''),k);b.onclick=()=>{tab=k;render();Snd.play('click')};n.append(b)}const b=$('pbody'),st=b.scrollTop,last=b.dataset.t;b.innerHTML='';TABS[tab](b);b.scrollTop=last==tab?st:0;b.dataset.t=tab}

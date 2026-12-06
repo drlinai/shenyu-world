@@ -42,7 +42,18 @@ const Clock=(()=>{
  function span(c){if(!c||typeof c!='string')return'';for(const t of c.split(/[,，]/).map(x=>x.trim())){let m;if(m=t.match(/^hour:(\d+)-(\d+)$/))return at(+m[1])+'～'+at(+m[2]);if(t=='night')return at(19)+'～'+at(5);if(t=='day_time')return at(5)+'～'+at(19)}return''}
  /* 「X 個時辰」→ 分鐘 */
  const SH=120;
- const api={mult:1,RATE,SH,pause,resume,poke,why,tick,advance,skipTo,hourF,hour,isNight,sc,at,span,md,hm,display,sync,get afk(){return afk},SC};return api})();
+ /* 文字裡的時辰後面補「（AM/PM 時:分）」（使用者 2026-12-07：遊戲裡每個提到時辰旁邊都要有 AM/PM HH:MM）。
+    時辰取開頭那個整點（子時 PM 11:00、辰時 AM 07:00；跟 sc() 的分法一樣）；「正」加一小時、「一～四刻」每刻 15 分鐘。
+    已經寫了 AM/PM 的不動。前一個字要像時間的說法（標點、空白、數字、到在於至等過約夜晚天早日每從近明今是了），
+    避開「孩子時」「中午時分」「生辰時」「尚未時」這類；「日子時」「天子時」也不算。 */
+ const ST={子:23,丑:1,寅:3,卯:5,辰:7,巳:9,午:11,未:13,申:15,酉:17,戌:19,亥:21};
+ const RXT=/(^|[^\u4e00-\u9fff]|[到在於至等過約夜晚天早日每從近明今是了])([子丑寅卯辰巳午未申酉戌亥])時(初|正|[一二三四]刻)?(?![\s　]*[（(]?\s*[AP]M)/g;
+ const fmt=min=>{min=((Math.round(min)%1440)+1440)%1440;const h=Math.floor(min/60),m=min%60,ap=h<12?'AM':'PM',h12=h%12==0?12:h%12;return ap+' '+String(h12).padStart(2,'0')+':'+String(m).padStart(2,'0')};
+ function tag(s){if(typeof s!='string'||!/[子丑寅卯辰巳午未申酉戌亥]時/.test(s))return s;
+  return s.replace(RXT,(all,p,z,x)=>{if(z=='子'&&(p=='日'||p=='天'))return all;let m=ST[z]*60;if(x=='正')m+=60;else if(x&&x[1]=='刻')m+=15*('一二三四'.indexOf(x[0])+1);return`${p}${z}時${x||''}（${fmt(m)}）`})}
+ /* 遊戲分鐘數 → 「辰時 AM 07:23」 */
+ const tm=t=>{const m=((Math.floor(t)%1440)+1440)%1440;return sc(Math.floor(m/60))+'時 '+fmt(m)};
+ const api={mult:1,RATE,SH,tag,tm,pause,resume,poke,why,tick,advance,skipTo,hourF,hour,isNight,sc,at,span,md,hm,display,sync,get afk(){return afk},SC};return api})();
 
 /* ═══ 日曆：換日、每月、現實日 ═══（主線進度看節點，見 events.js） */
 const Cal=(()=>{

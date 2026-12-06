@@ -231,7 +231,7 @@ DB.hook('e2eBeilang',async()=>{if(Idle.on)return;if(!member('觀星書院')){UI.
  const id=L.length==1?L[0].id:await UI.choose('對著碑上的字，悟哪一門武技？',L.map(a=>[`${a.d.name}（${a.realmName}）`,a.id]));if(!id)return;
  const h=await askH('碑廊悟字：武技熟練度 ×1.3（不給等級經驗；每天最多 2 個時辰）',left/Idle.SH);if(!h)return;
  if(Idle.start({kind:'skill',art:id,room:'演武場',min:h*Idle.SH,title:'碑廊悟字'})){G.idle.e2k='碑廊';G.daily.e2碑廊=used+h*Idle.SH}});
-DB.hook('e2eStar',async()=>{if(Idle.on)return;if(!member('觀星書院')){UI.toast('觀星台只給書院弟子用');return}if(!Clock.isNight()){UI.toast('觀星夜修要等天黑（戌時以後）');return}
+DB.hook('e2eStar',async()=>{if(Idle.on)return;if(!member('觀星書院')){UI.toast('觀星台只給書院弟子用');return}if(!Clock.isNight()){UI.toast('觀星夜修要等天黑（戌時 PM 07:00 以後）');return}
  const L=Arts.list().filter(a=>a.d.spirit&&a.d.type=='內功');if(!L.length){UI.toast('要先學一門精神類內功（例如觀星養神篇）');return}
  const id=L.length==1?L[0].id:await UI.choose('修哪一門？',L.map(a=>[`${a.d.name}（${a.realmName}）`,a.id]));if(!id)return;
  const h=await askH('觀星台夜修：精神類內功每小時經驗 +2（夜間）',6);if(!h)return;
@@ -282,7 +282,7 @@ DB.hook('e2eChoreSkip',async()=>{const d=+F('羅漢苦役天')||0,n=7-d;if(n<=0)
 DB.work({id:'e2挨打',name:'十八銅人巷挨打',rate:.7,cap:4,hp:.15,req:'facr:羅漢寺>=1',reqMsg:'武僧以上才能進銅人巷挨打練功。',fx:'call e2eBeatFx'});
 DB.hook('e2eBeatFx',()=>{for(const a of Arts.list())if(a.d.type=='外功')Arts.gain(a.id,Arts.rate(a.id,'')*4);if(G.p.hp<Pl.hpMax()*.2)setTimeout(()=>Idle.stop('生命不到兩成，被抬出了銅人巷'),0)});
 DB.work({id:'e2敲鐘',name:'敲晨鐘一百零八響',rate:.5,cap:1,fac:'羅漢寺',c:20,req:'fac:羅漢寺',reqMsg:'鐘樓的老僧：「寺裡的人才能敲鐘。」',fx:'call e2eBellFx'});
-DB.hook('e2eBell',async()=>{const h=Clock.hour();if(h<3||h>=9){UI.toast('晨鐘在寅時到辰時之間敲（三點到九點）');return}await hook('work','e2敲鐘')});
+DB.hook('e2eBell',async()=>{const h=Clock.hour();if(h<3||h>=9){UI.toast('晨鐘在寅時 AM 03:00 到 AM 09:00 之間敲');return}await hook('work','e2敲鐘')});
 DB.hook('e2eBellFx',()=>{const a=Arts.inner();if(a){Arts.gain(a.id,5);UI.toast(`一百零八響：${a.d.name} 經驗 +5`)}});
 DB.hook('e2eChant',async()=>{if(Idle.on)return;if(!member('羅漢寺')){UI.toast('大殿裡的僧人：「掛了單再來做功課。」');return}
  const h=await askH(`大雄寶殿念經（每時辰經驗約 ${Recite.perHour(Recite.TIER.入門,true)}，附帶少量內功經驗）`,6);if(!h)return;

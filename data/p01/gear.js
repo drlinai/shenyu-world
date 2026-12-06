@@ -79,7 +79,7 @@ DB.hook('gearDrop',t=>give(roll(+t||9),null,'開出'));
 window.GearDrop={POOL,X,kill,roll,give,tierOf};
 
 /* ── 鐵匠鋪分級 ── */
-DB.shop({id:'zfsmith',name:'州府鐵器行',items:['pick3','精鋼鶴嘴鋤','鐵脊刀','精鋼劍','熟銅棍','鐵盔','鐵甲背心','鐵護腕','鐵靴','銀指環'],open:'hour:7-20',closed:'鐵器行打烊了（辰時到戌時營業）'});
+DB.shop({id:'zfsmith',name:'州府鐵器行',items:['pick3','精鋼鶴嘴鋤','鐵脊刀','精鋼劍','熟銅棍','鐵盔','鐵甲背心','鐵護腕','鐵靴','銀指環'],open:'hour:7-20',closed:'鐵器行打烊了（辰時 AM 07:00 到戌時 PM 08:00 營業）'});
 DB.map({id:'鐵器行',points:[{id:'州府鐵器行櫃檯',x:900,label:'看兵器、護具',prop:'rack',act:'shop zfsmith'}]});
 /* 寶箱的獎勵池加裝備 */
 const LT=DB.T.loot;if(LT.good)LT.good.items.push(['gear:9',1,.35]);if(LT.rare)LT.rare.items.push(['gear:8',1,.5]);

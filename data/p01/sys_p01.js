@@ -79,7 +79,7 @@ DB.item({id:'赤金礦精',name:'赤金礦精',price:50000,desc:'赤金凝成的
 DB.item({id:'百鍊赤金',name:'百鍊赤金',unit:'兩',price:8000,desc:'十斤赤金反覆鍛打，才煉得出一兩。打造好兵器、好礦具的材料。'});
 DB.item({id:'赤金鶴嘴鋤',name:'赤金鶴嘴鋤',price:60000,desc:'赤金打的鶴嘴鋤，白色品質，原本是赤金礦監事專用。力量 +10、攻擊 +40，鑿擊 ×2。',eq:{slot:'wield',str:10,atk:40,mine:2,look:'pick'}});
 DB.item({id:'百鍊赤金鶴嘴鋤',name:'百鍊赤金鶴嘴鋤',price:2000000,desc:'鐵牛訂製的百鍊赤金鶴嘴鋤。力量 +20、攻擊 +60。',eq:{slot:'wield',str:20,atk:60,mine:2.6,look:'pick'}});
-DB.smithy({id:'鐵牛',name:'鐵牛鐵匠鋪',npc:'鐵牛',open:'hour:7-20',closed:'鐵牛鐵匠鋪打烊了（辰時到戌時）'});
+DB.smithy({id:'鐵牛',name:'鐵牛鐵匠鋪',npc:'鐵牛',open:'hour:7-20',closed:'鐵牛鐵匠鋪打烊了（辰時 AM 07:00 到戌時 PM 08:00）'});
 DB.smithy({id:'赤金礦鐵匠鋪',name:'赤金礦鐵匠鋪',open:'hour:6-20',closed:'鐵匠鋪打烊了'});
 DB.recipe({id:'百鍊赤金',name:'百鍊赤金（請鐵牛煉）',at:['鐵牛'],need:{ore2:100},money:3000,out:{百鍊赤金:1},time:120,desc:'十斤赤金煉一兩百鍊赤金。鐵牛手藝穩，不會失手；工錢三兩，要一個時辰。'});
 DB.recipe({id:'百鍊術',name:'百鍊赤金（自己煉・百鍊術）',at:['赤金礦鐵匠鋪'],need:{ore2:100},out:{百鍊赤金:1},time:120,cond:'facr:礦幫>=2',condText:'礦幫堂口管事才能學百鍊術。',show:1,
