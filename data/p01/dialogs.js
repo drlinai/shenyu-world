@@ -123,6 +123,7 @@ DB.dialog('d_新人稅',`
 # pay
 ! flag 新人稅=交
 五哥：懂事。
+旁白：（這個月挖的礦，交礦時五哥的人都會先抽走三成，到第 30 天為止。）
 -> end
 # silly
 我：洗腳？這我拿手。我們村裡洗豬，都是找我。
@@ -130,31 +131,38 @@ DB.dialog('d_新人稅',`
 五哥：你……罰你多交一天！
 ! flag 新人稅=逗; fav 王叔 +5; fav 張偉 +5; call oreCut 0.3
 旁白：遠處的礦工憋著笑，看你的眼神多了幾分親近。
+旁白：（罰歸罰，規矩照舊：這個月交礦，五哥的人還是會先抽走三成，到第 30 天為止。）
 -> end
 # uncle
 五哥：老王的姪子？……哼，賣他個面子，兩成。
 ! flag 新人稅=兩成; fav 王叔 +10
+旁白：（看在王叔的面子上，這個月交礦，五哥的人只抽兩成，到第 30 天為止。）
 -> end
 # fight
 五哥：喲，還敢動手？上！
 ! battle 新人稅_動手
 @if flag:_勝=1 -> won
 ! flag 新人稅=交; call oreCut 1
+旁白：（打輸了，身上的礦全被拿走。這個月交礦，五哥的人還是會先抽走三成，到第 30 天為止。）
 -> end
 # won
 旁白：你一腳把一個手下踹出一丈多遠，另一個爬起來就跑。
 五哥：好小子……咱們走著瞧。
 ! flag 新人稅=不交; flag 五哥記仇; fav 王叔 +10; fav 張偉 +10
+旁白：（你不用交新人稅了。可五哥當眾丟了臉，記恨上你了。）
 -> end
 # report
 旁白：你跑去收礦台。
 牛管事：礦上的事，礦上解決。
 旁白：牛管事頭也沒抬。可你注意到，他多看了你一眼。
 ! fav 牛管事 +3; flag 新人稅=交; flag 五哥記仇; mem 牛管事 來告過狀
+旁白：你回到礦脈，五哥的人已經在等你了。告狀沒有用：這個月交礦，他們照樣先抽走三成，到第 30 天為止。
+旁白：（五哥知道你去告過狀，記恨上你了。）
 -> end
 # night
 ! flag 新人稅=加班
 旁白：你點點頭，什麼也沒說。五哥以為你認了，滿意地走開。
+旁白：（你沒真的交，交礦時五哥的人一時也沒發覺，不會被抽成。可要是半夜加班被他們撞見，就有麻煩了。）
 `);
 /* ── 其他礦區 NPC（d_五哥、d_吳缺 在 ev_a.js）── */
 DB.dialog('d_楊凌',`
@@ -210,10 +218,12 @@ DB.hook('equip',id=>{if(!Gear.worn(id))Inv.equip(id)});
 /* 交礦：火晶岩一兩 10 文；新人稅（第 30 天前）、五哥（P1E01-a 順從）從中抽成 */
 DB.hook('sellOre',async()=>{const n=Inv.count('ore');if(!n){await Dlg.line('牛管事','空著手來幹嘛？');return}
  /* 五哥活著時，順從他的人照他定的比例抽（P1E01-a，見 ev_a.js）；P1E04 搶礦後牛管事扣三天礦 */
- const k=Math.max(G.cal.day<=30?({交:.3,逗:.3,兩成:.2}[World.flag('新人稅')]||0):0,World.flag('五哥死')?0:(+World.flag('五哥抽成')||0));
+ /* 使用者 2026-12-06：抽成要寫明原因和期限，不然一頭霧水 */
+ const k1=G.cal.day<=30&&!World.flag('五哥死')?({交:.3,逗:.3,兩成:.2}[World.flag('新人稅')]||0):0,k2=World.flag('五哥死')?0:(+World.flag('五哥抽成')||0),k=Math.max(k1,k2);
+ const pct=v=>({.2:'兩成',.3:'三成',.5:'一半'})[v]||Math.round(v*100)+'%',why=k2>=k1&&k2?`你答應五哥的${pct(k2)}，五哥不倒就一直抽`:`新人稅${pct(k1)}，到第 30 天為止`;
  if(G.cal.day<=(+World.flag('扣礦至')||0)){Inv.take('ore',n);G.p.oreTotal=(G.p.oreTotal||0)+n;await Dlg.line('牛管事',`${n} 兩，收下了。在礦上鬧事的，這幾天一文錢都別想拿。`);return}
  const cut=Math.floor(n*k),pay=(n-cut)*10;
  Inv.take('ore',n);G.flags['交礦'+G.cal.day]=(G.flags['交礦'+G.cal.day]||0)+n;G.p.oreTotal=(G.p.oreTotal||0)+n;Pl.money(pay);
- await Dlg.line('牛管事',`${n} 兩。${cut?`五哥的人抽走 ${cut} 兩，`:''}給你 ${pay} 文。`)});
+ await Dlg.line('牛管事',`${n} 兩。${cut?`五哥的人抽走 ${cut} 兩（${why}），`:''}給你 ${pay} 文。`)});
 /* 被拿走礦：比例（1＝全部） */
 DB.hook('oreCut',async f=>{f=+f;const n=Inv.count('ore');const c=f>=1?n:Math.ceil(n*f);if(c){Inv.take('ore',c);UI.toast(`被拿走 ${c} 兩火晶岩`)}else UI.toast('你身上沒有礦，他們啐了一口')});

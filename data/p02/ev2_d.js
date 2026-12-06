@@ -161,6 +161,7 @@ DB.dialog('d2_P2Q01',`
 李俊：（臉色一變，隨即笑了）你想多了。妍妍，我們走。
 旁白：張妍回頭看了你一眼，什麼也沒說。你注意到李俊轉身時，袖口繡著一個很小的記號：一朵雲托著一座山。
 ! flag P2Q01=揭穿; flag 李俊=結怨; fav 張妍 +5; mem 李俊 被你當眾揭穿; mem 張妍 你揭穿了李俊; quest P2Q01 start; quest P2Q01 done
+旁白：（李俊記恨上你了。）
 `);
 DB.dialog('d2_李俊',`
 # start
@@ -200,6 +201,7 @@ DB.dialog('d2_P2Q02',`
 # no
 羅宇：……行，人各有志。
 ! flag P2Q02=拒絕
+旁白：（互助會的事你推掉了，羅宇不會再拿這件事來找你。）
 `);
 DB.dialog('d2_P2Q02護場',`
 # start
@@ -234,6 +236,7 @@ DB.dialog('d2_P2Q03',`
 # no
 溫遊：（臉一沉，又笑了）也好。省得我爹說我亂拉人。
 ! flag P2Q03=拒絕; fav 溫遊 -5
+旁白：（太上長老的位子你推掉了，溫遊不會再提這件事。）
 `);
 DB.dialog('d2_P2Q03出頭',`
 # start
@@ -266,6 +269,7 @@ DB.dialog('d2_P2Q04',`
 賀翔：好！你是自己人了。
 系統：你成了降龍幫的供奉。降龍幫背後是巨靈門——你成了巨靈門的外圍。
 ! flag P2Q04=接受; flag 降龍幫供奉; flag 巨靈門眼線=1; item yunling +10; camp 戎 +10; fav 賀翔 +20; quest P2Q04 start; quest P2Q04 done
+旁白：（降龍幫的供奉名冊上從此有你的名字。巨靈門要是被官府連根拔起，你也脫不了干係。）
 -> end
 # spy
 賀翔：好！你是自己人了。
@@ -276,6 +280,7 @@ DB.dialog('d2_P2Q04',`
 # no
 賀翔：（笑容不變）可惜了。
 ! flag P2Q04=拒絕; fav 賀翔 -10
+旁白：（賀翔不會再來找你談供奉的事了。）
 `);
 DB.event({id:'P2Q04-下獄',kind:'visit',pre:'P2E04d',gap:0,hour:8,req:'flag:P2Q04=接受,!flag:P2Q04結',start:'d2_P2Q04下獄'});
 DB.dialog('d2_P2Q04下獄',`
@@ -443,6 +448,7 @@ DB.dialog('d2_P2Q09',`
 # no
 秦末：……也是。
 ! flag P2Q09=放棄
+旁白：（秦末不會再提鯰魚灣的事了。）
 `);
 DB.dialog('d2_P2Q09魚',`
 # start
@@ -575,10 +581,12 @@ DB.dialog('d2_P2Q14',`
 # iron
 崔鶯：（閉上眼睛）……我就知道。
 ! flag P2Q14=交官; flag 崔鶯=下獄; call facContrib 鐵衣司 +100 押解崔鶯; quest P2Q14 start; quest P2Q14 done
+旁白：鐵衣司的人當天就把崔鶯帶走了。（她關進了鐵衣司大牢，你不會再見到她。）
 -> end
 # rong
 旁白：你趁夜把她送到戎營外。崔鶯走進火光裡時，回頭看了你一眼，眼神比冰還冷。
 ! flag P2Q14=交還; flag 崔鶯=回崔家; camp 戎 +20; quest P2Q14 start; quest P2Q14 done
+旁白：（崔鶯回了崔家，你不會再見到她了。）
 `);
 
 /* ── P2Q15 李狩：要不要真去當臥底（P2E11 完成後；第 3 期第一個節點前）── */

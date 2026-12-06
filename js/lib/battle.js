@@ -26,19 +26,23 @@ class Battle{
  reach(u,extra=0){const M=this.eff(u,'mov')+extra,o=new Map([[u.x+','+u.y,{x:u.x,y:u.y,c:0,p:null}]]),q=[[u.x,u.y,0]];while(q.length){q.sort((a,b)=>a[2]-b[2]);const[a,b,c]=q.shift();for(const[dx,dy]of D4){const x=a+dx,y=b+dy;if(!this.in(x,y)||this.tiles[y][x]==1)continue;const k=x+','+y,w=this.at(x,y);if(w&&w.side!=u.side)continue;const cc=c+(this.tiles[y][x]==2?2:1);if(cc>M||(o.has(k)&&o.get(k).c<=cc))continue;o.set(k,{x,y,c:cc,p:a+','+b});q.push([x,y,cc])}}
   for(const[k,v]of o){const w=this.at(v.x,v.y);if(w&&w!==u)v.block=1}return o}
  path(reach,k){const p=[];let c=reach.get(k);while(c&&c.p){p.unshift([c.x,c.y]);c=reach.get(c.p)}return p}
- pw(u,s){return SK[s].pw*(1+.12*((u.rank[s]||1)-1))}
+ /* 使用者 2026-12-06：範圍招倍率照舊（×1），我方的單體招 ×1.5 */
+ pw(u,s){const k=SK[s];let v=k.pw*(1+.12*((u.rank[s]||1)-1));if(u.side==0&&k.sh=='single'&&!k.kind&&k.pw>0)v*=1.5;return v}
  mpc(u,s){return Qi.cost(u,s)}
  /* 為何不能放 */
  why(u,s){return u.cd[s]>0?'還要緩 '+u.cd[s]+' 回合':u.mp<this.mpc(u,s)?'氣血不足（需要 '+this.mpc(u,s)+'）':'效果還在'}
  can(u,s){const k=SK[s];return u.mp>=this.mpc(u,s)&&!(u.cd[s]>0)&&!(/^q_/.test(s)&&k.free&&u.st[k.eff[0][0]])&&!(k.kind=='summon'&&(!u.sum||this.friends(u).length>=6||(u.sumN||0)>=2))}
  // 可指定的格子
- cells(u,s,x=u.x,y=u.y){const k=SK[s];if(k.sh=='self'||k.rg[1]==0)return[[x,y]];const o=[];if(k.sh=='line'||k.sh=='cone'){for(const[dx,dy]of D4){const n=k.sh=='line'?k.n2:1;for(let i=1;i<=n;i++){const a=x+dx*i,b=y+dy*i;if(!this.in(a,b)||this.tiles[b][a]==1)break;o.push([a,b])}}return o}
+ cells(u,s,x=u.x,y=u.y){const k=SK[s];if(k.sh=='self'||k.rg[1]==0)return[[x,y]];const o=[];if(k.sh=='line'||k.sh=='cone'||k.sh=='arc'){for(const[dx,dy]of D4){const n=k.sh=='line'?k.n2:1;for(let i=1;i<=n;i++){const a=x+dx*i,b=y+dy*i;if(!this.in(a,b)||this.tiles[b][a]==1)break;o.push([a,b])}}return o}
   for(let b=0;b<this.H;b++)for(let a=0;a<this.W;a++){const d=mhd(x,y,a,b);if(d<k.rg[0]||d>k.rg[1]||this.tiles[b][a]==1)continue;if(k.rg[1]>1&&d>1&&!k.kind&&k.t!='暗'&&!k.dash&&!this.los(x,y,a,b))continue;o.push([a,b])}return o}
  los(x0,y0,x1,y1){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=1;i<n;i++){const x=Math.round(x0+(x1-x0)*i/n),y=Math.round(y0+(y1-y0)*i/n);if(this.tiles[y][x]==1)return false}return true}
  area(u,s,cx,cy,x=u.x,y=u.y){const k=SK[s],o=[];const add=(a,b)=>{if(this.in(a,b)&&this.tiles[b][a]!=1)o.push([a,b])};
   if(k.sh=='single'){add(cx,cy);return o}
   if(k.sh=='line'){const[dx,dy]=this.dir(x,y,cx,cy);for(let i=1;i<=k.n2;i++){const a=x+dx*i,b=y+dy*i;if(!this.in(a,b)||this.tiles[b][a]==1)break;o.push([a,b])}return o}
   if(k.sh=='cone'){const[dx,dy]=this.dir(x,y,cx,cy);for(let i=1;i<=k.n2;i++)for(let j=-(i-1)||0;j<=i-1;j++)add(x+dx*i+(dx?0:j),y+dy*i+(dy?0:j));if(k.n2>=2)for(const j of[-1,1])add(x+dx+(dx?0:j),y+dy+(dy?0:j));return o}
+  /* 橫斬：身前一格加左右兩格；周身：自己四周一圈八格（使用者 2026-12-06 參考大俠立志傳等的招式範圍） */
+  if(k.sh=='arc'){const[dx,dy]=this.dir(x,y,cx,cy);for(const j of[-1,0,1])add(x+dx+(dx?0:j),y+dy+(dy?0:j));return o}
+  if(k.sh=='ring'){for(let b=y-k.n2;b<=y+k.n2;b++)for(let a=x-k.n2;a<=x+k.n2;a++)if(a!=x||b!=y)add(a,b);return o}
   if(k.sh=='cross'){for(const[dx,dy]of D4)for(let i=1;i<=k.n2;i++)add(x+dx*i,y+dy*i);return o}
   const[ox,oy]=k.sh=='self'?[x,y]:[cx,cy];for(let b=oy-k.n2;b<=oy+k.n2;b++)for(let a=ox-k.n2;a<=ox+k.n2;a++)if(mhd(a,b,ox,oy)<=k.n2)add(a,b);return o}
  isAlly(k){return k.kind=='buff'||k.kind=='heal'}
@@ -73,6 +77,7 @@ class Battle{
    else if(k.kind=='buff'){if(k.cleanse)for(const q in t.st)if(!ST[q][2])delete t.st[q]}
    else if(k.pw>0){if(this.rnd()>this.hitC(u,t)){ev.push({k:'miss',u:t});continue}let d=this.est(u,s,t)*(.93+this.rnd()*.14),cr=this.rnd()*100<this.eff(u,'crit');if(cr)d*=1.55;if(t.st.imm&&k.hot){this.spend(t,t.mmp*.05,ev);ev.push({k:'txt',u:t,s:'火焰免疫',c:'#ffb04a'});continue}if(t.st.jgb){const q=t.st.jgb;delete t.st.jgb;const d0=this.est(u,s,t);t.st.jgb=q;this.spend(t,Math.max(0,d0-this.est(u,s,t))/t.max*t.mmp*.5,ev)}const back=this.sideMod(u.x,u.y,t)>1.2;const dd=this.hurt(t,d,ev,{cr,back});if(k.drain)this.cure(u,dd*k.drain,ev);
     if(!t.dead&&k.push&&!(t.boss&&t.max>400)){const[dx,dy]=this.dir(u.x,u.y,t.x,t.y);for(let i=0;i<k.push;i++){const x=t.x+dx,y=t.y+dy;if(!this.in(x,y)||this.tiles[y][x]==1||this.at(x,y)){this.hurt(t,d*.22,ev,{wall:1});break}ev.push({k:'push',u:t,from:[t.x,t.y],to:[x,y]});t.x=x;t.y=y}}
+    if(!t.dead&&k.pull&&!(t.boss&&t.max>400)){const[dx,dy]=this.dir(t.x,t.y,u.x,u.y);for(let i=0;i<k.pull&&mhd(t.x,t.y,u.x,u.y)>1;i++){const x=t.x+dx,y=t.y+dy;if(!this.in(x,y)||this.tiles[y][x]==1||this.at(x,y))break;ev.push({k:'push',u:t,from:[t.x,t.y],to:[x,y]});t.x=x;t.y=y}}
     if(!t.dead&&t.pend&&cr&&!t.boss){t.pend=null;ev.push({k:'txt',u:t,s:'打斷',c:'#b5322a'})}}
    else if(k.kind=='debuff'&&this.rnd()>this.hitC(u,t)){ev.push({k:'miss',u:t});continue}
    if(!t.dead)for(const[q,p,n,v]of k.eff)if(this.rnd()<p+(this.isAlly(k)?0:.03*((u.rank[s]||1)-1)))this.addSt(t,q,n,v,ev)}
@@ -89,7 +94,7 @@ class Battle{
  ai(u){const R=this.reach(u),sks=u.sk.filter(s=>this.can(u,s));let best=null;const foes=this.foes(u);let tl=[...R.entries()].filter(([k,v])=>!v.block);if(u.vip&&!u.sk.length)tl=tl.slice(0,1);
   const tnt=u.st.taunt&&foes.find(f=>f.sk.includes('taunt'));const ranged=u.sk.some(s=>SK[s].rg[0]>=2);const wz=new Set();for(const f of foes)if(f.pend)for(const c of f.pend.cells)wz.add(c[0]+','+c[1]);
   for(const[key,c]of tl){const near=Math.min(...foes.map(f=>mhd(c.x,c.y,f.x,f.y)));const base=(ranged?Math.min(near,4)*2.2:0)-(c.c*.15)+(this.tiles[c.y][c.x]==2?.6:0)-(wz.has(key)?60:0);
-   for(const s of sks){const k=SK[s];const done=new Set();for(const[cx,cy]of this.cells(u,s,c.x,c.y)){if(k.sh=='line'||k.sh=='cone'){const d=this.dir(c.x,c.y,cx,cy).join();if(done.has(d))continue;done.add(d)}const ox=u.x,oy=u.y;u.x=c.x;u.y=c.y;const tg=this.targets(u,s,cx,cy);let v=0;
+   for(const s of sks){const k=SK[s];const done=new Set();for(const[cx,cy]of this.cells(u,s,c.x,c.y)){if(k.sh=='line'||k.sh=='cone'||k.sh=='arc'){const d=this.dir(c.x,c.y,cx,cy).join();if(done.has(d))continue;done.add(d)}const ox=u.x,oy=u.y;u.x=c.x;u.y=c.y;const tg=this.targets(u,s,cx,cy);let v=0;
      if(k.kind=='summon')v=tl.length&&this.friends(u).length<4?34:0;
      else if(k.kind=='heal'){for(const t of tg){const mis=t.max-t.hp;if(t.hp<t.max*.6)v+=Math.min(mis,this.pw(u,s)*(this.eff(u,'int')*k.si+20))/t.max*85}}
      else if(k.kind=='buff'){if(near<=6)for(const t of tg){for(const[q]of k.eff)if(q!='mpup'&&!t.st[q])v+=q=='shield'||q=='guard'?(t.hp<t.max*.75?15:6):10;if(k.eff.some(e=>e[0]=='mpup')&&t!==u&&t.mp<t.mmp*.3)v+=16}if(k.free)v=0}
@@ -104,5 +109,12 @@ class Battle{
 }
 const Ink0={rng:s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 
+/* 招式範圍的說明文字（出招提示、武學面板用） */
+Battle.rangeText=k=>{if(!k||k.kind=='buff'&&k.sh=='self')return'自身';const far=k.rg&&k.rg[1]>1&&k.sh!='line'?(k.dash?`${k.rg[1]} 格內・`:`遠程 ${k.rg[1]} 格・`):'';let t;
+ switch(k.sh){case'line':t=`直線 ${k.n2} 格（貫穿）`;break;case'arc':t='橫斬（身前三格）';break;case'cone':t='扇形（前方一片）';break;case'cross':t=`十字（四方各 ${k.n2} 格）`;break;
+  case'ring':t='周身（四周一圈八格）';break;case'self':t=k.kind?'自身周圍':'周身（上下左右）';break;case'diamond':t=k.rg&&k.rg[1]>0?`落點範圍（目標和周圍 ${k.n2} 格）`:'自身周圍';break;default:t='單體'}
+ const ex=[k.dash?'衝刺到目標面前':'',k.push?'擊退':'',k.pull?'拉到身前':'',k.tele?'蓄勢一回合':''].filter(Boolean);return far+t+(ex.length?'・'+ex.join('・'):'')};
+/* 普通攻擊（依武器換招，id 是 basic 或 b_ 開頭） */
+Battle.basic=s=>s=='basic'||/^b_/.test(s||'');
 /* 大棋盤：遠程射程與直線長度各加一（所有招式資料載入後，由 main.js 呼叫一次） */
 Battle.widen=()=>{for(const k in SK){const q=SK[k];if(q._w)continue;q._w=1;if(q.rg[1]>=2)q.rg=[q.rg[0],q.rg[1]+1];if(q.sh=='line')q.n2++}};

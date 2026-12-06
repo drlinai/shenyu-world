@@ -6,7 +6,9 @@
 const Units={
  player(){const p=G.p,tired=G.p.stam<=0?.85:1,/* 餓肚子（使用者定案）：體力 0 時戰鬥中力量、敏捷、精神 −15% */wd=Gear.weapon();
   const str=Math.round(Pl.st('str')*tired),agi=Math.round(Pl.st('agi')*tired),bs=Pl.boost('str'),ba=Pl.boost('agi');
-  const sk=['basic','kick',!Gear.blade()&&wd&&wd.eq.look=='pick'?'zao':'punch',...Arts.skills()].filter((v,i,a)=>SK[v]&&a.indexOf(v)==i);
+  /* 普通攻擊依武器（使用者 2026-12-06）：刀橫斬、劍直刺、棍周身，空手、鎬、短兵單體；招式在 data/skillrange.js */
+  const bw=Gear.blade()||wd,bn=bw?(bw.name||''):'',bl=bw?bw.eq.look:'',bsk=!bw?'b_fist':bl=='staff'?'b_staff':bl=='pick'?'b_pick':/短刀|匕|牙|刃|扇|尺/.test(bn)?'b_dagger':/劍/.test(bn)?'b_sword':'b_blade';
+  const sk=[SK[bsk]?bsk:'basic','kick',!Gear.blade()&&wd&&wd.eq.look=='pick'?'zao':'punch',...Arts.skills()].filter((v,i,a)=>SK[v]&&a.indexOf(v)==i);
   const u={uid:'me',cid:'me',n:p.sur+p.name,side:0,look:Look.of(),sk0:Look.battleKey(),lv:p.lv,mov:Math.min(6,3+Math.floor((agi+ba)/100)),sk,rank:{},
    max:Pl.hpMax(),hp:Math.max(1,p.hp),mmp:1,mp:1,atk:Math.round(str*2+Gear.atk()+bs*2),int:Math.round(Pl.st('spi')*tired),def:Math.round((str+agi)/2+Gear.def()),
    spd:Math.max(1,agi+ba),crit:5,eva:agi+ba,hit:90+agi+ba};
