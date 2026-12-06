@@ -76,14 +76,15 @@ async function loop(){while(active&&!b.over){const u=b.next();cur=u;G.stats.turn
 async function aiTurn(u){busy=true;await wait(160);for(const s of b.pre(u)){await playEv(b.use(u,s,u.x,u.y));hud();if(!active||b.over||u.dead)return}const a=b.ai(u);if(a.path.length){const l=a.path[a.path.length-1];const ff=[u.x,u.y];u.vis=iso(...ff);b.move(u,l[0],l[1]);await walk(u,a.path)}if(a.s){const uid=u.cid;if(uid)gain(uid,a.s);await playEv(b.use(u,a.s,a.cx,a.cy))}else await playEv(b.guard(u));if(!u.dead)b.end(u)}
 const used={};function gain(c,s){if(Battle.basic(s))return;used[c]=used[c]||{};used[c][s]=(used[c][s]||0)+1}
 let resolveP=null,lastS=null;
-function player(u){return new Promise(r=>{resolveP=()=>{resolveP=null;r()};busy=false;undo=null;u.moved=0;pendItem=null;setMode('move');hud()})}
+function player(u){return new Promise(r=>{resolveP=()=>{resolveP=null;r()};busy=false;undo=null;u.moved=0;u.used=0;pendItem=null;setMode('move');hud()})}
 function setMode(m,s){mode=m;sel=s||null;area=null;hover=null;reach=null;cells=null;ext=null;plan=null;hk='';if(m=='move'){reach=cur.moved?null:b.reach(cur)}else if(m=='skill'){cells=b.cells(cur,s)}else if(m=='item'){cells=b.units.filter(t=>t.side==0&&(IT[pendItem].revive?t.dead:!t.dead)&&mhd(t.x,t.y,cur.x,cur.y)<=3).map(t=>[t.x,t.y])}hud()}
 /* 使用者 2026-12-06：拿掉「點遠處的敵人自動走過去打」（地上同時有藍格、紅格很亂）。照一般戰棋：先點藍格移動，再選招式，只能打現在位置範圍內的敵人 */
 async function doMove(k){const r=b.reach(cur),p=b.path(r,k);if(!p.length)return;busy=true;undo=[cur.x,cur.y,cur.f];const l=p[p.length-1];cur.vis=iso(cur.x,cur.y);b.move(cur,l[0],l[1]);cur.moved=1;reach=null;await walk(cur,p);busy=false;setMode('move')}
 async function act(cx,cy){if(busy)return;busy=true;const s=sel;if(SK[s].pw>0)lastS=s;cells=null;area=null;ext=plan=null;gain(cur.cid,s);const ev=b.use(cur,s,cx,cy);hud();await playEv(ev);if(SK[s].free&&!b.over){busy=false;undo=null;setMode('move');return}done()}
 /* 確認出招（再點一次目標、按確認鈕或空白鍵） */
 function confirm2(){if(busy||mode!='skill')return;if(hover){const[gx,gy]=hover;act(gx,gy)}else if(cells&&cells.length==1)act(cells[0][0],cells[0][1])}
-async function useItem(t){busy=true;const id=pendItem;Inv.take(id);cells=null;await playEv(b.item(cur,id,t));done()}
+/* 用道具不結束回合（使用者 2026-12-07 定案 A）：每個角色每回合限用一次，用完還能移動、出招 */
+async function useItem(t){busy=true;const id=pendItem;Inv.take(id);cells=null;await playEv(b.item(cur,id,t));cur.used=1;pendItem=null;busy=false;setMode('move');hud()}
 function done(w){if(!cur.dead)b.end(cur,w);mode='';reach=cells=area=null;const f=resolveP;busy=true;if(f)f()}
 function tap(sx,sy){if(!active)return;Snd.play('click');const[wx,wy]=toW(sx,sy);const gx=Math.round(wx/TW),gy=Math.round(wy/TH);const t=b.in(gx,gy)?b.at(gx,gy):null;
  if(busy||!cur||cur.side||auto){info=t||null;hud();return}
@@ -141,7 +142,7 @@ function unit(x,u,p,t){let pz=u.walk?'walk':'ready',k=0;if(u.an){k=(t-u.an.t0)/u
  const fd=iso(u.f[0]*.34,u.f[1]*.34);x.fillStyle=u.side?'rgba(220,90,60,.8)':'rgba(240,215,140,.85)';x.beginPath();x.arc(p[0]+fd[0],p[1]+fd[1],3.4,0,7);x.fill()}
 function finish(o){active=false;$('bhud').hidden=true;document.body.classList.remove('inbattle');const r=res;res=null;const out={win:o=='win',flee:o=='flee',b,used:JSON.parse(JSON.stringify(used))};for(const k in used)delete used[k];cur=null;if(r)r(out)}
 function bind(){$('bok').onclick=()=>confirm2();$('bguard').onclick=async()=>{if(busy||!cur||cur.side)return;busy=true;await playEv(b.guard(cur));done(true)};$('bundo').onclick=()=>{if(busy||!undo)return;cur.x=undo[0];cur.y=undo[1];cur.f=undo[2];cur.moved=0;undo=null;setMode('move')};
- $('bitem').onclick=()=>{if(busy||!cur||cur.side)return;const L=Object.keys(G.inv).filter(k=>IT[k]&&IT[k].k=='use');UI.pick('使用道具',L.map(k=>[`${IT[k].n} ×${G.inv[k]}`,IT[k].d,()=>{pendItem=k;setMode('item');if(!cells.length)UI.toast('三格內沒有合適目標')}]))};
+ $('bitem').onclick=()=>{if(busy||!cur||cur.side)return;if(cur.used){UI.toast('這回合已經用過道具了（每回合一次）');return}const L=Object.keys(G.inv).filter(k=>IT[k]&&IT[k].k=='use');UI.pick('使用道具',L.map(k=>[`${IT[k].n} ×${G.inv[k]}`,IT[k].d,()=>{pendItem=k;setMode('item');if(!cells.length)UI.toast('三格內沒有合適目標')}]))};
  $('bauto').onclick=()=>{auto=!auto;G.set.keepAuto=auto;if(auto&&resolveP&&!busy){mode='';reach=cells=area=null;const u=cur;const f=resolveP;resolveP=null;aiTurn(u).then(()=>f())}hud()};
  $('bspd').onclick=()=>{G.set.spd=G.set.spd>=4?1:G.set.spd>=2?4:2;hud()};$('bflee').onclick=()=>{if(b.cfg.noflee)return;UI.confirm('要撤退嗎？',()=>{if(active){b.over='flee';finish('flee')}})};
  $('bzoom').onclick=()=>{cam.z=cam.z>1.05?.34:cam.z+.18;focus(cur||b.units[0])};
