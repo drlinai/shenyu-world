@@ -67,7 +67,7 @@ const cache=new Map();function groundOf(k){if(cache.has(k))return cache.get(k);c
 const thumbs={};function thumb(k){if(thumbs[k])return thumbs[k];const c=Ink.cv(240,180);const M=MAP[k],{a,w,h}=gen(M,k),x=c.getContext('2d'),col={0:'#e8d3a6',1:'#d9c998',2:'#cfae80',3:M.td.tex&&M.td.tex.water=='lava'?'#dd6a34':'#6f9cc4',4:'#f6e6c2',5:'#b98a5a',6:'#f6e6c2'};x.fillStyle='#f6e6c2';x.fillRect(0,0,240,180);const s=240/w,q=180/h;for(let j=0;j<h;j++)for(let i=0;i<w;i++){x.fillStyle=BLOCK[a[j][i]]&&a[j][i]!=3?'#f6e6c2':col[a[j][i]==1?0:a[j][i]];x.fillRect(i*s-.5,j*q-.5,s+1,q+1)}x.strokeStyle='#9a6a44';x.lineWidth=1.5;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const b=a[j][i]==4||a[j][i]==6;if(i+1<w&&b!=(a[j][i+1]==4||a[j][i+1]==6)){x.beginPath();x.moveTo((i+1)*s,j*q);x.lineTo((i+1)*s,(j+1)*q);x.stroke()}if(j+1<h&&b!=(a[j+1][i]==4||a[j+1][i]==6)){x.beginPath();x.moveTo(i*s,(j+1)*q);x.lineTo((i+1)*s,(j+1)*q);x.stroke()}}return thumbs[k]=c}
 
 /* ── 自動配置：寶箱、礦脈、挖掘點、傳送石、首領（固定種子，保證走得到） ── */
-function prep(k){const M=MAP[k],t=M&&M.td;if(!t||!t.auto||t._p)return;t._p=1;const{a,w,h}=gen(M,k),A=t.auto,r=rng(Ink.hash(k)%8887+11),blk=new Set(),C=(i,j)=>i+','+j;
+function prep(k){const M=MAP[k],t=M&&M.td;if(!t||!t.auto||t._p)return;t._p=1;const{a,w,h}=gen(M,k),A=t.auto;if(!A.hb&&wild(k))A.hb=HERBN;const r=rng(Ink.hash(k)%8887+11),blk=new Set(),C=(i,j)=>i+','+j;
  const foot=(p,X,Y)=>{const f=FOOT[p];if(!f||!f[0])return[];const i0=Math.round(X-f[0]/2),j=Math.floor(Y-.08),o=[];for(let i=0;i<f[0];i++)o.push(C(i0+i,j));return o};
  (M.prop||[]).forEach((p,i)=>{const q=t.pos&&t.pos[i]||beside(p[1],p[0]=='gate'?0:-TS*2.1,M).map(v=>v/TS);foot(p[0],q[0],q[1]).forEach(c=>blk.add(c))});(t.objs||[]).forEach(o=>foot(o[0],o[1],o[2]).forEach(c=>blk.add(c)));
  const ok=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&!BLOCK[a[j][i]]&&!blk.has(C(i,j));
@@ -113,7 +113,7 @@ function build(sp){block=new Set();const bl=(k,X,Y)=>{const f=FOOT[k];if(!f||!f[
  (E.objs||[]).forEach(v=>{const o={x:0,prop:v[0],s:v[3]||1,bg:1,sign:v[4]};put(o,v[1]*TS,v[2]*TS);add(o);bl(o.prop,o.X,o.Y)});
  for(const o of scatter()){add(Object.assign({},o));bl(o.prop,o.X,o.Y)}
  (m.spot||[]).forEach(q=>{const cv=q[1].startsWith('cave');if(!Ex.spotOk(q))return;const i=(m.prop||[]).findIndex(p=>Math.abs(p[1]-q[0])<5),b=i>=0?sp.find(s=>s.bg&&s.x==q[0]):null;const o={x:q[0],label:q[2],spot:1,act:()=>Ex.spotAct(q,go)};const p=b?[b.X,b.Y+26]:beside(q[0],0);put(o,p[0],p[1]);add(o)});
- (E.herbs||[]).forEach((v,i)=>{const k=G.map+'h'+i;if((G.chest||{})[k]==G.day)return;const o={x:0,prop:'herb',s:1,label:'採草藥',act:()=>{G.chest[k]=G.day;loot('herb','採到');Ex.build()}};put(o,v[1]*TS,v[2]*TS);add(o)});
+ if(!E.herbs)handHerbs(G.map);(E.herbs||[]).forEach((v,i)=>{const k=G.map+'h'+i;if((G.chest||{})[k]==G.day)return;const o={x:0,prop:'herb',s:1,label:'採藥',act:()=>{G.chest[k]=G.day;pickHerb();Ex.build()}};put(o,v[1]*TS,v[2]*TS);add(o)});
  (E.doors||[]).forEach(d=>{if(typeof d[5]=='function'&&!d[5]())return;const lk=Ex.doorLock(d);const o={x:0,exit:1,label:d[3],door:d[2],act:lk?()=>UI.toast(lk):()=>go(d[2],typeof d[4]=='function'?d[4]():d[4])};put(o,d[0]*TS,d[1]*TS);add(o)});
  (E.vd||[]).forEach(d=>{const b=sp.find(q=>q.bg&&q.x==d[0]),p=b?[b.X,b.Y+22]:beside(d[0],-TS*1.55),o={x:0,exit:1,label:d[2],act:()=>go(d[1],d[3])};put(o,p[0],p[1]);add(o)});
  (m.crowd||[]).forEach((c,i)=>{if(G.flags.alone&&c[2]=='mine')return;const o={x:c[0],look:LOOK[c[1]],sk:c[1],ps:c[2],bgp:1,ph:i*733};const p=beside(c[0],c[2]=='mine'?-TS*1.15:TS*1.2);put(o,p[0]+(c[2]=='mine'?-46:0),p[1]);add(o)});
@@ -149,6 +149,21 @@ function edge(){if(performance.now()<edgeT)return;const R=region();const Wp=W*TS
  if(!R||R.r.own&&!k)return;if(!k){const q=cross(R,dx,dy);if(!q)return;if(q[1]){UI.toast(q[1]);G.px-=dx*26;G.py-=dy*26;edgeT=performance.now()+1600;return}k=q[0]}const M=MAP[k],w=(M.td.W||40)*TS,h=(M.td.H||30)*TS;const fx=G.px/Wp,fy=G.py/Hp;go(k,dx?[(dx>0?40:w-40)/TS,fy*h/TS]:[fx*w/TS,(dy>0?40:h-38)/TS])}
 /* ── 寶物 ── */
 function loot(t,how){return Ex.loot(t,how)}
+/* ═══ 野外採藥（使用者 2026-12-06：地圖外圍郊區都要有採藥點，採了隨機出各種藥材，委託才解得了）═══
+   哪些算郊區：戶外、不是城鎮街道（沒有人潮）、不是室內、礦洞、雪地、船上；礦區只算有怪的那幾張（收礦廣場這種工地不算）；宗門裡的門面也不算。
+   每張 4 個點（本來就有寫的照舊，例如槐陰藥田 6、採藥山林 8）；每個點一天採一次。
+   採到什麼：草地、泥地多半是草藥；石頭地、礦坡多半是岩苔；偶爾金銀花、當歸，很少野山參。 */
+const HERBN=4,NOWILD=new Set(['官道茶攤','山河宗山門','星垣射圃','星垣書院大門','星垣觀星台','大衍山門','大衍外務堂','大衍劍冢','羅漢山門','羅漢塔林']);
+function wild(k){const M=MAP[k],t=M&&M.td;if(!t||t.room||!t.line||M.crowd||NOWILD.has(k))return false;const A=t.auto,b=(t.tex||{}).base;if(A&&A.d!=2)return false;if(b=='cave'||b=='snow'||b=='wood')return false;if(b=='mine'&&!(t.mobs||[]).length)return false;return true}
+const HT={g:[['herb',60,1,2],['moss',14,1,2],['金銀花',15,1,2],['當歸',9,1,1],['野山參',2,1,1]],s:[['moss',55,1,2],['herb',25,1,2],['金銀花',8,1,2],['當歸',10,1,1],['野山參',2,1,1]]};
+function pickHerb(){const b=(td.tex||{}).base,T=HT[b=='stone'||b=='mine'?'s':'g'].filter(q=>DB.T.item[q[0]]);let x=Math.random()*T.reduce((a,q)=>a+q[1],0),q=T[0];for(const o of T){x-=o[1];if(x<0){q=o;break}}
+ const n=q[2]+Math.round(Math.random()*(q[3]-q[2]));Inv.give(q[0],n);Snd.play('gold');UI.toast('採到：'+DB.T.item[q[0]].name+' ×'+n,'gold');UI.hud()}
+/* 手工畫的郊區地圖（青山礦區外圍那幾張）沒有自動生成：照地圖名當種子挑走得到的空地，避開門口、寶箱、礦脈、擺設 */
+function handHerbs(k){const E=td;if(E.herbs||!wild(k))return;E.herbs=[];const r=rng(Ink.hash(k+'hb')%9973+7),av=[];
+ (E.doors||[]).forEach(d=>av.push([d[0],d[1],3.5]));(E.chests||[]).concat(E.digs||[],E.veins||[]).forEach(v=>av.push([v[0],v[1],2.5]));(E.objs||[]).forEach(o=>av.push([o[1],o[2],3]));if(E.stone)av.push([E.stone[0],E.stone[1],3]);
+ const C=(i,j)=>i+','+j,ok=(i,j)=>open((i+.5)*TS,(j+.5)*TS),seen=new Set(),Q=[];for(const p of E.line||[]){const i=Math.floor(p[0]),j=Math.floor(p[1]);if(ok(i,j)&&!seen.has(C(i,j))){seen.add(C(i,j));Q.push([i,j])}}
+ for(let z=0;z<Q.length;z++){const[i,j]=Q[z];for(const[x,y]of[[1,0],[-1,0],[0,1],[0,-1]])if(ok(i+x,j+y)&&!seen.has(C(i+x,j+y))){seen.add(C(i+x,j+y));Q.push([i+x,j+y])}}
+ for(let z=0;z<600&&E.herbs.length<HERBN;z++){const i=3+(r()*(W-6)|0),j=4+(r()*(H-7)|0),X=i+.5,Y=j+.85;if(!seen.has(C(i,j))||!free(X*TS,Y*TS))continue;if(av.some(a=>Math.hypot(a[0]-X,a[1]-Y)<a[2]))continue;if(E.herbs.some(h=>Math.hypot(h[1]-X,h[2]-Y)<4))continue;E.herbs.push(['herb',X,Y,1])}}
 function loot_old(t,how){const L=(typeof t=='string'?LOOT[t]:t)||LOOT.common;const got=[];const gain=(k,n)=>{if(k=='wx'){G.wx+=n;got.push(Core.money(n))}else if(k=='fx'){Core.fexp(n);got.push('歷練 +'+n)}else if(IT[k]){Core.give(k,n);got.push(IT[k].n+' ×'+n)}};const sc=G.ch<26?1:1+G.y.lv*.05;for(const q of L){if(q[2]!=null&&Math.random()>q[2])continue;const n=Array.isArray(q[1])?q[1][0]+Math.round(Math.random()*(q[1][1]-q[1][0])):q[1];gain(q[0],q[0]=='wx'?Math.round(n*sc):n)}Snd.play('gold');UI.toast(how+'：'+(got.join('、')||'空的'),'gold');UI.hud();Save.auto()}
 /* ── 傳送石 ── */
 function stone(){const f='st_'+id;if(!G.flags[f]){G.flags[f]=1;Snd.play('level');UI.banner('傳送石已啟用',m.n);Ex.build();Save.auto();return}for(const k in MAP)if(MAP[k].td&&G.flags['st_'+k])prep(k);const L=Object.keys(MAP).filter(k=>MAP[k].td&&MAP[k].td.stone&&G.flags['st_'+k]&&k!=id);UI.pick('傳送石',L.length?L.map(k=>[MAP[k].n,'',()=>{const s=MAP[k].td.stone;go(k,[s[0],s[1]+1.4])}]):[['還沒有啟用其他傳送石','',()=>{}]])}

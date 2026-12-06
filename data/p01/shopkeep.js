@@ -20,8 +20,8 @@ DB.shop({id:'kq_baozi',name:'礦區包子鋪',items:['baozi','zhou','bing'],open
 DB.shop({id:'cj_smith',name:'赤金礦鐵匠鋪',items:['pick2','pick3','精鋼鶴嘴鋤','knife','精鐵棍','皮甲','皮靴'],open:'hour:6-19',closed:'鐵匠鋪熄爐了'});
 DB.shop({id:'ws_bing',name:'武市兵器鋪',items:['knife','精鐵棍','鐵脊刀','精鋼劍','熟銅棍'],open:'hour:8-19',closed:'兵器鋪關門了'});
 DB.shop({id:'df_yao',name:'丹藥坊',items:['jcy','jdw'],open:'hour:7-19',closed:'丹藥坊關門了'});
-DB.shop({id:'pf_yao',name:'藥材批發行',items:[],buy:['herb','moss','熊膽'],rate:.7,open:'hour:7-19',closed:'批發行關門了'});
-DB.shop({id:'hy_yao',name:'槐陰藥材收購行',items:[],buy:['herb','moss','熊膽'],rate:.65,open:'hour:7-19',closed:'收購行關門了'});
+DB.shop({id:'pf_yao',name:'藥材批發行',items:[],buy:['herb','moss','金銀花','當歸','野山參','熊膽'],rate:.7,open:'hour:7-19',closed:'批發行關門了'});
+DB.shop({id:'hy_yao',name:'槐陰藥材收購行',items:[],buy:['herb','moss','金銀花','當歸','野山參','熊膽'],rate:.65,open:'hour:7-19',closed:'收購行關門了'});
 DB.shop({id:'kz_mill',name:'苦竹磨坊',items:['bing'],open:'hour:6-18',closed:'磨坊歇了'});
 
 /* 老闆 */
