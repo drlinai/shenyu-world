@@ -68,16 +68,27 @@ setInterval(async()=>{if(!Q.length||!G||App.mode!='game'||BV.active||modal()||Ex
 /* 商店卡片排版（使用者 2026-12-06：名稱、價格、敘述、持有要分得出來）：第一行名稱＋價格（靠右、朱紅），第二行敘述，第三行持有 */
 const shopCard=(name,price,desc,own)=>`<span class="shh"><b>${name}</b><span class="shp">${price}</span></span>${desc?`<small>${desc}</small>`:''}<small class="sho">${own}</small>`;
 function hours5(S){if(!S||S._h5)return S;S._h5=1;const m=/^hour:(\d+)-(\d+)$/.exec(S.open||'');if(m&&+m[1]<+m[2]){const a=Math.min(5,+m[1]),b=Math.max(21,+m[2]);S.open=`hour:${a}-${b}`;S.closed=String(S.closed||'打烊了').replace(/（[^）]*）$/,'')+`（${a} 點到 ${b} 點營業）`}return S}
+/* 買賣分頁（使用者 2026-12-06：買跟賣不要混在一起，所有商店統一）：上面「買」「賣」兩個分頁，沿用行囊分類那排 .who 分頁的樣子。
+   買：店裡賣的貨，點了要按「是」才買。賣：先列這家店特別收的東西（照店的收購價，整批賣出），再列行囊裡其他能賣的（定價五成，一次一個）。
+   只收不賣的店，一打開就在「賣」。 */
 function shop(id){return new Promise(r=>{const S=hours5(DB.T.shop[id]);if(!S){toast('沒有商店 '+id);r();return}if(S.open&&!Cond.ok(S.open)){toast(S.closed||'打烊了');r();return}
- let sellM=false;/* 賣出行囊物品（使用者 2026-12-06：秘笈、裝備等都能賣） */
- let flip=false;const draw=()=>{const b=box(esc(S.name),`<p>身上 <b>${Pl.fmtMoney(G.p.money)}</b></p>`,flip);flip=false;if(sellM){sellList(b,S,()=>{sellM=false;flip=true;draw()},draw)}else{for(const q of S.items){const[k,pr]=Array.isArray(q)?q:[q,null];const it=DB.T.item[k];if(!it)continue;if(S.cond&&S.cond[k]&&!Cond.ok(S.cond[k]))continue;const c=Math.round((pr!=null?pr:it.price||0)*(typeof Fac!='undefined'?Fac.disc(id,k):1)),ok=G.p.money>=c;const d=el('button','card'+(ok?'':' dis'),shopCard(esc(it.name),Pl.fmtMoney(c),esc(it.desc||''),`持有 ${Inv.count(k)}${it.unit||''}`));d.disabled=!ok;d.onclick=async()=>{if(!await sure('買東西',`<p>花 <b>${Pl.fmtMoney(c)}</b> 買下「${esc(it.name)}」？</p><p class="mut">身上 ${Pl.fmtMoney(G.p.money)}，買了剩 ${Pl.fmtMoney(G.p.money-c)}。</p>`))return;if(G.p.money<c){toast('錢不夠');draw();return}G.p.money-=c;Inv.give(k,1);Snd.play('coin');toast('買下 '+it.name,'gold');hud();draw()};b.append(d)}
-  for(const k of S.buy||[]){const it=DB.T.item[k],n=Inv.count(k);if(!it)continue;const pr=Math.floor((it.price||0)*(S.rate||.5));const d=el('button','card'+(n?'':' dis'),shopCard(`賣出 ${esc(it.name)}`,`每${it.unit||'個'} ${Pl.fmtMoney(pr)}`,'',`持有 ${n}${it.unit||''}（全部賣出）`));d.disabled=!n;d.onclick=()=>{Inv.take(k,n);G.p.money+=pr*n;Snd.play('coin');toast(`賣出 ${it.name} ×${n}，得 ${Pl.fmtMoney(pr*n)}`,'gold');hud();draw()};b.append(d)}
-  const sb=el('button','btn','賣出行囊物品');sb.onclick=()=>{sellM=true;flip=true;draw()};b.append(sb)}
+ const goods=()=>S.items.map(q=>Array.isArray(q)?q:[q,null]).filter(([k])=>DB.T.item[k]&&!(S.cond&&S.cond[k]&&!Cond.ok(S.cond[k])));
+ let mode=goods().length?'買':'賣',flip=false;
+ const draw=()=>{const b=box(esc(S.name),'',flip);flip=false;
+  const n=el('div','who');for(const t of['買','賣']){const x=el('button',t==mode?'on':'',t);x.onclick=()=>{if(mode==t)return;mode=t;flip=true;Snd.play('click');draw()};n.append(x)}b.append(n);
+  b.append(el('p','',`身上 <b>${Pl.fmtMoney(G.p.money)}</b>`));
+  if(mode=='買')buyList(b,S,id,goods(),draw);else sellList(b,S,draw);
   const x=el('button','btn ln','離開');x.onclick=()=>{shut();r()};b.append(x)};draw()})}
-function sellList(b,S,back,redraw){const own=new Set(S.buy||[]);const L=Object.keys(G.inv).filter(k=>{const it=DB.T.item[k];return it&&it.price>0&&!own.has(k)&&icat(k)!='任務道具'&&Inv.count(k)-Gear.worn(k)>0});
- b.append(el('p','mut','照定價的一半收。身上穿著的裝備、任務道具不收。'));if(!L.length)b.append(el('p','mut','行囊裡沒有能賣的東西。'));
- for(const k of L){const it=DB.T.item[k],pr=Math.max(1,Math.floor(it.price*.5)),n=Inv.count(k)-Gear.worn(k);const d=el('button','card',shopCard(`賣出 ${esc(it.name)}`,`每${it.unit||'個'} ${Pl.fmtMoney(pr)}`,esc(icat(k)),`可賣 ${n}${it.unit||''}`));d.onclick=()=>{Inv.take(k,1);G.p.money+=pr;Snd.play('coin');toast(`賣出 ${it.name}，得 ${Pl.fmtMoney(pr)}`,'gold');hud();redraw()};b.append(d)}
- const x=el('button','btn','回去買東西');x.onclick=back;b.append(x)}
+function buyList(b,S,id,G0,redraw){if(!G0.length){b.append(el('p','mut','這裡只收東西，不賣。'));return}
+ for(const[k,pr]of G0){const it=DB.T.item[k];const c=Math.round((pr!=null?pr:it.price||0)*(typeof Fac!='undefined'?Fac.disc(id,k):1)),ok=G.p.money>=c;const d=el('button','card'+(ok?'':' dis'),shopCard(esc(it.name),Pl.fmtMoney(c),esc(it.desc||''),`持有 ${Inv.count(k)}${it.unit||''}`));d.disabled=!ok;
+  d.onclick=async()=>{if(!await sure('買東西',`<p>花 <b>${Pl.fmtMoney(c)}</b> 買下「${esc(it.name)}」？</p><p class="mut">身上 ${Pl.fmtMoney(G.p.money)}，買了剩 ${Pl.fmtMoney(G.p.money-c)}。</p>`))return;if(G.p.money<c){toast('錢不夠');redraw();return}G.p.money-=c;Inv.give(k,1);Snd.play('coin');toast('買下 '+it.name,'gold');hud();redraw()};b.append(d)}}
+function sellList(b,S,redraw){const own=new Set(S.buy||[]);
+ if(own.size){b.append(el('h3','',`本店收購（定價 ${Math.round((S.rate||.5)*100)/10} 成，整批賣出）`));
+  for(const k of S.buy){const it=DB.T.item[k],n=Inv.count(k);if(!it)continue;const pr=Math.floor((it.price||0)*(S.rate||.5));const d=el('button','card'+(n?'':' dis'),shopCard(`賣出 ${esc(it.name)}`,`每${it.unit||'個'} ${Pl.fmtMoney(pr)}`,'',`持有 ${n}${it.unit||''}${n?`，全部賣出得 ${Pl.fmtMoney(pr*n)}`:''}`));d.disabled=!n;d.onclick=()=>{const m=Inv.count(k);if(!m)return;Inv.take(k,m);G.p.money+=pr*m;Snd.play('coin');toast(`賣出 ${it.name} ×${m}，得 ${Pl.fmtMoney(pr*m)}`,'gold');hud();redraw()};b.append(d)}}
+ const L=Object.keys(G.inv).filter(k=>{const it=DB.T.item[k];return it&&it.price>0&&!own.has(k)&&icat(k)!='任務道具'&&Inv.count(k)-Gear.worn(k)>0});
+ if(own.size)b.append(el('h3','','其他東西'));
+ b.append(el('p','mut','照定價的一半收，一次一個。身上穿著的裝備、任務道具不收。'));if(!L.length)b.append(el('p','mut','行囊裡沒有能賣的東西。'));
+ for(const k of L){const it=DB.T.item[k],pr=Math.max(1,Math.floor(it.price*.5)),n=Inv.count(k)-Gear.worn(k);const d=el('button','card',shopCard(`賣出 ${esc(it.name)}`,`每${it.unit||'個'} ${Pl.fmtMoney(pr)}`,esc(icat(k)),`可賣 ${n}${it.unit||''}`));d.onclick=()=>{Inv.take(k,1);G.p.money+=pr;Snd.play('coin');toast(`賣出 ${it.name}，得 ${Pl.fmtMoney(pr)}`,'gold');hud();redraw()};b.append(d)}}
 /* ── 掛機畫面 ── */
 function idleShow(){$('idle').hidden=false;idleUpdate();hud()}
 function idleHide(){$('idle').hidden=true;delete $('idle').dataset.k;hud()}
