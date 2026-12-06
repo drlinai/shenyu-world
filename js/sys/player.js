@@ -25,7 +25,7 @@ const Pl=(()=>{
   p.exp+=n;levelLoop()}
  function levelLoop(){const p=G.p;let k=0;while(p.exp>=need(p.lv)&&!(p.lv>=10&&!p.job)){p.exp-=need(p.lv);p.lv++;k++;if(p.priv.freePts)p.pts+=1}
   if(p.lv>=10&&!p.job&&p.exp>=need(p.lv)){p.bank+=p.exp;p.exp=0}
-  if(k){Snd.play('level');UI.sysPop(`恭喜，你已升級，獲得 ${k} 點自由屬性點`,`等級 ${p.lv}`);UI.hud();DB.emit('level',p.lv)}}
+  if(k){Snd.play('level');UI.sysPop(`恭喜，你已升級，獲得 ${k} 點自由屬性點`,`等級 ${p.lv}`);if(typeof Idle!='undefined'&&Idle.on)UI.lvQueue(p.lv,k);UI.hud();DB.emit('level',p.lv)}}
  /* 轉職：5 點自由點；存起來的經驗一次結算（6.4） */
  function jobChange(name,second){const p=G.p;if(second){p.job2=name;UI.toast(`並列職業：${name}（不另給自由點）`,'gold');return}p.job=name;p.pts+=5;const b=p.bank;p.bank=0;p.exp+=b;levelLoop();UI.toast(`轉職：${name}　自由屬性點 +5`,'gold')}
  /* 加點規則（7.3、5.3、8.6） */

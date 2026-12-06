@@ -62,6 +62,11 @@ const sys=t=>ask('系統',`<p class="systx">${esc(t)}</p>`,[['確定',1]]);
 function sysPop(a,b){banner(a,b);toast(a+(b?'　'+b:''),'gold')}
 /* 排隊的系統視窗：等沒有對話、戰鬥時才跳 */
 const Q=[];function sysQueue(title,t){Q.push([title,t])}
+/* 掛機中升級：跳一個要按「知道了」的視窗，時間和掛機都停著等你（使用者 2026-12-07：掛機升級不會跳視窗暫停）。
+   排在佇列最前面；還沒按掉之前又升級，併成同一則（顯示最新等級、累計點數）。 */
+function lvQueue(lv,k){let o=Q.find(x=>x.lv);if(!o){o=['升級',''];o.lv=lv;o.k=0;Q.unshift(o)}o.lv=lv;o.k+=k;
+ o[1]=`恭喜，你升到 ${o.lv} 級，獲得 ${o.k} 點自由屬性點。
+掛機暫停中，按「知道了」繼續。`}
 setInterval(async()=>{if(!Q.length||!G||App.mode!='game'||BV.active||modal()||Ex.busy||Ev.running)return;const[t,x]=Q.shift();Snd.play('gong');await ask(esc(t),`<p class="systx">${esc(x)}</p>`,[['知道了',1]]);hud()},600);
 /* ── 商店：DB.shop({id,name,items:[物品id 或 [物品id,價格]],buy:[收購的物品id],open:條件}) ── */
 /* 營業時間（使用者 2026-12-06 定案）：白天開的店至少 5～21 點營業，本來開更久的照舊；夜裡才開的不改 */
@@ -102,7 +107,7 @@ function idleUpdate(){const s=Idle.cur;if(!s)return;const SH=Idle.SH;const k=Mat
  box.querySelector('.itime').textContent=`已過 ${(s.done/SH).toFixed(2)} 個時辰　${s.kind=='retreat'?`第 ${G.cal.day-s.day0+1}／${s.days} 天`:`還剩 ${((s.total-s.done)/SH).toFixed(2)} 個時辰`}`;
  box.querySelector('.igain').textContent=`${g.hits?`鑿擊 ${g.hits}　`:''}${g.exp?`經驗 +${Math.round(g.exp)}　`:''}${g.ore?`礦 +${g.ore}　`:''}${g.xp?`功法 +${g.xp.toFixed(1)}　`:''}${g.stam?`體力 ${g.stam>0?'+':''}${Math.round(g.stam)}`:''}`}
 setInterval(()=>{if(Idle.on)idleUpdate()},1000);
-function idleResult(why,L,lab){Snd.play('gong');ask('掛機結算',`<p><b>${esc(lab||'掛機結束原因')}：</b>${esc(why)}</p><p><b>這次掛機</b><br>${L.map(esc).join('<br>')}</p><p class="mut">時間暫停，等你回來。</p>`,[['好',1]]).then(hud)}
+function idleResult(why,L,lab){Snd.play('gong');ask('掛機結算',`<p><b>${esc(lab||'掛機結束原因')}：</b>${esc(why)}</p><p><b>這次掛機</b><br>${L.map(esc).join('<br>')}</p><p class="mut">時間暫停，等你回來。</p>`,[['好',1]]).then(()=>{if(typeof Ex!='undefined')Ex.grace=performance.now()+2500;hud()})}
 /* ── 練功選單（9.3.1）── */
 async function trainMenu(room){if(Idle.on)return;const A=Arts.list();if(!A.length){toast('還沒有學會任何功法');return}room=room||(G.map=='hut'?'住處':Ex.danger()>0?'野外':'');
  const L=A.map(a=>{const kind=a.d.type=='內功'?'inner':a.d.type=='外功'?'outer':'skill';const l=Idle.left(kind,room);return[`${a.d.type=='內功'?'練內功':a.d.type=='外功'?'練外功':'練武技'}：${a.d.name}（${a.realmName}）<small>今天還能練 ${(l/Idle.SH).toFixed(2)} 個時辰${kind!='inner'?'　每時辰體力 −10':''}</small>`,a.id,l<=0]});
@@ -300,4 +305,4 @@ function bind(){if(!$('hcol')){const c=document.createElement('div');c.id='hcol'
    if(!$('say').hidden){e.preventDefault();const L=[...$('sayopt').children].filter(x=>!x.disabled);const hit=L.find(x=>/^(\d+[.、．]\s*)?(離開|再說吧|算了|告辭|不了|沒事了?|取消|節哀|先不用|改天再說|返回|走了)/.test(x.textContent.trim()));if(hit)hit.click();return}
    if(!$('idle').hidden&&$('istop')){e.preventDefault();$('istop').click();return}
    if(App.mode=='game'&&G&&$('chap').hidden&&(BV.active||!Ex.busy)){e.preventDefault();pauseMenu()}}})}
-return{Dot,hours5,autoBtns,addTab,addChar,toast,banner,hud,clock,expFlash,say,options,hideSay,box,sure,pick,confirm,ask,choose,sys,sysPop,sysQueue,shop,idleShow,idleHide,idleUpdate,idleResult,trainMenu,open,close,get tab(){return $('panel').hidden?null:tab},render,title,hideTitle,drawTitle,creation,card,bind,modal,get skipping(){return false},esc}})();
+return{Dot,hours5,autoBtns,addTab,addChar,toast,banner,hud,clock,expFlash,say,options,hideSay,box,sure,pick,confirm,ask,choose,sys,sysPop,sysQueue,lvQueue,shop,idleShow,idleHide,idleUpdate,idleResult,trainMenu,open,close,get tab(){return $('panel').hidden?null:tab},render,title,hideTitle,drawTitle,creation,card,bind,modal,get skipping(){return false},esc}})();
