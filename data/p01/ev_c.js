@@ -244,7 +244,7 @@ DB.hook('cGradeSet',()=>{const g=P1C.F('造冊品級')||'';G.p.regRank=g;if(/八
    第 2 天：小機緣「錢掌櫃失蹤那晚」——夜裡（戌時）楚家護院來帳房綁人；護住他＝P1E09=救錢。
    錯過（或沒護住）＝錢掌櫃死；第 5 天起錢家娘子在楚家藥行門口求人（支線 P1Q12：帳房 → 西郊槐樹 → 挖屍 → 報官或告訴楚華天）。 */
 DB.event({id:'V錢掌櫃求助',kind:'visit',pre:'P1E06-c',gap:1,hour:10,req:'fav:錢掌櫃>=30,!flag:錢掌櫃死',start:'c_錢掌櫃求助'});
-DB.event({id:'P1Q12-前夜',kind:'chance',name:'錢掌櫃失蹤那晚',pre:'P1E06-c',days:[2,2],tries:[{}],when:'hour:7-21',
+DB.event({id:'P1Q12-前夜',kind:'chance',name:'錢掌櫃對帳的那晚',pre:'P1E06-c',days:[2,2],tries:[{}],when:'hour:7-21',
  where:{map:'楚家帳房',npc:'錢掌櫃',x:760,label:'錢掌櫃的帳房',area:'長河州府・楚家帳房'},need:'當天亥時 PM 09:00 以前到帳房守著錢掌櫃（他酉時 PM 06:00 以後回帳房對帳，來早了可以等）',
  start:'c_P1Q12前夜',onMiss:['call cQianGone']});
 DB.hook('cQianGone',()=>{if(P1C.F('錢掌櫃獲救'))return;World.set('錢掌櫃失蹤',1);World.set('錢掌櫃死',1);Ev.news('楚家藥倉的錢掌櫃昨晚對完帳就沒回家，帳房裡一片狼藉。','傳聞')});

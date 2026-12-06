@@ -163,7 +163,18 @@ function tQuest(b){const n=el('div','who');for(const k of Quest.TABS){const x=el
     進行中的照時間新到舊；完成、放棄、失敗、錯過的收到最下面「已完成」，卡片變淡 */
  const DONE=/^(完成|放棄|自動|失敗|支線失敗|錯過|沒機會|放走)$/,ord=L=>L.sort((a,b)=>(b[0].t||0)-(a[0].t||0)||b[1]-a[1]).map(x=>x[0]);
  const IX=E.map((q,i)=>[q,i]),LIVE=ord(IX.filter(([q])=>!DONE.test(q.state))),FIN=ord(IX.filter(([q])=>DONE.test(q.state)));
- const card=(q,done)=>{const c=el('div','card'+(done?' qdone':q.state=='待發生'||q.state=='開放'?' on':''),`<b>${esc(q.title)}</b>　<span class="mut">${esc(q.sub)}・${esc(q.state)}${q.track?'・追蹤中':''}</span>${q.lines.map(l=>`<small>${esc(l)}</small>`).join('')}`);for(const[t,f]of q.btns){const x=el('button','btn sm red',t);x.onclick=()=>{f();setTimeout(render,50)};c.append(x)}b.append(c)};
+ /* 卡片排版（使用者 2026-12-06：顏色、字大小都一樣，不易讀；參考其他遊戲）：
+    標題列＝分類標籤（顏色分類）＋標題＋右上狀態徽章；內容＝左欄小標籤、右欄內容（換行對齊右欄）；補充說明小灰字；已結束的縮成一行，點了才展開 */
+ const TC={主線:'#a8322a',勢力主線:'#9a6b1f',限時:'#c0582a',支線:'#4f7a3a',委託:'#3f6a86'};
+ const BC=t=>/^(完成)$/.test(t)?'#4f7a3a':/失敗|錯過|沒機會/.test(t)?'#a8322a':/^(放棄|自動|放走)$/.test(t)?'#7a6a52':/後開始|先處理/.test(t)?'#8a6a3a':'#a8322a';
+ const tm=x=>esc(x).replace(/([子丑寅卯辰巳午未申酉戌亥]時 [AP]M \d\d:\d\d)/g,'<span class="nw">$1</span>');
+ const body=q=>{let h='',kv='',nt='';for(const l of q.lines){const o=typeof l=='string'?((m=>m?{k:m[1],v:m[2]}:{d:l})(l.match(/^(.{1,4})：(.+)$/))):l;
+   if(o.k)kv+=`<span class="qk">${esc(o.k)}</span><span>${tm(o.v)}${o.h?`<span class="qhint">${tm(o.h)}</span>`:''}</span>`;else if(o.d)h+=`<div class="qd">${tm(o.d)}</div>`;else if(o.n)nt+=`<div class="qhint">${tm(o.n)}</div>`}
+  return h+(kv?`<div class="qkv">${kv}</div>`:'')+(nt?`<div class="qnote">${nt}</div>`:'')};
+ const head=q=>`<div class="qh"><span class="qtag" style="background:${TC[q.tag]||'#7a6a52'}">${esc(q.tag||'')}</span><span class="qtt">${esc(q.title)}</span>${q.track?'<span class="qst" style="color:#3f6a86;border-color:#3f6a86">追蹤中</span>':''}<span class="qst" style="color:${BC(q.badge||q.state)};border-color:${BC(q.badge||q.state)}">${esc(q.badge||q.state)}</span></div>`;
+ const card=(q,done)=>{if(done){const c=el('div','qfin',head(q));const bd=el('div','qbd',(q.org?`<div class="qorg">${esc(q.org)}</div>`:'')+body(q));bd.hidden=true;c.append(bd);c.onclick=()=>{bd.hidden=!bd.hidden};b.append(c);return}
+  const c=el('div','qc',head(q)+(q.org?`<div class="qorg">${esc(q.org)}</div>`:'')+body(q));c.style.borderLeftColor=TC[q.tag]||'#7a6a52';
+  if(q.btns.length){const r=el('div','qbt');for(const[t,f]of q.btns){const x=el('button','btn sm red',t);x.onclick=()=>{f();setTimeout(render,50)};r.append(x)}c.append(r)}b.append(c)};
  for(const q of LIVE)card(q,false);if(E.length&&!LIVE.length)b.append(el('p','mut','目前沒有進行中的。'));if(FIN.length){b.append(el('h3','',`${FIN.some(q=>/失敗|錯過|沒機會|放棄/.test(q.state))?'已結束':'已完成'}（${FIN.length}）`));for(const q of FIN)card(q,true)}}
 function tNews(b){b.append(el('p','mut','公告、公頻與傳聞（最新的在上面）'));for(const n of G.news)b.append(el('div','card',`<small class="mut">第 ${n.day} 天・${esc(n.ch)}</small>${esc(n.t)}`));if(!G.news.length)b.append(el('p','mut','沒有'))}
 function tFav(b){b.append(el('p','mut','好感五階：相識 0～19　熟絡 20～39　曖昧 40～59　心動 60～79　戀人 80～100（只有感情線角色會到曖昧以上）'));const ids=new Set([...Object.keys(G.fav),...Object.keys(G.mem)]);const g=el('div','grid');for(const id of ids){const d=DB.T.npc[id];if(!d)continue;g.append(el('div','card',`<b>${esc(d.name)}</b>　${World.fav(id)}　<span class="mut">${World.favStage(id)}${!d.romance&&World.fav(id)>=40?'（不談感情，停在熟絡）':''}</span>${meter(World.fav(id),100,'r')}<small class="mut">${(G.mem[id]||[]).map(esc).join('、')}</small>`))}if(!ids.size)g.append(el('p','mut','還不認識誰。'));b.append(g)}

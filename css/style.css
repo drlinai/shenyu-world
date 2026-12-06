@@ -114,3 +114,21 @@ body{-webkit-text-stroke:.4px currentColor}b,h1,h2,h3,#sayname,.btn{-webkit-text
 /* 角色頁：窄螢幕頭像放最上面，表格用整個寬度 */
 @media(max-width:760px){.two{grid-template-columns:1fr;gap:6px}.two img{width:min(200px,55%);display:block;margin:0 auto}}
 .two td:first-child{white-space:nowrap;width:5em}
+
+/* 任務日誌卡片（使用者 2026-12-06：一目瞭然的排版） */
+.qc{background:#f7efdd;border:1px solid #cbb78f;border-left:4px solid var(--cin);padding:10px 13px;margin-bottom:10px;text-align:left}
+.qh{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.qtag{font-size:12.5px;line-height:1.5;padding:0 7px;color:#fff;white-space:nowrap;letter-spacing:.05em}
+.qtt{font-size:18px;font-weight:bold;flex:1;min-width:0;line-height:1.35}
+.qst{font-size:12.5px;line-height:1.5;padding:0 6px;border:1px solid;white-space:nowrap;background:#fffaf0}
+.qorg{font-size:13px;color:#7a6a52;margin-top:1px}
+.qd{font-size:15px;color:#2a2116;margin-top:6px;line-height:1.55}
+.qkv{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:4px 8px;margin-top:7px;font-size:14.5px;line-height:1.5;color:#2a2116}
+.qk{color:#8a2a22;font-size:13px;padding-top:2px;white-space:nowrap}
+.qhint{display:block;color:#7a6a52;font-size:12.5px;line-height:1.45}
+.qnote{margin-top:6px}
+.qbt{margin-top:8px;display:flex;gap:8px;justify-content:flex-end}
+.qfin{background:#f1e8d4;border:1px solid #d8c8a6;padding:7px 12px;margin-bottom:6px;text-align:left;cursor:pointer}
+.qfin .qtt{font-size:15.5px;font-weight:normal;color:#6a5a42}.qfin .qtag{opacity:.75}
+.qfin .qbd{margin-top:4px}
+.nw{white-space:nowrap}
