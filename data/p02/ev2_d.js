@@ -811,7 +811,7 @@ const isMe=v=>v=='玩家';
 const flagsHas=(rx,v)=>Object.keys(G.flags).some(k=>rx.test(k)&&G.flags[k]==v);
 const yl=()=>yangDead()?'雲若':'楊凌';
 const CH=[
- {id:'P2C天意神刀',key:'天意神刀',name:'天意神刀（二流飛刀術）',area:'長河州府鐵衣司（巨靈門案頭功）',need:'巨靈門案功勞第一（生擒賀東風時出決定性一擊，或獨自夜探）',
+ {id:'P2C天意神刀',key:'天意神刀',name:'天意神刀（二流飛刀術）',area:'長河州府鐵衣司（巨靈門案頭功）',need:'巨靈門案功勞第一',
   open:()=>done('P2E04a')||done('P2E04d'),mine:()=>!!G.p.arts['天意神刀']||isMe(F('天意神刀持有者'))||isMe(F('巨靈門功勞第一')),
   lost:()=>done('P2E06')||(dday('P2E04e')!=null&&G.cal.day>=dday('P2E04e')+2),alt:()=>{S('楊凌飛刀','流星飛刀');return`${yl()}沒拿到天意神刀，改領了三流飛刀術「流星飛刀」。`}},
  {id:'P2C行宮彩頭',key:'行宮彩頭',name:'行宮彩頭（金剛菩提、神魂大還丹、蘊靈丹與培元丹、極焰窟名額）',area:'雲紋省府・行宮',need:'行宮比武擊敗對應宗門',
@@ -827,18 +827,18 @@ const CH=[
   open:()=>done('P2E10'),mine:()=>isMe(F('麒麟靴'))||isMe(F('首位40')),lost:()=>(!!F('首位40')&&!isMe(F('首位40')))||done('P2E11'),alt:()=>`首位四十級的金箱不是${yl()}開的。他少了二十點敏捷，也沒有震懾。`},
  {id:'P2C火龍魚',key:'火龍魚',name:'火龍魚 30 條',area:'水麒麟洞・雪谷暗河',need:'先到雪谷，或和何洋分',
   open:()=>done('P2E10'),mine:()=>/分|吞/.test(String(F('火龍魚')||'')),lost:()=>cday()>=4||done('P2E11'),alt:()=>`${yl()}沒吃到火龍魚，內功的進度慢了一截。`},
- {id:'P2C地圖',key:'地圖',name:'水麒麟洞地圖 1/3',area:'水麒麟洞・雪谷暗河',need:'先殺銅四',
+ {id:'P2C地圖',key:'地圖',name:'水麒麟洞地圖 1/3',area:'水麒麟洞・雪谷暗河',need:'先找到持圖的人',
   open:()=>done('P2E10'),mine:()=>(!!F('地圖')&&!/楊凌|無|雲若/.test(F('地圖')))||Inv.count('水麒麟洞地圖')>0,lost:()=>cday()>=4||done('P2E11'),alt:()=>'冰霧山改由池清瑤帶路，大隊晚到了半個時辰。'},
  {id:'P2C麒麟鐵',key:'麒麟鐵',name:'麒麟鐵約 5 斤',area:'水麒麟洞・老礦洞三層',need:'先到老礦洞第 3 層',
   open:()=>done('P2E10'),mine:()=>/玩家|分/.test(String(F('麒麟鐵')||'')),lost:()=>(!!F('麒麟鐵')&&!/玩家|分/.test(F('麒麟鐵')))||cday()>=4||done('P2E11'),alt:()=>`${yl()}沒挖到麒麟鐵，第 3 期他想打麒麟鶴嘴鋤，得來找你買。`},
  {id:'P2C破甲飛刀',key:'破甲飛刀',name:'淬金破甲飛刀 ×10',area:'水麒麟洞・罹難谷口營地',need:'先和南宮越賭手弩並贏',
   open:()=>done('P2E10'),mine:()=>Inv.count('淬金破甲飛刀')>0||isMe(F('破甲飛刀')),lost:()=>cday()>=8||done('P2E11')},
- {id:'P2C天意真經',key:'天意真經',name:'天意真經（一流精神內功）',area:'水麒麟洞・罹難谷',need:'罹難谷開谷後，先鑿出天意門老祖',
+ {id:'P2C天意真經',key:'天意真經',name:'天意真經（一流精神內功）',area:'水麒麟洞・罹難谷',need:'罹難谷開谷後，搶先找到它',
   open:()=>done('P2E10'),mine:()=>isMe(F('天意真經'))||!!G.p.arts['天意真經']||Inv.count('天意真經秘笈')>0,lost:()=>cday()>=9||done('P2E11'),
   alt:()=>{S('天意門追查',1);return`${yl()}的精神卡在一百二左右。經書的事，總算沒再傳開。`}},
  {id:'P2C水菩提',key:'水菩提',name:'水菩提',area:'水麒麟洞・水菩提寒潭',need:'隱身符、硬搶，或趁寒潭結冰先一步取走',
   open:()=>done('P2E10'),mine:()=>/玩家|上交|硬搶/.test(String(F('水菩提')||'')),lost:()=>done('P2E11'),alt:()=>`${yl()}沒吃到水菩提，精神沒能破一百六。`},
- {id:'P2C觀星贓物',key:'觀星贓物',name:'觀星書院三袋贓物',area:'返程巨艦',need:'反殺劫殺組並舉報',
+ {id:'P2C觀星贓物',key:'觀星贓物',name:'觀星書院三袋贓物',area:'返程巨艦',need:'在船上撐過一場風波，事後去舉報',
   open:()=>done('P2E11'),mine:()=>Inv.count('觀星贓物')>0||!!F('揭發觀星'),lost:()=>dday('P2E11')!=null&&G.cal.day>=dday('P2E11')+2}];
 for(const o of CH)DB.event({id:o.id,kind:'chance',name:o.name,pre:NOPRE,days:[0,0],tries:[{}],where:{area:o.area},need:o.need,get takenBy(){return G?yl():'楊凌'}});
 function chanceSync(){if(!G||!G.chance||!F('第1期結束'))return;

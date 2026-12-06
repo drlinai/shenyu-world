@@ -858,10 +858,10 @@ DB.hook('dJuechi',async()=>{World.set('覺癡伏法',1);World.set('覺癡交苦�
 const RE=[{src:'P1E01-c',ids:['P1E01-c-再1','P1E01-c-再2']},{src:'P1E02-b',ids:['P1E02-b-再1','P1E02-b-再2']}];
 const NOPRE='_d再出現排程';
 DB.event({id:'P1E01-c-再1',kind:'chance',name:'礦賊餘黨（1 號礦洞伏擊・第 2 次機會）',pre:NOPRE,days:[0,6],tries:[{}],
- where:{map:'cave2',x:1600,area:'火晶岩礦・2 號礦洞的溶洞',label:'溶洞裡的火光'},need:'有礦洞地圖；打得過三個礦賊（比第一次多一個頭子）',takenBy:'路過的玩家',
+ where:{map:'cave2',x:1600,area:'火晶岩礦・2 號礦洞的溶洞',label:'溶洞裡的火光'},need:'有礦洞地圖；身手要夠（比第一次更難打）',takenBy:'路過的玩家',
  rumor:'礦上有人說，2 號礦洞的溶洞裡夜裡常有火光，像是五哥那伙人留下的餘黨在分贓。',start:'d_P1E01c再1'});
 DB.event({id:'P1E01-c-再2',kind:'chance',name:'荒野的流寇窩（1 號礦洞伏擊・第 3 次機會）',pre:NOPRE,days:[0,6],tries:[{}],
- where:{map:'青山城外荒野',x:1300,area:'青山城外荒野',label:'流寇的營火'},need:'連打兩場：放哨的流寇，再打流寇頭子',takenBy:'路過的玩家',
+ where:{map:'青山城外荒野',x:1300,area:'青山城外荒野',label:'流寇的營火'},need:'要連打兩場',takenBy:'路過的玩家',
  rumor:'青山城外的荒野上，有一伙流寇劫了礦上的貨，營火就在林子邊上。',start:'d_P1E01c再2'});
 DB.event({id:'P1E02-b-再1',kind:'chance',name:'廢棄坑道的礦蟲巢（5 號礦洞礦蟲群・第 2 次機會）',pre:NOPRE,days:[0,6],tries:[{}],
  where:{map:'cave_h',x:1500,area:'火晶岩礦・廢棄坑道',label:'坑道深處的紅光'},need:'打得過兩群礦蟲和礦蟲王',takenBy:'路過的玩家',

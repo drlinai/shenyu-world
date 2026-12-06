@@ -195,7 +195,7 @@ DB.event({id:'P1E01-a',kind:'big',line:'支線',name:'五哥勒索',day:8,req:P1
  start:'d_P1E01a',def:'flag P1E01a=避開; flag 五哥記仇',defText:'你這幾天都沒在礦脈露面，五哥的人撲了個空，放話說「躲得了初一，躲不過十五」。'});
 DB.event({id:'P1E01-b',kind:'big',line:'支線',name:'張偉告密',day:12,req:'flag:加班被看見',
  where:{map:'village',npc:'五哥',x:2250,area:'礦工村'},when:'hour:17-23',whenText:'傍晚到亥時',
- join:'在礦區，且半夜加班被看見',stances:['動手','賠錢','挨打'],
+ join:'在礦區，且半夜加過班',stances:['動手','賠錢','挨打'],
  start:'d_P1E01b',def:'flag P1E01b=避開',defText:'五哥的人在礦工村堵了你兩個晚上，沒堵到，只好撂下狠話走了。'});
 DB.event({id:'P1E01-c',kind:'chance',name:'1 號礦洞的伏擊',days:[13,13],
  where:{map:'cave1',x:1900,area:'1 號礦洞深處',label:'岔路深處的紅光'},need:'帶著礦洞地圖下 1 號礦洞',takenBy:'楊凌',

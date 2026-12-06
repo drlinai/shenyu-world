@@ -123,7 +123,7 @@ const Dot=(()=>{
  const qsig=t=>{try{return Quest.entries(t).map(e=>e.title+'|'+e.state+'|'+(e.lines||[]).map(l=>l&&l.d||'').join('')).sort().join('|')}catch(x){return''}};
  const nsig=()=>{const n=G.news&&G.news[0];return n?n.day+'|'+n.ch+'|'+n.t:''};
  const rsig=()=>{try{return typeof Rank!='undefined'&&Rank.open()?Rank.board().slice(0,10).map(e=>e.name).join('|'):''}catch(x){return''}};
- function S(){if(!G.unread){G.unread={q:{},news:nsig(),rank:rsig()};for(const t of QT())G.unread.q[t]=qsig(t)}return G.unread}
+ function S(){if(!G.unread||!G.unread.q){G.unread={q:{},news:nsig(),rank:rsig()};for(const t of QT())G.unread.q[t]=qsig(t)}return G.unread}
  let cache=null,at=0;
  function calc(force){if(!G)return{q:{}};const now=performance.now();if(!force&&cache&&now-at<1000)return cache;at=now;const s=S(),q={};for(const t of QT()){const g=qsig(t);if(s.q[t]==null)s.q[t]=g;q[t]=g!=s.q[t]}
   cache={q,任務:QT().some(t=>q[t]),角色:(G.p.pts||0)>0,傳聞:nsig()!=s.news,排行:rsig()!=s.rank};cache.any=cache.任務||cache.角色||cache.傳聞||cache.排行;return cache}

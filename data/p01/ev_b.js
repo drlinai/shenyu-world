@@ -1228,7 +1228,7 @@ DB.dialog('d_B鬼蛛',`
 `);
 /* 雙母蛛：公蛛死後就能打；楊凌在 P1E09＋P1E10 完成後第 1 天白天拿走 */
 DB.event({id:'P1E07-c',kind:'chance',name:'雙母蛛',pre:['P1E05-c','P1E06-a'],days:[2,9999],tries:[{}],req:'flag:公蛛死,!flag:石窟封存',
- where:{map:'鬼蛛石窟',x:1500,area:'赤金礦 36 號礦洞深處・鬼蛛石窟更深處',label:'更深處的岩洞'},need:'公蛛已死；等級 25 以上',takenBy:'楊凌',start:'d_B母蛛',
+ where:{map:'鬼蛛石窟',x:1500,area:'赤金礦 36 號礦洞深處・鬼蛛石窟更深處',label:'更深處的岩洞'},need:'霸王鬼蛛已死；等級 25 以上',takenBy:'楊凌',start:'d_B母蛛',
  until:()=>{if(!B.lingMine()||F('母蛛死')||F('石窟封存'))return null;const d=Ev.due(DB.T.event['V楊凌母蛛']);return d==null?null:{day:d,hour:16}}});
 DB.event({id:'V楊凌母蛛',kind:'visit',pre:['P1E09','P1E10'],gap:1,hour:16,req:G=>B.lingMine()&&!!F('公蛛死')&&!F('母蛛死')&&!F('石窟封存'),start:'call B凌殺母蛛'});
 DB.dialog('d_B母蛛',`

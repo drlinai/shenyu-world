@@ -80,7 +80,7 @@ const Track=(()=>{
   for(const id in G.quests){const s=G.quests[id];if(s.s!='進行中')continue;const q=DB.T.quest[id];if(!q)continue;let sp=null;try{sp=specOf(id,s)}catch(e){console.warn('追蹤 '+id,e)}const tg=live(res(sp,s.from),id);if(tg.length)o.push({id,name:q.name,from:s.from,tg})}
   /* 追蹤中的小機緣 */
   for(const e of Object.values(DB.T.event)){if(e.kind!='chance')continue;const c=G.chance&&G.chance[e.id];if(!c||!c.track||c.s!='開放')continue;const v=Ev.variant(e.id),w=v.where||{};if(!w.map)continue;
-   const tg=w.npc?res({npc:w.npc,label:w.label||e.name}):res({map:w.map,x:w.x,at:w.at,label:w.label||e.name});if(tg.length)o.push({id:e.id,name:e.name,tg,chance:1})}
+   const tg=w.npc?res({npc:w.npc,label:w.label||e.qt||e.name}):res({map:w.map,x:w.x,at:w.at,label:w.label||e.qt||e.name});if(tg.length)o.push({id:e.id,name:e.qt||e.name,tg,chance:1})}
   return o}
  /* 給文字用：「目標：XX（在接任務處某地的東北方）」 */
  function lines(id){const s=G.quests[id];if(!s)return[];let sp=null;try{sp=specOf(id,s)}catch(e){}const t0=res(sp,s.from),t1=live(t0,id),tg=t1.length?t1:t0;
