@@ -32,7 +32,7 @@ setInterval(()=>{if(G&&App.mode=='game')clock()},500);
 let xpAcc=0,xpT=null;
 function expFlash(n){xpAcc+=n;const f=$('xpfx');f.className='';void f.offsetWidth;f.className='on';clearTimeout(xpT);xpT=setTimeout(()=>{const d=el('div','xpnum','+'+xpAcc+' 經驗');$('toasts').append(d);setTimeout(()=>d.remove(),1600);xpAcc=0},250)}
 /* ── 對話框 ── */
-function say(kind,name,t,img){return new Promise(r=>{const s=$('say');s.hidden=false;s.className=kind=='sys'?'sys':kind=='nar'?'nar':'';const im=$('sayimg');if(img){im.hidden=false;im.src=img}else im.hidden=true;$('sayname').textContent=name||'';$('sayopt').innerHTML='';$('saynext').hidden=false;const tx=$('saytx');clearInterval(typing);let i=0;
+function say(kind,name,t,img){return new Promise(r=>{const s=$('say');s.hidden=false;s.className=kind=='sys'?'sys':kind=='nar'?'nar':'';const im=$('sayimg');if(img){im.hidden=false;im.src=img}else im.hidden=true;if(typeof Jig!='undefined')Jig.set(img||null);$('sayname').textContent=name||'';$('sayopt').innerHTML='';$('saynext').hidden=false;const tx=$('saytx');clearInterval(typing);let i=0;
  sayRes=()=>{if(i<t.length){i=t.length;clearInterval(typing);tx.textContent=t;return}clearInterval(typing);sayRes=null;r()};
  if(skip){tx.textContent=t;i=t.length;setTimeout(()=>sayRes&&sayRes(),60);return}tx.textContent='';typing=setInterval(()=>{i+=2;tx.textContent=t.slice(0,i);if(i>=t.length)clearInterval(typing)},24)})}
 /* 選項：接在目前的對話下面；dis＝不符條件（變灰） */

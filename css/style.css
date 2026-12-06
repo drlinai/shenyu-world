@@ -56,7 +56,7 @@ body{-webkit-text-stroke:.4px currentColor}b,h1,h2,h3,#sayname,.btn{-webkit-text
 /* 屬性面板、等級榜 */
 #say.sheet #saytx{max-height:58vh;overflow:auto;touch-action:pan-y}.pan{width:100%;max-width:640px;margin:0 auto}.pan td{border-bottom:1px solid #5fb0c455;padding:5px 10px;font-size:20px;color:#fff}.pan td:first-child{width:120px;color:#a9d8e6}.pan .same td,.pan .same b{color:#8fa3ab}.pan .chg td{background:#e2b34022}.pan .chg b{color:#ffd24a;font-size:1.2em;text-shadow:0 0 10px #ffb83a88;animation:pg 1s ease-in-out 3}.pan s{color:#8fa3ab}.pan i{font-style:normal;font-size:16px;padding:1px 7px;margin-left:6px}.pan .new{background:#a52c25;color:#fff}.pan .up{color:#7fe08a}.pan .dn{color:#ff8a70}.pan.rk td:first-child{width:64px}.seq{text-align:center;font-size:24px;color:#8fa3ab;margin:8px 0}.seq .last{color:#ffd24a;font-size:1.3em}@keyframes pg{50%{filter:brightness(1.7)}}
 @media(max-width:640px){.pan td{font-size:17px;padding:4px 6px}.pan td:first-child{width:86px}.pan.rk td:first-child{width:44px}.pan.rk td:last-child{width:64px}}
-#sayjig{position:absolute;left:max(2vw,calc(50vw - 620px));bottom:min(150px,21vh);height:min(66vh,620px);-webkit-mask-image:linear-gradient(#000 86%,transparent 100%);mask-image:linear-gradient(#000 86%,transparent 100%);filter:drop-shadow(0 4px 14px #000a);cursor:pointer}#sayjig[hidden]{display:none}#saybox{z-index:1}@media(max-width:640px){#sayjig{height:52vh;bottom:180px}}@media(max-height:480px){#sayjig{height:74vh;bottom:84px}}
+#saybox{z-index:1}
 
 /* ── 戰棋新介面 ── */
 #border{top:max(8px,env(safe-area-inset-top))}.oi{width:46px;height:46px}
@@ -83,9 +83,9 @@ body{-webkit-text-stroke:.4px currentColor}b,h1,h2,h3,#sayname,.btn{-webkit-text
 @media(max-width:640px){#mmap{padding:3px 4px 4px}#mmap span{font-size:12px}#mmap canvas{width:104px;height:78px}#hface{width:58px;height:58px}#hstat{font-size:15px;padding:5px 14px 5px 11px}#hstat b{font-size:20px}#hobj{font-size:16px;max-width:calc(100vw - 208px);padding:8px 10px 8px 11px}#hobj b{font-size:18px}#hobj small{font-size:15px}}
 
 /* ── 對話立繪：整張放進畫面，左右上都不切 ── */
-#sayimg,#sayjig{left:max(8px,calc(50vw - 660px));height:auto!important;width:auto;max-width:min(46vw,620px);max-height:min(72vh,680px);bottom:min(150px,21vh)}
-@media(max-width:640px){#sayimg,#sayjig{left:8px;max-width:calc(100vw - 16px);max-height:min(50vh,calc(100vh - 330px));bottom:182px}}
-@media(max-height:480px){#sayimg,#sayjig{max-height:calc(100vh - 100px);bottom:92px}}
+#sayimg{left:max(8px,calc(50vw - 660px));height:auto!important;width:auto;max-width:min(46vw,620px);max-height:min(72vh,680px);bottom:min(150px,21vh)}
+@media(max-width:640px){#sayimg{left:8px;max-width:calc(100vw - 16px);max-height:min(50vh,calc(100vh - 330px));bottom:182px}}
+@media(max-height:480px){#sayimg{max-height:calc(100vh - 100px);bottom:92px}}
 
 @media(max-height:480px){#hface{width:64px;height:64px}#hstat{font-size:16px;padding:5px 28px 5px 12px}#hstat b{font-size:19.5px}#hobj{font-size:16px;margin-top:7px;padding:6px 28px 6px 13px}#hobj b{font-size:18px}#hobj small{font-size:15px}#mmap{padding:3px 4px 4px}#mmap span{font-size:12px}#mmap canvas{width:112px;height:84px}}
 @media(max-height:480px){#bgoal{top:60px!important;width:84px!important;font-size:12px!important;padding:2px 6px!important}#bgoal summary{font-size:13px;letter-spacing:0}#bme .pi>div:last-child{white-space:nowrap;font-size:13px}#bacts button{white-space:nowrap;letter-spacing:0}}
