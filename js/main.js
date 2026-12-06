@@ -24,12 +24,12 @@ resume(){const GONE={筆墨鋪:'文昌書坊街'};if(!MAP[G.map]&&GONE[G.map]){G
 async begin(f){Ex.busy=true;await Ex.fadeOut();this.mode='game';UI.hideTitle();document.getElementById('create').hidden=true;Clock.resume('title');f();await Ex.reveal();Ex.busy=false;UI.hud()},
 cont(s){if(!Save.load(s))return UI.toast('讀檔失敗');UI.hideSay();this.resume()},
 toTitle(){if(G&&!Ex.busy&&!BV.active)Save.auto();if(G&&G.idle)G.idle=null;UI.idleHide();UI.hideSay();this.mode='title';Ex.stop();Ex.busy=false;UI.title()},
-/* 睡覺（4.1.1）：直接跳到卯時（05:00）；體力、生命回滿；一天結算（6.5）；自動存檔 */
-async sleep(){if(Idle.on)return;const day=G.cal.day,h=Clock.hour(),to=h<5?day:day+1;
- /* 一天＝卯時到隔天卯時：過了子夜才睡，結算的是前一天；經驗算「上次起床到現在」 */
- const lab=h<5?Math.max(1,day-1):day,tot=Object.values(G.p.expSrc).reduce((a,b)=>a+b,0),exp=G.p.expWake==null?(G.p.expDay[lab]||0)+(lab!=day?G.p.expDay[day]||0:0):tot-G.p.expWake;const span=G.p.wakeDay!=null&&G.p.expWake!=null&&G.p.wakeDay<lab?`${G.p.wakeDay}～${lab}`:lab;G.p.expWake=tot;G.p.wakeDay=to;await Ex.fadeOut();Clock.skipTo(to,5);Pl.stamina(100);Pl.heal(9999);G.p.qi=Pl.qiMax();Ex.build();await Ex.reveal();
- const src=[];for(const k in G.p.expSrc)src.push(k);await UI.ask('一天結束',`<p>開服第 ${span} 天的收穫：經驗 +${exp}</p><p class="mut">現在是開服第 ${G.cal.day} 天卯時。體力、生命回滿。</p>`,[['起床',1]]);Save.auto();UI.hud()},
-async bedMenu(){const c=await UI.choose('床',[['睡到隔天卯時','sleep'],['練功（住處，不會被打斷）','train']]);if(c=='sleep')this.sleep();else if(c=='train')UI.trainMenu('住處')},
+/* 睡覺（4.1.1）：使用者 2026-12-06「睡覺改成睡8小時，不要睡到固定時間」：從現在起睡 8 小時；體力、生命、氣血回滿；結算上次起床到現在的經驗；自動存檔
+   （閉關的每日課表 Idle 另外照課表睡到卯時，不在這裡） */
+async sleep(){if(Idle.on)return;const H=8,tot=Object.values(G.p.expSrc).reduce((a,b)=>a+b,0),exp=G.p.expWake==null?(G.p.expDay[G.cal.day]||0):tot-G.p.expWake;G.p.expWake=tot;
+ await Ex.fadeOut();Clock.advance(H*60,'跳過');G.p.wakeDay=G.cal.day;Pl.stamina(100);Pl.heal(9999);G.p.qi=Pl.qiMax();Ex.build();await Ex.reveal();
+ await UI.ask('睡醒了',`<p>睡了 ${H} 個小時。上次起床到現在的收穫：經驗 +${exp}</p><p class="mut">現在是開服第 ${G.cal.day} 天 ${Clock.sc(Clock.hour())}時 ${Clock.hm()}。體力、生命回滿。</p>`,[['起床',1]]);Save.auto();UI.hud()},
+async bedMenu(){const c=await UI.choose('床',[['睡 8 小時','sleep'],['練功（住處，不會被打斷）','train']]);if(c=='sleep')this.sleep();else if(c=='train')UI.trainMenu('住處')},
 /* 死亡（25.1）：普通模式讀檔；硬核模式刪檔 */
 async death(why){UI.hideSay();if(G.mode=='硬核'){Save.del('hc');await UI.ask('死亡',`<p>你死在「${UI.esc(why)}」。</p><p>硬核模式：存檔已刪除。</p>`,[['回標題',1]]);G=null;this.mode='title';Ex.stop();UI.title();return}
  const c=await UI.ask('死亡',`<p>你死在「${UI.esc(why)}」。</p>`,[...UI.autoBtns(),['回標題','title']]);if(c&&c!='title')this.cont(c);else{this.mode='title';Ex.stop();UI.title()}}};

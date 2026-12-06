@@ -806,7 +806,8 @@ addEventListener('DOMContentLoaded',()=>{try{
  /* 任務追蹤點 */
  const T=Track.def;
  T('JI1',[{npc:'吉賽兒',label:'吉賽兒（交三份草藥）'}]);T('JI2',[{npc:'吉賽兒',label:'吉賽兒（交解毒丸）'}]);
- T('JI3',[[{map:'cave1',label:'礦洞（打礦蟲）'},{npc:'吉賽兒'}]]);
+ /* 先打滿六隻礦蟲，才指回吉賽兒（同一階段的先後步驟只標當下那一步） */
+ T('JI3',[()=>((G.stats.kills||{}).scorp||0)-(+F('吉賽兒礦蟲基')||0)>=6?{npc:'吉賽兒',label:'吉賽兒（交毒囊）'}:{map:'cave1',label:'礦洞（打礦蟲）'}]);
  T('NANA1',[{map:'青山城外官道',pt:'娜娜鏢銀',x:1500,label:'賊人的蹤跡'},{npc:'金娜娜',label:'金娜娜（還鏢銀）'}]);
  T('NANA3',[{map:'青山城外官道',pt:'娜娜車轍',x:900,label:'可疑的車轍'},{npc:'金娜娜'}]);
 }catch(e){console.error('ev2_rom 開機插入失敗',e)}});
