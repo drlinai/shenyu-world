@@ -102,7 +102,7 @@ function idleUpdate(){const s=Idle.cur;if(!s)return;const SH=Idle.SH;const k=Mat
  box.querySelector('.itime').textContent=`已過 ${(s.done/SH).toFixed(2)} 個時辰　${s.kind=='retreat'?`第 ${G.cal.day-s.day0+1}／${s.days} 天`:`還剩 ${((s.total-s.done)/SH).toFixed(2)} 個時辰`}`;
  box.querySelector('.igain').textContent=`${g.hits?`鑿擊 ${g.hits}　`:''}${g.exp?`經驗 +${Math.round(g.exp)}　`:''}${g.ore?`礦 +${g.ore}　`:''}${g.xp?`功法 +${g.xp.toFixed(1)}　`:''}${g.stam?`體力 ${g.stam>0?'+':''}${Math.round(g.stam)}`:''}`}
 setInterval(()=>{if(Idle.on)idleUpdate()},1000);
-function idleResult(why,L){Snd.play('gong');ask('掛機結算',`<p><b>${esc(why)}</b></p><p>${L.map(esc).join('<br>')}</p><p class="mut">時間暫停，等你回來。</p>`,[['好',1]]).then(hud)}
+function idleResult(why,L,lab){Snd.play('gong');ask('掛機結算',`<p><b>${esc(lab||'掛機結束原因')}：</b>${esc(why)}</p><p><b>這次掛機</b><br>${L.map(esc).join('<br>')}</p><p class="mut">時間暫停，等你回來。</p>`,[['好',1]]).then(hud)}
 /* ── 練功選單（9.3.1）── */
 async function trainMenu(room){if(Idle.on)return;const A=Arts.list();if(!A.length){toast('還沒有學會任何功法');return}room=room||(G.map=='hut'?'住處':Ex.danger()>0?'野外':'');
  const L=A.map(a=>{const kind=a.d.type=='內功'?'inner':a.d.type=='外功'?'outer':'skill';const l=Idle.left(kind,room);return[`${a.d.type=='內功'?'練內功':a.d.type=='外功'?'練外功':'練武技'}：${a.d.name}（${a.realmName}）<small>今天還能練 ${(l/Idle.SH).toFixed(2)} 個時辰${kind!='inner'?'　每時辰體力 −10':''}</small>`,a.id,l<=0]});

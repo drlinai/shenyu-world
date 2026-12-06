@@ -30,7 +30,10 @@ function build(){if(!m)return;dirtyF=0;const keep={};for(const s of sp)if(s.id)k
  /* 事件標記：大事件金色！、小機緣藍色？ */
  for(const e of here){const w=e.w;const tgt=w.npc?sp.find(s=>s.npc==w.npc):null;
   if(tgt){if(e.mark=='q')tgt.q=1;else if(e.mark=='note')tgt.note=1;continue}
-  const o={id:'e_'+e.id,x:w.x||0,label:e.kind=='big'?'❖ '+e.label:(e.mark?e.label:(w.label||'看看')),q:e.mark=='q'?1:0,note:e.mark=='note'?1:0,prop:w.prop,act:()=>e.kind=='big'?bigHere(e.id):Ev.startChance(e.id)};if(w.at){o.X=w.at[0]*TS;o.Y=w.at[1]*TS}sp.push(o)}
+  const o={id:'e_'+e.id,x:w.x||0,label:e.kind=='big'?'❖ '+e.label:(e.mark?e.label:(w.label||'看看')),q:e.mark=='q'?1:0,note:e.mark=='note'?1:0,prop:w.prop,act:()=>e.kind=='big'?bigHere(e.id):Ev.startChance(e.id)};if(w.at){o.X=w.at[0]*TS;o.Y=w.at[1]*TS}
+  /* 事件地點畫人（使用者 2026-12-07：「躺在地上的張偉」畫面上是空的）：where 寫 look（LOOK／BODY 的鍵），ps:'down' 倒在地上 */
+  if(w.look){const k=(window.BODY&&BODY[w.look])||LOOK[w.look]?w.look:'np';o.look=LOOK[k]||LOOK.np;o.sk=k;o.ph=Ink.hash(o.id)%900;o.prop=undefined;if(w.f)o.f=w.f;if(w.ps){o.ps=w.ps;o.pt=0}}
+  sp.push(o)}
  TD.place(sp);
  /* 任務追蹤（track.js）：目標身上加藍色？ */
  if(typeof Track!='undefined'){Track.fresh();/* 不用 0.6 秒內的快取，免得剛接的任務沒標到 */}

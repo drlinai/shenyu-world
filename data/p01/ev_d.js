@@ -222,10 +222,11 @@ DB.dialog('d_王叔進城',`
 /* ═══════════════ P1Q02 張偉被打到瀕死（3 級出現，3 天後的那一天；使用者 2026-12-06 從第 9 天提前到第 5 天，後來改照等級）═══════════════
    不救：楊凌救他（照原樣）；楊凌已死：張偉第 6 天餓死（張偉線=死）。只有一次，不再出現（人救不救得活就這一天）。 */
 DB.event({id:'P1Q02',kind:'chance',name:'張偉被打到瀕死',days:[5,5],tries:[{}],
- where:{map:'village',x:760,area:'礦工村',label:'倒在泥地上的張偉'},
+ where:{map:'village',x:860,area:'礦工村',label:'倒在泥地上的張偉',look:'zw',ps:'down'},
  loud:'礦工村有人說，張偉交不夠定額，被打得趴在泥地上起不來了。',need:'金瘡藥，或分他幾兩火晶岩湊定額',
  get takenBy(){return yangDead()?null:'楊凌'},start:'d_P1Q02',onMiss:['call dP1Q02miss']});
-DB.npc({id:'張偉',sched:[{h:[0,24],hide:1,cond:'day=5,!chance:P1Q02=完成'}]});
+/* 機緣開放期間，平常的張偉不出現（倒在泥地上那個才是他）；原本寫死第 5 天，改成等級制後跟著機緣（使用者 2026-12-07） */
+DB.npc({id:'張偉',sched:[{h:[0,24],hide:1,cond:'chance:P1Q02=開放'}]});
 DB.hook('dP1Q02miss',()=>{const f=G.flags;if(f.P1Q02)return;
  if(yangDead()){World.set('張偉線','死');World.set('張偉死',1);World.npcSet('張偉','dead');Ev.news('礦工村的張偉沒撐過去。他交不夠定額，被打得爬不起來，第二天早上就沒氣了。','傳聞');return}
  World.set('P1Q02','楊凌救');World.set('楊凌救張偉',1);World.set('張偉線','活');World.mem('張偉','楊凌救過他');if(f._P1Q02見過)World.mem('張偉','你從旁邊走過去');

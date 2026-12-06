@@ -56,19 +56,20 @@ const Idle=(()=>{
   if(s.phase=='inner'){const l=innerCap('閉關室')-(d.inner||0),c=cultCap('閉關室')-(d.cult||0);const id=(Arts.inner()||{}).id;if(l>0&&c>0&&id){const v=Arts.rate(id,'閉關室')*min/60;Arts.gain(id,v);s.g.xp+=v;d.inner=(d.inner||0)+min;d.cult=(d.cult||0)+min;return}s.phase='skill';s.sk=0}
   if(s.phase=='skill'){const c=cultCap('閉關室')-(d.cult||0);if(sc.art&&s.sk<(sc.h||0)*SH&&c>0&&G.p.stam>0){const v=Arts.rate(sc.art,'閉關室')*min/60;Arts.gain(sc.art,v);s.g.xp+=v;d.cult=(d.cult||0)+min;s.sk+=min;Pl.stamina(-10*min/SH);return}s.phase='sleep'}
   if(s.phase=='sleep'){const day=G.cal.day;if(day-s.day0+1>=s.days){finish('done');return}Clock.skipTo(day+1,5);Pl.stamina(100);Pl.heal(9999);s.phase='inner';s.total+=0}}
- /* 停下來（跑完、上限、體力、或外部原因）；培元丹不能停 */
- function stop(reason){const s=cur();if(!s)return;if(s.kind=='peiyuan'&&reason!=='force')return;finish(reason||'stop')}
- const WHY={done:'這一段跑完了',cap:'今天的修煉總量已滿（6 個時辰）',cap_inner:'今天的內功已練滿上限，體力回滿（可以代替睡眠）',stam:'體力用完了',encounter:'遭遇敵人！',stop:'你停了下來'};
- function finish(reason){const s=cur();if(!s)return;G.idle=null;UI.idleHide();
+ /* 停下來（跑完、上限、體力、或外部原因）；培元丹不能停。
+    ext＝被外面的事打斷（機緣開始、主線、有人上門），結算寫「掛機中斷原因」；其他寫「掛機結束原因」（使用者 2026-12-07：原本只寫「機緣：張偉的定額」看不懂） */
+ function stop(reason,ext){const s=cur();if(!s)return;if(s.kind=='peiyuan'&&reason!=='force')return;finish(reason||'stop',ext)}
+ const WHY={done:'預定的時間跑完了',cap:'今天的修煉已滿 6 個時辰',cap_inner:'今天的內功練到上限，體力回滿（可以代替睡眠）',stam:'體力用完了',encounter:'遭遇敵人！',stop:'你自己停下來'};
+ function finish(reason,ext){const s=cur();if(!s)return;G.idle=null;UI.idleHide();
   if(s.kind=='work'){const fr=s.acc/SH-s.round;if(fr>0.05)Work.round(s,fr);Work.end(s)}
   if(s.kind=='mine'){const fr=s.acc/SH-s.round;if(fr>0.01){const r=Mine.part(s.spot,s.ore,s.cave,fr);s.g.exp+=r.exp;s.g.ore+=r.ore;s.g.hits+=r.hits;if(r.short)(s.g.notes||(s.g.notes=[])).push('最後一輪不滿半個時辰就停了，沒挖出礦（要挖滿半輪以上才拿得到）')}}
   if(s.kind=='chant'||s.kind=='read'){const fr=s.acc/SH-s.round;if(fr>0.01){const r=Recite.round(s,fr);s.g.exp+=r.exp}}
   if(reason=='cap_inner'){Pl.stamina(100);G.daily.slept=1}
-  const g=s.g,L=[];L.push(`${s.title}：經過 ${(s.done/SH).toFixed(1)} 個時辰`);
+  const g=s.g,L=[];L.push(`${s.title}，共 ${(s.done/SH).toFixed(1)} 個時辰`);
   if(g.hits)L.push(`鑿擊 ${g.hits} 下`);if(g.exp)L.push(`經驗 +${Math.round(g.exp)}`);if(g.ore)L.push(`${(DB.T.item[s.ore]||{}).name||'礦石'} +${g.ore} ${(DB.T.item[s.ore]||{}).unit||''}`);
   if(g.xp)L.push(`${(DB.T.art[g.xpId||s.art]||{}).name||'功法'} +${g.xp.toFixed(1)}`);if(g.stam)L.push(`體力 ${g.stam>0?'+':''}${Math.round(g.stam)}`);if(g.karma)L.push(`善惡 +${g.karma}`);if(g.pay)L.push(`工錢 ${Pl.fmtMoney(g.pay)}`);if(g.cut){/* 抽成的原因（使用者 2026-12-06：被抽要講為什麼） */const w=(DB.T.work||{})[s.work]||{},y=w.cutWhy;L.push(`被抽走 ${Pl.fmtMoney(g.cut)}`+(y?`（${y}）`:''))}if(g.con)L.push(`${g.conName||'貢獻'} +${g.con}`);for(const t of g.notes||[])L.push(t);
   const why=WHY[reason]||reason;UI.hud();
-  if(reason!='encounter')UI.idleResult(why,L);else UI.toast(why);Save.auto()}
+  if(reason!='encounter')UI.idleResult(why,L,ext?'掛機中斷原因':'掛機結束原因');else UI.toast(why);Save.auto()}
  /* 培元丹：選內功 → 服下 → 掛機 36 個時辰（不能停） */
  async function peiyuan(id){const a=Arts.inner();if(!a){UI.toast('要先會一門內功');return false}const ok=await UI.ask('吃培元丹靜坐',`<p>服下後強制僵直 3 天（36 個時辰，現實約 2.4 小時），中途不能停。</p><p>提升：${a.d.name}　內功經驗 +500</p>`,[['服下','y'],['算了',null]]);if(ok!='y')return false;Inv.take(id);start({kind:'peiyuan',art:a.id,min:36*SH,title:'培元丹靜坐'});return true}
  return{start,step,stop,left,cultCap,innerCap,NAME,SH,get on(){return!!cur()},get cur(){return cur()}}})();

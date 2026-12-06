@@ -66,7 +66,7 @@ const Ev=(()=>{
   for(const e of Object.values(E())){
    if(e.kind=='notice'){const s=st(e.id);const d=due(e);if(s.s=='未到'&&d!=null&&day>=d&&(!e.req||Cond.ok(e.req))){s.s='完成';s.day=day;news(Txt.fill(e.text),e.ch||'公告');if(e.fx)Fx.run(e.fx);if(e.popup!==false)UI.sysQueue('全服公告',Txt.fill(e.text))}continue}
    if(e.kind=='big'||e.kind=='fac'){nodeTick(e,day);continue}
-   if(e.kind=='visit'){const s=st(e.id);if(s.s!='未到')continue;const N=due(e);if(N==null)continue;/* 當天要到那個時辰；被跳過的（睡過頭、閉關）隔天照樣上門，寫 late:0 的就算錯過 */if(day>N&&e.late===0){s.s='錯過';continue}if((day>N||day==N&&(!e.hour||Clock.hour()>=e.hour))&&(!e.req||Cond.ok(e.req))){s.s='待發生';Idle.stop('有人找上門');visitQ.push(e.id)}continue}
+   if(e.kind=='visit'){const s=st(e.id);if(s.s!='未到')continue;const N=due(e);if(N==null)continue;/* 當天要到那個時辰；被跳過的（睡過頭、閉關）隔天照樣上門，寫 late:0 的就算錯過 */if(day>N&&e.late===0){s.s='錯過';continue}if((day>N||day==N&&(!e.hour||Clock.hour()>=e.hour))&&(!e.req||Cond.ok(e.req))){s.s='待發生';Idle.stop('有人找上門',1);visitQ.push(e.id)}continue}
    if(e.kind=='chance')cTick(e,day)}
   limTick();
   if(daily){for(const e of pendingBig())if(!isLim(e)&&st(e.id).since<day)UI.toast(`提醒：「${qt(e)}」在${placeName(e)}等你。`,'gold');
@@ -83,10 +83,10 @@ const Ev=(()=>{
   s.due=d;
   /* 沒資格參加：時間到就照預設結果自動完成 */
   if(e.elig&&!Cond.ok(e.elig)){auto(e,day,false);return}
-  if(e.kind=='big'&&facBlockers(e.id).length){if(s.s!='等勢力'){s.s='等勢力';s.since=day;const f=facBlockers(e.id)[0];UI.sysQueue('世界主線',`世界主線快要有大事了。開始之前，先到${placeName(f)}處理你的勢力主線，或在任務日誌選放棄。`);Idle.stop('世界主線在等你')}return}
+  if(e.kind=='big'&&facBlockers(e.id).length){if(s.s!='等勢力'){s.s='等勢力';s.since=day;const f=facBlockers(e.id)[0];UI.sysQueue('世界主線',`世界主線快要有大事了。開始之前，先到${placeName(f)}處理你的勢力主線，或在任務日誌選放棄。`);Idle.stop('世界主線快到了，要先處理你的勢力主線',1)}return}
   s.s='待發生';s.since=day;if(isLim(e)){Ex.dirty();return}const L=e.kind=='fac'?'勢力主線':(e.line||'世界主線');{const z=lastDay(e),w=whenTxt(e);UI.sysQueue(L,`「${qt(e)}」：${placeName(e)}有事在等你前往。`+(z!=null?`
 日期：${z==day?'只有今天':'到開服第 '+z+' 天為止（還剩 '+(z-day)+' 天）'}，過了就照預設結果發展。`:'')+(w?`
-時段：${w}，其他時間去不會開始。`:''))}Idle.stop(L+'：'+qt(e))}
+時段：${w}，其他時間去不會開始。`:''))}Idle.stop(`${L}「${qt(e)}」可以開始了`,1)}
  /* 自動完成（沒資格、過期）：照原長度走完 */
  async function auto(e,day,quiet){const s=st(e.id);s.s='自動';s.day=Math.max(day,(s.due||day)+(e.len||1)-1);if(e.def)await Fx.run(e.def,{ev:e.id});if(!quiet)news(Txt.fill(e.autoText||e.defText||`「${e.name}」照原本的樣子發展了。`),'傳聞');Ex.dirty();UI.hud()}
  /* 世界節點因為勢力主線而等待：勢力主線處理完，就放行 */
@@ -142,7 +142,7 @@ const Ev=(()=>{
    const L=L0[e.id]||(L0[e.id]={});const P=[['p3',W.start-3*1440],['pa',W.start],['pb',W.B!=null&&W.B>W.A?W.lastStart:null]];let pick=null;
    for(const[k,t]of P)if(t!=null&&G.t>=t&&!L[k]){L[k]=1;pick=k}
    if(!pick)continue;const d=G.cal.day,head=pick=='p3'?(W.A>d?`「${qt(e)}」再 ${W.A-d} 天開始。`:`「${qt(e)}」今天開始。`):pick=='pa'?`「${qt(e)}」開始了${W.B==W.A?'，只有今天':''}。`:`「${qt(e)}」今天是最後一天。`;
-   UI.sysQueue('機緣',head+'\n'+limLines(e,W).join('\n'));if(pick!='p3')Idle.stop('機緣：'+qt(e));Ex.dirty()}}
+   UI.sysQueue('機緣',head+'\n'+limLines(e,W).join('\n'));if(pick!='p3')Idle.stop(`機緣「${qt(e)}」`+(pick=='pa'?'開始了':'今天是最後一天'),1);Ex.dirty()}}
  /* 失敗時跳一次（有列出來過的才跳） */
  function limFail(e,why){if(!G||!isLim(e))return;const L=LIM()[e.id];if(!L||L.pf)return;L.pf=1;const nx=e.kind=='chance'?nextChance(e.id):null;
   UI.sysQueue('支線失敗',`「${qt(e)}」：${String(why).replace(/[。．.]+$/,'')}。`+(nx?'\n之後還會有一次類似的機會，開始前 3 天會出現在任務日誌的「機緣」分頁。':''))}
@@ -182,7 +182,7 @@ const Ev=(()=>{
   if(c.s=='未開'&&c.from!=null&&day>=c.from&&!lvOk(e)&&c.to<9000){const L=c.to-c.from;c.from=day+1;c.to=c.from+L;c.heard=0}
   /* 先聽說、但離開始還遠的（使用者 2026-12-06：第 7 天就提示第 13 天的事）：到開始前 3 天才記進日誌 */
   if(c.hl&&day>=c.from-3){c.hl=0;if(!c.heard){c.heard=1;c.seen=1;UI.toast(`聽說了機緣：「${qt(e)}」（任務日誌・機緣）`,'gold')}}
-  if(c.s=='未開'&&day>=c.from&&day<=c.to&&(!v.req||Cond.ok(v.req))){c.s='開放';c.why=null;if(v.loud&&!c.heard){c.heard=1;c.seen=1;news(Txt.fill(v.loud),'傳聞')}if(c.try>0&&v.rumor){news(Txt.fill(v.rumor),'傳聞');if(c.seen)c.heard=1}if(c.track){Idle.stop('追蹤中的小機緣開始：'+qt(e));UI.toast(`追蹤中的機緣「${qt(e)}」開始了`,'gold')}Ex.dirty()}
+  if(c.s=='未開'&&day>=c.from&&day<=c.to&&(!v.req||Cond.ok(v.req))){c.s='開放';c.why=null;if(v.loud&&!c.heard){c.heard=1;c.seen=1;news(Txt.fill(v.loud),'傳聞')}if(c.try>0&&v.rumor){news(Txt.fill(v.rumor),'傳聞');if(c.seen)c.heard=1}if(c.track){Idle.stop(`追蹤中的機緣「${qt(e)}」開始了`,1);UI.toast(`追蹤中的機緣「${qt(e)}」開始了`,'gold')}Ex.dirty()}
   /* 過期改由 limTick 照「最後一天的時段結束」判定（使用者 2026-12-06） */}
  function miss(id,why){const e=E()[id],c=cs(id);c.log.push({try:c.try,why,day:G.cal.day});c.try++;const n=(e.tries||[]).length||3;
   if(c.try>=Math.min(3,Math.max(n,1))){c.s='沒機會';c.why=why;c.day=G.cal.day;limFail(e,why);DB.emit('chanceLost',id)}else{c.s='未開';c.why=why;const gap=20+Math.floor(Math.random()*21);const v=variant(id);const len=(v.days?v.days[1]-v.days[0]:(e.days[1]-e.days[0]))||7;c.from=G.cal.day+gap;c.to=c.from+len;c.heard=0}
