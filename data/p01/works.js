@@ -10,7 +10,7 @@ DB.work({id:'楚家藥倉',name:'楚家藥倉：搬藥、搗藥',rate:.5,pay:10,
 DB.work({id:'倒夜香',name:'爛泥巷：倒夜香',rate:.4,pay:15,cap:4});
 DB.work({id:'搗藥',name:'丹藥坊：搗藥、煉藥',rate:.5,pay:8,cap:6,fac:'藥幫',c:1});
 DB.work({id:'晒藥',name:'晒藥場：晒藥、分揀',rate:.4,pay:8,cap:6,fac:'藥幫',c:.5});
-DB.work({id:'挑水',name:'挑水上山（一擔一個時辰）',rate:.7,pay:1,cap:12,/* 苦竹村出身認了莊頭的剋扣：到第 30 天一擔只拿半文（dialogs_births.js 莊頭事件） */cut:()=>World.flag('莊頭')=='認'&&G.cal.day<=30?.5:0,cutWhy:'你認了莊頭的剋扣，做滿一個月（30 天）為止',fac:'苦覺寺',c:1,fx:'call trialWater',first:'dialog d_慧遠收水'});
+DB.work({id:'挑水',name:'挑水上山（一擔一個時辰）',rate:.7,pay:1,cap:12,/* 苦竹村出身認了莊頭的剋扣：從認的那天起 30 天，一擔只拿半文（dialogs_births.js 莊頭事件） */cut:()=>World.flag('莊頭')=='認'&&G.cal.day<(G.flags._莊頭起!=null?+G.flags._莊頭起:1)+30?.5:0,cutWhy:'你認了莊頭的剋扣，做滿一個月（30 天）為止',fac:'苦覺寺',c:1,fx:'call trialWater',first:'dialog d_慧遠收水'});
 DB.work({id:'砍苦竹',name:'苦竹林：砍苦竹',rate:.8,pay:3,cap:4,fx:'item kuzhu +3'});
 DB.work({id:'砍金剛竹',name:'後山：砍金剛竹',rate:1.2,pay:0,cap:4,req:'fac:山河宗',reqMsg:'金剛竹林只給山河宗的人砍。',fac:'山河宗',c:1,fx:'item jgzhu +2'});
 DB.work({id:'寺田幫工',name:'寺田：幫佃農幹活',rate:.5,pay:2,cap:4});

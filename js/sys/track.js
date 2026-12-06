@@ -59,7 +59,7 @@ const Track=(()=>{
  const live=(tg,qid)=>tg.filter(t=>!t.npc||npcLive(t.npc,qid));
  /* 規格 → [{map, w, npc, pt, label}] */
  function res(sp,from){const o=[];for(const s of[].concat(sp||[])){if(!s)continue;
-   if(s.back){if(from&&MAP[from]){const bp=(DB.T.map[from]&&DB.T.map[from].points||[]).find(p=>/^call board|^dialog d_公告牆$/.test(p.act||''));o.push({map:from,w:bp?{x:bp.x,at:bp.at}:null,label:s.label||'回去交差'})}if(from&&typeof Bounty!='undefined'&&Bounty.linkedBoards)for(const q of Bounty.linkedBoards(from))if(q.map!=from)o.push({map:q.map,w:{x:q.x},label:(s.label||'回去交差')+'（'+q.label+'）'});continue}
+   if(s.back){if(from&&MAP[from]){const bp=(DB.T.map[from]&&DB.T.map[from].points||[]).find(p=>/^call board|^dialog d_公告牆$/.test(p.act||''));o.push({map:from,pt:bp?(bp.id||bp.label):null,w:bp?{x:bp.x,at:bp.at}:null,label:s.label||'回去交差'})/* pt：直接標在公告牆上，不要照座標貼到旁邊站著的人（使用者 2026-12-07：林國梁頭上有？卻沒任務） */}if(from&&typeof Bounty!='undefined'&&Bounty.linkedBoards)for(const q of Bounty.linkedBoards(from))if(q.map!=from)o.push({map:q.map,w:{x:q.x},label:(s.label||'回去交差')+'（'+q.label+'）'});continue}
    if(s.npc){const w=npcAt(s.npc);if(w)o.push({map:w.map,w:{x:w.x,at:w.at},npc:s.npc,label:(s.label||((DB.T.npc[s.npc]||{}).name||s.npc))+(w.off?`（${Clock.at(w.off[0])}～${Clock.at(w.off[1])}在這裡）`:'')});continue}
    if(s.mob){o.push(...mobMaps(s.mob,from).map(q=>Object.assign(q,{label:s.label||'怪物出沒'})));continue}
    if(s.map&&MAP[s.map])o.push({map:s.map,w:s.x!=null||s.at?{x:s.x,at:s.at}:null,pt:s.pt,label:s.label||nm(s.map)})}

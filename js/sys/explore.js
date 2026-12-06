@@ -37,7 +37,7 @@ function build(){if(!m)return;dirtyF=0;const keep={};for(const s of sp)if(s.id)k
  TD.place(sp);
  /* 任務追蹤（track.js）：目標身上加藍色？ */
  if(typeof Track!='undefined'){Track.fresh();/* 不用 0.6 秒內的快取，免得剛接的任務沒標到 */}
- if(typeof Track!='undefined')for(const t of Track.on(G.map)){let s=null;if(t.npc)s=sp.find(o=>o.npc==t.npc);if(!s&&t.pt)s=sp.find(o=>o.id=='p_'+t.pt);if(!s&&t.w){const p=posOf(t.w,G.map);if(p){let bd=TS*1.6;for(const o of sp){if(o.X==null||(!o.act&&!o.npc))continue;const d=Math.hypot(o.X-p[0]*TS,o.Y-p[1]*TS);if(d<bd){bd=d;s=o}}}}if(s){if(!s.q)s.note=1}}}
+ if(typeof Track!='undefined')for(const t of Track.on(G.map)){let s=null;if(t.npc)s=sp.find(o=>o.npc==t.npc);if(!s&&t.pt)s=sp.find(o=>o.id=='p_'+t.pt);if(!s&&t.w){const p=posOf(t.w,G.map);if(p){let bd=TS*1.6;for(const o of sp){if(o.X==null||!o.act||o.npc)continue;/* 照座標找最近的互動物件；不挑 NPC（要標人會寫 npc） */const d=Math.hypot(o.X-p[0]*TS,o.Y-p[1]*TS);if(d<bd){bd=d;s=o}}}}if(s){if(!s.q)s.note=1}}}
 async function bigHere(id){const s=Ev.st(id).s;if(s=='待發生')return Ev.startBig(id);const e=DB.T.event[id];const d=Ev.due(e);UI.toast(d==null?`「${e.name}」要等前一段主線完成後才會排定`:`「${e.name}」約在開服第 ${d} 天發生`)}
 async function runAct(a,p){if(!a)return;if(typeof a=='function')return a(p);if(DB.T.dialog[a])return Dlg.run(a);return Fx.run(a)}
 /* ── 跟 NPC 說話：先看有沒有掛在他身上的事件 ── */
