@@ -93,12 +93,12 @@ const Track=(()=>{
  /* 這張地圖上的目標 */
  function on(map){const o=[];for(const q of all())for(const t of q.tg)if(t.map==map)o.push(Object.assign({qid:q.id,qn:q.name,main:q.main,chance:q.chance},t));return o}
  const isMain=id=>/^主線/.test((DB.T.quest[id]||{}).tab||'');
- /* 灰色？：任務做到一半、現在回去也交不了的人——發任務的人（giver）、下一階段要回報的人、接了委託的公告牆 */
+ /* 灰色？：任務做到一半、現在回去也交不了的人——發任務的人（giver）、下一階段要回報的人、（告示板不算） */
  function grayOf(id,s,tg){const o=[],q=DB.T.quest[id]||{},has=n=>tg.some(t=>t.npc==n&&!t.wait);
   const add=n=>{if(!n||!DB.T.npc[n]||has(n)||o.some(t=>t.npc==n))return;const w=npcAt(n);if(w&&w.map)o.push({map:w.map,w:{x:w.x,at:w.at},npc:n})};
   for(const n of String(q.giver||'').split(/[、，,]/))add(n.trim());
   const t=T[id];if(Array.isArray(t))for(let i=(s.stage||0)+1;i<t.length;i++){const a=[].concat(t[i]||[]);if(a.length==1&&a[0]&&a[0].npc)add(a[0].npc);break}
-  const B=DB.T.bounty&&DB.T.bounty[id];if(B&&!tg.some(x=>x.bk)){const b=(G.bounty&&G.bounty.b[id])||{};if(b.s=='接下'||b.s=='追緝')o.push(...res({back:1,label:'公告牆'},s.from))}
+  /* 告示板不掛灰？，只在可以交付時掛藍？（使用者 2026-12-07） */
   return o}
  let cR=null,cRT=0,cRG=null;
  function grays(){const n=performance.now();if(cR&&cRG===G&&n-cRT<600)return cR;cR=[];cRT=n;cRG=G;if(!G||!G.quests)return cR;

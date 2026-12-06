@@ -5,7 +5,7 @@ const a0=function(){const y=this.units.find(u=>u.cid=='me');return !y||!y.dead};
 class Battle{
  constructor(cfg){this.cfg=cfg;this.W=cfg.W||10;this.H=cfg.H||8;this.rnd=cfg.rnd||Math.random;this.time=0;this.over=null;this.turns=0;this.units=[];this.tiles=this.gen(cfg.seed||1,cfg.theme);let id=0;
   const al=cfg.allies,en=cfg.enemies;const L=this.spots(0,al.length),R=this.spots(1,en.length,cfg.ring);
-  al.forEach((u,i)=>this.put(u,L[i],0,id++));en.forEach((u,i)=>this.put(u,R[i],1,id++));this.nid=id;if(cfg.ring)this.units.forEach(u=>this.faceNear(u))}
+  al.forEach((u,i)=>this.put(u,L[i],0,id++));en.forEach((u,i)=>this.put(u,R[i],1,id++));this.nid=id;if(cfg.first)for(const u of this.units)if(u.side==0)u.t=1/* 先手（精神察覺埋伏） */;if(cfg.ring)this.units.forEach(u=>this.faceNear(u))}
  put(u,[x,y],side,id){Object.assign(u,{id,x,y,side,f:side?[-1,0]:[1,0],st:u.st0?JSON.parse(JSON.stringify(u.st0)):{},cd:{},t:1000/u.spd*(.75+this.rnd()*.35),dead:false,acted:0,pend:null});this.units.push(u)}
  faceNear(u){const e=this.foes(u)[0];if(e)u.f=this.dir(u.x,u.y,e.x,e.y)}
  gen(seed,theme){const r=Ink0.rng(seed*7+13),W=this.W,H=this.H;for(let tries=0;tries<40;tries++){const g=Array.from({length:H},()=>Array(W).fill(0));const n=Math.round(W*H*.075);for(let i=0;i<n;i++){const x=2+(r()*(W-4)|0),y=(r()*H|0);g[y][x]=1}const m=Math.round(W*H*.07);for(let i=0;i<m;i++){const x=1+(r()*(W-2)|0),y=(r()*H|0);if(!g[y][x])g[y][x]=2}
@@ -50,7 +50,7 @@ class Battle{
  sideMod(x,y,t){const[vx,vy]=this.dir(x,y,t.x,t.y),d=vx*t.f[0]+vy*t.f[1];return d>0?1.3:d==0?1.12:1}
  est(u,s,t,x=u.x,y=u.y){const k=SK[s];const raw=this.pw(u,s)*(this.eff(u,'atk')*k.sa+this.eff(u,'int')*k.si);let def=u.st.qing?0:this.eff(t,'def')*(1-(k.pierce||0));let d=Math.max(1,raw-def*.5);let m=this.sideMod(x,y,t);const n=this.friends(u).filter(q=>q!==u&&mhd(q.x,q.y,t.x,t.y)==1).length;m*=1+Math.min(.2,n*.08);if(t.rock&&k.vsRock)m*=k.vsRock;if(t.boss&&k.vsBoss)m*=k.vsBoss;if(t.st.bleed&&k.vsBleed)m*=k.vsBleed;if(t.st.mark)m*=1.15;if(t.gd)m*=.65;if(this.tiles[t.y][t.x]==2)m*=.94;if(u.st.taxu&&k.t=='腿')m*=1.3;return d*m}
  hitC(u,t){return Math.max(.35,Math.min(1,(u.hit-this.eff(t,'eva'))/100))}
- addSt(t,k,n,v,ev){if(k=='burn'&&t.st.imm)return;if(k=='mpup'){t.mp=Math.min(t.mmp,t.mp+v);ev.push({k:'txt',u:t,s:'+'+v+' 內力',c:'#3a8aa0'});return}if(k=='stun'){if(t.st.stun||t.stunIm>0)return;if(t.boss&&this.rnd()<.55){ev.push({k:'txt',u:t,s:'抵抗',c:'#888'});return}t.stunIm=3}
+ addSt(t,k,n,v,ev){if(k=='burn'&&t.st.imm)return;/* 精神抵抗昏迷、恐懼、被挑釁（使用者 2026-12-07）：機率＝精神÷(精神＋150)，最多 50%；沒擋住的持續回合也短一點（精神 300 減半） */if(k=='stun'||k=='fear'||k=='taunt'){const m=t.int||0;if(m>0&&this.rnd()<Math.min(.5,m/(m+150))){ev.push({k:'txt',u:t,s:'精神抵抗',c:'#7a5a9a'});return}n=Math.max(1,Math.round(n*(1-Math.min(.5,m/300))))}if(k=='mpup'){t.mp=Math.min(t.mmp,t.mp+v);ev.push({k:'txt',u:t,s:'+'+v+' 內力',c:'#3a8aa0'});return}if(k=='stun'){if(t.st.stun||t.stunIm>0)return;if(t.boss&&this.rnd()<.55){ev.push({k:'txt',u:t,s:'抵抗',c:'#888'});return}t.stunIm=3}
   const o=t.st[k];if(k=='shield'){const val=Math.round(t.max*(v||.2));t.st.shield={n,v:Math.max(val,o?o.v:0)}}else t.st[k]={n:Math.max(n,o?o.n:0),v:v||0};ev.push({k:'st',u:t,s:k})}
  hurt(t,d,ev,o={}){d=Math.max(1,Math.round(d));let sh=0;if(t.st.shield){sh=Math.min(d,t.st.shield.v);t.st.shield.v-=sh;d-=sh;if(t.st.shield.v<=0)delete t.st.shield}t.hp-=d;ev.push(Object.assign({k:'dmg',u:t,d,sh},o));if(t.hp<=0&&!t.dead){t.hp=0;t.dead=true;ev.push({k:'die',u:t})}return d}
  move(u,x,y){if(u.x!=x||u.y!=y){u.f=this.dir(u.x,u.y,x,y);u.x=x;u.y=y}}

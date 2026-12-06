@@ -1,7 +1,9 @@
 'use strict';
+/* 精神算進命中、閃避、暴擊（敵我同一套） */
+const spiCombat=(spi,agi)=>({crit:Math.min(40,5+spi/10),eva:agi+spi*.3,hit:90+agi+spi*.5});
 /* ═══ 戰鬥 Fight ═══（設計書第 11 章）沿用舊戰棋 battle.js／bview.js，只換成新角色資料。
    屬性換算（11.2）：攻擊＝力量×2＋武器＋增幅×2；防禦＝(力量＋敏捷)÷2＋護甲；速度＝敏捷；移動＝3＋敏捷÷100（最多 6）；
-   命中＝90＋敏捷、閃避＝敏捷（命中率＝命中−對方閃避）；暴擊 5%；傷害＝攻擊×招式倍率−防禦×0.5（至少 1，見 battle.js）。
+   命中＝90＋敏捷＋精神×0.5、閃避＝敏捷＋精神×0.3（命中率＝命中−對方閃避）；暴擊＝5%＋精神÷10（最多 40%）；傷害＝攻擊×招式倍率−防禦×0.5（至少 1，見 battle.js）。
    戰鬥資料：DB.battle({id,title,enemies:[敵人id…],lethal,flee,win,lose})；敵人：DB.enemy({...})。 */
 const Units={
  player(){const p=G.p,tired=G.p.stam<=0?.85:1,/* 餓肚子（使用者定案）：體力 0 時戰鬥中力量、敏捷、精神 −15% */wd=Gear.weapon();
@@ -11,12 +13,13 @@ const Units={
   const sk=[SK[bsk]?bsk:'basic','kick',!Gear.blade()&&wd&&wd.eq.look=='pick'?'zao':'punch',...Arts.skills()].filter((v,i,a)=>SK[v]&&a.indexOf(v)==i);
   const u={uid:'me',cid:'me',n:p.sur+p.name,side:0,look:Look.of(),sk0:Look.battleKey(),lv:p.lv,mov:Math.min(6,3+Math.floor((agi+ba)/100)),sk,rank:{},
    max:Pl.hpMax(),hp:Math.max(1,p.hp),mmp:1,mp:1,atk:Math.round(str*2+Gear.atk()+bs*2),int:Math.round(Pl.st('spi')*tired),def:Math.round((str+agi)/2+Gear.def()),
-   spd:Math.max(1,agi+ba),crit:5,eva:agi+ba,hit:90+agi+ba};
+   /* 精神（使用者 2026-12-07：提高精神在戰鬥的效果；小說靠精神感知預判）：命中 ＋精神×0.5、閃避 ＋精神×0.3、暴擊率 ＋精神÷10（最多 40%） */
+   spd:Math.max(1,agi+ba),...spiCombat(Math.round(Pl.st('spi')*tired),agi+ba)};
   if(Pl.qiMax()>0)Object.assign(u,{qi:1,mmp:Pl.qiMax(),mp:Math.max(0,p.qi)});return u},
  enemy(id,mod){const d=typeof id=='object'?id:DB.T.enemy[id]||EN[id];if(!d){console.warn('沒有敵人 '+id);return null}const k=mod||1;
   const str=Math.round((d.str||5)*k),agi=Math.round((d.agi||5)*k),hp=Math.round((d.hp||str*10)*k);
   const lk=d.look||'thug';return{n:d.name||d.n,eid:d.id,side:1,look:LOOK[lk]||(typeof lk=='object'?lk:LOOK.thug),sk0:typeof lk=='string'?lk:'thug',lv:d.lv||0,mov:Math.min(6,3+Math.floor(agi/100))+(d.mov0||0),sk:['basic',...(d.skills||d.sk||['e_hit'])].filter(s=>SK[s]),rank:{},boss:d.boss?1:0,
-   max:hp,hp,mmp:1,mp:1,atk:Math.round(str*2+(d.weapon||0)),int:d.spi||5,def:Math.round((str+agi)/2+(d.armor||0)),spd:Math.max(1,agi),crit:5,eva:agi,hit:90+agi,exp:d.exp||0,xh:d.xh!=null?d.xh:d.boss?2:(d.elite||(d.exp||0)>=500)?.3:.1,pow:str+agi,drop:d.drop}}};
+   max:hp,hp,mmp:1,mp:1,atk:Math.round(str*2+(d.weapon||0)),int:d.spi||5,def:Math.round((str+agi)/2+(d.armor||0)),spd:Math.max(1,agi),...spiCombat(d.spi||5,agi),exp:d.exp||0,xh:d.xh!=null?d.xh:d.boss?2:(d.elite||(d.exp||0)>=500)?.3:.1,pow:str+agi,drop:d.drop}}};
 /* 氣血消耗：招式有寫數字照數字，沒寫照上限比例（舊引擎 Qi.cost 的介面） */
 const Qi={cost(u,s){const k=SK[s];if(!u.qi||!k)return 0;if(k.qn)return k.qn;if(k.qp)return Math.max(1,Math.round(u.mmp*k.qp));return 0}};
 const Fight=(()=>{
@@ -32,7 +35,7 @@ const threat=(e,me)=>{const r=e/Math.max(1,me);return r<.1?0:Math.min(2,r)};
   /* 開發用：Dev.autoB＝'win'｜'lose'｜'pow'（戰力 ≥ 敵方總和 ×0.9 算贏）時不開戰鬥畫面，直接出結果 */
   else if(typeof Dev!='undefined'&&Dev.autoB){const w=Dev.autoB=='win'||(Dev.autoB=='pow'&&myPow>=E.reduce((a,e)=>a+e.pow,0)*.9);me.hp=w?me.hp:1;r={win:w,flee:false,b:{units:[me,...E.map(e=>Object.assign(e,{dead:w}))],turns:6}};turns=6;(Dev.log=Dev.log||[]).push(`戰鬥 ${cfg.id||cfg.title}：${w?'勝':'敗'}`)}
   else{const M=MAP[G.map]||{};await Ex.fadeOut();UI.hideSay(1);Ex.fadeIn();
-   r=await BV.start({allies:[me],enemies:E,theme:cfg.theme||M.th||'day',bg:M.bg,deco:M.deco,seed:cfg.seed||(Ink.hash(cfg.id||'x')%90+3),W:cfg.W||(E.length>3?11:9),H:cfg.H||7,title:cfg.title||'交鋒',noflee:cfg.flee===false,survive:cfg.survive});
+   r=await BV.start({allies:[me],enemies:E,theme:cfg.theme||M.th||'day',bg:M.bg,deco:M.deco,seed:cfg.seed||(Ink.hash(cfg.id||'x')%90+3),W:cfg.W||(E.length>3?11:9),H:cfg.H||7,title:cfg.title||'交鋒',noflee:cfg.flee===false,survive:cfg.survive,first:cfg.first});
    turns=r.b&&r.b.turns||8;await Ex.fadeOut();Snd.bgm(M.bgm||'calm');Ex.reveal()}
   /* 時間：1～3 刻（15～45 分鐘）；不扣體力（使用者定案） */
   Clock.advance(Math.max(15,Math.min(45,15+turns*1.5)),'戰鬥');G.stats.turns=(G.stats.turns||0)+turns;/* 使用者定案：戰鬥不扣體力 */

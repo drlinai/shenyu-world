@@ -109,7 +109,10 @@ function digHit(){const d=digging;if(!d||d.end)return;const last=d.n+1>=d.need;i
 async function fightMob(s){if(busy)return;busy=true;Idle.stop('force');const r=await Fight.start({id:'mob_'+s.mob,title:(DB.T.enemy[s.en]||EN[s.en]).name||(EN[s.en]||{}).n,enemies:Array(s.n).fill(s.en),flee:true,lethal:false});
  if(r.win)TD.mobDead(s);else if(r.flee)TD.pushMob(s,performance.now());grace=performance.now()+2500;busy=false;build();UI.hud()}
 /* 掛機中的遭遇（野外、礦洞）：從這張圖的路怪或 DB.map 的 ambush 抽 */
-async function ambush(){if(busy||BV.active)return;const M=md(G.map),L=M.ambush||((m.td.mobs||[]).map(b=>b[0]));const en=L.length?L[Math.floor(Math.random()*L.length)]:'w_rat';busy=true;const r=await Fight.start({id:'amb',title:'遭遇：'+((DB.T.enemy[en]||{}).name||en),enemies:[en,en].slice(0,1+(Math.random()<.4?1:0)),flee:true,lethal:false});busy=false;build()}
+async function ambush(){if(busy||BV.active)return;const M=md(G.map),L=M.ambush||((m.td.mobs||[]).map(b=>b[0]));const en=L.length?L[Math.floor(Math.random()*L.length)]:'w_rat';busy=true;
+ /* 精神感知（使用者 2026-12-07）：察覺埋伏的機率＝精神%（最多 90%），察覺了就換你先手 */
+ const spi=Pl.st('spi'),seen=Math.random()<Math.min(.9,spi/100);if(seen)UI.toast(`精神感知：你先一步察覺埋伏的敵人（精神 ${spi}），由你先出手`,'gold');
+ const r=await Fight.start({id:'amb',title:'遭遇：'+((DB.T.enemy[en]||{}).name||en),enemies:[en,en].slice(0,1+(Math.random()<.4?1:0)),flee:true,lethal:false,first:seen});busy=false;build()}
 function talk(id){spk=id}
 /* ── 轉場（黑幕）── */
 const zz=ms=>new Promise(r=>setTimeout(r,ms));
