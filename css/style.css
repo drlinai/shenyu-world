@@ -134,6 +134,6 @@ body{-webkit-text-stroke:.4px currentColor}b,h1,h2,h3,#sayname,.btn{-webkit-text
 .nw{white-space:nowrap}
 
 /* 未讀紅點（使用者 2026-12-06）：分頁按鈕、任務子分頁、右上選單按鈕 */
-#ptabs button.dot,.who button.dot,#hmenu.dot{position:relative}
+#ptabs button.dot,.who button.dot,#hmenu.dot,#hright #hmenu.dot{position:relative}/* #hright #hmenu 原本是 static，要蓋過，不然紅點會跑到整組右上（小地圖那邊） */
 #ptabs button.dot::after,.who button.dot::after{content:'';position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#e0352b;box-shadow:0 0 0 2px #f7efdd}
 #hmenu.dot::after{content:'';position:absolute;top:0;right:-2px;width:12px;height:12px;border-radius:50%;background:#e0352b;box-shadow:0 0 0 2px #1b1a1c}
