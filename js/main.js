@@ -19,7 +19,8 @@ input(){const c=this.cv;const P=new Map();let st=null,mv=0,pd=0,joy=0;const poke
 async newGame(o){State.fresh(o);const b=DB.T.birth[o.birth];G.map=b.map;await UI.card(b.cards||['歡迎進入神域','身份判定：流民']);
  await this.begin(()=>Ex.enter(b.map,b.x||300,false,b.pos?[b.pos[0]*TD.TS,b.pos[1]*TD.TS]:null));
  Ev.check(true);if(b.open){Ex.busy=true;try{await(DB.T.dialog[b.open]?Dlg.run(b.open):Fx.run(b.open))}finally{Ex.busy=false}}Save.auto();UI.hud()},
-resume(){this.begin(()=>Ex.enter(G.map,G.x,true,G.px!=null?[G.px,G.py]:null)).then(()=>{if(G.idle)UI.idleShow();Ev.check(false)})},
+/* 拿掉的地圖：舊存檔剛好站在裡面，就放回外面那張圖 */
+resume(){const GONE={筆墨鋪:'文昌書坊街'};if(!MAP[G.map]&&GONE[G.map]){G.map=GONE[G.map];G.x=300;G.px=G.py=null}this.begin(()=>Ex.enter(G.map,G.x,true,G.px!=null?[G.px,G.py]:null)).then(()=>{if(G.idle)UI.idleShow();Ev.check(false)})},
 async begin(f){Ex.busy=true;await Ex.fadeOut();this.mode='game';UI.hideTitle();document.getElementById('create').hidden=true;Clock.resume('title');f();await Ex.reveal();Ex.busy=false;UI.hud()},
 cont(s){if(!Save.load(s))return UI.toast('讀檔失敗');UI.hideSay();this.resume()},
 toTitle(){if(G&&!Ex.busy&&!BV.active)Save.auto();if(G&&G.idle)G.idle=null;UI.idleHide();UI.hideSay();this.mode='title';Ex.stop();Ex.busy=false;UI.title()},
