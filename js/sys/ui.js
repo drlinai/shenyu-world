@@ -39,7 +39,18 @@ function say(kind,name,t,img){return new Promise(r=>{const s=$('say');s.hidden=f
 function options(list){skip=false;$('sayskip').classList.remove('on');return new Promise(r=>{const s=$('say');s.hidden=false;$('saynext').hidden=true;sayRes=null;clearInterval(typing);const b=$('sayopt');b.innerHTML='';list.forEach((o,i)=>{const d=el('button',o.dis?'dis':'');d.textContent=(i+1)+'. '+o.t;d.disabled=!!o.dis;d.onclick=e=>{e.stopPropagation();Snd.play('page');b.innerHTML='';r(i)};b.append(d)})})}
 function hideSay(soft){$('say').hidden=true;if(!soft){skip=false;$('sayskip').classList.remove('on')}}
 /* ── 彈窗 ── */
-function box(title,html){const p=$('pickbox');p.hidden=false;p.innerHTML='';p.onclick=null;const b=el('div','pbox',`<h2>${title}</h2>${html||''}`);p.append(b);return b}
+/* 捲動位置（使用者 2026-12-06：按了按鈕不要跳回最頂端）：同一個視窗重畫時，留在原本捲到的地方；
+   中途跳出別的小視窗（確認、結果）再回來，也回到原本的位置。fresh＝換了一份清單，從頂端開始 */
+const BACK=[];
+function box(title,html,fresh){const p=$('pickbox'),old=!p.hidden&&p.querySelector(':scope>.pbox');let top=0;
+ if(old&&old.dataset.t===title)top=old.scrollTop;
+ else{if(old){BACK.push([old.dataset.t,old.scrollTop]);if(BACK.length>12)BACK.shift()}let i=BACK.length;while(i--&&BACK[i][0]!==title);if(i>=0){top=BACK[i][1];BACK.length=i}else if(!old)BACK.length=0}
+ if(fresh)top=0;
+ p.hidden=false;p.innerHTML='';p.onclick=null;const b=el('div','pbox',`<h2>${title}</h2>${html||''}`);b.dataset.t=title;p.append(b);if(top)queueMicrotask(()=>{b.scrollTop=top});return b}
+/* 疊在目前視窗上面的確認框：底下的視窗不重畫，捲動位置不動。按外面＝否 */
+function sure(title,html,yes,no){return new Promise(r=>{const o=el('div','');o.id='cfm';const b=el('div','pbox',`<h2>${title}</h2>${html||''}`);o.append(b);
+ const done=v=>{o.remove();Snd.play('click');r(v)};for(const[t,v]of[[yes||'是',1],[no||'否',0]]){const x=el('button','card','<b>'+t+'</b>');x.onclick=e=>{e.stopPropagation();done(v)};b.append(x)}
+ o.onclick=e=>{if(e.target==o)done(0)};document.body.append(o)})}
 const shut=()=>{$('pickbox').hidden=true;$('pickbox').innerHTML=''};
 function pick(t,opts){const b=box(t);opts.forEach(([n,d,f])=>{const c=el('button','card',`<b>${n}</b>${d?`<small>${d}</small>`:''}`);c.onclick=()=>{shut();Snd.play('click');f()};b.append(c)});if(!opts.length)b.append(el('p','mut','沒有可用項目'));const x=el('button','btn ln','返回');x.onclick=shut;b.append(x);$('pickbox').onclick=e=>{if(e.target==$('pickbox'))shut()}}
 function confirm(t,f){pick(t,[['確定','',f]])}
@@ -54,16 +65,18 @@ const Q=[];function sysQueue(title,t){Q.push([title,t])}
 setInterval(async()=>{if(!Q.length||!G||App.mode!='game'||BV.active||modal()||Ex.busy||Ev.running)return;const[t,x]=Q.shift();Snd.play('gong');await ask(esc(t),`<p class="systx">${esc(x)}</p>`,[['知道了',1]]);hud()},600);
 /* ── 商店：DB.shop({id,name,items:[物品id 或 [物品id,價格]],buy:[收購的物品id],open:條件}) ── */
 /* 營業時間（使用者 2026-12-06 定案）：白天開的店至少 5～21 點營業，本來開更久的照舊；夜裡才開的不改 */
+/* 商店卡片排版（使用者 2026-12-06：名稱、價格、敘述、持有要分得出來）：第一行名稱＋價格（靠右、朱紅），第二行敘述，第三行持有 */
+const shopCard=(name,price,desc,own)=>`<span class="shh"><b>${name}</b><span class="shp">${price}</span></span>${desc?`<small>${desc}</small>`:''}<small class="sho">${own}</small>`;
 function hours5(S){if(!S||S._h5)return S;S._h5=1;const m=/^hour:(\d+)-(\d+)$/.exec(S.open||'');if(m&&+m[1]<+m[2]){const a=Math.min(5,+m[1]),b=Math.max(21,+m[2]);S.open=`hour:${a}-${b}`;S.closed=String(S.closed||'打烊了').replace(/（[^）]*）$/,'')+`（${a} 點到 ${b} 點營業）`}return S}
 function shop(id){return new Promise(r=>{const S=hours5(DB.T.shop[id]);if(!S){toast('沒有商店 '+id);r();return}if(S.open&&!Cond.ok(S.open)){toast(S.closed||'打烊了');r();return}
  let sellM=false;/* 賣出行囊物品（使用者 2026-12-06：秘笈、裝備等都能賣） */
- const draw=()=>{const b=box(esc(S.name),`<p>身上 <b>${Pl.fmtMoney(G.p.money)}</b></p>`);if(sellM){sellList(b,S,()=>{sellM=false;draw()},draw)}else{for(const q of S.items){const[k,pr]=Array.isArray(q)?q:[q,null];const it=DB.T.item[k];if(!it)continue;if(S.cond&&S.cond[k]&&!Cond.ok(S.cond[k]))continue;const c=Math.round((pr!=null?pr:it.price||0)*(typeof Fac!='undefined'?Fac.disc(id,k):1)),ok=G.p.money>=c;const d=el('button','card'+(ok?'':' dis'),`<b>${esc(it.name)}</b>　${Pl.fmtMoney(c)}<small>${esc(it.desc||'')}　持有 ${Inv.count(k)}</small>`);d.disabled=!ok;d.onclick=()=>{G.p.money-=c;Inv.give(k,1);Snd.play('coin');toast('買下 '+it.name,'gold');hud();draw()};b.append(d)}
-  for(const k of S.buy||[]){const it=DB.T.item[k],n=Inv.count(k);if(!it)continue;const pr=Math.floor((it.price||0)*(S.rate||.5));const d=el('button','card'+(n?'':' dis'),`<b>賣出 ${esc(it.name)}</b>　每${it.unit||'個'} ${Pl.fmtMoney(pr)}<small>持有 ${n}${it.unit||''}</small>`);d.disabled=!n;d.onclick=()=>{Inv.take(k,n);G.p.money+=pr*n;Snd.play('coin');toast(`賣出 ${it.name} ×${n}，得 ${Pl.fmtMoney(pr*n)}`,'gold');hud();draw()};b.append(d)}
-  const sb=el('button','btn','賣出行囊物品');sb.onclick=()=>{sellM=true;draw()};b.append(sb)}
+ let flip=false;const draw=()=>{const b=box(esc(S.name),`<p>身上 <b>${Pl.fmtMoney(G.p.money)}</b></p>`,flip);flip=false;if(sellM){sellList(b,S,()=>{sellM=false;flip=true;draw()},draw)}else{for(const q of S.items){const[k,pr]=Array.isArray(q)?q:[q,null];const it=DB.T.item[k];if(!it)continue;if(S.cond&&S.cond[k]&&!Cond.ok(S.cond[k]))continue;const c=Math.round((pr!=null?pr:it.price||0)*(typeof Fac!='undefined'?Fac.disc(id,k):1)),ok=G.p.money>=c;const d=el('button','card'+(ok?'':' dis'),shopCard(esc(it.name),Pl.fmtMoney(c),esc(it.desc||''),`持有 ${Inv.count(k)}${it.unit||''}`));d.disabled=!ok;d.onclick=async()=>{if(!await sure('買東西',`<p>花 <b>${Pl.fmtMoney(c)}</b> 買下「${esc(it.name)}」？</p><p class="mut">身上 ${Pl.fmtMoney(G.p.money)}，買了剩 ${Pl.fmtMoney(G.p.money-c)}。</p>`))return;if(G.p.money<c){toast('錢不夠');draw();return}G.p.money-=c;Inv.give(k,1);Snd.play('coin');toast('買下 '+it.name,'gold');hud();draw()};b.append(d)}
+  for(const k of S.buy||[]){const it=DB.T.item[k],n=Inv.count(k);if(!it)continue;const pr=Math.floor((it.price||0)*(S.rate||.5));const d=el('button','card'+(n?'':' dis'),shopCard(`賣出 ${esc(it.name)}`,`每${it.unit||'個'} ${Pl.fmtMoney(pr)}`,'',`持有 ${n}${it.unit||''}（全部賣出）`));d.disabled=!n;d.onclick=()=>{Inv.take(k,n);G.p.money+=pr*n;Snd.play('coin');toast(`賣出 ${it.name} ×${n}，得 ${Pl.fmtMoney(pr*n)}`,'gold');hud();draw()};b.append(d)}
+  const sb=el('button','btn','賣出行囊物品');sb.onclick=()=>{sellM=true;flip=true;draw()};b.append(sb)}
   const x=el('button','btn ln','離開');x.onclick=()=>{shut();r()};b.append(x)};draw()})}
 function sellList(b,S,back,redraw){const own=new Set(S.buy||[]);const L=Object.keys(G.inv).filter(k=>{const it=DB.T.item[k];return it&&it.price>0&&!own.has(k)&&icat(k)!='任務道具'&&Inv.count(k)-Gear.worn(k)>0});
  b.append(el('p','mut','照定價的一半收。身上穿著的裝備、任務道具不收。'));if(!L.length)b.append(el('p','mut','行囊裡沒有能賣的東西。'));
- for(const k of L){const it=DB.T.item[k],pr=Math.max(1,Math.floor(it.price*.5)),n=Inv.count(k)-Gear.worn(k);const d=el('button','card',`<b>賣出 ${esc(it.name)}</b>　每${it.unit||'個'} ${Pl.fmtMoney(pr)}<small>${icat(k)}　可賣 ${n}${it.unit||''}</small>`);d.onclick=()=>{Inv.take(k,1);G.p.money+=pr;Snd.play('coin');toast(`賣出 ${it.name}，得 ${Pl.fmtMoney(pr)}`,'gold');hud();redraw()};b.append(d)}
+ for(const k of L){const it=DB.T.item[k],pr=Math.max(1,Math.floor(it.price*.5)),n=Inv.count(k)-Gear.worn(k);const d=el('button','card',shopCard(`賣出 ${esc(it.name)}`,`每${it.unit||'個'} ${Pl.fmtMoney(pr)}`,esc(icat(k)),`可賣 ${n}${it.unit||''}`));d.onclick=()=>{Inv.take(k,1);G.p.money+=pr;Snd.play('coin');toast(`賣出 ${it.name}，得 ${Pl.fmtMoney(pr)}`,'gold');hud();redraw()};b.append(d)}
  const x=el('button','btn','回去買東西');x.onclick=back;b.append(x)}
 /* ── 掛機畫面 ── */
 function idleShow(){$('idle').hidden=false;idleUpdate();hud()}
@@ -215,4 +228,4 @@ function bind(){if(!$('hcol')){const c=document.createElement('div');c.id='hcol'
    if(!$('say').hidden){e.preventDefault();const L=[...$('sayopt').children].filter(x=>!x.disabled);const hit=L.find(x=>/^(\d+[.、．]\s*)?(離開|再說吧|算了|告辭|不了|沒事了?|取消|節哀|先不用|改天再說|返回|走了)/.test(x.textContent.trim()));if(hit)hit.click();return}
    if(!$('idle').hidden&&$('istop')){e.preventDefault();$('istop').click();return}
    if(App.mode=='game'&&G&&$('chap').hidden&&(BV.active||!Ex.busy)){e.preventDefault();pauseMenu()}}})}
-return{hours5,autoBtns,addTab,addChar,toast,banner,hud,clock,expFlash,say,options,hideSay,box,pick,confirm,ask,choose,sys,sysPop,sysQueue,shop,idleShow,idleHide,idleUpdate,idleResult,trainMenu,open,close,render,title,hideTitle,drawTitle,creation,card,bind,modal,get skipping(){return false},esc}})();
+return{hours5,autoBtns,addTab,addChar,toast,banner,hud,clock,expFlash,say,options,hideSay,box,sure,pick,confirm,ask,choose,sys,sysPop,sysQueue,shop,idleShow,idleHide,idleUpdate,idleResult,trainMenu,open,close,render,title,hideTitle,drawTitle,creation,card,bind,modal,get skipping(){return false},esc}})();

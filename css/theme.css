@@ -14,7 +14,7 @@
 #pcard::before,#pcard::after,#saybox::before,#saybox::after{content:'';position:absolute;width:24px;height:24px;border:2px solid var(--cin);pointer-events:none}
 #pcard::before,#saybox::before{left:4px;top:4px;border-right:0;border-bottom:0}
 #pcard::after,#saybox::after{right:4px;bottom:4px;border-left:0;border-top:0}
-#panel,#pickbox,#mini{background:radial-gradient(ellipse at 50% 40%,#0c0a0966,#0c0a09cc);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+#panel,#pickbox,#mini,#cfm{background:radial-gradient(ellipse at 50% 40%,#0c0a0966,#0c0a09cc);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 #pbody,.pbox,#create,#say.sheet #saytx{scrollbar-width:thin;scrollbar-color:#9c7c4c #0000}
 #pbody::-webkit-scrollbar,.pbox::-webkit-scrollbar,#create::-webkit-scrollbar{width:8px}
 #pbody::-webkit-scrollbar-thumb,.pbox::-webkit-scrollbar-thumb,#create::-webkit-scrollbar-thumb{background:#9c7c4c99;border-radius:4px}
