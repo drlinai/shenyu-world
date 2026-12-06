@@ -217,8 +217,9 @@ C2.where=()=>{if(!G)return{area:'雲紋港'};const F=k=>World.flag(k);const s=C2
  if(!s.m)return{area:C2.inCave()?'水麒麟洞（快從出口寒潭出去！）':'天元河・巨艦（等水麒麟甦醒）'};
  if(s.m=='艦'&&C2onShip())return{map:G.map,area:C2.AREA.艦};
  const m=C2.mp(s.m);return m?{map:m,x:760,label:'大隊',area:C2.AREA[s.m]}:{area:C2.AREA[s.m]}};
-C2.whenText=()=>{const s=C2E.seg();if(!s||!G)return'';if(!C2.aboard())return!World.flag('_C2X0看過')?'出航那兩天（洞日 0）':'洞日 1～9';
- const n=s.o<=1?0:s.o-1;return`洞日 ${n}${s.h?'・'+String(s.h).padStart(2,'0')+':00 以後':''}`};
+/* 使用者 2026-12-06：時段要寫成開服第幾天、時辰加 AM/PM 時:分（洞日 0＝P2E11 開始那兩天，洞日 n＝開始後第 n+1 天） */
+C2.whenText=()=>{const s=C2E.seg();if(!s||!G)return'';const d=C2.d0(),D=(a,b)=>d==null?'':b==null||b==a?`（開服第 ${d+a} 天）`:`（開服第 ${d+a}～${d+b} 天）`;if(!C2.aboard())return!World.flag('_C2X0看過')?'出航那兩天（洞日 0）'+D(0,1):'洞日 1～9'+D(2,10);
+ const n=s.o<=1?0:s.o-1;return`洞日 ${n}${D(s.o)}${s.h?'，'+Clock.at(s.h)+' 以後':''}`};
 
 /* 系統的洞日跟本節點對齊（P2E10 放棄、自動時也一樣） */
 function c2SyncSys(){try{const d=C2.d0();if(d!=null&&typeof Sys2!='undefined'&&Sys2.Cave){const c=Sys2.Cave.C();if(c.d0==null)c.d0=d}}catch(e){}}
@@ -733,9 +734,17 @@ DB.dialog('c2_X5',`
 旁白：楊凌從岔路另一頭殺了出來，一刀殺了銅九。
 # three
 旁白：事後，羅漢寺的慧空走過來，低聲說：「那三個師弟……」
-? 幫他們掩飾成腿麻 {flag 掩飾投降=1; fav 慧空 +20} -> x5end
-? 揭發那三個人 {flag 揭發投降=1; call c2宗 羅漢寺 10; fav 慧空 -10} -> x5end
+? 幫他們掩飾成腿麻 {flag 掩飾投降=1; fav 慧空 +20} -> hide3
+? 揭發那三個人 {flag 揭發投降=1; call c2宗 羅漢寺 10; fav 慧空 -10} -> tell3
 ? 不插嘴 -> x5end
+# hide3
+旁白：你說那三個人跪久了腿麻，才會站起來。慧空看了你一眼，雙手合十，沒有再說什麼。
+旁白：（你替那三個弟子遮掩了過去，慧空記下了這份情。）
+-> x5end
+# tell3
+旁白：你把那三個人站起來投降的事，原原本本說給了慧空。慧空的臉沉了下去。
+旁白：（羅漢寺記下了你揭發的事；慧空對你冷淡了幾分。）
+-> x5end
 # x5end
 ! call c2Go X6a
 旁白：岔路網的北岔通往罹難谷口。四皇子下令往那邊走，各宗會在谷口會合。
@@ -913,8 +922,12 @@ DB.dialog('c2_戎營',`
 -> end
 # deal
 銅一：（看見你，一點也不意外）想通了？簽了它，從此你是衛主的人。
-? 簽字畫押 {flag 天狼衛=密約; camp 戎族 +20; spy start 密約} -> end
+? 簽字畫押 {flag 天狼衛=密約; camp 戎族 +20; spy start 密約} -> dealsign
 ? 只是路過 -> end
+# dealsign
+旁白：你在羊皮紙上按下手印。銅一把紙捲好收進懷裡，拍了拍你的肩。
+銅一：回去吧。有事，會有人找你。
+旁白：（從此你暗地裡是天狼衛的人，角色分頁多了「暗線」一欄。）
 `);
 DB.dialog('c2_夜襲',`
 # start
@@ -1014,11 +1027,14 @@ DB.dialog('c2_X7',`
 崔鶯：（咬著嘴唇）……銅一在入口寒潭埋伏了六品的役獸，你們原路回去全得死。還有——天狼衛真正要的不是水菩提，是冰封在這裡的那位人仙前輩。
 ! flag _C2崔鶯供詞=1
 雲若：（刀又往前送了半分）問完了。
-? 讓雲若動手 {flag 崔鶯=死} -> menu
+? 讓雲若動手 {flag 崔鶯=死} -> cuikill
 ? 擋下雲若的刀，留她一命 {flag 崔鶯=生; fav 雲若 -10; camp 戎族 +5; item 骨笛 1} -> spare
 # spare
 崔鶯：（愣了很久）……你們趙國人，都這麼奇怪嗎？
 旁白：她把骨笛和一冊役獸心得塞進你手裡。
+-> menu
+# cuikill
+旁白：你別過頭去。雲若手起刀落，崔鶯倒在雪地裡，那支骨笛滾到了一邊。
 -> menu
 # nobear
 @if flag:_C2楊凌 -> nby
@@ -1084,7 +1100,10 @@ DB.dialog('c2_X8',`
 四皇子：水菩提，本宮要。
 李懷義：殿下，{名}身手好，讓他去。
 ? 接令，單獨去 {call c2皇 10; flag _C2接令=1} -> s1
-? 拉上推你出來的李懷義一起去 {flag 拉李懷義=1; fav 李懷義 -20} -> s1
+? 拉上推你出來的李懷義一起去 {flag 拉李懷義=1; fav 李懷義 -20} -> lee
+# lee
+李懷義：（臉色一變，當著殿下的面又推辭不得）……走就走。
+旁白：（李懷義被你當眾拉下水，這筆帳，他記下了。）
 # s1
 旁白：還沒動身，洞穴深處轟然一響——一條比先前大上好幾倍的巨型泥鰍撞破冰壁闖了進來。眾人四散。
 @if flag:南宮越 -> s3
@@ -1121,7 +1140,7 @@ DB.dialog('c2_X8',`
 旁白：雲若被一塊冰岩壓住了腳。等你把她拖出來，她的腳踝已經碎了。
 雲若：（臉色慘白，卻還在笑）別管我，你先走。
 ? 背著她走 {flag 背雲若=1; fav 雲若 +30} -> carry
-? 讓她吞下避水丹，從寒潭先走 {fav 雲若 +10} -> pill
+? 讓她吞下自己那顆回程的避水丹，從寒潭先走 {fav 雲若 +10} -> pill
 ? 丟下她 -> drop
 # carry
 旁白：你把她背了起來。她很輕，呼吸噴在你的頸側，一路上都沒有說話。
@@ -1129,6 +1148,7 @@ DB.dialog('c2_X8',`
 -> s4
 # pill
 雲若：（握住你的手，握了很久）……你也要出來。
+旁白：她吞下自己留著的那顆避水丹，拖著碎了的腳踝滑進寒潭，先一步出洞去了。
 -> s4
 # drop
 ! flag 雲若=棄; karma -50; fav 雲若 -100; call c2Roll 60 雲若死
@@ -1600,7 +1620,7 @@ DB.event({id:'P2E13',kind:'big',name:'返程清算',pre:'P2E11',gap:0,len:4,
  elig:G=>World.flag('出洞')==1,
  get where(){const s=G&&C2P.seg();if(!s)return{area:'雲紋省府'};if(!s.m)return{area:'任何地方（本期收尾）'};if(s.m=='艦'&&C2onShip())return{map:G.map,area:C2.AREA.艦};const m=C2.mp(s.m);return m?{map:m,x:760,label:'返程清算',area:s.m=='艦'?C2.AREA.艦:'雲紋港'}:{area:C2.AREA[s.m]||'雲紋省府'}},
  when:()=>C2P.ok(),
- get whenText(){const s=G&&C2P.seg();return s?`第 ${s.o+1} 天${s.h?'・'+String(s.h).padStart(2,'0')+':00 以後':''}`:''},
+ get whenText(){const s=G&&C2P.seg();if(!s)return'';const st=Ev.st('P2E13'),d0=st.due!=null?st.due:Ev.due(DB.T.event.P2E13);return(d0!=null?`開服第 ${d0+s.o} 天`:`第 ${s.o+1} 天`)+(s.h?'，'+Clock.at(s.h)+' 以後':'')},
  join:'從水麒麟洞活著出來的人',stances:['殺銅五的功勞：讓給雲若／自己領','觀星書院劫殺：帶何洋作證／憑贓物揭發／收封口費','趙洵表態：接受／婉拒','死人谷估價'],
  start:()=>C2P.run(),def:'call c2PDefAll',after:'call c2PhaseEnd',
  get defText(){return C2.yl()?'返程的船上，趙洵騎金雕到來，揭露二品人仙是戎族出身。楊凌把殺銅五的功勞讓給雲若，帶何洋揭發了觀星書院的劫殺，趙洵當眾表態楊凌是他這一脈；三袋贓物判給了楊凌。':'返程的船上，趙洵騎金雕到來，揭露二品人仙是戎族出身。殺銅五的功勞記在雲若頭上；觀星書院的劫殺由何洋自己揭發。'},

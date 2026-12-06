@@ -67,7 +67,7 @@ setInterval(async()=>{if(!Q.length||!G||App.mode!='game'||BV.active||modal()||Ex
 /* 營業時間（使用者 2026-12-06 定案）：白天開的店至少 5～21 點營業，本來開更久的照舊；夜裡才開的不改 */
 /* 商店卡片排版（使用者 2026-12-06：名稱、價格、敘述、持有要分得出來）：第一行名稱＋價格（靠右、朱紅），第二行敘述，第三行持有 */
 const shopCard=(name,price,desc,own)=>`<span class="shh"><b>${name}</b><span class="shp">${price}</span></span>${desc?`<small>${desc}</small>`:''}<small class="sho">${own}</small>`;
-function hours5(S){if(!S||S._h5)return S;S._h5=1;const m=/^hour:(\d+)-(\d+)$/.exec(S.open||'');if(m&&+m[1]<+m[2]){const a=Math.min(5,+m[1]),b=Math.max(21,+m[2]);S.open=`hour:${a}-${b}`;S.closed=String(S.closed||'打烊了').replace(/（[^）]*）$/,'')+`（${a} 點到 ${b} 點營業）`}return S}
+function hours5(S){if(!S||S._h5)return S;S._h5=1;const m=/^hour:(\d+)-(\d+)$/.exec(S.open||'');if(m&&+m[1]<+m[2]){const a=Math.min(5,+m[1]),b=Math.max(21,+m[2]);S.open=`hour:${a}-${b}`;S.closed=String(S.closed||'打烊了').replace(/（[^）]*）$/,'')+`（${Clock.at(a)}～${Clock.at(b)}營業）`}return S}
 /* 買賣分頁（使用者 2026-12-06：買跟賣不要混在一起，所有商店統一）：上面「買」「賣」兩個分頁，沿用行囊分類那排 .who 分頁的樣子。
    買：店裡賣的貨，點了要按「是」才買。賣：先列這家店特別收的東西（照店的收購價，整批賣出），再列行囊裡其他能賣的（定價五成，一次一個）。
    只收不賣的店，一打開就在「賣」。 */

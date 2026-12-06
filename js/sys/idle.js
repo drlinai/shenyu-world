@@ -66,7 +66,7 @@ const Idle=(()=>{
   if(reason=='cap_inner'){Pl.stamina(100);G.daily.slept=1}
   const g=s.g,L=[];L.push(`${s.title}：經過 ${(s.done/SH).toFixed(1)} 個時辰`);
   if(g.hits)L.push(`鑿擊 ${g.hits} 下`);if(g.exp)L.push(`經驗 +${Math.round(g.exp)}`);if(g.ore)L.push(`${(DB.T.item[s.ore]||{}).name||'礦石'} +${g.ore} ${(DB.T.item[s.ore]||{}).unit||''}`);
-  if(g.xp)L.push(`${(DB.T.art[g.xpId||s.art]||{}).name||'功法'} +${g.xp.toFixed(1)}`);if(g.stam)L.push(`體力 ${g.stam>0?'+':''}${Math.round(g.stam)}`);if(g.karma)L.push(`善惡 +${g.karma}`);if(g.pay)L.push(`工錢 ${Pl.fmtMoney(g.pay)}`);if(g.cut)L.push(`被抽走 ${Pl.fmtMoney(g.cut)}`);if(g.con)L.push(`${g.conName||'貢獻'} +${g.con}`);for(const t of g.notes||[])L.push(t);
+  if(g.xp)L.push(`${(DB.T.art[g.xpId||s.art]||{}).name||'功法'} +${g.xp.toFixed(1)}`);if(g.stam)L.push(`體力 ${g.stam>0?'+':''}${Math.round(g.stam)}`);if(g.karma)L.push(`善惡 +${g.karma}`);if(g.pay)L.push(`工錢 ${Pl.fmtMoney(g.pay)}`);if(g.cut){/* 抽成的原因（使用者 2026-12-06：被抽要講為什麼） */const w=(DB.T.work||{})[s.work]||{},y=w.cutWhy;L.push(`被抽走 ${Pl.fmtMoney(g.cut)}`+(y?`（${y}）`:''))}if(g.con)L.push(`${g.conName||'貢獻'} +${g.con}`);for(const t of g.notes||[])L.push(t);
   const why=WHY[reason]||reason;UI.hud();
   if(reason!='encounter')UI.idleResult(why,L);else UI.toast(why);Save.auto()}
  /* 培元丹：選內功 → 服下 → 掛機 36 個時辰（不能停） */

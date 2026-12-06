@@ -191,7 +191,7 @@ DB.event({id:'P1E01-a-王叔',kind:'visit',day:7,hour:18,late:0,req:()=>(G.p.bir
 DB.event({id:'P1E01-a',kind:'big',line:'支線',name:'五哥勒索',day:8,req:P1E01a_req,
  where:{map:'vein',npc:'五哥',x:2300,area:'火晶岩礦脈'},when:'hour:6-18',whenText:'白天（卯時到酉時）',
  notice:{days:1,text:'礦工之間傳開了：五哥嫌新來的交得少，明天要找人「算帳」。',ch:'傳聞'},
- join:'礦區出生，或開服第 8 天前到礦場',stances:['交出一半（順從）','表面順從、暗中加班','拒絕，動手'],
+ join:'礦區出生，或開服第 8 天以前（含第 8 天）就來到礦場',stances:['交出一半（順從）','表面順從、暗中加班','拒絕，動手'],
  start:'d_P1E01a',def:'flag P1E01a=避開; flag 五哥記仇',defText:'你這幾天都沒在礦脈露面，五哥的人撲了個空，放話說「躲得了初一，躲不過十五」。'});
 DB.event({id:'P1E01-b',kind:'big',line:'支線',name:'張偉告密',day:12,req:'flag:加班被看見',
  where:{map:'village',npc:'五哥',x:2250,area:'礦工村'},when:'hour:17-23',whenText:'傍晚到亥時',
@@ -213,13 +213,13 @@ DB.event({id:'P1E02-b',kind:'chance',name:'5 號礦洞的礦蟲群',days:[15,16]
 DB.event({id:'P1E02',kind:'big',name:'經書失竊・慧能搜礦',gap:17,len:1,
  where:{map:'vein',npc:'慧能',x:1500,area:'火晶岩礦脈・收礦台'},when:'hour:6-18',whenText:'白天（卯時到酉時）',
  notice:{days:3,text:'苦覺寺丟了一部經書，聽說寺裡要派人到青山城外的火晶岩礦，把礦工一個個搜身。',ch:'傳聞'},
- join:'白天人在火晶岩礦',stances:['私藏自學','私藏不學（埋書）','交還慧能','賣給王敬','賣給吳缺','栽贓別人','救張豪','什麼也不做'],
+ join:'人在火晶岩礦',stances:['私藏自學','私藏不學（埋書）','交還慧能','賣給王敬','賣給吳缺','栽贓別人','救張豪','什麼也不做'],
  start:'d_P1E02',def:'call p1E02Def',defText:'{flag:_P1E02文}'});
 DB.event({id:'P1E01-d',kind:'notice',pre:'P1E02',gap:3,popup:false,ch:'公告',text:'山河宗礦業帳房的王敬帶人到火晶岩礦，下令開挖 1 號礦洞。',fx:'call p1E01d'});
 DB.event({id:'P1N-救援小組',kind:'notice',pre:'P1E02',gap:9,popup:false,ch:'傳聞',text:'又一批玩家被送進火晶岩礦。其中幾個人說話做事很有條理，自稱「國家救援小組」，領頭的叫陳國慶。'});
 DB.event({id:'P1E04',kind:'big',line:'支線',name:'林國梁搶礦',pre:'P1E02',gap:11,req:()=>inMine(),
  where:{map:'vein',npc:'林國梁',x:700,area:'火晶岩礦脈・東頭'},when:'hour:6-12',whenText:'上午（卯時到午時）',
- join:'當天上午人在火晶岩礦',stances:['調停（賠一兩）','幫玩家搶礦','幫土著礦工','不管'],
+ join:'人在火晶岩礦',stances:['調停（賠一兩）','幫玩家搶礦','幫土著礦工','不管'],
  start:'d_P1E04',def:'call p1E04Def',defText:'{flag:_P1E04文}'});
 DB.event({id:'P1E01-e-邀約',kind:'visit',pre:'P1E02',gap:10,hour:18,req:'flag:吳缺替死鬼=玩家',start:'d_P1E01e_邀約'});
 DB.event({id:'P1E01-e',kind:'big',name:'吳缺攤牌',pre:'P1E02',gap:12,len:1,elig:'flag:吳缺替死鬼=玩家',
@@ -378,7 +378,7 @@ DB.dialog('d_P1E01b',`
 ! battle P1E01-b_打手
 @if flag:_勝=1 -> won
 ! flag P1E01b=被打; flag 手臂受傷
-旁白：等你醒過來，左臂腫得像根木頭。三天之內，別想好好掄鎬子了。
+旁白：等你醒過來，左臂腫得像根木頭，稍微一動就疼得直冒冷汗。
 -> end
 # won
 旁白：你一腳把一個手下踹出一丈多遠，另一個捂著肚子蹲在地上起不來。
@@ -421,6 +421,14 @@ DB.dialog('d_P1E01c',`
 ! flag P1E01=礦賊; flag P1E01c=礦賊; flag 礦賊入夥; karma -50; money +1000; exp 1h 礦賊; chance P1E01-c done
 旁白：沒多久，一個挑著礦簍的老礦工走進了岔路。之後的事，你不太願意去想。
 旁白：（你入了五哥的夥，從此就是礦賊的人了。）
+@if flag:五哥抽成 -> cut1
+@if flag:新人稅=交 -> cut1
+@if flag:新人稅=逗 -> cut1
+@if flag:新人稅=兩成 -> cut1
+-> nocut1
+# cut1
+旁白：（自己人不抽自己人：往後交礦，五哥的人不會再抽你的成，新人稅也免了。）
+# nocut1
 五哥：手腳挺俐落。今晚還有條大魚——那個天天挖到半夜的楊凌。你去洞口望風。
 @if flag:_楊凌死 -> join2
 旁白：你在洞口蹲到半夜。深處傳來幾聲悶響，接著是很長、很長的安靜。
@@ -495,9 +503,19 @@ DB.dialog('d_P1E01c',`
 旁白：你把那個礦賊拖到收礦台。
 牛管事：……1 號礦洞的？（他看看礦賊，又看看你）好。這件事我來處理。
 旁白：當天下午，五哥就不見了。礦上傳說，他是聽到風聲連夜跑了。
-! flag P1E01=舉報; flag P1E01c=舉報; call p1Mark 五哥逃日; karma +30; rep 青山城 +5 活捉礦賊的礦工; fav 牛管事 +20; flag 徐青注意; money +400; call p1Lv 1; fav 楊凌 -10; chance P1E01-c done
+! flag P1E01=舉報; flag P1E01c=舉報; call p1Mark 五哥逃日; karma +30; rep 青山城 +5 活捉礦賊的礦工; fav 牛管事 +20; flag 徐青注意; flag 山河立功; money +400; call p1Lv 1; fav 楊凌 -10; chance P1E01-c done
 ! call p1E01cRun
+@if flag:五哥抽成 -> cut2
+@if flag:新人稅=交 -> cut2
+@if flag:新人稅=逗 -> cut2
+@if flag:新人稅=兩成 -> cut2
+-> nocut2
+# cut2
+旁白：（五哥逃了，他的人也散了：往後交礦，再也沒人抽你的成，新人稅也免了。）
+# nocut2
 旁白：（活捉礦賊的事傳開了，山河宗那邊也有人記住了你的名字。）
+@if fac:山河宗 -> end
+旁白：（這座礦是山河宗的，山河宗記下了你揭發礦賊的功勞：往後想入山河宗，可以憑這份功勞，請徐青或王敬推薦，他們對你的好感要有 20。）
 -> end
 # yang
 旁白：你正要彎腰，深處傳來打鬥聲。你貼著石壁摸過去——
@@ -690,6 +708,8 @@ DB.dialog('d_P1E02',`
 ? 算了 -> hold
 # wj2
 旁白：王敬的袖子垂下來時，沉了一點。他理了理衣襟，又是那副公事公辦的臉。
+@if fac:山河宗 -> line
+旁白：（王敬許了你一個山河宗外門弟子的名額：往後到山河宗執事堂找李執事，或到礦業帳房找王敬，就能走推薦這條路上宗主殿，再考拔刀試。）
 -> line
 # frame
 旁白：搜身從東頭開始，一排一排往這邊來。你看了看身邊的人……
@@ -935,7 +955,7 @@ DB.dialog('d_P1E01e',`
 ? 照帳冊上的門路，自己接手他的走私網 -> takeover
 # takeover
 旁白：你把屍體推下山溝，把帳冊揣進懷裡。哪天交貨、交給誰、在哪個廢坑藏貨，上面全寫著。
-旁白：吳缺死了，這條線上的人只認貨、只認錢。從今天起，那個「錢」由你來收。
+旁白：吳缺死了，這條線上的人只認貨、只認帳冊。帳冊在誰手上，誰就是新的主子——現在，是你。
 ! flag 吳缺死訊=隱瞞; flag 接手走私網; karma -40; mem 孫瘸子 接手了吳缺的走私網
 -> end
 # hide
@@ -991,4 +1011,6 @@ DB.dialog('d_P1E01f',`
 李執事：好。這件事山河宗會處理。你什麼也沒看見，什麼也不知道。這二十兩，拿去喝茶。
 ! item zhangce -1; money +20000; fav 李執事 +10; flag P1E01f=交帳冊; flag 帳冊交山河宗
 `);
+/* 任務日誌要寫出最晚到哪天（使用者 2026-12-06：「第 8 天前」看不懂是哪天要去）：把上面的時限交給事件系統顯示 */
+for(const o of STALE){const e=DB.T.event[o.id];if(e)e.stale=o.span}
 })();

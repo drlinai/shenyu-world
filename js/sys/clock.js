@@ -36,9 +36,13 @@ const Clock=(()=>{
  function dayCN(d){if(d<=10)return'初'+['','一','二','三','四','五','六','七','八','九','十'][d];if(d<20)return'十'+CN[d-10];if(d==20)return'二十';if(d<30)return'廿'+CN[d-20];return'三十'}
  function hm(){const m=Math.floor(G.t%1440),h=Math.floor(m/60),mm=m%60,ap=h<12?'AM':'PM',h12=h%12==0?12:h%12;return ap+' '+String(h12).padStart(2,'0')+':'+String(mm).padStart(2,'0')}
  function display(){if(!G)return'';const d=G.cal.day;return`神域・開服第 ${d} 天（${md(d).txt}）　${sc(hour())}時　${hm()}`}
+ /* 某個整點寫成「卯時 AM 06:00」（使用者 2026-12-06：有時段不要只寫時辰，後面都要加 AM/PM 時:分） */
+ const at=h=>{h=((h%24)+24)%24;const ap=h<12?'AM':'PM',h12=h%12==0?12:h%12;return sc(h)+'時 '+ap+' '+String(h12).padStart(2,'0')+':00'};
+ /* 條件字串裡的時段（hour:a-b、night、day_time）→「卯時 AM 06:00～酉時 PM 06:00」；沒有時段就回傳空字串 */
+ function span(c){if(!c||typeof c!='string')return'';for(const t of c.split(/[,，]/).map(x=>x.trim())){let m;if(m=t.match(/^hour:(\d+)-(\d+)$/))return at(+m[1])+'～'+at(+m[2]);if(t=='night')return at(19)+'～'+at(5);if(t=='day_time')return at(5)+'～'+at(19)}return''}
  /* 「X 個時辰」→ 分鐘 */
  const SH=120;
- const api={mult:1,RATE,SH,pause,resume,poke,why,tick,advance,skipTo,hourF,hour,isNight,sc,md,hm,display,sync,get afk(){return afk},SC};return api})();
+ const api={mult:1,RATE,SH,pause,resume,poke,why,tick,advance,skipTo,hourF,hour,isNight,sc,at,span,md,hm,display,sync,get afk(){return afk},SC};return api})();
 
 /* ═══ 日曆：換日、每月、現實日 ═══（主線進度看節點，見 events.js） */
 const Cal=(()=>{

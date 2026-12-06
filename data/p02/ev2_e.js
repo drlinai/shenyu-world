@@ -754,8 +754,8 @@ DB.dialog('d_P2F衍04',`
 `);
 /* 劇情線 7 劍冢夜巡：沒入洞的外門以上弟子，P2E10 完成當天起，最晚 P2E13 之前　旗標：劍冢夜巡（臨時給 劍冢可進） */
 E5.N({id:'P2F衍01',fac:'大衍劍宗',name:'劍冢夜巡',pre:'P2E10',gap:0,by:'P2E13',elig:'facr:大衍劍宗>=1,!e2有名額',
- steps:[{map:'大衍劍冢',npc:'聞人折',area:'大衍山・劍冢禁地（聞人折，午後到傍晚）',when:'hour:12-20',whenText:'午後到傍晚'},
-  {map:'劍冢',area:'劍冢・外圍（夜裡巡三夜）',when:'night',whenText:'夜裡'}],
+ steps:[{map:'大衍劍冢',npc:'聞人折',area:'大衍山・劍冢禁地（聞人折）',when:'hour:12-20',whenText:'午後到傍晚'},
+  {map:'劍冢',area:'劍冢・外圍（巡三夜）',when:'night',whenText:'夜裡'}],
  join:'沒入洞的大衍劍宗外門以上弟子',stances:['報給聞人折','自己跟蹤','不管'],start:'d_P2F衍01',autoText:'劍冢夜巡排給了別的弟子。'});
 DB.dialog('d_P2F衍01',`
 # start
@@ -791,7 +791,7 @@ DB.hook('e2eNight',()=>{const h=Clock.hour();Clock.skipTo(h<5?G.cal.day:G.cal.da
 DB.hook('e2eEndPatrol',()=>{if(Fac.rank('大衍劍宗')<2)World.set('劍冢可進',undefined)});
 /* 劇情線 5 劍冢異動：P2E11 完成後第 1 天（第 3 期第一個世界節點之前）　旗標：柳十七傷、柳十七落網、寒蟬劍；小結局 P2S05 */
 E5.N({id:'P2F衍05',fac:'大衍劍宗',name:'劍冢異動',pre:'P2E11',gap:1,
- steps:[{map:'大衍劍冢',npc:'聞人折',area:'大衍山・劍冢禁地（聞人折，午後到傍晚）',when:'hour:12-20',whenText:'午後到傍晚'},
+ steps:[{map:'大衍劍冢',npc:'聞人折',area:'大衍山・劍冢禁地（聞人折）',when:'hour:12-20',whenText:'午後到傍晚'},
   {map:'外務堂',area:'大衍山・外務堂（查名冊）'},
   {get map(){return E2E.mp('鐵匠巷','蘇洋鐵匠巷','蘇洋州府街')},area:'蘇洋州府・鐵匠巷'}],
  join:'大衍劍宗弟子',stances:['追回名劍','私吞名劍'],start:'d_P2F衍05'});
@@ -859,7 +859,7 @@ DB.hook('e2eLiu',async()=>{const d=DB.T.enemy['柳十七'];const o=Object.assign
  const r=await Fight.start({id:'e2柳十七',title:'鐵匠巷：柳十七'+(World.flag('柳十七傷')?'（挨過聞人折一掌，生命七成）':''),enemies:[o],lethal:false,flee:true,lose:'call e2eNoop',loseText:'柳十七的劍貼著你的脖子劃過去，留下一道血線。'});World.set('_勝',r.win?1:0)});
 DB.hook('e2eReturnHanchan',async()=>{if(DB.T.hook.d2HanChan)return DB.T.hook.d2HanChan();World.set('柳十七落網',1);World.set('寒蟬劍','歸還');if(Inv.count('寒蟬'))Inv.take('寒蟬',1);Fac.addC('大衍劍宗',800,'追回寒蟬')});
 /* 劇情線 6 鐵料的去向：P2E13 完成時（接第 3 期）　旗標：大衍告發、大衍入股、大衍鐵料 */
-E5.N({id:'P2F衍06',fac:'大衍劍宗',name:'鐵料的去向',pre:'P2E13',gap:0,where:{map:'劍爐',npc:'徐責罡',area:'大衍山・劍爐（徐責罡，白天）'},when:'hour:7-18',whenText:'白天',
+E5.N({id:'P2F衍06',fac:'大衍劍宗',name:'鐵料的去向',pre:'P2E13',gap:0,where:{map:'劍爐',npc:'徐責罡',area:'大衍山・劍爐（徐責罡）'},when:'hour:7-18',whenText:'白天',
  join:'大衍劍宗弟子',stances:['密報鐵衣司','入股','裝作不知'],start:'d_P2F衍06'});
 DB.dialog('d_P2F衍06',`
 # start
@@ -885,7 +885,7 @@ DB.dialog('d_P2F衍06',`
 @if flag:大衍賄賂=1 -> tell_b
 -> end
 # tell_b
-旁白：沒過多久，鐵衣司的人上了山。徐責罡被帶走前回頭看了你一眼，冷笑：「收我三千兩的時候，你怎麼不嫌髒？」
+旁白：沒過多久，鐵衣司的人上了山。徐責罡被帶走前回頭看了你一眼，冷笑：「塞給我三千兩買名額的時候，你怎麼不嫌髒？」
 旁白：行賄的事當著全宗的面抖了出來。
 ! call facContrib 大衍劍宗 -500 行賄被反咬; fav 聞人折 -10
 -> end
@@ -902,7 +902,7 @@ DB.dialog('d_P2F衍06',`
 /* ═════════════════════ 觀星書院：勢力主線 ═════════════════════ */
 /* 劇情線 7 經世派的帳：沒入洞的書院弟子，P2E10 完成當天起，最晚 P2E13 之前　旗標：經世派帳 */
 E5.N({id:'P2F星01',fac:'觀星書院',name:'經世派的帳',pre:'P2E10',gap:0,by:'P2E13',elig:'!e2有名額',
- steps:[{map:'星社社房',npc:'何書硯',area:'星垣山・星社社房（何書硯，白天）',when:'hour:8-18',whenText:'白天'},{map:'紙坊',area:'文昌鎮・紙坊（後院帳房）'}],
+ steps:[{map:'星社社房',npc:'何書硯',area:'星垣山・星社社房（何書硯）',when:'hour:8-18',whenText:'白天'},{map:'紙坊',area:'文昌鎮・紙坊（後院帳房）'}],
  join:'沒入洞的觀星書院弟子',stances:['抄給沈青梧','留給鐵衣司','向顧濰州表忠心'],start:'d_P2F星01',
  def:'flag 經世派帳=燒',defText:'經世派的帳本在返程清算之後被燒掉了，沒有留下物證。',autoText:'書院小隊入洞的那段日子，星垣山上很安靜。'});
 DB.dialog('d_P2F星01',`
@@ -1000,7 +1000,7 @@ DB.dialog('d_P2F星05',`
 DB.hook('e2eJail',async()=>{await Fx.run('fade 雲紋省府大牢。三天。');Clock.advance(3*1440,'坐牢');const n=Math.round(Pl.hpMax()*.2);G.p.hpx=(G.p.hpx||0)-n;G.p.e2杖={n,until:G.cal.day+7};
  G.p.hp=Math.max(1,Math.round(Math.min(G.p.hp,Pl.hpMax())*.6));UI.toast('杖二十：之後 7 天生命上限 −20%');UI.hud()});
 /* 劇情線 6 院主的信：P2E13 完成時（接第 3 期）　旗標：觀星院主信；小結局 P2S04 */
-E5.N({id:'P2F星06',fac:'觀星書院',name:'院主的信',pre:'P2E13',gap:0,where:{map:'明倫堂',npc:'沈青梧',area:'星垣山・明倫堂（白天）'},when:'hour:7-19',whenText:'白天',
+E5.N({id:'P2F星06',fac:'觀星書院',name:'院主的信',pre:'P2E13',gap:0,where:{map:'明倫堂',npc:'沈青梧',area:'星垣山・明倫堂'},when:'hour:7-19',whenText:'白天',
  join:'觀星書院弟子',stances:['應徵','拒絕','交給鐵衣司'],start:'d_P2F星06'});
 DB.dialog('d_P2F星06',`
 # start
@@ -1070,7 +1070,11 @@ DB.dialog('d_P2F羅01',`
 戒海：慧石，過來。你們兩個過三招。
 慧石：（把胸口拍得啪啪響）來來來！
 ? 過三招 -> fight
-? 傷還沒好，改天吧 -> end
+? 傷還沒好，這三招就不接了 -> nospar
+# nospar
+戒海：（點點頭）也罷。回寺之後，照規矩從頭闖。
+旁白：（你沒接慧石這三招，回寺闖銅人巷得從第一段闖起。）
+-> end
 # fight
 ! battle e2_慧石三招
 @if flag:_勝=1 -> pass
@@ -1190,7 +1194,7 @@ DB.dialog('d_P2F羅05',`
 `);
 /* 劇情線 6 銀三與金六：P2E11 完成後第 1 天（人在寺裡、做完苦役）　旗標：銀三、羅漢內奸（金六第 3 期） */
 E5.N({id:'P2F羅06',fac:'羅漢寺',name:'銀三與金六',pre:'P2E11',gap:1,req:'flag:苦役完成',
- steps:[{map:'火工院',npc:'了因',area:'羅漢山・火工院（了因）',when:'hour:4-20',whenText:'寅時到戌時'},{map:'羅漢城',area:'羅漢城・千佛市（夜裡）',when:'night',whenText:'夜裡'}],
+ steps:[{map:'火工院',npc:'了因',area:'羅漢山・火工院（了因）',when:'hour:4-20',whenText:'寅時到戌時'},{map:'羅漢城',area:'羅漢城・千佛市',when:'night',whenText:'夜裡'}],
  join:'人在寺裡的羅漢寺弟子',stances:['交戒律院','交鐵衣司','勒索收買'],start:'d_P2F羅06'});
 DB.dialog('d_P2F羅06',`
 # start

@@ -85,7 +85,7 @@ DB.hook('B2凌好感',n=>{World.addFav('楊凌',+n);const v=F('楊凌好感');co
 DB.hook('B2同步',()=>{const S=(k,v)=>{if(v)G.flags[k]=v===true?1:v;else delete G.flags[k]};
  const r=Pl.rank();S('_B2凌死',B.lingDead());S('_B2席',B.seat());S('_B2品',r.k>=2);S('_B2七品',r.k>=3);
  S('_B2鐵衣',B.member('鐵衣司'));S('_B2觀星',B.member('觀星書院'));S('_B2羅漢',B.member('羅漢寺'));
- const hm=F('慧悟');S('_B2戒海',B.member('鐵衣司')&&hm!='說服'&&hm!='勒索得逞'&&F('覺明')!='理虧');
+ /* 戒海發難只在覺明真的下獄時 */S('_B2戒海',B.member('鐵衣司')&&F('覺明')=='下獄');
  S('_B2一流',B.member('羅漢寺'));S('_B2榜一',B.top1());S('_B2六品',B.sixth(G.p.str,G.p.agi));
  S('_B2無業',G.p.lv>=10&&!G.p.job);S('_B2流民',!(G.p.id&&G.p.id!='流民'));
  S('_B2楊凌熟',!B.lingDead()&&(World.fav('楊凌')>=20||(+F('楊凌好感')||0)>=20));
@@ -193,9 +193,9 @@ DB.hook('B2死戰',async id=>{const oa=UI.ask;UI.ask=function(t,...a){return t==
 
 /* ═══ P2E08 雲紋省府行宮比武（世界主線節點） ═══ */
 DB.event({id:'P2E08',kind:'big',name:'雲紋省府行宮比武',pre:'P2E04e',gap:10,len:2,
- get where(){return F('_P2E08段')=='挑戰'?{map:B.mp('行宮演武場'),npc:'戒海',area:'雲紋省府・行宮演武場（第 2 天挑戰輪）'}:{map:B.mp('行宮庭院'),area:'雲紋省府・行宮庭院'}},
+ get where(){return F('_P2E08段')=='挑戰'?{map:B.mp('行宮演武場'),npc:'戒海',area:'雲紋省府・行宮演武場（挑戰輪）'}:{map:B.mp('行宮庭院'),area:'雲紋省府・行宮庭院'}},
  get when(){return F('_P2E08段')=='挑戰'?(G=>G.cal.day>(+World.flag('P2E08起日')||0)&&Clock.hour()>=7&&Clock.hour()<19):'hour:7-19'},
- get whenText(){return F('_P2E08段')=='挑戰'?'隔天白天（辰時到酉時）':'白天（辰時到酉時）'},
+ get whenText(){return F('_P2E08段')=='挑戰'?`開服第 ${(+World.flag('P2E08起日')||0)+1} 天起的白天，${Clock.at(7)}～${Clock.at(19)}`:'白天'},
  notice:{days:3,ch:'傳聞',get text(){return B.quota()?'四皇子的集合令：名額持有者在行宮比武那天到雲紋省府行宮集合（長河騎馬走官道 7 天，或坐馬車）。酒樓都在傳，四大一流這次各出了彩頭。':'雲紋省府的酒樓都在傳：四皇子要在行宮看比武，四大一流各出彩頭，連鐵衣司都有一份。'}},
  elig:G=>B.quota(),
  join:'有水麒麟洞名額（到雲紋省府行宮）；七品才好上擂，八品可以報名',stances:['頂回戒海／低頭解釋（鐵衣司）','為鐵衣司守擂並挑戰四宗','為本宗出戰（羅漢寺）','散席挑戰','留手藏拙','打假賽','不參加'],
@@ -225,9 +225,6 @@ DB.dialog('d_P2E08',`
 -> huoyan
 # jiehai
 旁白：羅漢寺的看台上站起一個灰袍老僧。羅漢寺六品首座，戒海。
-@if flag:覺明=下獄 -> jh_jail
-戒海：鐵衣司好大的官威。我苦覺寺的師侄覺明，上門討一個公道，被你們扣上「奸細嫌疑」就關進了大牢。
--> jh_opt
 # jh_jail
 戒海：鐵衣司好大的官威。覺明上門討個公道，就被你們扣上「戎族奸細嫌疑」，連人帶徒弟關進大牢。今天佛門也想問一句：這嫌疑，是查出來的，還是安上去的？
 -> jh_opt
@@ -395,10 +392,10 @@ DB.dialog('d_P2E08',`
 ? 跟李如海去神宗（外門） {flag 招攬=神宗; art 流光身法; fav 李如海 +20; call B2宗 神宗 20} -> slam_y
 ? 都婉拒 {flag 招攬=拒} -> slam_n
 # slam_y
-旁白：你點了頭。外門的腰牌塞進了你手裡——九仙道宮、神宗這一期都不在趙國開門，你暫時還是原來的身份，只多了一門功法、一份人情。
+旁白：你點了頭，長老當場把你的名字記進了外門的名冊——九仙道宮、神宗這一期都不在趙國開門，你暫時還是原來的身份，只多了一門功法、一份人情。
 -> after
 # slam_n
-旁白：兩位長老對看一眼，各自坐下。楊洪笑了笑：「不急，門一直開著。」
+旁白：兩位長老對看一眼，各自坐下。楊洪笑了笑：「人各有志。」
 -> after
 # lohan
 旁白：你坐在羅漢寺的旗下。慧空在你左手邊閉目養神，慧石在右手邊把胸口拍得啪啪響。
@@ -523,7 +520,7 @@ DB.hook('B2掌櫃',async()=>{const m=B.member,huji=G.p.id&&G.p.id!='流民';let 
 
 /* ═══ P2E09a 夜市傳道（小機緣：P2E08 完成當晚起兩天，夜裡） ═══ */
 DB.event({id:'P2E09a',kind:'chance',name:'夜市神仙教傳道',pre:'P2E08',days:[0,1],tries:[{}],
- get where(){return{map:B.mp('夜市長街'),x:1250,label:'傳道的人',area:'雲紋省府・夜市長街（夜裡）'}},need:'夜裡到夜市長街',start:'d_P2E09a'});
+ get where(){return{map:B.mp('夜市長街'),x:1250,label:'傳道的人',area:'雲紋省府・夜市長街'}},need:'夜裡（戌時 PM 07:00～卯時 AM 05:00）到夜市長街',start:'d_P2E09a'});
 DB.dialog('d_P2E09a',`
 # start
 ! call B2同步
@@ -572,7 +569,7 @@ DB.dialog('d_B2入教',`
 # spy
 旁白：烙鐵貼上手腕，痛得你眼前一白。你咬著牙磕了頭，把廟裡每一張臉都記了下來。
 ! flag 神仙教=臥底; flag 鐵衣司線人=1; camp 神仙教 +10; camp 朝廷 +10; call B2邪教徒
-旁白：回城後，你找機會把廢廟的事告訴了鐵衣司。從此你多了一個身份：鐵衣司的線人。
+旁白：回城後，你找機會把廢廟的事告訴了鐵衣司，廟裡那十幾張臉，你一張一張說給了他們聽。
 -> end
 # no
 護法：（在你背後冷笑）不信神仙的人，到死都回不去。
@@ -581,9 +578,9 @@ DB.hook('B2邪教徒',()=>{set('技能:生死烙印',1);set('技能:獻祭',1);s
 
 /* ═══ P2E10 觀星書院張寧拒捕（世界主線節點） ═══ */
 DB.event({id:'P2E10',kind:'big',name:'觀星書院張寧拒捕',pre:'P2E08',gap:0,len:2,
- get where(){return F('_P2E10段')=='港口'?{map:B.mp('港口棧橋'),area:'雲紋港・港口棧橋（隔天白天，出航前）'}:{map:B.mp('夜市長街'),x:900,area:'雲紋省府・夜市長街（P2E08 完成當晚）'}},
+ get where(){return F('_P2E10段')=='港口'?{map:B.mp('港口棧橋'),area:'雲紋港・港口棧橋（出航前）'}:{map:B.mp('夜市長街'),x:900,area:'雲紋省府・夜市長街（P2E08 完成當晚）'}},
  get when(){return F('_P2E10段')=='港口'?(G=>G.cal.day>(+World.flag('P2E10起日')||0)&&Clock.hour()>=6&&Clock.hour()<19):'night'},
- get whenText(){return F('_P2E10段')=='港口'?'隔天白天（卯時到酉時，出航前）':'夜裡（戌時以後）'},
+ get whenText(){return F('_P2E10段')=='港口'?`開服第 ${(+World.flag('P2E10起日')||0)+1} 天起的白天，${Clock.at(6)}～${Clock.at(19)}（出航前）`:'夜裡'},
  elig:G=>B.quota()||B.member('觀星書院')||B.inYW(),
  join:'人在雲紋夜市長街（當晚）、雲紋港（隔天）',stances:['協助拘捕','勸張寧服軟','幫張寧拒捕','旁觀','港口：為鐵衣司作證','港口：為書院作偽證','港口：沉默'],
  start:'d_P2E10',def:'call B2拒捕預設',

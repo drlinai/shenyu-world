@@ -219,7 +219,8 @@ DB.hook('equip',id=>{if(!Gear.worn(id))Inv.equip(id)});
 DB.hook('sellOre',async()=>{const n=Inv.count('ore');if(!n){await Dlg.line('牛管事','空著手來幹嘛？');return}
  /* 五哥活著時，順從他的人照他定的比例抽（P1E01-a，見 ev_a.js）；P1E04 搶礦後牛管事扣三天礦 */
  /* 使用者 2026-12-06：抽成要寫明原因和期限，不然一頭霧水 */
- const k1=G.cal.day<=30&&!World.flag('五哥死')?({交:.3,逗:.3,兩成:.2}[World.flag('新人稅')]||0):0,k2=World.flag('五哥死')?0:(+World.flag('五哥抽成')||0),k=Math.max(k1,k2);
+ /* 五哥死了、逃了（P1E01 舉報），或你入了他的夥（P1E01 礦賊）：新人稅和抽成都停 */const free=!!World.flag('五哥死')||['舉報','礦賊'].includes(World.flag('P1E01'));
+ const k1=G.cal.day<=30&&!free?({交:.3,逗:.3,兩成:.2}[World.flag('新人稅')]||0):0,k2=free?0:(+World.flag('五哥抽成')||0),k=Math.max(k1,k2);
  const pct=v=>({.2:'兩成',.3:'三成',.5:'一半'})[v]||Math.round(v*100)+'%',why=k2>=k1&&k2?`你答應五哥的${pct(k2)}，五哥不倒就一直抽`:`新人稅${pct(k1)}，到第 30 天為止`;
  if(G.cal.day<=(+World.flag('扣礦至')||0)){Inv.take('ore',n);G.p.oreTotal=(G.p.oreTotal||0)+n;await Dlg.line('牛管事',`${n} 兩，收下了。在礦上鬧事的，這幾天一文錢都別想拿。`);return}
  const cut=Math.floor(n*k),pay=(n-cut)*10;

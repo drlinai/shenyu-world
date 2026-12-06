@@ -229,8 +229,8 @@ DB.dialog('d2_P2Q03',`
 ? 「行。三顆蘊靈丹，換我出三次手。」 -> yes
 ? 「我不當誰家的打手。」 -> no
 # yes
-溫遊：痛快！（遞過一塊刻著「世」字的玉牌）有這個，世子幫的人見你都得行禮。
-系統：替世子幫出頭三次（找溫遊，一天一次）。之後有大事，世子幫會找你一起。
+溫遊：痛快！（把三顆蘊靈丹拍進你手裡）丹先給你，三次出手，一次都不能少。
+系統：替世子幫出頭三次（找溫遊，一天一次）。
 ! flag P2Q03=接受; flag 世子幫太上長老; item yunling +3; fav 溫遊 +15; quest P2Q03 start; quest P2Q03 stage 1
 -> end
 # no
@@ -595,7 +595,16 @@ DB.dialog('d2_P2Q15',`
 # start
 @if flag:P2Q15 -> end
 旁白：李狩拎著兩壺酒找上門，一屁股坐下，半天才開口。
-李狩：洞裡那一套，我裝得太像了，連我自己都快信了。現在戎族那邊還有人遞話給我。
+@if flag:李狩=臥底 -> said_spy
+@if flag:李狩=勸 -> said_stop
+李狩：洞裡銅九倒數那會兒，我膝蓋軟了一下，差點就站起來。不知道是誰看見了，現在戎族那邊竟有人遞話給我。
+-> ask
+# said_spy
+李狩：照你說的，洞裡我站起來了。那一套，我裝得太像了，連我自己都快信了。現在戎族那邊還有人遞話給我。
+-> ask
+# said_stop
+李狩：洞裡要不是你按住我，我就站起來了。可那一下膝蓋動了，還是有人看見了。現在戎族那邊竟有人遞話給我。
+# ask
 李狩：你說，我是老老實實回去當捕快挖礦，還是……乾脆真去當這個臥底？
 ? 「回鐵衣司當捕快，挖礦升級，別再碰那條線。」 -> safe
 ? 「我替你牽線鐵衣司，讓你名正言順當反間。」 -> double
@@ -855,7 +864,7 @@ const ROM2={
  薑天愛:{like:['ore2','ore'],gate:{2:'flag:救張薑=1',3:()=>false}},
  崔鶯:{like:['熊皮','魚肉'],gate:{1:'flag:P2Q14=帶出',2:'flag:P2Q14=帶出',3:'flag:P2Q14=帶出',4:()=>false}}};
 if(typeof P1C!='undefined'&&P1C.ROM){for(const id in ROM2){if(!P1C.ROM[id])P1C.ROM[id]=ROM2[id];if(DB.T.npc[id])DB.npc({id,romance:true})}
- const y=P1C.ROM.雲若;if(y){y.gate[3]=(y.gate[3]?y.gate[3]+'｜':'')+'flag:背雲若=1｜flag:讓功雲若=1';y.gate[4]=(y.gate[4]?y.gate[4]+'｜':'')+'flag:雲若港邊'}}
+ const y=P1C.ROM.雲若;if(y){y.gate[3]=(y.gate[3]?y.gate[3]+'｜':'')+'flag:背雲若=1｜flag:讓功雲若';y.gate[4]=(y.gate[4]?y.gate[4]+'｜':'')+'flag:雲若港邊'}}
 const RS=(id,n,t)=>{if(!DB.T.dialog[`c_戀_${id}_${n}`])DB.dialog(`c_戀_${id}_${n}`,t)};
 /* 池清瑤（本期最多到 79） */
 RS('池清瑤',1,`

@@ -99,7 +99,7 @@ const Fac=(()=>{
  /* 入門（使用者 2026-12-06）：只有負責收人的人（enroll）能當面辦；其他門人說明條件，再把你瞬移到負責人面前（不花時間），這樣也記得宗門在哪 */
  async function goMeet(id,E,dlg){const d=D(id),w=World.where(E),u=(typeof Track!='undefined'&&Track.npcAt(E))||{};const map=(w&&w.map)||u.map||d.hall;if(!map||!MAP[map])return;
   if(G.map!=map){await Ex.fadeOut();Ex.enter(map,(w&&w.x)||u.x||500,true);await Ex.reveal()}
-  if(!w||w.map!=map){const n=(DB.T.npc[E]||{}).name||E;await Dlg.line('旁白',`${n}這個時辰不在。`+(u.h?`平常 ${u.h[0]} 點到 ${u.h[1]} 點在這裡。`:''));return}
+  if(!w||w.map!=map){const n=(DB.T.npc[E]||{}).name||E;await Dlg.line('旁白',`${n}這個時辰不在。`+(u.h?`平常 ${Clock.at(u.h[0])}～${Clock.at(u.h[1])}在這裡。`:''));return}
   await Dlg.run(dlg||(d.enrollDlg&&d.enrollDlg[E])||d.joinDialog,E)}
  async function guide(id,who){const d=D(id),g=d.guide||{},E=d.enroll[0],en=(DB.T.npc[E]||{}).name||E,me=(DB.T.npc[who]||{}).name||who;
   await Dlg.line(me,g.line||`入門的事，得找${en}，別人說了不算。`);
@@ -164,16 +164,17 @@ const Fac=(()=>{
    對話或地圖互動點：call work 工作id */
 const Work=(()=>{
  const W=id=>DB.T.work[id];
+ /* 抽成比例：數字，或函式（依旗標、天數變動） */const cutOf=w=>{try{return+(typeof w.cut=='function'?w.cut():w.cut)||0}catch(e){return 0}};
  async function begin(id){const w=W(id);if(!w){console.warn('沒有工作 '+id);return}if(Idle.on)return;if(w.req&&!Cond.ok(w.req)){UI.toast(Txt.fill(w.reqMsg||'你不能做這個工作'));return}
   const used=(G.daily.work||{})[id]||0,cap=w.cap||6,left=cap-used;if(left<=0.05){UI.toast(`「${w.name}」今天已經做滿 ${cap} 個時辰了`);return}
   const H=[1,2,4,6].filter(h=>h<=left+1e-6);if(!H.length)H.push(left);const per=Math.round(w.rate*(60+Pl.st('str')*2));
   const L=H.map(h=>[`${h} 個時辰（現實約 ${Math.round(h*4)} 分鐘）`,h]);
-  const h=await UI.choose(`${w.name}　每時辰經驗約 ${per}${w.pay?'、工錢 '+Pl.fmtMoney(w.pay):''}${w.cut?'（被抽 '+Math.round(w.cut*100)+'%）':''}${w.c?'、'+((DB.T.faction[w.fac]||{}).cname||'貢獻')+' +'+w.c:''}　今天還能做 ${left.toFixed(1)} 個時辰`,L);if(!h)return;
+  const h=await UI.choose(`${w.name}　每時辰經驗約 ${per}${w.pay?'、工錢 '+Pl.fmtMoney(w.pay):''}${cutOf(w)?'（被抽 '+Math.round(cutOf(w)*100)+'%）':''}${w.c?'、'+((DB.T.faction[w.fac]||{}).cname||'貢獻')+' +'+w.c:''}　今天還能做 ${left.toFixed(1)} 個時辰`,L);if(!h)return;
   Idle.start({kind:'work',work:id,min:h*Idle.SH,title:w.name})}
  /* 每一輪（一個時辰）；fr＝中途停下的比例 */
  function round(s,fr=1){const w=W(s.work);if(!w){return}const g=s.g;G.daily.work=G.daily.work||{};G.daily.work[s.work]=(G.daily.work[s.work]||0)+fr;
   /* 打工經驗（設計書 6.2）：每時辰約 0.5 個時辰當量；rate 低於 0.6 的輕活照比例少一點 */const exp=Math.round(Pl.hourExp(.5*Math.min(1,(w.rate||0)/.6)*fr));if(exp){if(G.p.priv.mineExp)Pl.gainExp(exp,'出力');g.exp+=exp;if(!G.flags.出力教學){G.flags.出力教學=1;UI.sysQueue('冰涼的氣息',`每出一次力，就有一絲冰涼的氣息鑽進身體——做工一樣會累，但這絲氣息會讓你一點一點變強。\n你發現自己和別人不一樣：\n一、還沒成為武者，就看得到自己的面板（別的玩家要成為武者才看得到，土著誰的都看不到）；\n二、精神比對方高，就能看見別人的面板；\n三、每升一級多一點屬性，可以自己決定加在哪裡（別的玩家是照平常做的事自己長）。`)}}
-  if(w.pay){const p=Math.round(w.pay*fr),c=Math.round(p*(w.cut||0));G.p.money+=p-c;g.pay=(g.pay||0)+p-c;if(c)g.cut=(g.cut||0)+c}
+  if(w.pay){const k=cutOf(w);let p=Math.round(w.pay*fr),c=Math.round(p*k);/* 抽成是動態的（例如一擔一文抽半文）：零頭記著，湊滿一文才算 */if(typeof w.cut=='function'&&k){G.workOdd=G.workOdd||{};const x=w.pay*fr*(1-k)+(G.workOdd[s.work]||0),net=Math.floor(x+1e-9);G.workOdd[s.work]=x-net;c=Math.max(0,p-net)}G.p.money+=p-c;g.pay=(g.pay||0)+p-c;if(c)g.cut=(g.cut||0)+c}
   if(w.c&&w.fac&&Fac.member(w.fac)){const n=Math.round(w.c*fr*10)/10;const s2=Fac.st(w.fac);s2.c=Math.round((s2.c+n)*10)/10;g.con=Math.round(((g.con||0)+n)*10)/10;g.conName=(DB.T.faction[w.fac]||{}).cname}
   if(w.fav&&fr>=1)World.addFav(w.fav[0],w.fav[1]);
   if(w.hp)Pl.heal(-Math.round(Pl.hpMax()*w.hp*fr));

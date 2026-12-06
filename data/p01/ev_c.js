@@ -27,7 +27,8 @@ const P1C=(()=>{
  const STEP=['下九品','中九品','上九品','下八品','中八品','上八品','下七品','中七品','上七品'];
  function realGrade(){const r=Pl.rank();if(!r.k)return'';return r.sub+r.n}
  function shift(g,d){const i=STEP.indexOf(g);if(i<0)return d>0?'下九品':'';return STEP[Math.max(0,Math.min(STEP.length-1,i+d))]}
- const knows=()=>!!(F('慧悟夜襲知情')||F('慧悟夜襲'));
+ /* 知道夜襲計畫：慧悟本人／同伴那裡聽來的、洞察慧悟，或苦覺寺線（P1F苦覺06）答應入夥、轉頭去告密的 */
+ const knows=()=>!!(F('慧悟夜襲知情')||F('慧悟夜襲')||['入夥','告密'].includes(F('夜襲計畫')));
  /* 慧悟找人的時間：P1E06-e 完成後第 3 天起，到 P1E11 為止 */
  const planPhase=()=>Ev.isDone('P1E06-e')&&G.cal.day>=(Ev.st('P1E06-e').day||0)+3&&!Ev.isDone('P1E11');
  const mapName=id=>(DB.T.map[id]&&DB.T.map[id].name)||(typeof MAP!='undefined'&&MAP[id]&&MAP[id].n)||id;
@@ -115,7 +116,7 @@ DB.ending({id:'D-追捕',kind:'死亡',name:'追捕',text:'公告牆上，你的
 DB.quest({id:'P1Q12',name:'錢掌櫃三天沒回家',tab:'支線',giver:'錢家娘子',
  stages:['錢家娘子說，錢掌櫃最後一晚還在楚家帳房對帳。去帳房看看。','帳桌上那張燒了一半的紙條寫著「西郊槐樹」。去州府西郊的槐樹林。','大槐樹下挖出了錢掌櫃。把消息交給治安處的雲若，或交給楚華天。','已經交代清楚了。'],reward:'楚家案線索；錢家好感'});
 DB.quest({id:'P1E09查案',name:'楚家藥行冤案',tab:'主線',giver:'楚華天',
- stages:['楚華天求你幫忙。','去州府西郊的槐樹林，挖開大槐樹下的新土。','夜裡（酉時以後）潛進楚家帳房，找出真假兩本帳。','隔天白天到楚家正堂，和治安處一起對質。','結案了。'],reward:'十顆培元丹、功勞、破案經驗'});
+ stages:['楚華天求你幫忙。','去州府西郊的槐樹林，挖開大槐樹下的新土。','夜裡（戌時 PM 07:00～卯時 AM 05:00）潛進楚家帳房，找出真假兩本帳。','隔天起的白天（辰時 AM 07:00～戌時 PM 08:00）到楚家正堂，和治安處一起對質。','結案了。'],reward:'十顆培元丹、功勞、破案經驗'});
 
 /* ─────────────── NPC：新角色、作息覆寫、可戀愛的角色 ─────────────── */
 /* 錢掌櫃：原作息寫死 day<50，改照節點（失蹤＝P1E06-c 完成後第 2 天夜裡）；救下來的話，白天都在楚家帳房當你的帳房 */
@@ -244,7 +245,7 @@ DB.hook('cGradeSet',()=>{const g=P1C.F('造冊品級')||'';G.p.regRank=g;if(/八
    錯過（或沒護住）＝錢掌櫃死；第 5 天起錢家娘子在楚家藥行門口求人（支線 P1Q12：帳房 → 西郊槐樹 → 挖屍 → 報官或告訴楚華天）。 */
 DB.event({id:'V錢掌櫃求助',kind:'visit',pre:'P1E06-c',gap:1,hour:10,req:'fav:錢掌櫃>=30,!flag:錢掌櫃死',start:'c_錢掌櫃求助'});
 DB.event({id:'P1Q12-前夜',kind:'chance',name:'錢掌櫃失蹤那晚',pre:'P1E06-c',days:[2,2],tries:[{}],
- where:{map:'楚家帳房',npc:'錢掌櫃',x:760,label:'錢掌櫃的帳房',area:'長河州府・楚家帳房（夜裡）'},need:'當晚守在帳房，護住錢掌櫃',
+ where:{map:'楚家帳房',npc:'錢掌櫃',x:760,label:'錢掌櫃的帳房',area:'長河州府・楚家帳房'},need:'當天亥時 PM 09:00 以前到帳房守著錢掌櫃（他酉時 PM 06:00 以後回帳房對帳，來早了可以等）',
  start:'c_P1Q12前夜',onMiss:['call cQianGone']});
 DB.hook('cQianGone',()=>{if(P1C.F('錢掌櫃獲救'))return;World.set('錢掌櫃失蹤',1);World.set('錢掌櫃死',1);Ev.news('楚家藥倉的錢掌櫃昨晚對完帳就沒回家，帳房裡一片狼藉。','傳聞')});
 DB.event({id:'P1Q12-報案',kind:'notice',pre:'P1E06-c',gap:5,req:'flag:錢掌櫃死',ch:'傳聞',popup:false,
@@ -375,11 +376,11 @@ DB.dialog('c_P1Q12挖',`
 DB.event({id:'P1E09',kind:'big',name:'楚家藥行冤案',pre:'P1E06-e',gap:2,len:2,
  get where(){const k=P1C.F('_P1E09段');
   if(k=='挖屍')return{map:'西郊槐樹林',x:820,label:'大槐樹',area:'長河州府西郊・槐樹林'};
-  if(k=='帳房')return{map:'楚家帳房',x:980,label:'帳櫃',area:'長河州府・楚家帳房（夜裡）'};
-  if(k=='對質')return{map:'楚家正堂',npc:'楚元初',x:700,area:'長河州府・楚家正堂（隔天白天）'};
+  if(k=='帳房')return{map:'楚家帳房',x:980,label:'帳櫃',area:'長河州府・楚家帳房'};
+  if(k=='對質')return{map:'楚家正堂',npc:'楚元初',x:700,area:'長河州府・楚家正堂'};
   return{map:'楚家藥行',npc:'楚華天',x:900,area:'長河州府・楚家藥行'}},
  get when(){const k=P1C.F('_P1E09段');if(k=='帳房')return'night';if(k=='對質')return G=>G.cal.day>(+World.flag('P1E09起日')||0)&&Clock.hour()>=7&&Clock.hour()<20;if(k=='挖屍')return'';return'hour:7-20'},
- get whenText(){const k=P1C.F('_P1E09段');return k=='帳房'?'夜裡（酉時以後）':k=='對質'?'隔天白天（辰時到戌時）':'白天（辰時到戌時）'},
+ get whenText(){const k=P1C.F('_P1E09段');return k=='帳房'?'夜裡':k=='對質'?`開服第 ${(+World.flag('P1E09起日')||0)+1} 天起的白天，${Clock.at(7)}～${Clock.at(20)}`:'白天'},
  notice:{days:2,ch:'傳聞',get text(){const b=G&&G.p.birth;const how={礦區:'明天州府的臨時造冊正好順路，或坐馬車到州府',貧民巷:'就在家門口',漁村:'亭江坐船到州府就到',苦竹村:'走半天，或騎馬到州府'}[b]||'坐馬車到州府';
   const f=(typeof Fac!='undefined'&&(Fac.member('鐵衣司')||Fac.member('藥幫')))?'你是'+(Fac.member('鐵衣司')?'鐵衣司':'藥幫')+'的人，這案子躲不掉。':'楚家少東家楚華天在找有本事的人幫忙。';
   return`長河州府楚家藥行被鐵衣司貼了封條，說楚家通戎族，帳上少了兩萬兩。${f}（${how}）`}},
@@ -571,7 +572,7 @@ DB.dialog('c_P1E09',`
 ? 婉拒雲若，跟著史信大人 {flag 派系=史信; fav 史信 +30} -> f_shi
 ? 兩邊都先不答應 -> f_none
 # f_yun
-雲若：（嘴角一挑）算你識貨。明天到治安處報到——別遲到。
+雲若：（嘴角一挑）算你識貨。往後在州府，你就算我這邊的人了——別給我丟臉。
 -> fin
 # f_shi
 史信：（停下腳步，看了你一眼）好。給你一年。一年之內，把自己調來州府。
@@ -581,7 +582,15 @@ DB.dialog('c_P1E09',`
 雲若：……隨你。
 旁白：（兩邊你都沒答應，這次招攬就這麼過去了，不會再有第二次。雲若記著你這回沒表態，你們之間總隔著這一層。）
 # fin
+@if flag:楚家不信 -> fintwo
 楚華天：（紅著眼眶走過來，對你深深一揖）楚家欠你一條命。往後你要什麼藥，只管開口。
+! quest P1E09查案 done
+-> end
+# fintwo
+旁白：楚華天走到你面前，沒有作揖。
+楚華天：二叔被押走前，把那五千兩銀票的事全抖出來了。……我爹的命是你救的，二叔的錢你也收了。
+楚華天：藥行的門不會關你，你要買藥照樣來。別的，就不必再提了。
+旁白：（楚家已經知道你兩邊都收了錢。楚華天對你的好感 −20，不會再把你當自己人。）
 ! quest P1E09查案 done
 `);
 
@@ -661,7 +670,8 @@ DB.dialog('c_P1E10',`
 # share
 旁白：你把手上的秘笈抄本一本一本攤在礦車上，又答應替大家去鐵衣司要名額。廣場上爆出一片歡呼。
 羅宇：（帶頭鼓掌）這才叫公平！
-旁白：歡呼聲還沒停，你已經想到了山河宗的門規，和林言那張臭臉。
+旁白：歡呼聲還沒停，你已經想到了兩件事：山河宗的武學就這麼攤在了外人面前；鐵衣司的名額，林言可從來沒答應過你。
+旁白：（私傳宗門武學，山河宗的宗門貢獻 −50；替鐵衣司亂許名額，林言好感 −10。）
 ! flag P1E10=分享; flag 羅宇仇恨=無; karma +10; call cAdd 玩家群名聲 30; flag 私傳武學; fav 林言 -10; call facContrib 山河宗 -50 私傳武學
 -> end
 # delegate
@@ -698,8 +708,8 @@ DB.dialog('c_P1E10',`
    玩家是目標：夜裡（亥時以後）在哪裡都會被找上門；在床上睡覺也一樣（見最下面 App.sleep）。
    玩家不是目標：要事先知道（苦覺寺線、洞察慧悟、偷聽慧悟同伴）才能參加；到目標的落腳處等著。 */
 DB.event({id:'P1E11',kind:'big',name:'慧悟夜襲榜首',pre:['P1E09','P1E10'],gap:1,len:1,
- get where(){const t=P1C.target();if(t=='玩家')return{area:'你今晚的落腳處（夜裡會找上門）'};const m=t=='楊凌'?P1C.ylPlace():'赤金礦工木屋';return{map:m,x:700,label:'夜裡的院子',area:P1C.mapName(m)+'（'+t+'今晚的落腳處）'}},
- when:G=>{const h=Clock.hour();return(h>=21||h<5)&&!Ex.black},whenText:'夜裡（亥時以後）',
+ get where(){const t=P1C.target();if(t=='玩家')return{area:'你今晚的落腳處（會找上門）'};const m=t=='楊凌'?P1C.ylPlace():'赤金礦工木屋';return{map:m,x:700,label:'夜裡的院子',area:P1C.mapName(m)+'（'+t+'今晚的落腳處）'}},
+ when:G=>{const h=Clock.hour();return(h>=21||h<5)&&!Ex.black},whenText:'夜裡，亥時 PM 09:00～卯時 AM 05:00',
  elig:G=>P1C.target()=='玩家'||P1C.knows(),
  notice:{days:1,ch:'傳聞',get text(){if(!G)return'';const t=P1C.target();if(t=='玩家')return'這兩天總有幾個面生的和尚在你落腳的地方附近轉悠。';if(P1C.knows())return`慧悟一夥打算明晚夜襲${t}，逼問升級的秘密。`;return''}},
  get join(){return P1C.target()=='玩家'?'你是榜首：當晚在哪裡都會被找上':'事先知道夜襲計畫（苦覺寺線、洞察慧悟）'},
@@ -793,7 +803,14 @@ DB.dialog('c_P1E11',`
 旁白：來的是三個和尚，沒有慧悟。領頭的那個紅著眼睛。
 玩家武僧：慧悟師兄死了，他的秘密也跟著死了。今天你得把它說出來！
 ? 動手吧 -> mfight
-? 交出一本武學秘笈，打發他們走 [flag:_c有武技] -> pay
+? 交出一本武學秘笈，打發他們走 [flag:_c有武技] -> mpay
+# mpay
+玩家武僧：秘笈？（和兩個師弟對看一眼）……拿來。
+! call cGiveArt
+旁白：領頭的師弟把秘笈揣進懷裡，朝你合十一禮，帶著另外兩人揚長而去。
+! flag P1E11=勒索; rep 青山城 -10
+旁白：（他們從你這裡輕輕鬆鬆拿到了東西，嘗到了甜頭。）
+-> end
 # mfight
 系統：三個武僧心裡發虛，陷入「驚懼」：攻擊、防禦、速度、閃避 −25%。
 ! call cDeathFight P1E11_武僧弱
@@ -801,8 +818,12 @@ DB.dialog('c_P1E11',`
 -> dead
 # mwin
 旁白：三個和尚倒了一地，互相攙扶著逃了。
-? 追上去，一個不留 {flag P1E11=殺; fav 覺明 -30; call facContrib 苦覺寺 -30} -> end
+? 追上去，一個不留 {flag P1E11=殺; fav 覺明 -30; call facContrib 苦覺寺 -30} -> mkill
 ? 讓他們走 {flag P1E11=饒; karma +20} -> end
+# mkill
+旁白：你追了上去。三個和尚，一個也沒跑掉。
+旁白：（他們是慧悟的師弟、苦覺寺的武僧，死在你手上。武僧堂的覺明把這筆帳和慧悟的死記在一起，記在你頭上，早晚會下山來找你。）
+-> end
 # dead
 旁白：你倒在地上，眼前越來越黑。最後聽見的，是慧悟一聲嘆息。
 ! ending D-夜襲
@@ -974,8 +995,11 @@ DB.dialog('c_期末',`
 # s06letter
 旁白：史信派人送來一封信：州府巡查處缺人，調你去州府，品級照升。
 旁白：（謝絕的話，就是在青山城守一輩子：你這一趟神域的故事會停在這裡，是一個小結局。）
-? 答應，去州府 {flag 調州府=答應} -> pick
+? 答應，去州府 {flag 調州府=答應} -> s06yes
 ? 謝絕，留在青山城 -> s06
+# s06yes
+旁白：（你答應了調任。往後鐵衣司派給你的差事，會到長河州府找你，不再從青山城傳話。）
+-> pick
 # pick
 @if flag:_cS01 -> menu
 @if flag:_cS04 -> menu

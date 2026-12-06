@@ -64,7 +64,9 @@ const Ev=(()=>{
   /* 沒資格參加：時間到就照預設結果自動完成 */
   if(e.elig&&!Cond.ok(e.elig)){auto(e,day,false);return}
   if(e.kind=='big'&&facBlockers(e.id).length){if(s.s!='等勢力'){s.s='等勢力';s.since=day;const f=facBlockers(e.id)[0];UI.sysQueue('世界主線',`世界主線快要有大事了。開始之前，先到${placeName(f)}處理你的勢力主線，或在任務日誌選放棄。`);Idle.stop('世界主線在等你')}return}
-  s.s='待發生';s.since=day;const L=e.kind=='fac'?'勢力主線':(e.line||'世界主線');UI.sysQueue(L,`${placeName(e)}有事在等你前往。`);Idle.stop(L+'：有事在等你')}
+  s.s='待發生';s.since=day;const L=e.kind=='fac'?'勢力主線':(e.line||'世界主線');{const z=lastDay(e),w=whenTxt(e);UI.sysQueue(L,`${placeName(e)}有事在等你前往。`+(z!=null?`
+日期：${z==day?'只有今天':'到開服第 '+z+' 天為止（還剩 '+(z-day)+' 天）'}，過了就照預設結果發展。`:'')+(w?`
+時段：${w}，其他時間去不會開始。`:''))}Idle.stop(L+'：有事在等你')}
  /* 自動完成（沒資格、過期）：照原長度走完 */
  async function auto(e,day,quiet){const s=st(e.id);s.s='自動';s.day=Math.max(day,(s.due||day)+(e.len||1)-1);if(e.def)await Fx.run(e.def,{ev:e.id});if(!quiet)news(Txt.fill(e.autoText||e.defText||`「${e.name}」照原本的樣子發展了。`),'傳聞');Ex.dirty();UI.hud()}
  /* 世界節點因為勢力主線而等待：勢力主線處理完，就放行 */
@@ -72,10 +74,15 @@ const Ev=(()=>{
  const visitQ=[];
  async function runVisits(){if(!visitQ.length||Ev.running||App.mode!='game'||BV.active||Ex.busy||UI.modal())return;const id=visitQ.shift(),e=E()[id];Save.auto(1);Ev.running=true;const g0=G;try{await run(e.start,{ev:id});if(G===g0&&G&&App.mode=='game'){st(id).s='完成';st(id).day=G.cal.day}}finally{Ev.running=false}}
  setInterval(()=>{if(G&&visitQ.length)runVisits()},700);
+ /* 節點的時段（使用者 2026-12-06：任務只寫地點，第 8 天晚上去沒反應——要寫清楚哪個時段，時辰後面加 AM/PM 時:分） */
+ const SHI='[子丑寅卯辰巳午未申酉戌亥]時',RX1=new RegExp('[（(]?'+SHI+'(?:到'+SHI+'|以後|以前)[）)]?','g'),RX2=new RegExp('到'+SHI,'g');
+ function whenTxt(e){if(!e||!e.when)return'';const r=Clock.span(e.when);const l=(e.whenText||'').replace(RX1,'').replace(RX2,'').replace(/[（(]\s*[）)]/g,'').trim();if(!r)return l||'指定的時段';if(!l)return r;return/^[（(]/.test(l)?r+l:l+'，'+r}
+ /* 待發生的節點最晚到哪天（過了就照預設結果）；e.stale＝到期後還等幾天，沒寫就是一直等你 */
+ const lastDay=e=>{const d=due(e);return d!=null&&e.stale!=null?d+e.stale:null};
  function placeName(e){const w=e.where||{};return w.area||(DB.T.map[w.map]||{}).name||(typeof MAP!='undefined'&&MAP[w.map]?MAP[w.map].n:'某處')}
  /* ── 節點：走進地點就開始 ── */
  function tryHere(){if(Ev.running||!G||BV.active||Ex.busy||UI.modal())return;for(const e of pendingFac().concat(pendingBig())){const w=e.where||{};if(w.map&&w.map!=G.map)continue;if(e.when&&!Cond.ok(e.when))continue;startBig(e.id);return}}
- async function startBig(id){const e=E()[id],s=st(id);if(Ev.running||s.s!='待發生')return;if(e.when&&!Cond.ok(e.when)){UI.toast(`「${e.name}」要在${e.whenText||'指定的時段'}才會開始`);return}Save.auto(1);Ev.running=true;s.s='進行中';Idle.stop();const g0=G;try{await run(e.start,{ev:id,lethal:e.lethal})}finally{Ev.running=false}/* 事件中死掉、讀檔或回標題：G 已經換掉，不要再記完成或存檔 */if(G!==g0||!G||App.mode!='game')return;if(st(id).s=='進行中'){st(id).s='完成';st(id).day=G.cal.day}if(e.after)await Fx.run(e.after);if(e.kind=='fac')release();UI.hud();Ex.dirty();Save.auto();check(false)}
+ async function startBig(id){const e=E()[id],s=st(id);if(Ev.running||s.s!='待發生')return;if(e.when&&!Cond.ok(e.when)){UI.toast(`「${e.name}」要在${whenTxt(e)}才會開始`);return}Save.auto(1);Ev.running=true;s.s='進行中';Idle.stop();const g0=G;try{await run(e.start,{ev:id,lethal:e.lethal})}finally{Ev.running=false}/* 事件中死掉、讀檔或回標題：G 已經換掉，不要再記完成或存檔 */if(G!==g0||!G||App.mode!='game')return;if(st(id).s=='進行中'){st(id).s='完成';st(id).day=G.cal.day}if(e.after)await Fx.run(e.after);if(e.kind=='fac')release();UI.hud();Ex.dirty();Save.auto();check(false)}
  async function run(start,ctx){if(!start)return;if(typeof start=='string'&&DB.T.dialog[start])return Dlg.run(start,ctx.npc,ctx);if(typeof start=='function')return start(ctx);return Fx.run(start,ctx)}
  /* 不參加：照預設結果；多天的節點照原長度走完 */
  async function skip(id){const e=E()[id],s=st(id);if(!e||DONE[s.s])return;const day=G.cal.day;s.s='放棄';s.day=Math.max(day,(s.due||day)+(e.len||1)-1);if(e.def)await Fx.run(e.def,{ev:id});news(Txt.fill(e.defText||`你沒有參加「${e.name}」，事情照原本的樣子發展了。`),'傳聞');if(e.kind=='fac')release();UI.hud();Ex.dirty();check(false)}
@@ -138,7 +145,7 @@ const Ev=(()=>{
  function mapMarks(map){const o=[];for(const s of spots(map)){if(!s.mark)continue;const p=Ex.posOf(s.w,map);if(!p)continue;o.push([p[0],p[1],s.mark=='q'?'！':'？',s.mark=='q'?'#c99a10':'#2f7fb5'])}return o}
  /* 舊介面相容：已經沒有「擋劇情日」這回事 */
  const blocking=()=>[];
- return{wday,plan,state,pendingBig,pendingFac,facBlockers,blocking,newDay,hourly,check,tryHere,startBig,skip,act,cstate,variant,cact,retry,nextChance,startChance,news,spots,mapMarks,placeName,running:false,st,cs,miss,due,base,isDone,progress,curve}})();
+ return{wday,plan,state,pendingBig,pendingFac,facBlockers,blocking,newDay,hourly,check,tryHere,startBig,skip,act,cstate,variant,cact,retry,nextChance,startChance,news,spots,mapMarks,placeName,whenTxt,lastDay,running:false,st,cs,miss,due,base,isDone,progress,curve}})();
 
 /* ═══ 任務日誌 ═══ 分頁：主線（世界主線、勢力主線）、支線、機緣、委託 */
 const Quest=(()=>{
@@ -153,7 +160,10 @@ const Quest=(()=>{
   UI.hud()}
  const HID={未到:1,預告:1,待發生:1,等勢力:1};
  const soon=e=>{const d=Ev.due(e);if(d==null)return false;return G.cal.day>=d-Math.max(5,(e.notice&&e.notice.days)||0)};
- const when=e=>{const d=Ev.due(e);if(d==null)return'前一段主線完成後才會排定';const n=d-G.cal.day;return n>0?`約 ${n} 天後（開服第 ${d} 天）`:'時間已到'};
+ const when=e=>{const d=Ev.due(e);if(d==null)return'前一段主線完成後才會排定';const n=d-G.cal.day;return n>0?`開服第 ${d} 天開始（還有 ${n} 天）`:'時間已到'};
+ /* 日期與時段（使用者 2026-12-06：「第 8 天前」看不懂是哪天要去；有時段要寫出來） */
+ const dates=e=>{const d=Ev.due(e),z=Ev.lastDay(e),t=G.cal.day;if(d==null)return'';if(z==null)return t<d?'':`日期：開服第 ${d} 天起，一直等你到場`;if(z==d)return`日期：只有開服第 ${d} 天這一天，過了就照預設結果發展`;return`日期：開服第 ${d}～${z} 天`+(t>=d?`（${z-t<=0?'今天是最後一天':'還剩 '+(z-t)+' 天'}）`:'')+'，過了就照預設結果發展'};
+ const hours=e=>{const w=Ev.whenTxt(e);return w?`時段：${w}，其他時間去不會開始`:''};
  /* 給面板用：分頁 → 條目 [{title, sub, lines[], state, buttons[]}] */
  function entries(tab){const o=[];
   if(tab=='主線'){
@@ -165,9 +175,10 @@ const Quest=(()=>{
     const hid=!!HID[s],sub=e.kind=='fac'?('勢力主線・'+(((DB.T.faction[e.fac]||{}).name)||e.fac)):(e.line||'世界主線');const L=[];
     /* 使用者 2026-12-06：勢力主線（例如山河宗「入門：誰帶你進門」）也要寫方位 */const dw=(()=>{const m=(e.where||{}).map;if(!m||typeof Track=='undefined')return'';if(m==G.map)return'（就在這張地圖）';const t=Track.dir(G.map,m,'你這裡').replace(/^在你這裡的/,'在你的');return t?'（'+t+'）':''})();
     if(s=='未到'||s=='預告')L.push(when(e)+'　地點：'+Ev.placeName(e)+dw);else L.push('地點：'+Ev.placeName(e)+dw);
+    if(s=='未到'||s=='預告'||s=='待發生'){const a=dates(e),b=hours(e);if(a)L.push(a);if(b)L.push(b)}
     if(s=='預告'&&e.notice&&e.notice.text)L.push('傳聞：'+Txt.fill(e.notice.text));
     if(hid&&e.kind=='fac'&&e.by)L.push('要在下一件世界主線大事開始前處理');
-    if(hid&&e.join)L.push('參加條件：'+e.join);
+    if(hid&&e.join)L.push('誰能參加：'+e.join);
     const btn=[];
     if(s=='待發生'){L.push('已在等你前往。');btn.push(['不參加',()=>UI.confirm('不參加這件事？事情會照預設結果發展。',()=>Ev.skip(e.id))])}
     if(s=='等勢力'){const f=Ev.facBlockers(e.id)[0];if(f)L.push(`要先到${Ev.placeName(f)}處理勢力主線，或選放棄。`)}
@@ -201,12 +212,12 @@ const Quest=(()=>{
  /* HUD 左上的目標提示：待發生的節點優先，其次等勢力、追蹤的機緣、進行中的任務，最後是下一個節點 */
  function focus(){/* 使用者 2026-12-06：第一天引導（pri:1）是主線第 1 則，左上一定先顯示它 */const qf=id=>{const s=G.quests[id],q=DB.T.quest[id],pg=prog(id,s);const tr=typeof Track!='undefined'?Track.short(id):'';return{t:q.tab||'支線',h:q.name,s:(pg?'進度 '+pg+'　':'')+(tr?tr+'　':'')+(q.stages?q.stages[Math.min(s.stage,q.stages.length-1)]:'')}};
   for(const id in G.quests)if(G.quests[id].s=='進行中'&&(DB.T.quest[id]||{}).pri==1)return qf(id);
-  const dw=e=>{const m=(e.where||{}).map;return m&&typeof Track!='undefined'&&m!=G.map?'（'+Track.dir(G.map,m,'你這裡').replace(/^在你這裡的/,'')+'）':''};const f=Ev.pendingFac()[0];if(f)return{t:'勢力主線・待發生',h:'有事在等你',s:'地點：'+Ev.placeName(f)+dw(f)};
-  const p=Ev.pendingBig()[0];if(p)return{t:(p.line||'世界主線')+'・待發生',h:'有事在等你',s:'地點：'+Ev.placeName(p)+dw(p)};
+  const dw=e=>{const m=(e.where||{}).map;return m&&typeof Track!='undefined'&&m!=G.map?'（'+Track.dir(G.map,m,'你這裡').replace(/^在你這裡的/,'')+'）':''};const tw=e=>{const w=Ev.whenTxt(e);return w&&e.when&&!Cond.ok(e.when)?'　時段：'+w:''};const f=Ev.pendingFac()[0];if(f)return{t:'勢力主線・待發生',h:'有事在等你',s:'地點：'+Ev.placeName(f)+dw(f)+tw(f)};
+  const p=Ev.pendingBig()[0];if(p)return{t:(p.line||'世界主線')+'・待發生',h:'有事在等你',s:'地點：'+Ev.placeName(p)+dw(p)+tw(p)};
   for(const e of Object.values(DB.T.event)){if(e.kind=='big'&&Ev.st(e.id).s=='等勢力'){const b=Ev.facBlockers(e.id)[0];if(b)return{t:'先處理勢力主線',h:'到'+Ev.placeName(b),s:'處理完，世界主線的大事才會開始'}}}
   for(const e of Object.values(DB.T.event)){if(e.kind!='chance')continue;const c=Ev.cs(e.id);if(c.track&&c.s=='開放')return{t:'追蹤中的機緣',h:e.name,s:'區域：'+((Ev.variant(e.id).where||{}).area||'')+dw(Ev.variant(e.id))+`　剩 ${c.to-G.cal.day} 天`}}
   for(const id of Object.keys(G.quests).sort((a,b)=>(((DB.T.quest[a]||{}).pri||99)-((DB.T.quest[b]||{}).pri||99)))){const s=G.quests[id];if(s.s=='進行中')return qf(id)}
-  const P=Ev.progress();if(P.next&&P.nextDue!=null&&soon(P.next)){const n=P.nextDue-G.cal.day;return{t:'主線・近日有事',h:'到'+Ev.placeName(P.next),s:n>0?`開服第 ${P.nextDue} 天（約 ${n} 天後）`:'時間已到'}}
+  const P=Ev.progress();if(P.next&&P.nextDue!=null&&soon(P.next)){const n=P.nextDue-G.cal.day;return{t:'主線・近日有事',h:'到'+Ev.placeName(P.next),s:n>0?`開服第 ${P.nextDue} 天（還有 ${n} 天）`:'時間已到'}}
   return null}
  return{TABS,act,entries,focus}})();
 

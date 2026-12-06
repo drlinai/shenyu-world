@@ -19,8 +19,8 @@ const Travel=(()=>{
  /* ── 車馬行／碼頭選單 ── */
  async function menu(id){const a=S(id);if(!a){console.warn('沒有車站 '+id);return}
   const K=(a.kinds||[]).filter(k=>k!='馬');let k=K[0];
-  if(K.length>1){k=await UI.choose(a.name,K.map(q=>[KN[q]+(q=='商'?'<small>辰時到午時出發，比馬車便宜'+(a.caravan?'；'+a.caravan+'的人免費':'')+'</small>':q=='車'?'<small>一里一文半，最快最貴</small>':''),q]));if(!k)return}
-  if(k=='商'){const h=Clock.hour();if(h<6||h>=12){UI.toast('商隊每天辰時到午時（早上 6 點到中午 12 點）出發，現在沒有車');return}}
+  if(K.length>1){k=await UI.choose(a.name,K.map(q=>[KN[q]+(q=='商'?'<small>'+Clock.at(6)+'～'+Clock.at(12)+'出發，比馬車便宜'+(a.caravan?'；'+a.caravan+'的人免費':'')+'</small>':q=='車'?'<small>一里一文半，最快最貴</small>':''),q]));if(!k)return}
+  if(k=='商'){const h=Clock.hour();if(h<6||h>=12){UI.toast(`商隊每天${Clock.at(6)}～${Clock.at(12)}出發，現在沒有車`);return}}
   const L=dests(a,k).map(b=>{const p=price(k,a,b),d=dist(a,b);return[`${b.name}<small>約 ${d} 里　${p?Pl.fmtMoney(p):'免費（自家商隊）'}${G.p.money<p?'　錢不夠':''}</small>`,b.id,G.p.money<p]});
   if(!L.length){UI.toast('這裡沒有車到別處');return}
   const t=await UI.choose(`${a.name}・${KN[k]}　身上 ${Pl.fmtMoney(G.p.money)}`,L);if(!t)return;go(k,a,S(t))}
