@@ -1281,8 +1281,11 @@ async function tick(){if(!G||!G.flags||busy||!free())return;busy=1;try{
 }catch(e){console.error('ev2_a 自動推進',e)}finally{busy=0}}
 setInterval(tick,1500);
 /* 只有當天的支線（P2E02、P2E05 楊凌版）：過了當天就照預設 */
-DB.on('day',d=>{if(!G)return;for(const[id,span]of[['P2E02',0],['P2E05',1],['P2E07',1]]){const e=DB.T.event[id];if(!e||Ev.isDone(id))continue;const s=Ev.st(id).s;if(s=='進行中')continue;const du=Ev.due(e);if(du==null||d<=du+span)continue;Ev.skip(id)}
- const a=DB.T.event['P2E07-抵雲紋'];if(a&&!Ev.isDone('P2E07-抵雲紋')&&Ev.isDone('P2E08')&&Ev.st('P2E07-抵雲紋').s!='進行中')Ev.skip('P2E07-抵雲紋')});
+DB.on('day',d=>{if(!G)return;for(const[id,span]of[['P2E02',0],['P2E05',1],['P2E07',1]]){const e=DB.T.event[id];if(!e||Ev.isDone(id))continue;const s=Ev.st(id).s;if(s=='進行中')continue;const du=Ev.due(e);if(du==null||d<=du+span)continue;Ev.skip(id,'過期')}
+ const a=DB.T.event['P2E07-抵雲紋'];if(a&&!Ev.isDone('P2E07-抵雲紋')&&Ev.isDone('P2E08')&&Ev.st('P2E07-抵雲紋').s!='進行中')Ev.skip('P2E07-抵雲紋','錯過')});
+/* 限時（使用者 2026-12-06 任務改法）：這三件過了期限就照預設發展，列在「限時」；抵雲紋沒有日期，等主線「行宮比武」結束就沒了 */
+for(const[id,span]of[['P2E02',0],['P2E05',1],['P2E07',1]]){const e=DB.T.event[id];if(e)e.stale=span}
+if(DB.T.event['P2E07-抵雲紋'])DB.T.event['P2E07-抵雲紋'].note='主線「行宮比武」結束後就沒了';
 /* 走進地圖時立刻檢查一次（不用等整點）：P2E02、P2E05 這種「人在那裡才開始」的支線 */
 DB.on('enter',()=>{if(!G)return;for(const id of['P2E02','P2E05']){const e=DB.T.event[id];if(e&&Ev.st(id).s=='未到'&&Ev.due(e)!=null&&day()>=Ev.due(e)){Ev.check(false);break}}});
 window.EvA2={gong,ylDead,stg,t0};

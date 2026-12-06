@@ -161,7 +161,7 @@ DB.hook('p1E04Def',()=>{const f=F();f.P1E04='預設';
 /* 過了時限的支線事件：照預設結果（defIf 不成立的就當沒發生） */
 const STALE=[{id:'P1E01-a',span:3,defIf:()=>G.p.birth=='礦區'||!!F().礦區早到},{id:'P1E01-b',span:0,defIf:'flag:加班被看見'},{id:'P1E04',span:0}];
 DB.on('day',d=>{if(!G)return;const f=F();
- for(const o of STALE){const e=DB.T.event[o.id];if(!e||Ev.isDone(o.id))continue;const s=Ev.st(o.id).s;if(s=='進行中')continue;const du=Ev.due(e);if(du==null||d<=du+o.span)continue;if(!o.defIf||Cond.ok(o.defIf))Ev.skip(o.id)}
+ for(const o of STALE){const e=DB.T.event[o.id];if(!e||Ev.isDone(o.id))continue;const s=Ev.st(o.id).s;if(s=='進行中')continue;const du=Ev.due(e);if(du==null||d<=du+o.span)continue;if(!o.defIf||Cond.ok(o.defIf))Ev.skip(o.id,'過期')}
  /* 半夜偷偷加班：每晚 20% 被看見（五哥死前、第 12 天前） */
  if((f.夜裡加班||f.新人稅=='加班')&&!f.五哥死&&!f.加班被看見&&d<=12&&Math.random()<.2){if(f.張偉線!='死'&&World.fav('張偉')>=40)f.張偉猶豫=1;else f.加班被看見=1}
  /* 五哥的屍體留在洞裡：隔天就被發現 */

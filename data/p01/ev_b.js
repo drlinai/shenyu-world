@@ -46,7 +46,7 @@ const EvB=(()=>{
    v=2000+Math.round((sq/10*3+nat/100*2)*days);if(F('小白持有者')=='玩家')v=Math.round(v*1.1);v+=(+F('赤金壁')||0)}
   if(F('礦難')=='發生'&&j=='玩家')v-=200;if(F('P1E07')=='報官')v-=50;if(F('P1E05')=='楊志文')v-=150;return v}
  const birth=()=>G.p.birth;
- const closeChance=(id,why)=>{const c=Ev.cs(id);if(c.s=='完成'||c.s=='沒機會')return;c.s='沒機會';c.why=why;Ex.dirty()};
+ const closeChance=(id,why)=>{const c=Ev.cs(id);if(c.s=='完成'||c.s=='沒機會')return;c.s='沒機會';c.why=why;Ev.limFail(DB.T.event[id],why);Ex.dirty()};
  const closeNode=id=>{const s=Ev.st(id);if(!({完成:1,放棄:1,自動:1})[s.s]){s.s='放棄';s.day=G.cal.day;Ex.dirty()}};
  return{F,rg,outdoor,lingDead,qual,jianshi,lingMine,wq,target,joiner,ev,doneDay,lynchEarly,lingToday,noLingxu,lingLv,lingUnit,output,birth,closeChance,closeNode}})();
 
@@ -1118,7 +1118,9 @@ DB.dialog('d_B跟蹤楊凌',`
 `);
 /* 公蛛首殺：石窟情報出現後就能打；楊凌在 P1E06-c 完成後第 5 天拿走 */
 DB.event({id:'P1E07-b',kind:'chance',name:'霸王鬼蛛首殺',pre:['P1E05-c','P1E06-a'],days:[2,9999],tries:[{}],req:'flag:石窟情報,!flag:石窟封存',
- where:{map:'鬼蛛石窟',x:900,area:'赤金礦 36 號礦洞深處・鬼蛛石窟',label:'霸王鬼蛛的巢'},need:'知道石窟；等級 20 以上',takenBy:'楊凌',start:'d_B鬼蛛'});
+ where:{map:'鬼蛛石窟',x:900,area:'赤金礦 36 號礦洞深處・鬼蛛石窟',label:'霸王鬼蛛的巢'},need:'知道石窟；等級 20 以上',takenBy:'楊凌',start:'d_B鬼蛛',
+ /* 限時：跟著楊凌的監事（N楊凌鬼蛛 那天的前一天過完就被他打掉）；沒有楊凌監事就沒有期限 */
+ until:()=>{if(!B.lingMine()||F('公蛛死')||F('石窟封存'))return null;const d=Ev.due(DB.T.event['N楊凌鬼蛛']);return d==null?null:{day:d-1,hour:24}}});
 DB.event({id:'N楊凌鬼蛛',kind:'notice',pre:'P1E06-c',gap:6,
  req:G=>B.lingMine()&&!F('公蛛死')&&!F('石窟封存'),text:'昨天，楊凌帶著小隊下了赤金礦 36 號礦洞的石窟，首殺霸王鬼蛛，連升三級。',fx:'call B凌殺公蛛'});
 DB.dialog('d_B鬼蛛',`
@@ -1226,7 +1228,8 @@ DB.dialog('d_B鬼蛛',`
 `);
 /* 雙母蛛：公蛛死後就能打；楊凌在 P1E09＋P1E10 完成後第 1 天白天拿走 */
 DB.event({id:'P1E07-c',kind:'chance',name:'雙母蛛',pre:['P1E05-c','P1E06-a'],days:[2,9999],tries:[{}],req:'flag:公蛛死,!flag:石窟封存',
- where:{map:'鬼蛛石窟',x:1500,area:'赤金礦 36 號礦洞深處・鬼蛛石窟更深處',label:'更深處的岩洞'},need:'公蛛已死；等級 25 以上',takenBy:'楊凌',start:'d_B母蛛'});
+ where:{map:'鬼蛛石窟',x:1500,area:'赤金礦 36 號礦洞深處・鬼蛛石窟更深處',label:'更深處的岩洞'},need:'公蛛已死；等級 25 以上',takenBy:'楊凌',start:'d_B母蛛',
+ until:()=>{if(!B.lingMine()||F('母蛛死')||F('石窟封存'))return null;const d=Ev.due(DB.T.event['V楊凌母蛛']);return d==null?null:{day:d,hour:16}}});
 DB.event({id:'V楊凌母蛛',kind:'visit',pre:['P1E09','P1E10'],gap:1,hour:16,req:G=>B.lingMine()&&!!F('公蛛死')&&!F('母蛛死')&&!F('石窟封存'),start:'call B凌殺母蛛'});
 DB.dialog('d_B母蛛',`
 # start

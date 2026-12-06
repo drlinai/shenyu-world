@@ -519,7 +519,7 @@ DB.hook('B2掌櫃',async()=>{const m=B.member,huji=G.p.id&&G.p.id!='流民';let 
  await Dlg.line('臨江樓掌櫃',t)});
 
 /* ═══ P2E09a 夜市傳道（小機緣：P2E08 完成當晚起兩天，夜裡） ═══ */
-DB.event({id:'P2E09a',kind:'chance',name:'夜市神仙教傳道',pre:'P2E08',days:[0,1],tries:[{}],
+DB.event({id:'P2E09a',kind:'chance',name:'夜市神仙教傳道',pre:'P2E08',days:[0,1],tries:[{}],when:'night',
  get where(){return{map:B.mp('夜市長街'),x:1250,label:'傳道的人',area:'雲紋省府・夜市長街'}},need:'夜裡（戌時 PM 07:00～卯時 AM 05:00）到夜市長街',start:'d_P2E09a'});
 DB.dialog('d_P2E09a',`
 # start
