@@ -90,7 +90,7 @@ DB.map({id:'苦竹寺田',name:'寺田',points:[{x:900,label:'幫佃農插秧',p
 DB.map({id:'佃戶破屋',name:'佃戶破屋',points:[{x:500,label:'草堆（睡覺）',prop:'hay',act:'sleep'}]});
 DB.map({id:'土地廟',name:'土地廟',points:[{x:500,label:'草蓆（睡覺）',prop:'hay',act:'sleep'}]});
 DB.map({id:'香客客棧',name:'香客客棧',points:[{x:900,label:'客房（一晚 20 文）',prop:'bed',act:'call inn 20'}]});
-DB.map({id:'槐陰驛站',name:'驛站馬廄',points:[{x:500,label:'驛站馬車、藥幫商隊',prop:'cart',act:'call travel 槐陰驛站'},{x:900,label:'租馬（每天 80 文）',prop:'hay',act:'call rentHorse 80'}]});
+DB.map({id:'槐陰驛站',name:'驛站馬廄',points:[{x:380,label:'驛站馬車、藥幫商隊',prop:'coach1',act:'call travel 槐陰驛站'},{x:900,label:'租馬（每天 80 文）',prop:'hay',act:'call rentHorse 80'}]});
 DB.map({id:'苗三娘藏身處',name:'苗三娘藏身處',lock:{cond:'flag:苗三娘線索｜bounty:P1W05=追緝',msg:'洞口長滿了毒草，你沒找到能下腳的地方。（要先打聽到線索）'}});
 DB.map({id:'苦竹林子',danger:.15});DB.map({id:'苦竹林外緣',danger:.12});DB.map({id:'香客山道',danger:.12});DB.map({id:'槐陰採藥山林',danger:.15,ambush:['毒蜂','w_wolf']});
 DB.map({id:'苦竹官道口',danger:.08});

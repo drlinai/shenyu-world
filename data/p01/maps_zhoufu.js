@@ -115,8 +115,8 @@ DB.map({id:'漕幫分舵',name:'漕幫分舵',lock:{cond:'flag:漕幫可進',msg
 DB.map({id:'賀府前廳',name:'別院前廳',lock:{cond:'flag:賀東風召見｜facr:礦幫>=1',msg:'管家：「老爺不見客。」'}});
 DB.map({id:'會館銀庫',name:'銀庫',lock:{cond:'fac:礦幫',msg:'銀庫只給礦幫的人進。'}});
 DB.map({id:'礦工客棧',name:'礦工客棧',points:[{x:900,label:'通鋪（一晚 10 文）',prop:'bed',act:'call inn 10'}]});
-DB.map({id:'車隊大院',name:'車隊大院',points:[{x:500,label:'礦幫車隊（馬車、商隊）',prop:'cart',act:'call travel 會館車隊'},{x:900,label:'買馬（5 兩）',prop:'hay',act:'call buyHorse 5000'}]});
-DB.map({id:'藥車行',name:'藥車行',points:[{x:500,label:'藥幫車隊（馬車、商隊）',prop:'cart',act:'call travel 藥車行'}]});
+DB.map({id:'車隊大院',name:'車隊大院',points:[{x:500,label:'礦幫車隊（馬車、商隊）',prop:'coach1',act:'call travel 會館車隊'},{x:900,label:'買馬（5 兩）',prop:'hay',act:'call buyHorse 5000'}]});
+DB.map({id:'藥車行',name:'藥車行',points:[{x:640,label:'藥幫車隊（馬車、商隊）',prop:'coach1',act:'call travel 藥車行'}]});
 DB.map({id:'晒藥場',name:'晒藥場',points:[{x:700,label:'晒藥、分揀',prop:'hay',act:'call work 晒藥'}]});
 DB.map({id:'丹藥坊',name:'丹藥坊',points:[{x:700,label:'搗藥、煉藥',prop:'table',act:'call work 搗藥'}]});
 DB.map({id:'藥工宿舍一',name:'藥工宿舍（甲）',points:[{x:400,label:'通鋪（藥幫的人免費）',prop:'bed',act:'call inn 10 fac:藥幫'}]});

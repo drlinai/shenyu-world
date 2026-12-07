@@ -100,7 +100,7 @@ TDGEN.addDoor('礦工村外',[16,15.6],'礦場護衛哨');
 const P1_CAVE_LOCK={cond:'has:map5',msg:'礦洞裡岔路多，沒有地圖會迷路。（向礦工村的趙侯買礦洞地圖，200 文）'};
 DB.map({id:'qs1',name:'吳監事院子',danger:0});DB.map({id:'qs2',name:'礦脈北段'});DB.map({id:'qs3',name:'礦脈東段',danger:.08});DB.map({id:'qs6',name:'礦脈深處'});
 DB.map({id:'qs7',name:'礦工村南',danger:0,points:[{x:1500,label:'麵攤',prop:'stall',act:'call work 礦區修屋'}]});
-DB.map({id:'礦工村外',name:'礦場大門',danger:0,points:[{at:[24,15.6],label:'車馬站（往青山城）',prop:'cart',act:'call travel 礦場驛車'}]});
+DB.map({id:'礦工村外',name:'礦場大門',danger:0,points:[{at:[24,15.6],label:'車馬站（往青山城）',prop:'coach1',act:'call travel 礦場驛車'}]});
 DB.map({id:'qs9',name:'亂葬崗',danger:.15,ambush:['野狗']});
 DB.map({id:'village',name:'礦工村',points:[{at:[16,21.4],label:'幫人修屋、搬貨',prop:'crate',act:'call work 礦區修屋'}]});
 DB.map({id:'3號礦洞',name:'3號礦洞',cave:1,lock:P1_CAVE_LOCK,ambush:['zei','w_rat','scorp']});
@@ -117,7 +117,7 @@ DB.map({id:'青山城外荒野',name:'青山城外荒野',danger:.12});DB.map({i
 DB.map({id:'as1',name:'北郊獵場',danger:.12});DB.map({id:'城外破廟',name:'城外破廟',danger:.12});DB.map({id:'石家坳山路',name:'石家坳山路',danger:.12});
 DB.map({id:'柳樹鎮',name:'柳樹鎮'});DB.map({id:'馬車內',name:'馬車內',noRide:1});
 DB.map({id:'青山車馬行',name:'車馬行',points:[{x:500,label:'車馬行櫃台',prop:'counter',act:'call travel 青山車馬行'},{x:900,label:'買馬（5 兩）',prop:'hay',act:'call buyHorse 5000'},{x:1150,label:'租馬（每天 100 文）',prop:'hay',act:'call rentHorse 100'}]});
-DB.map({id:'柳樹鎮驛站',name:'柳樹鎮驛站',points:[{x:500,label:'驛站馬車',prop:'cart',act:'call travel 柳樹鎮驛站'},{x:900,label:'租馬（每天 80 文）',prop:'hay',act:'call rentHorse 80'}]});
+DB.map({id:'柳樹鎮驛站',name:'柳樹鎮驛站',points:[{x:500,label:'驛站馬車',prop:'coach1',act:'call travel 柳樹鎮驛站'},{x:900,label:'租馬（每天 80 文）',prop:'hay',act:'call rentHorse 80'}]});
 DB.map({id:'青山鐵匠鋪',name:'鐵匠鋪',points:[{x:500,label:'拉風箱',prop:'anvil',act:'call work 青山拉風箱'}]});
 DB.map({id:'青山衙門練功房',name:'衙門練功房',points:[{x:700,label:'練武技',prop:'rack',act:'call train 練功房 fac:鐵衣司'}]});
 DB.map({id:'青山破屋',name:'貧民破屋',points:[{x:500,label:'草堆（睡覺）',prop:'hay',act:'sleep'}]});

@@ -76,7 +76,7 @@ DB.map({id:'亭江城街',name:'亭江城區'});
 DB.map({id:'亭江城碼頭',name:'亭江江岸',points:[{x:1900,label:'客船碼頭',prop:'boat',act:'call travel 亭江碼頭'}]});
 DB.map({id:'青石採石場',name:'青石採石場',points:[{x:700,label:'鑿青石',prop:'boulder',act:'call work 採石'}]});
 DB.map({id:'江邊沉船',name:'江邊沉船',danger:.2,ambush:['江獺','水蛇'],noRide:1});
-DB.map({id:'石家坳',name:'石家坳露天礦脈'});DB.map({id:'石家坳大門',name:'石家坳礦場大門',points:[{x:600,label:'礦幫商隊',prop:'cart',act:'call travel 石家坳'}]});
+DB.map({id:'石家坳',name:'石家坳露天礦脈'});DB.map({id:'石家坳大門',name:'石家坳礦場大門',points:[{x:600,label:'礦幫商隊',prop:'coach3',act:'call travel 石家坳'}]});
 for(const k of['石家坳一號洞','石家坳二號洞','石家坳三號洞'])DB.map({id:k,cave:1,lock:{cond:'fac:礦幫｜flag:石家坳礦工',msg:'護衛：「石家坳的礦洞只給礦幫的人下。」'}});
 DB.map({id:'石家坳廢礦坑',cave:1,lock:{cond:'flag:廢礦坑線索',msg:'坑口被木板封死了。'}});
 DB.map({id:'石家坳木屋三',points:[{x:400,label:'空床（睡覺）',prop:'bed',act:'sleep'}]});

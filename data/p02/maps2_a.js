@@ -175,12 +175,12 @@ M({id:'西郊獵戶小屋',name:'獵戶小屋',points:[{x:500,label:'草鋪（�
 
 /* 官道驛站、青石驛 */
 for(const k of['雲紋官道驛站一','雲紋官道驛站二'])M({id:k,points:[{x:380,label:'住一晚（20 文）',prop:'bed',act:'call inn 20'},{x:700,label:'買乾糧',prop:'counter',act:'shop bing'},{x:1000,label:'租馬（每天 100 文）',prop:'hay',act:'call rentHorse 100'}]});
-M({id:'青石驛館',name:'青石驛館',points:[{x:300,label:'驛車（馬車）',prop:'cart',act:'call travel 青石驛'},{x:600,label:'吃飯',prop:'counter',act:'shop inn'},{x:900,label:'租馬（每天 100 文）',prop:'hay',act:'call rentHorse 100'}]});
+M({id:'青石驛館',name:'青石驛館',points:[{x:300,label:'車馬站櫃台（馬車）',prop:'counter',act:'call travel 青石驛'},{x:600,label:'吃飯',prop:'counter',act:'shop inn'},{x:900,label:'租馬（每天 100 文）',prop:'hay',act:'call rentHorse 100'}]});
 M({id:'青石驛客房',name:'青石驛客房',points:[{x:400,label:'客房（一晚 30 文）',prop:'bed',act:'call inn 30'}]});
 
 /* 雲紋省府 */
 M({id:'雲紋主街',points:[{x:1200,label:'公告牆',prop:'board',act:'call board'}]});
-M({id:'雲紋車馬行',name:'雲紋車馬行',points:[{x:500,label:'馬車',prop:'cart',act:'call travel 雲紋車馬行'},{x:900,label:'買馬（5 兩）',prop:'hay',act:'call buyHorse 5000'},{x:1300,label:'租馬（每天 100 文）',prop:'hay',act:'call rentHorse 100'}]});
+M({id:'雲紋車馬行',name:'雲紋車馬行',points:[{x:500,label:'馬車',prop:'coach1',act:'call travel 雲紋車馬行'},{x:900,label:'買馬（5 兩）',prop:'hay',act:'call buyHorse 5000'},{x:1300,label:'租馬（每天 100 文）',prop:'hay',act:'call rentHorse 100'}]});
 M({id:'雲紋港',points:[{x:1850,label:'客船碼頭',prop:'boat',act:'call travel 雲紋港'}]});
 M({id:'省府礦洞二層',name:'省府礦洞二層',lock:{cond:'fac:鐵衣司｜fac:礦幫｜flag:省府礦洞通行令',msg:'守洞的礦丁：「二層往下要鐵衣司或礦幫的通行令。」'}});
 M({id:'省府礦洞三層',name:'省府礦洞三層',lock:{cond:'fac:鐵衣司｜fac:礦幫｜flag:省府礦洞通行令',msg:'守洞的礦丁：「三層有母巢，沒通行令不准下去。」'},points:[{at:[20,10],label:'礦蟲母巢',prop:'crate',act:'call A母巢'}]});
@@ -200,7 +200,7 @@ M({id:'地下拳場',name:'地下拳場',lock:{cond:'night',msg:'貨倉的門關
 /* 蘇洋州府 */
 M({id:'蘇洋主街',points:[{x:1200,label:'公告牆',prop:'board',act:'call board'}]});
 M({id:'蘇洋鐵料市',points:[{x:900,label:'鐵料批發',prop:'stall',act:'shop A鐵料市'},{x:1850,label:'蘇洋渡口（坐船）',prop:'boat',act:'call travel 蘇洋渡口'}]});
-M({id:'蘇洋驛站',name:'蘇洋驛站',points:[{x:500,label:'馬車',prop:'cart',act:'call travel 蘇洋驛站'},{x:900,label:'租馬（每天 100 文）',prop:'hay',act:'call rentHorse 100'}]});
+M({id:'蘇洋驛站',name:'蘇洋驛站',points:[{x:500,label:'馬車',prop:'coach1',act:'call travel 蘇洋驛站'},{x:900,label:'租馬（每天 100 文）',prop:'hay',act:'call rentHorse 100'}]});
 M({id:'蘇洋鐵衣司分衙',name:'鐵衣司分衙',lock:{cond:'fac:鐵衣司',msg:'分衙的捕快：「鐵衣司公幹的地方，百姓有事去州府衙門。」'}});
 M({id:'神兵閣一樓',name:'神兵閣一樓',points:[{x:700,label:'成品兵器',prop:'rack',act:'shop A神兵閣'}]});
 M({id:'神兵閣三樓',name:'神兵閣三樓',lock:{cond:'flag:神兵閣三樓開',msg:'夥計攔住樓梯：「三樓是閣裡的拍賣廳，平日不開。」'}});

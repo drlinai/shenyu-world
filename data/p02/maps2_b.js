@@ -314,7 +314,7 @@ for(const k of['齋舍一','齋舍二','齋舍三','齋舍四','齋舍五','齋�
 M({id:'書院膳堂',name:'膳堂',points:[{x:700,label:'膳堂（吃飯）',prop:'counter',act:'shop huofang'}]});
 /* 文昌鎮 */
 M({id:'文昌客棧',name:'客棧',points:[{x:900,label:'客房（一晚 30 文）',prop:'bed',act:'call inn 30'}]});
-M({id:'文昌驛站',name:'驛站',points:[{x:900,label:'驛站馬車',prop:'cart',act:'call travel 文昌驛站'},{x:1500,label:'租馬（每天 80 文）',prop:'hay',act:'call rentHorse 80'}]});
+M({id:'文昌驛站',name:'驛站',points:[{x:900,label:'驛站馬車',prop:'coach1',act:'call travel 文昌驛站'},{x:1500,label:'租馬（每天 80 文）',prop:'hay',act:'call rentHorse 80'}]});
 M({id:'聽松茶館',name:'茶館「聽松」',points:[{x:700,label:'櫃台（點心）',prop:'counter',act:'shop bing'}]});
 M({id:'文昌告示牆',name:'告示牆',points:[{x:1100,label:'科舉告示牆',prop:'board',act:'call board'}]});
 /* 羅漢山 */
@@ -335,7 +335,7 @@ M({id:'寺產礦洞二層',name:'寺產赤銅礦・二層',cave:1,ore:'赤銅',d
 M({id:'寺產礦洞三層',name:'寺產赤銅礦・三層',cave:1,ore:'赤銅',danger:0});
 M({id:'羅漢香客客棧',name:'香客客棧',points:[{x:900,label:'客房（一晚 30 文）',prop:'bed',act:'call inn 30'}]});
 M({id:'段小蠻茶寮',name:'段小蠻茶寮',points:[{x:700,label:'櫃台（茶點）',prop:'counter',act:'shop bing'}]});
-M({id:'羅漢城南門',name:'南門碼頭',points:[{x:1200,label:'碼頭（漕船、驛馬）',prop:'cart',act:'call travel 羅漢城碼頭'}]});
+M({id:'羅漢城南門',name:'南門碼頭',points:[{x:1200,label:'碼頭（漕船、驛馬）',prop:'boat',act:'call travel 羅漢城碼頭'}]});
 M({id:'羅漢城',name:'千佛市',points:[{x:1500,label:'公告牆',prop:'board',act:'call board'}]});
 M({id:'羅漢城南門外官道',name:'南門外官道',danger:.08});
 /* 天元河 */

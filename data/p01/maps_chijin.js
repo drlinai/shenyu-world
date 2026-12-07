@@ -38,7 +38,7 @@
  DB.map({id:'赤金監事獨院',name:'監事獨院'});DB.map({id:'赤金礦洞群北',name:'礦洞群北',ore:'ore2'});DB.map({id:'赤金礦洞群東',name:'礦洞群東',ore:'ore2'});DB.map({id:'赤金庫房區',name:'庫房'});
  DB.map({id:'赤金礦',name:'收礦廣場',ore:'ore2',points:[{x:900,label:'管事桌（登記礦工、交赤金）',prop:'desk',act:'dialog d_赤金管事桌'},{x:1300,label:'公告牌',prop:'board',act:'dialog d_公告牆'}]});
  DB.map({id:'赤金礦洞群南',name:'礦洞群南',ore:'ore2'});DB.map({id:'赤金礦村',name:'礦工村'});
- DB.map({id:'赤金礦大門',name:'赤金礦大門',points:[{x:600,label:'驛車（往柳樹鎮、青山城）',prop:'cart',act:'call travel 赤金大門'}]});DB.map({id:'赤金管事宅',name:'管事宅'});
+ DB.map({id:'赤金礦大門',name:'赤金礦大門',points:[{x:600,label:'車馬站（往柳樹鎮、青山城）',prop:'coach1',act:'call travel 赤金大門'}]});DB.map({id:'赤金管事宅',name:'管事宅'});
  DB.map({id:'赤金礦監事宅院',name:'監事宅',lock:{cond:'fac:山河宗｜flag:監事召見',msg:'護院：「監事大人的宅子，沒事別靠近。」'}});
  DB.map({id:'赤金礦庫房',name:'庫房',lock:{cond:'facr:山河宗>=1｜flag:庫房可進',msg:'庫房鎖著，鑰匙在管事手上。'}});
  DB.map({id:'方青陽宅',name:'方青陽宅',lock:{cond:'flag:方宅可進',msg:'門從裡面閂上了。'}});
