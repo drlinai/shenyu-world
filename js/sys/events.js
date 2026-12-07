@@ -48,8 +48,8 @@ const Ev=(()=>{
  function due(e){if(!e.id){if(e.day!=null&&!e.pre)return e.day;const b=base(e);return b==null?null:b+(e.gap||0)}
   const b=base(e);if(b==null)return null;
   if(e.dueFn){const v=e.dueFn();if(v==null)return null;const a=apDay(e);return a==null?null:Math.max(b,a,v)}
-  /* 有預告（notice）的節點：等級到了那天先發預告，照原本提前的天數之後才發生（例如王叔、傳聞說「明天」五哥要來算帳） */
-  const a=apDay(e);if(a==null)return null;const lead=e.notice&&a>b?(e.notice.days||5):0;let r=e.pre?Math.max(a+lead,b+relG(e,e.gap)):a+lead;if(e.waitFor){const v=aft(e);if(v==null)return null;r=Math.max(r,v)}return r}
+  /* 預告全刪（使用者 2026-12-07）：不再提前放傳聞、不再多等那幾天；notice 欄位一律不看 */
+  const a=apDay(e);if(a==null)return null;let r=e.pre?Math.max(a,b+relG(e,e.gap)):a;if(e.waitFor){const v=aft(e);if(v==null)return null;r=Math.max(r,v)}return r}
  /* 下一步目標：前置都做完、只差等級的任務裡，最低的出現等級（沒有就 null） */
  function nextLv(){if(!G)return null;let n=null;for(const e of Object.values(E())){if(!e.lv||lvOk(e)||e.id[0]=='P'&&e.id[1]>'2')continue;
    if(e.kind=='chance'){if(cs(e.id).from!=null&&cs(e.id).s!='未開')continue}else{const s=(G.ev[e.id]||{}).s;if(s&&s!='未到')continue;if(e.kind=='fac'&&!member(e.fac))continue;if(e.kind=='mark'||e.kind=='首達')continue}
@@ -91,8 +91,6 @@ const Ev=(()=>{
   if(e.kind=='fac'){if(!member(e.fac))return;/* 加入時已經過期：照預設結果 */if(e.by&&isDone(e.by)){auto(e,day,true);return}}
   if(e.req&&!Cond.ok(e.req))return;
   const d=due(e);if(d==null)return;
-  /* 照等級出現的節點大多當天就到期，預告的傳聞照樣發一次 */
-  if(s.s=='未到'&&e.notice&&day>=d-(e.notice.days||5)){s.s='預告';s.day=day;if(e.notice.text)news(Txt.fill(e.notice.text),e.notice.ch||'傳聞')}
   if(day<d)return;
   s.due=d;
   /* 沒資格參加：時間到就照預設結果自動完成 */

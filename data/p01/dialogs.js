@@ -67,7 +67,6 @@ DB.dialog('d_王叔',`
 王叔：真要下去，先找趙侯買張地圖。
 -> start
 # news
-@if ev:P1E01-a=預告 -> wu5
 @if ev:P1E01-a=待發生 -> wu5
 @if chance:P1E01-c=開放 -> cave1
 @if flag:張豪被抓,!node:P1E02 -> zh

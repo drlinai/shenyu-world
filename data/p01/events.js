@@ -1,7 +1,7 @@
 'use strict';
 /* ═══ 第 1 期事件 ═══ 欄位說明見 js/sys/events.js 開頭與 DEV.md。
    時間一律寫 pre（前置節點）＋gap（完成後第幾天）；開服前段沒有前置的寫 day。
-   世界主線節點 big：pre、gap、len、elig、where{map,npc,x,area}、notice{days,text}、join、stances、start、def、defText、when
+   世界主線節點 big：pre、gap、len、elig、where{map,npc,x,area}、join、stances、start、def、defText、when
    勢力主線節點 fac：fac、pre、gap、by（最晚在哪個世界節點前）、其餘同 big
    小機緣 chance：pre＋days[開始,結束]（沒 pre＝開服天數）、where、need、takenBy、start、tries
    公告 notice：pre＋gap 或 day、req、text、fx

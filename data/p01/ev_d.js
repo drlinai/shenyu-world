@@ -766,8 +766,21 @@ C({id:'P1委-押藥',name:'押藥',giver:'藥幫',board:['藥行街'],level:'九
 C({id:'P1委-挑水',name:'挑水',giver:'苦覺寺',board:['苦覺山','苦竹村'],desc:'寺裡缺水，今天挑三擔上山（「挑水上山」出力三個時辰）。',need:{cond:'flag:_D不用',text:'今天挑水三擔'},reward:{money:3,fac:['苦覺寺',3,'功德']}});
 DB.T.bounty['P1委-挑水'].need.cond=G=>workH('挑水')(G)>=3;
 C({id:'P1委-法會',name:'法會幫手',giver:'苦覺寺',board:['苦覺山'],desc:'大雄寶殿要辦法會，缺人搬供桌、點燈、引香客，要兩個時辰。',need:{cond:'flag:_D法會',text:'到大雄寶殿幫忙兩個時辰'},reward:{fac:['苦覺寺',5,'功德'],fx:'karma +5',text:'善惡 +5'},onTake:'unflag _D法會'});
-C({id:'P1委-扛包',name:'碼頭扛包',giver:'蛇幫・碼頭',board:['青山城','長河州府內城'],desc:'碼頭貨多，今天扛包兩個時辰（青山城碼頭或州府南門碼頭的「扛包」出力）。',need:{cond:'flag:_D不用',text:'今天扛包兩個時辰'},reward:{money:10}});
+/* 碼頭扛包（使用者 2026-12-07：獎勵跟採藥對齊，300 文＋陳龍好感 2；蛇幫不能加入，沒有貢獻）。蛇幫抄掉以後改成碼頭貨棧貼、不給陳龍好感 */
+C({id:'P1委-扛包',name:'碼頭扛包',giver:'蛇幫・碼頭',board:['青山城','長河州府內城'],desc:'碼頭貨多，今天扛包兩個時辰（青山城碼頭或州府南門碼頭的「扛包」出力）。',need:{cond:'flag:_D不用',text:'今天扛包兩個時辰'},
+ reward:{money:300,fx:'call dDockFav',get text(){return G&&F('陳龍死')?'':'陳龍好感 +2'}}});
 DB.T.bounty['P1委-扛包'].need.cond=G=>workH('青山扛包','州府扛包')(G)>=2;
+{const o=DB.T.bounty['P1委-扛包'],q=DB.T.quest['P1委-扛包'],gv=()=>G&&F('蛇幫')=='覆滅'?'碼頭貨棧':'蛇幫・碼頭';
+ Object.defineProperty(o,'giver',{get:gv,configurable:true});Object.defineProperty(q,'giver',{get:gv,configurable:true});Object.defineProperty(q,'reward',{get:()=>Bounty.rewardText(o),configurable:true})}
+DB.hook('dDockFav',()=>{if(!F('陳龍死'))World.addFav('陳龍',2)});
+/* 新手打工委託（使用者 2026-12-07：讓人熟悉不同的經驗來源）：每張出力兩個時辰或交貨，300 文；出力經驗都是挖礦的一半 */
+C({id:'P1委-拉風箱',name:'鐵匠鋪幫工',giver:'王鐵匠',board:['青山礦區'],desc:'礦工天天送鎬頭來修，王鐵匠一個人忙不過來：今天到礦工村的鐵匠鋪拉風箱兩個時辰。',need:{cond:'flag:_D不用',text:'今天拉風箱兩個時辰'},reward:{money:300,fx:'fav 王鐵匠 +2',text:'王鐵匠好感 +2'}});
+DB.T.bounty['P1委-拉風箱'].need.cond=G=>workH('拉風箱')(G)>=2;
+C({id:'P1委-補網',name:'蘆花灣補網',giver:'江伯',board:['亭江城'],desc:'江裡的江獺三天兩頭咬破漁網，江伯補不過來：今天到蘆花灣補網兩個時辰。',need:{cond:'flag:_D不用',text:'今天補網兩個時辰'},reward:{money:300,fx:'fav 江伯 +2',text:'江伯好感 +2'}});
+DB.T.bounty['P1委-補網'].need.cond=G=>workH('補網')(G)>=2;
+C({id:'P1委-採石',name:'採石場鑿青石',giver:'青石採石場',board:['亭江城'],desc:'青石採石場的石頭供不應求，天天缺人手：今天鑿青石兩個時辰。',need:{cond:'flag:_D不用',text:'今天鑿青石兩個時辰'},reward:{money:300}});
+DB.T.bounty['P1委-採石'].need.cond=G=>workH('採石')(G)>=2;
+C({id:'P1委-交魚',name:'釣魚交貨',giver:'陳家藥行',board:['亭江城'],desc:'陳家藥行收鮮魚做藥引，用量大：到蘆花灣釣魚，交五條。',need:{item:['fish',5]},reward:{money:300}});
 /* 委託要用的互動點 */
 DB.map({id:'青山運輸行',points:[{id:'d交礦車1',x:600,label:'交礦車',prop:'cart',cond:'bounty:P1委-護送礦車=接下,!flag:_D礦車到',act:'call dCart 礦車'}]});
 DB.map({id:'車隊大院',points:[{id:'d交礦車2',x:600,label:'交礦車',prop:'cart',cond:'bounty:P1委-護送礦車=接下,!flag:_D礦車到',act:'call dCart 礦車'}]});

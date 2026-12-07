@@ -196,7 +196,6 @@ DB.event({id:'P2E08',kind:'big',name:'雲紋省府行宮比武',pre:'P2E04e',gap
  get where(){return F('_P2E08段')=='挑戰'?{map:B.mp('行宮演武場'),npc:'戒海',area:'雲紋省府・行宮演武場（挑戰輪）'}:{map:B.mp('行宮庭院'),area:'雲紋省府・行宮庭院'}},
  get when(){return F('_P2E08段')=='挑戰'?(G=>G.cal.day>(+World.flag('P2E08起日')||0)&&Clock.hour()>=7&&Clock.hour()<19):'hour:7-19'},
  get whenText(){return F('_P2E08段')=='挑戰'?`開服第 ${(+World.flag('P2E08起日')||0)+1} 天起的白天，${Clock.at(7)}～${Clock.at(19)}`:'白天'},
- notice:{days:3,ch:'傳聞',get text(){return B.quota()?'四皇子的集合令：名額持有者在行宮比武那天到雲紋省府行宮集合（長河騎馬走官道 7 天，或坐馬車）。酒樓都在傳，四大一流這次各出了彩頭。':'雲紋省府的酒樓都在傳：四皇子要在行宮看比武，四大一流各出彩頭，連鐵衣司都有一份。'}},
  elig:G=>B.quota(),
  join:'有水麒麟洞名額（到雲紋省府行宮）；七品才好上擂，八品可以報名',stances:['頂回戒海／低頭解釋（鐵衣司）','為鐵衣司守擂並挑戰四宗','為本宗出戰（羅漢寺）','散席挑戰','留手藏拙','打假賽','不參加'],
  start:'d_P2E08',def:'call B2行宮預設',

@@ -13,7 +13,7 @@
      P2E04e           世界主線節點（5 天）：名冊大抓捕、山河宗交人、第 5 天結案（功勞經驗入帳）
      P2E05            支線 big：覺明尋仇（P2E04e 後第 1 天）；P2E05-勒索 訪客（覺明＝賠錢 後再遇一次勒索）
      P2E06            公告：京都獎賞、七品鐵衣考核（P2E04e 後第 2 天）；P2E06-領賞 訪客（有功勞的人來領賞）
-     P2E07            支線 big：赴雲紋（P2E04e 後第 2 天動身，與雲若騎馬 7 日；第 4 日青石驛）
+     P2E07            支線 big：赴雲紋（P2E04e 後動身，與雲若騎馬，瞬間到（使用者 2026-12-07）；半路青石驛）
      P2E07-抵雲紋     支線 big：到雲紋省府鐵衣司（陸雲琛、秦末、李懷義），最晚 P2E08 前
    用到的系統效果（sys_p02.js）：merit 巨靈門案 …、quota give 鐵衣司、ending（結局資料由支線代理寫，沒有時這裡補一筆保底）。
    寫的旗標：慧悟＝玩家殺｜放走｜說服｜勒索得逞｜楊凌殺、目擊楊凌殺人、P2E02羅宇＝求情｜民團｜被打、溫遊結交、聽說水麒麟洞、
@@ -275,7 +275,8 @@ DB.event({id:'P2E03',kind:'notice',pre:'P1E11',gap:3,wait:1,ch:'傳聞',
  text:'各地的酒樓、茶館都在傳：天元河底的水麒麟洞八十年開一次，再過不久就要開了。只准七品以下進去，名額由朝廷分給鐵衣司、各宗門、各幫。到酒樓茶館打聽，就知道名額怎麼拿。',
  fx:'flag 聽說水麒麟洞; flag 名額消息'});
 /* 楊凌三天挖赤金換錢（預設行為，傳聞） */
-DB.event({id:'P2E03-楊凌',kind:'notice',pre:'P1E11',gap:5,req:'!flag:楊凌死',popup:false,ch:'傳聞',text:'赤金礦的人說，楊凌出關後三天挖了兩百七十多斤赤金，換了五百多兩銀子，礦上的老礦工都看傻了。'});
+/* 楊凌出關隔天傳開（使用者 2026-12-07：照楊凌目前的進度） */
+DB.event({id:'P2E03-楊凌',kind:'notice',pre:'P2T楊凌出關',gap:3,wait:1,req:'!flag:楊凌死',popup:false,ch:'傳聞',text:'赤金礦的人說，楊凌出關沒幾天就挖了兩百七十多斤赤金，換了五百多兩銀子，礦上的老礦工都看傻了。'});
 const quotaOk=()=>Ev.isDone('P2E03')&&!Ev.isDone('P2E11');
 for(const[m,x]of[['青山城茶樓',700],['青山城酒樓',900],['槐陰茶棚',700],['礦工客棧',800],['柳樹鎮客棧',700]])DB.map({id:m,points:[{x,label:'打聽水麒麟洞名額',prop:'board',act:'a2_名額',cond:quotaOk}]});
 DB.dialog('a2_名額',`
@@ -299,8 +300,6 @@ DB.event({id:'P2E04a',kind:'big',name:'巨靈門案爆發',pre:'P1E11',gap:6,wai
   const m=m04a();return m?{map:m,x:800,label:'降龍幫大堂',area:'長河州府・降龍幫總舵'}:{map:'武市街',npc:'溫遊',x:1300,area:'長河州府北城武市（找溫遊）'}},
  get when(){const k=stg('P2E04a'),a=t0('P2E04a');if(k=='04b')return G=>day()==a+1&&hr()>=11&&hr()<15;if(k=='04c')return G=>day()==a+1&&hr()>=18;return'hour:9-18'},
  get whenText(){const k=stg('P2E04a'),a=t0('P2E04a');return k=='04b'?`只有開服第 ${a+1} 天，${Clock.at(11)}～${Clock.at(15)}`:k=='04c'?`只有開服第 ${a+1} 天晚上，${Clock.at(18)} 以後`:'白天'},
- notice:{days:3,ch:'傳聞',get text(){if(!G)return'';const b={礦區:'坐馬車就到',貧民巷:'就在城裡',漁村:'亭江坐船就到',苦竹村:'走半天就到'}[G.p.birth]||'坐馬車就到';
-  return`長河州府的酒樓都在傳：降龍幫和世子幫結仇了，降龍幫的人綁了世子幫一個小兄弟。（州府${b}）`}},
  join:'人在長河州府；或與溫遊結交（溫遊會派人來接）',stances:['陪溫遊要人','西郊救溫空懸','溫府宴上識破崔濤','保戴懷瑾','當巨靈門眼線','勒索崔濤','不參與'],
  start:'a2_04',after:'call a2After P2E04a',def:'call a2Def04a',
  get defText(){return ylDead()?'降龍幫綁了世子幫的老五，溫遊鬧了一場才把人要回來。隔天溫空懸在西郊遇伏，中箭受傷，被趕到的雲若救下。當晚溫府設宴，死人谷的戴懷瑾離開溫府不到一刻鐘，就在街尾被人一拳打死。':
@@ -584,7 +583,6 @@ DB.event({id:'P2E04d',kind:'big',name:'三日限期・夜探賀府',pre:'P2E04a'
  get where(){const k=stg('P2E04d');if(k)return{map:mHe(),x:900,label:'賀府後牆',area:'長河州府會館街・賀府'};return{map:'治安處值房',npc:'雲若',x:700,area:'長河州府鐵衣司・治安處值房'}},
  get when(){return stg('P2E04d')?G=>hr()>=20||hr()<4:'hour:7-21'},
  get whenText(){return stg('P2E04d')?`夜裡，${Clock.at(20)}～${Clock.at(4)}`:'白天'},
- notice:{days:1,ch:'傳聞',get text(){if(!G)return'';const dz=F('戴懷瑾')=='生'?'死人谷的戴懷瑾在溫府街尾遇襲，差一點就被人一拳打死':'死人谷的戴懷瑾在溫府街尾被人當街打死';return tieyi()?`治安處傳令：${dz}，巡查處限孫彪三天破案。所有鐵衣明天到治安處聽候差遣。`:`${dz}。聽說治安處的孫彪被逼著三天內破案，正在找線索。`}},
  join:'鐵衣司成員；或主動到治安處向雲若、孫彪報案',stances:['找雲若夜探（生擒）','找史信報案（追擊）','獨自夜探','當場擊殺賀東風','幫賀東風逃脫（巨靈門眼線）','不參與'],
  start:'a2_04d',after:'call a2After P2E04d',def:'call a2Def04d',
  get defText(){return ylDead()?'雲若和孫彪自己夜探賀府。賀東風重傷突圍，死在追擊路上。名冊只找回一半。':'楊凌單獨找雲若夜探賀府，在屋頂聽見賀東風和崔濤密談。他用赤金手弩射穿賀東風的膝蓋，雲若近戰，生擒了巨靈門門主賀東風。賀翔提前逃走了。'}});
@@ -1125,24 +1123,23 @@ DB.dialog('a2_E06',`
 @if flag:_a2第一 -> quota2
 `);
 
-/* ═══ P2E07 赴雲紋省府（P2E04e 後第 2 天動身，騎馬 7 日，最晚 P2E08 前到）═══ */
+/* ═══ P2E07 赴雲紋省府（P2E04e 後動身；騎馬跟搭馬車一樣瞬間到（使用者 2026-12-07，原本騎馬 7 日），最晚 P2E08 前到）═══ */
 const e07ok=()=>Cond.ok('quota')||!!F('七品考核資格');
-DB.event({id:'P2E07',kind:'big',line:'支線',name:'赴雲紋省府（官道七日）',pre:'P2E04e',gap:2,wait:1,req:()=>e07ok(),
+DB.event({id:'P2E07',kind:'big',line:'支線',name:'赴雲紋省府',pre:'P2E04e',gap:2,wait:1,req:()=>e07ok(),
  where:{map:'治安處值房',npc:'雲若',x:700,area:'長河州府治安處（和雲若會合）'},when:'hour:6-20',whenText:'白天',
- join:'有水麒麟洞名額（或七品鐵衣考核資格）的人',stances:['與雲若騎馬走官道七日','自己搭馬車去（錯過青石驛）','不去'],
+ join:'有水麒麟洞名額（或七品鐵衣考核資格）的人',stances:['與雲若騎馬走官道','自己搭馬車去（錯過青石驛）','不去'],
  start:'a2_E07',def:'',get defText(){return ylDead()?'雲若帶著鐵衣司的名額持有者，騎馬往雲紋省府去了。':'楊凌和雲若帶著鐵衣司的名額持有者，騎馬往雲紋省府去了。'}});
 DB.dialog('a2_E07',`
 # start
 ! call a2Sync
 旁白：治安處門口拴著一排馬。雲若一身短打，正在綁行李。
-雲若：雲紋省府，官道七天。路上有驛站可以歇腳、換馬。要一起走，就趁早。
+雲若：去雲紋省府，走官道。半路在青石驛歇腳。要一起走，就趁早。
 @if flag:_a2楊凌 -> yl
 -> ask
 # yl
 旁白：楊凌也在，牽著一匹瘦馬，馬鞍旁掛著一把鶴嘴鋤。
 # ask
 ? 跟雲若一起騎馬走官道 -> ride
-? 在驛站換快馬一起走，少一天路（50 兩） [money>=50000] {money -50000; flag _a2快馬} -> ride
 ? 我自己搭馬車去，雲紋見 -> self
 ? 我不去了 -> no
 # self
@@ -1155,14 +1152,14 @@ DB.dialog('a2_E07',`
 # ride
 ! flag 赴雲紋=同行; call a2Ride
 `);
-/* 七天的路：每天一段，30% 遇事；第 4 天青石驛夜談；到了雲紋直接接「抵雲紋」 */
-DB.hook('a2Ride',async()=>{const d0=day(),N=F('_a2快馬')?6:7;const yl=!ylDead();
- for(let i=1;i<=N;i++){await Fx.run(`fade 官道・第 ${i} 天`);{const fs=G.fac&&G.fac['鐵衣司'];if(fs){fs.duty=d0+i;fs.miss=0}}Clock.skipTo(d0+i,i==N?9:18);G.p.hp=Pl.hpMax();G.p.stam=100;UI.hud();if(!G||App.mode!='game')return;
-  if(i==4&&!F('雲若青石驛')){await Dlg.run('a2_青石驛');continue}
-  if(i<N&&Math.random()<.3){const L=['bandit','refugee'];if(F('巨靈門協查'))L.push('remnant');const k=L[Math.floor(Math.random()*L.length)];
-   if(k=='bandit'){await Dlg.line('旁白','山道拐彎處跳出幾個山賊，舉著刀嚷嚷著要買路錢。');const r=await Fight.start('a2_山賊');if(r.dead)return}
-   else if(k=='remnant'){await Dlg.line('旁白','林子裡飛出兩把飛刀，釘在你的馬鞍上。是巨靈門的殘黨！');const r=await Fight.start('a2_殘黨');if(r.dead)return}
-   else await Dlg.run('a2_流民')}}
+/* 官道（使用者 2026-12-07：跟搭馬車一樣瞬間到，不跳天）：路上整趟擲一次 30% 遇事；半路青石驛夜談；到了雲紋直接接「抵雲紋」 */
+DB.hook('a2Ride',async()=>{const yl=!ylDead();
+ await Fx.run('fade 官道・往雲紋省府');if(!G||App.mode!='game')return;
+ if(Math.random()<.3){const L=['bandit','refugee'];if(F('巨靈門協查'))L.push('remnant');const k=L[Math.floor(Math.random()*L.length)];
+  if(k=='bandit'){await Dlg.line('旁白','山道拐彎處跳出幾個山賊，舉著刀嚷嚷著要買路錢。');const r=await Fight.start('a2_山賊');if(r.dead)return}
+  else if(k=='remnant'){await Dlg.line('旁白','林子裡飛出兩把飛刀，釘在你的馬鞍上。是巨靈門的殘黨！');const r=await Fight.start('a2_殘黨');if(r.dead)return}
+  else await Dlg.run('a2_流民')}
+ if(!G||App.mode!='game')return;if(!F('雲若青石驛'))await Dlg.run('a2_青石驛');
  if(!G||App.mode!='game')return;const m=mYunAny();if(m)await go(m,700);await Dlg.line('旁白',`雲紋省府到了。城牆比長河州府高出一截，${yl?'楊凌':'雲若'}抬頭看了一眼，說了句「真大」。`);
  if(Ev.st('P2E07-抵雲紋').s!='完成'){await Dlg.run('a2_抵雲紋');const s=Ev.st('P2E07-抵雲紋');s.s='完成';s.day=day()}Save.auto()});
 DB.dialog('a2_流民',`
@@ -1175,7 +1172,7 @@ DB.dialog('a2_流民',`
 `);
 DB.dialog('a2_青石驛',`
 # start
-旁白：第四天傍晚，你們在青石驛歇腳。驛站的燈油用完了，夥計說明天才有人送來。
+旁白：半路上，你們在青石驛歇了一晚。驛站的燈油用完了，夥計說明天才有人送來。
 旁白：夜裡，你看見雲若一個人坐在院子裡，身邊點著三根蠟燭。
 ? 過去坐坐 -> sit
 ? 回房睡覺 -> end

@@ -189,10 +189,9 @@ DB.on('month',()=>{if(!G)return;const f=F();if(f.P1E01=='吳缺同黨'&&f.吳缺
 
 /* ═══ 事件 ═══ */
 const P1E01a_req=()=>(G.p.birth=='礦區'||!!F().礦區早到)&&inMine();
-DB.event({id:'P1E01-a-王叔',kind:'visit',day:7,hour:18,late:0,req:()=>(G.p.birth=='礦區'||!!F().礦區早到)&&inMine()&&!F().王叔失蹤,start:'d_P1E01a_王叔'});
+DB.event({id:'P1E01-a-王叔',kind:'visit',day:7,hour:18,late:0,req:()=>(G.p.birth=='礦區'||!!F().礦區早到)&&inMine()&&!F().王叔失蹤&&!/完成|自動|放棄|進行中/.test((G.ev['P1E01-a']||{}).s||''),start:'d_P1E01a_王叔'});/* 預告刪掉以後（使用者 2026-12-07）：王叔在五哥前一級來提醒（lv.js 3 級）；五哥已經找過你就不來了 */
 DB.event({id:'P1E01-a',kind:'big',line:'支線',name:'五哥勒索',day:8,req:P1E01a_req,
  where:{map:'vein',npc:'五哥',x:2300,area:'火晶岩礦脈'},when:'hour:6-18',whenText:'白天（卯時到酉時）',
- notice:{days:1,text:'礦工之間傳開了：五哥嫌新來的交得少，明天要找人「算帳」。',ch:'傳聞'},
  join:'礦區出生，或五哥上門以前就來到礦場',stances:['交出一半（順從）','表面順從、暗中加班','拒絕，動手'],
  start:'d_P1E01a',def:'flag P1E01a=避開; flag 五哥記仇',defText:'你這幾天都沒在礦脈露面，五哥的人撲了個空，放話說「躲得了初一，躲不過十五」。'});
 DB.event({id:'P1E01-b',kind:'big',line:'支線',name:'張偉告密',day:12,req:'flag:加班被看見',
@@ -219,7 +218,6 @@ DB.event({id:'P1E02-b',kind:'chance',name:'5 號礦洞的礦蟲群',days:[15,16]
  start:'d_P1E02b',tries:[{}],onMiss:['flag 礦精=楊凌']});
 DB.event({id:'P1E02',kind:'big',name:'經書失竊・慧能搜礦',gap:17,len:1,
  where:{map:'vein',npc:'慧能',x:1500,area:'火晶岩礦脈・收礦台'},when:'hour:6-18',whenText:'白天（卯時到酉時）',
- notice:{days:3,text:'苦覺寺丟了一部經書，聽說寺裡要派人到青山城外的火晶岩礦，把礦工一個個搜身。',ch:'傳聞'},
  join:'人在火晶岩礦',stances:['私藏自學','私藏不學（埋書）','交還慧能','賣給王敬','賣給吳缺','栽贓別人','救張豪','什麼也不做'],
  start:'d_P1E02',def:'call p1E02Def',defText:'{flag:_P1E02文}'});
 DB.event({id:'P1E01-d',kind:'notice',pre:'P1E02',gap:3,wait:1,popup:false,ch:'公告',text:'山河宗礦業帳房的王敬帶人到火晶岩礦，下令開挖 1 號礦洞。',fx:'call p1E01d'});
@@ -231,7 +229,6 @@ DB.event({id:'P1E04',kind:'big',line:'支線',name:'林國梁搶礦',pre:'P1E02'
 DB.event({id:'P1E01-e-邀約',kind:'visit',pre:'P1E02',gap:10,wait:1,hour:18,req:'flag:吳缺替死鬼=玩家',start:'d_P1E01e_邀約'});
 DB.event({id:'P1E01-e',kind:'big',name:'吳缺攤牌',pre:'P1E02',gap:12,wait:1,waitFor:()=>{if(!G)return 0;const f=F();if(!f.吳缺替死鬼)return null;if(f.吳缺替死鬼!='玩家')return 0;const s=G.ev['P1E01-e-邀約'];return s&&s.s=='完成'?s.day+2:null},len:1,elig:'flag:吳缺替死鬼=玩家',
  where:{map:'qs1',npc:'吳缺',x:1500,area:'吳監事院子（上馬車）'},when:'hour:8-18',whenText:'辰時到酉時',
- notice:{days:2,text:'吳監事這幾天要進城一趟，聽說會帶一個礦工同行。',ch:'傳聞'},
  join:'只有被吳缺選為替死鬼的人',stances:['答應當頭領','假意答應、反咬','動手殺吳缺','跳車逃走'],
  start:'d_P1E01e',def:'call p1E01eDef',defText:'{flag:_P1E01e文}'});
 DB.event({id:'P1E01-f',kind:'notice',pre:'P1E01-e',gap:2,wait:1,popup:false,ch:'公告',text:'山河宗執事堂的李執事到火晶岩礦，查吳監事的帳。',fx:'call p1E01f'});
@@ -297,7 +294,7 @@ DB.dialog('d_吳缺',`
 /* ── P1E01-a：五哥勒索 ── */
 DB.dialog('d_P1E01a_王叔',`
 旁白：天快黑的時候，王叔找到你，把你拉到麵攤後頭。
-王叔：明天小心點。五哥到處放話，說新來的交得太少，要找人「算帳」。
+王叔：你小心點。五哥到處放話，說新來的交得太少，要找人「算帳」。
 王叔：你身上的礦，能先交的就先交了，別帶在身上。
 王叔：還有……那伙人夜裡老往 1 號礦洞鑽。沒事別往那邊去。
 ! fav 王叔 +2; mem 王叔 提醒過你五哥的事; chance P1E01-c heard

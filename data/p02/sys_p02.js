@@ -99,11 +99,12 @@ const Sys2=(()=>{
 
  /* ════════ 1. 時點標記（楊凌曲線用，kind:'mark'；不顯示、不擋任何東西；events.js 不處理這種事件）════════ */
  const MK=[];
- function mark(id,pre,gap){MK.push(id);DB.event({id,kind:'mark',name:id,pre,gap})}
+ function mark(id,pre,gap,wait){MK.push(id);DB.event({id,kind:'mark',name:id,pre,gap,wait})}
  function marks(){if(!G)return;const day=G.cal.day;for(const id of MK){const s=G.ev[id];if(s&&s.s=='完成')continue;const d=Ev.due(DB.T.event[id]);if(d!=null&&day>=d)G.ev[id]={s:'完成',day:d}}
   /* 後面的節點已經完成（節點提早做完），前面還沒到的標記也補上，曲線才接得上 */
   const c=DB.T.curve.楊凌;if(!c)return;const L=c.pts;let last=null;for(let k=L.length-1;k>=0;k--){const id=L[k][0];if(id=='開服')continue;const s=G.ev[id];if(s&&/完成|放棄|自動/.test(s.s)){if(s.day<=day&&(last==null||s.day<last))last=s.day}else if(last!=null&&MK.includes(id))G.ev[id]={s:'完成',day:last}}}
- mark('P2T楊凌出關','P1E11',2);mark('P2T金剛不壞','P2E04d',3);mark('P2T洞1','P2E10',2);mark('P2T洞2','P2E10',3);mark('P2T洞3','P2E10',4);mark('P2T洞9','P2E10',10);
+ /* 楊凌出關、金剛不壞：前置做完隔天（使用者 2026-12-07；gap 留作小說參考日） */
+ mark('P2T楊凌出關','P1E11',2,1);mark('P2T金剛不壞','P2E04d',3,1);mark('P2T洞1','P2E10',2);mark('P2T洞2','P2E10',3);mark('P2T洞3','P2E10',4);mark('P2T洞9','P2E10',10);
 
  /* ════════ 2. 秘境・水麒麟洞（2.8.3、2.3.8、2.3.9、P2E11 每日流程）════════ */
  const Cave=(()=>{

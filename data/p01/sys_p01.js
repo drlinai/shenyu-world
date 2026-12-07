@@ -58,6 +58,7 @@ Rank.first({id:'首位30級',name:'全服首位 30 級',lv:30,job:1,desc:'金箱
 DB.hook('p1e03npc',()=>{const f=World.flag('P1E03');if(f=='助慧悟'||f=='阻慧悟'||f=='首位')return;if(G.p.lv>=10&&!G.p.job)World.set('P1E03','潛伏')});
 DB.hook('p1e03top30',()=>{Inv.give('白箱',1,true);UI.sysPop('前三十位 10 級','獲得白色寶箱一個（只有你看得見）');if(!World.flag('P1E03'))World.set('P1E03','前三十')});
 /* 排行榜相關的公告（1.2.1、1.8.4） */
+/* 楊凌到 10 級那天才傳開（使用者 2026-12-07：楊凌的消息照楊凌目前的進度發；日子在 lv.js 的 dueFn） */
 DB.event({id:'P1E03-30',kind:'notice',pre:'P1E02',gap:7,req:'!flag:楊凌=死',popup:false,ch:'傳聞',text:'聽說火晶岩礦那個叫楊凌的礦工也到了 10 級，還說開出了一個只有他自己看得見的白色寶箱。'});
 DB.event({id:'P1R01',kind:'notice',pre:'P1E01-e',gap:1,req:'!flag:楊凌=死',popup:false,ch:'公頻',text:'排行榜上多了一個名字：鐵衣司捕快楊凌，排第七。原來先辦戶籍、再找衙門打點，就能轉職捕快——這條路一下子傳開了。'});
 DB.event({id:'P1R02',kind:'notice',pre:'P1E01-e',gap:8,wait:1,popup:false,ch:'公頻',text:'等級排行榜大洗牌：一流宗門的玩家一口氣衝上來，原本登頂的羅開，名字從榜上消失了。'});

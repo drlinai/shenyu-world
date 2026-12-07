@@ -148,8 +148,8 @@ DB.event({id:'P1E08-加開',kind:'notice',pre:'P1E06-e',gap:0,ch:'公告',fx:'ch
 DB.event({id:'P1E08',kind:'chance',name:'造冊考核（臨時加開）',pre:'P1E06-e',days:[1,1],tries:[{}],
  where:{map:'造冊院',x:950,label:'臨時造冊報名桌',area:'長河州府・鐵衣司治安處演武場'},need:'練過一門內功；造冊銀 10 兩',
  start:'c_P1E08臨時'});
-/* 楊凌的預設：加開那天刀架孫彪脖子，判上八品 */
-DB.event({id:'P1E08-楊凌',kind:'notice',pre:'P1E06-e',gap:2,ch:'傳聞',popup:false,req:'!flag:楊凌死,!flag:楊凌=死',
+/* 楊凌的預設：加開那天刀架孫彪脖子，判上八品。傳聞在加開造冊的隔天（使用者 2026-12-07：跟著你那場造冊，不會比它早） */
+DB.event({id:'P1E08-楊凌',kind:'notice',pre:'P1E06-e',gap:2,wait:1,waitFor:()=>{const c=G.chance&&G.chance.P1E08;return c&&c.from!=null?c.from+1:null},ch:'傳聞',popup:false,req:'!flag:楊凌死,!flag:楊凌=死',
  text:'聽說昨天州府造冊，青山城那個楊凌用一手快刀把刀架上了孫彪的脖子，當場判了上八品。'});
 /* 常態場：初一、十五的告示 */
 DB.on('day',day=>{const d=Clock.md(day).d;if(d==1||d==15)Ev.news('今天是'+(d==1?'初一':'十五')+'，長河州府治安處和青山府衙開放造冊。練過內功的武者可以去考品級。','公告')});
@@ -381,9 +381,6 @@ DB.event({id:'P1E09',kind:'big',name:'楚家藥行冤案',pre:'P1E06-e',gap:2,wa
   return{map:'楚家藥行',npc:'楚華天',x:900,area:'長河州府・楚家藥行'}},
  get when(){const k=P1C.F('_P1E09段');if(k=='帳房')return'night';if(k=='對質')return G=>G.cal.day>(+World.flag('P1E09起日')||0)&&Clock.hour()>=7&&Clock.hour()<20;if(k=='挖屍')return'';return'hour:7-20'},
  get whenText(){const k=P1C.F('_P1E09段');return k=='帳房'?'夜裡':k=='對質'?`開服第 ${(+World.flag('P1E09起日')||0)+1} 天起的白天，${Clock.at(7)}～${Clock.at(20)}`:'白天'},
- notice:{days:2,ch:'傳聞',get text(){const b=G&&G.p.birth;const how={礦區:'明天州府的臨時造冊正好順路，或坐馬車到州府',貧民巷:'就在家門口',漁村:'亭江坐船到州府就到',苦竹村:'走半天，或騎馬到州府'}[b]||'坐馬車到州府';
-  const f=(typeof Fac!='undefined'&&(Fac.member('鐵衣司')||Fac.member('藥幫')))?'你是'+(Fac.member('鐵衣司')?'鐵衣司':'藥幫')+'的人，這案子躲不掉。':'楚家少東家楚華天在找有本事的人幫忙。';
-  return`長河州府楚家藥行被鐵衣司貼了封條，說楚家通戎族，帳上少了兩萬兩。${f}（${how}）`}},
  join:'人在長河州府',stances:['救下錢掌櫃（要在錢掌櫃失蹤那晚）','為家主翻案','收楚元昊的錢','兩頭收錢','交差不深查'],
  start:'c_P1E09',def:'call cP1E09def',
  get defText(){return P1C.ylDead()?'楚家的案子沒人深查。楚元初被當成通敵的主謀問斬，楚元昊接掌了楚家藥行。':'你沒有插手楚家的案子。楊凌一眼看穿楚華升，在西郊大槐樹下挖出錢掌櫃，替楚元初翻了案；他婉拒了雲若的招攬，表態效忠史信。楚華天把十顆培元丹送給了他。'}});
@@ -601,8 +598,6 @@ DB.event({id:'P1E10-羅宇到礦',kind:'notice',pre:'P1E06-c',gap:4,wait:1,ch:'�
 DB.event({id:'V羅宇到礦',kind:'visit',pre:'P1E06-c',gap:4,wait:1,hour:9,req:'flag:山河監事',start:'c_羅宇到礦'});
 DB.event({id:'P1E10',kind:'big',name:'羅宇罷工',pre:'P1E06-e',gap:4,wait:1,waitFor:()=>{if(!G)return 0;const d=id=>{const s=G.ev[id];return s&&Ev.isDone(id)?s.day:null};const k=Fac.member('山河宗')?'P1F山河08':Fac.member('礦幫')?'P1F礦幫06':null;if(!k)return 0;const x=d(k);return x==null?null:x+1},len:1,
  where:{map:'赤金礦',npc:'羅宇',x:1700,area:'赤金礦・收礦廣場'},when:'hour:6-20',whenText:'白天（卯時到戌時）',
- notice:{days:1,ch:'傳聞',get text(){const b=G&&G.p.birth;const how={礦區:'人就在礦上',貧民巷:'坐馬車到青山城，出南門',漁村:'坐船到州府，轉馬車到青山城，出南門',苦竹村:'經州府坐馬車到青山城，出南門'}[b]||'到青山城出南門';
-  return`羅宇在赤金礦的玩家之間串連，揚言要罷工：交出武學秘笈、給十個捕快名額，不然誰也別下礦。（${how}）`}},
  join:'人在赤金礦',stances:['清場','談判','全答應（玩家是監事）','幫羅宇奪礦（玩家不是監事）'],
  start:'c_P1E10',def:'call cP1E10def',
  get defText(){return P1C.F('山河監事')?'你沒有出面。徐青派刀衛把帶頭鬧事的人趕出了赤金礦。':P1C.ylDead()?'徐青叫刀衛清了場。羅宇把這筆帳記在了徐青頭上。':'楊凌把帶頭鬧事的人全部清出了赤金礦。罷工一天就散了。'}});
@@ -711,7 +706,6 @@ DB.event({id:'P1E11',kind:'big',name:'慧悟夜襲榜首',pre:['P1E09','P1E10'],
  get where(){const t=P1C.target();if(t=='玩家')return{area:'你今晚的落腳處（會找上門）'};const m=t=='楊凌'?P1C.ylPlace():'赤金礦工木屋';return{map:m,x:700,label:'夜裡的院子',area:P1C.mapName(m)+'（'+t+'今晚的落腳處）'}},
  when:G=>{const h=Clock.hour();return(h>=21||h<5)&&!Ex.black},whenText:'夜裡，亥時 PM 09:00～卯時 AM 05:00',
  elig:G=>P1C.target()=='玩家'||P1C.knows(),
- notice:{days:1,ch:'傳聞',get text(){if(!G)return'';const t=P1C.target();if(t=='玩家')return'這兩天總有幾個面生的和尚在你落腳的地方附近轉悠。';if(P1C.knows())return`慧悟一夥打算明晚夜襲${t}，逼問升級的秘密。`;return''}},
  get join(){return P1C.target()=='玩家'?'你是榜首：當晚在哪裡都會被找上':'事先知道夜襲計畫（苦覺寺線、洞察慧悟）'},
  stances:['迎戰並殺慧悟','打退不殺','說出「秘密」','交出秘笈（你是目標）','事先告密','和慧悟一起夜襲（你不是目標）','目擊不管（你不是目標）'],
  /* 開場前的自動存檔由 Ev.startBig 做（推一代、存成還沒開始的樣子）；夜襲進行中不再自動存檔：死了讀最新自動存檔＝回到夜襲開場前 */
@@ -932,7 +926,7 @@ DB.hook('cJail',async()=>{Pl.money(-Math.floor(G.p.money*.5));Clock.skipTo(G.cal
 
 /* 事先告密：楊凌對話裡的選項（見最下面的選項插入） */
 DB.hook('cWarn',async()=>{World.set('P1E11','告密');DB.T.hook.cYL(20);World.mem('楊凌','事先告訴他慧悟要來夜襲');
- await Dlg.line('我','慧悟找了幾個師弟，打算這兩天夜裡摸進你的住處，逼你說出升級的秘密。');
+ await Dlg.line('我','慧悟找了幾個師弟，打算挑個夜裡摸進你的住處，逼你說出升級的秘密。');
  await Dlg.line('楊凌','（停了一下）……知道了。');
  await Dlg.line('楊凌','你不用來。');
  if(Fac.member('苦覺寺')){World.set('苦覺寺叛徒',1);World.mem('慧悟','你把夜襲的事告訴了楊凌')}});
@@ -1429,7 +1423,7 @@ DB.dialog('c_楊凌結義',`
 ! call cMark c結義婉拒
 `);
 DB.dialog('c_慧悟邀約',`
-慧悟：（把你拉到一邊，壓低聲音）{flag:_c夜襲目標}升得太快了，裡面一定有秘密。後天夜裡，我帶幾個師弟去問個明白。
+慧悟：（把你拉到一邊，壓低聲音）{flag:_c夜襲目標}升得太快了，裡面一定有秘密。過些日子挑個夜裡，我帶幾個師弟去問個明白。
 慧悟：你也一起來？問出來了，大家分。
 ? 「算我一份。」 -> yes
 ? 「我不摻和。」 -> no
@@ -1443,7 +1437,7 @@ DB.dialog('c_慧悟邀約',`
 `);
 DB.dialog('c_慧悟同伴偷聽',`
 旁白：你走近時，慧悟的同伴正跟另一個武僧咬耳朵。
-慧悟的同伴：……悟哥說了，後天夜裡就動手，{flag:_c夜襲目標}再厲害也只有一個人……
+慧悟的同伴：……悟哥說了，挑個夜裡就動手，{flag:_c夜襲目標}再厲害也只有一個人……
 旁白：他一抬頭看見你，立刻閉上了嘴。
 ! flag 慧悟夜襲知情
 `);
