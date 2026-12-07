@@ -137,3 +137,9 @@ body{-webkit-text-stroke:.4px currentColor}b,h1,h2,h3,#sayname,.btn{-webkit-text
 #ptabs button.dot,.who button.dot,#hmenu.dot,#hright #hmenu.dot{position:relative}/* #hright #hmenu 原本是 static，要蓋過，不然紅點會跑到整組右上（小地圖那邊） */
 #ptabs button.dot::after,.who button.dot::after{content:'';position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#e0352b;box-shadow:0 0 0 2px #f7efdd}
 #hmenu.dot::after{content:'';position:absolute;top:0;right:-2px;width:12px;height:12px;border-radius:50%;background:#e0352b;box-shadow:0 0 0 2px #1b1a1c}
+/* 戰鬥角色卡（使用者 2026-12-07）：狀態列放名字上面、加大；說明框沿用 #binfo 的樣式；預估傷害在生命條上閃 */
+#bme .sts,#binfo .sts{margin:0 0 4px;pointer-events:auto}#bme .sts b,#binfo .sts b{font-size:15px;padding:2px 8px;border-radius:3px;cursor:help;box-shadow:0 0 0 1px #0007;margin:0 5px 2px 0}.sts b small{font-size:11px;margin-left:3px;opacity:.95}
+#sttip{position:fixed;z-index:61;max-width:270px;background:var(--night);color:#f3e8cf;border:1px solid #c9a24a66;border-left:4px solid var(--jade);border-radius:0 5px 5px 0;box-shadow:0 4px 14px #0008;padding:7px 11px;font-size:14px;line-height:1.55;pointer-events:none}#sttip[hidden]{display:none}
+.bar.qi.off{opacity:.55}.bar s.dmg{position:absolute;top:0;bottom:0;background:#fff;text-decoration:none;animation:dmgb .6s infinite alternate}@keyframes dmgb{from{opacity:.85}to{opacity:.2}}
+#bme .lv,#binfo .lv{font-size:13px;margin-left:8px;color:#e8d9b5;font-weight:400;white-space:nowrap}
+@media(max-width:700px){#bme .stl{flex-wrap:wrap;white-space:normal;gap:0 7px}}
