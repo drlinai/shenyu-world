@@ -8,7 +8,7 @@
      P1Q17 苦竹村狼群、P1Q18 爛泥巷的孩子、P1Q19 楊家、P1Q20 湯告。
      （P1Q08 在 ev_b、P1Q09 在 ev_b 的 P1E07-a、P1Q11 在 ev_b／ev_e 的 P1E06-d、P1Q12 在 ev_c／ev_e、P1Q15 在 ev_e，這裡不重做）
    ─ 可重複委託（1.7.2）：P1委-…，DB.bounty kind:'委託'、repeat:1。
-   ─ 黑榜通緝（1.7.3）：P1W01～P1W10（P1W04 分成 P1W04a 魏大、P1W04b 魏二）。抓人：跟出沒地的 NPC 說話，選「亮出海捕文書」。
+   ─ 黑榜通緝（1.7.3）：P1W01～P1W10（P1W04 分成 P1W04a 魏大、P1W04b 魏二）。抓人：跟出沒地的 NPC 說話，選「亮出通緝令」。
    ─ 小機緣再出現：P1E01-c-再1／再2（ev_a 的 1 號礦洞伏擊）、P1E02-b-再1／再2（ev_a 的 5 號礦洞礦蟲群）。
      原機緣寫 tries:[{}]（只有一次），所以用新 id，原機緣「沒機會」之後 20～40 天由這裡排上日期。
 
@@ -830,14 +830,14 @@ for(const[m,x,rg,l]of[['vein',640,'青山礦區','收礦台告示板'],['會館�
  DB.map({id:m,points:[{id:'d告示:'+m,x,label:l,prop:'board',act:'call board '+rg}]});
 
 /* ═══════════════ 黑榜通緝（1.7.3）═══════════════
-   抓人：接下（揭下畫像）後，到出沒地跟犯人說話，選「亮出海捕文書」→ 打贏 → 押走／就地正法／放走（bounty.js）。交人在公告牆。 */
+   抓人：接下（揭下畫像）後，到出沒地跟犯人說話，選「亮出通緝令」→ 打贏 → 押走／就地正法／放走（bounty.js）。交人在公告牆。 */
 const W=o=>DB.bounty(Object.assign({kind:'通緝',list:'鐵衣司黑榜',auto:1},o));
 W({id:'P1W01',name:'「囚人屠」張豪',rank:'不入品',crime:'劫囚車殺押解官差，滅一家七口',where:'火晶岩礦（化名混在礦工裡，白天在礦脈；被吳監事抓走以前）',money:100000,merit:50,enemy:['張豪'],city:'青山城',
  cond:'!node:P1E02,!flag:張豪死,!flag:張豪被抓',meet:'你喊出「張豪」兩個字，那個沉默寡言的礦工猛地轉過身，眼神一下子變了。',
  /* 交人後不跳彈窗：苦覺寺、慧能的事要到第 17 天 P1E02 才發生，事前不預告（使用者 2026-12-06） */
  give:{鐵衣司:'flag 苦覺寺盯上',府衙:'flag 苦覺寺盯上; call dLater 1 silence P1W01'},giveDead:{鐵衣司:'flag 苦覺寺盯上',府衙:'flag 苦覺寺盯上'}});
 W({id:'P1W02',name:'「血狼」屠剛',rank:'九品中',crime:'鬼王寨強盜，滅一支商隊二十三人',where:'青山城往州府的官道（州府官道二，白天）',money:150000,merit:60,enemy:['屠剛'],city:'長河州府',
- meet:'屠剛把刀往肩上一扛：「海捕文書？上一個拿這玩意兒找我的捕快，墳頭草都三尺高了。」',give:{府衙:'call dLater 10 escape P1W02'}});
+ meet:'屠剛把刀往肩上一扛：「通緝令？上一個拿這玩意兒找我的捕快，墳頭草都三尺高了。」',give:{府衙:'call dLater 10 escape P1W02'}});
 W({id:'P1W03',name:'「白面郎」柳無痕',rank:'九品下',crime:'採花賊，殺受害人全家滅口',where:'長河州府南城（爛泥巷口，入夜後）',money:120000,enemy:['柳無痕'],city:'長河州府',
  meet:'白衣公子收起摺扇，笑容一點一點冷下去：「可惜了，本想跟你交個朋友。」',
  give:{鐵衣司:'fav 雲若 +10; mem 雲若 你抓了採花賊柳無痕; sys 雲若親自審了柳無痕，一夜之間問出三樁舊案。她出來時只說了一句：「抓得好。」'},
@@ -862,9 +862,9 @@ W({id:'P1W08',name:'「屠戶」鄭大刀',rank:'下八品',crime:'洪坤城民�
  battle:{id:'bounty_P1W08',title:'通緝犯：鄭大刀',enemies:['鄭大刀','w_bandit'],flee:true,lethal:false},meet:'鄭大刀坐在楊家正堂的太師椅上，慢慢抽出那把剁骨刀。',
  give:{鐵衣司:'sys 鄭大刀在鐵衣司大牢裡把洗劫楊家的經過全招了，連同夥分贓的去處也一併吐了出來。洪坤城楊家的滅門案，卷宗上總算蓋了「結」字。'},
  giveDead:{鐵衣司:'sys 鄭大刀的首級驗明了正身。洪坤城楊家的滅門案主犯伏法，卷宗上蓋了「結」字。'}});
-W({id:'P1W09',name:'「鬼手」孫瘸子',list:'府衙海捕',rank:'不入品',crime:'收贓，替吳缺把火晶岩賣給戎族',where:'青山城貧民區・孫瘸子收購行',money:50000,enemy:['孫瘸子'],city:'青山城',cond:'node:P1E01-e,!flag:孫瘸子落網',
+W({id:'P1W09',name:'「鬼手」孫瘸子',list:'府衙通緝',rank:'不入品',crime:'收贓，替吳缺把火晶岩賣給戎族',where:'青山城貧民區・孫瘸子收購行',money:50000,enemy:['孫瘸子'],city:'青山城',cond:'node:P1E01-e,!flag:孫瘸子落網',
  meet:'孫瘸子的拐杖往地上一頓，杖頭彈出一截刀刃：「官爺，咱們有話好說……」'});
-W({id:'P1W10',name:'「斷刀」秦五',list:'府衙海捕',rank:'不入品',crime:'礦賊，五哥同夥的漏網之魚',where:'火晶岩礦 1 號礦洞深處',money:20000,enemy:['秦五'],city:'青山城',cond:'flag:五哥死,!flag:秦五落網',
+W({id:'P1W10',name:'「斷刀」秦五',list:'府衙通緝',rank:'不入品',crime:'礦賊，五哥同夥的漏網之魚',where:'火晶岩礦 1 號礦洞深處',money:20000,enemy:['秦五'],city:'青山城',cond:'flag:五哥死,!flag:秦五落網',
  meet:'秦五縮在礦洞角落，手裡的斷刀抖個不停。',
  give:{鐵衣司:'call dQinwu',府衙:'call dQinwu'}});
 const WANT={P1W01:'張豪',P1W02:'屠剛',P1W03:'柳無痕',P1W04a:'魏大',P1W04b:'魏二',P1W05:'苗三娘',P1W06:'覺癡',P1W07:'拓跋烈',P1W08:'鄭大刀',P1W09:'孫瘸子',P1W10:'秦五'};
@@ -1027,7 +1027,7 @@ opt('獨眼劉','? 劉老大今天怎麼沒去收錢？ [?!flag:P1Q18進度,qlv:
 opt('徐青','? 湯告的事 [?d後:P1E06-c+4,!flag:P1Q20,flag:山河監事,qlv:P1Q20｜d後:P1E06-c+4,!flag:P1Q20,fac:山河宗,qlv:P1Q20] {dialog d_P1Q20} -> end');
 for(const id of ['牛管事','徐青'])opt(id,`? 請你寫一封去鐵衣司的介紹信 [?fav:${id}>=25,!flag:介紹信,!has:jieshao,!fac:鐵衣司] {dialog d_介紹信${id}} -> end`);
 opt('湯告','? 跟湯告談談礦上的事 [?flag:P1Q20=接] {dialog d_P1Q20湯} -> end');
-for(const id in WANT)opt(WANT[id],`? 亮出海捕文書：「${WANT[id]}，跟我走一趟。」 [?bounty:${id}=追緝] {call dCatch ${id}} -> end`);
+for(const id in WANT)opt(WANT[id],`? 亮出通緝令：「${WANT[id]}，跟我走一趟。」 [?bounty:${id}=追緝] {call dCatch ${id}} -> end`);
 /* 劇情要先跑的：P1Q19 牛管事問楊家、P1Q13 溫遊求和、P1Q01 王叔進城後 */
 DB.hook('dScene',async id=>{const f=G.flags;
  if(id=='牛管事'&&!f.P1Q19&&G.p.lv>=3&&!Ev.isDone('P1E01-e')){await Dlg.run('d_P1Q19',id);return}

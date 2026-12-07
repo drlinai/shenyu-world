@@ -8,7 +8,7 @@
      P2Q12 何洋在主線 C 的 X9 直接演，這裡只寫任務日誌與出洞後的客卿獎勵；P2Q13 麒麟鐵在主線 C 的 X5 沒寫 麒麟鐵 之前才由這裡接手。
    ─ 委託（2.6.2）：P2委-名冊（名冊抓捕，可重複）、P2委-收購死人谷（收購約）、P2委-傳訊、P2委-尋人、P2委-賭鬥、P2委-鑑寶、P2委-押運漕幫、P2委-押運神兵閣、
      P2委-礦蟲二層、P2委-礦蟲三層（P2Q10）、P2委-礦幫清剿。收購約資料 DB.contract：P2Q05（藥幫）、P2委約-死人谷。
-   ─ 黑榜通緝（2.6.3）：P2W01～P2W09。抓人：接下後到出沒地的「通緝犯」互動點（或跟同名 NPC 說話選「亮出海捕文書」）。
+   ─ 黑榜通緝（2.6.3）：P2W01～P2W09。抓人：接下後到出沒地的「通緝犯」互動點（或跟同名 NPC 說話選「亮出通緝令」）。
    ─ 機緣（2.7.2，kind:'chance'，被楊凌拿走＝taken）：P2C天意神刀、P2C行宮彩頭、P2C七寸劍、P2C冰刀、P2C冰霜靈芝、P2C麒麟靴、P2C火龍魚、P2C地圖、
      P2C麒麟鐵、P2C破甲飛刀、P2C天意真經、P2C水菩提、P2C觀星贓物。機緣本身的搶奪在各主線；這裡依主線寫的旗標判定誰拿到，並寫 2.7.3 替代發展。
    ─ 感情線（2.10）：池清瑤、方芸、葉霜遲、沈青梧、何書硯、段小蠻、薑天愛、崔鶯（接第 1 期 ev_c 的 P1C.ROM 系統：c_戀_<id>_1～4）；
@@ -1228,8 +1228,8 @@ opt('秦長老','? 收藥、鑑寶的事 [?d後:P2E11+1,qlv:P2Q16] {dialog d2_P2
 opt('了因','? 了因欲言又止 [?d2掛單,!flag:P2Q20,qlv:P2Q20] {dialog d2_P2Q20} -> end');
 opt('慧空','? 篝火邊，以冰水代酒 [?fav:慧空>=60,!flag:慧空結義] {dialog d2_慧空結義} -> end');
 opt('慧石','? 請慧石陪練 [?d2今天未:_d2陪練日] {call d2Spar} -> start');
-for(const id in WANT)if(WANT[id]!='賀翔')opt(WANT[id],`? 亮出海捕文書：「${WANT[id]}，跟我走一趟。」 [?bounty:${id}=追緝] {call d2Catch ${id}} -> end`);
-opt('賀翔','? 亮出海捕文書：「賀翔，跟我走一趟。」 [?bounty:P2W01=追緝] {call d2Catch P2W01} -> end');
+for(const id in WANT)if(WANT[id]!='賀翔')opt(WANT[id],`? 亮出通緝令：「${WANT[id]}，跟我走一趟。」 [?bounty:${id}=追緝] {call d2Catch ${id}} -> end`);
+opt('賀翔','? 亮出通緝令：「賀翔，跟我走一趟。」 [?bounty:P2W01=追緝] {call d2Catch P2W01} -> end');
 addEventListener('DOMContentLoaded',()=>{try{
  for(const id in INJ){if(!need(id))continue;const n=DB.T.npc[id];const d=n.talk&&DB.T.dialog[n.talk];if(!d||typeof d.text!='string'){MISS.add(id+'（沒有對話）');continue}
   const L=d.text.split('\n');const si=L.findIndex(l=>l.trim()=='# start');let k=0;

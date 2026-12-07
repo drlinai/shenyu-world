@@ -71,7 +71,7 @@ const Track=(()=>{
  function specOf(id,s){const t=T[id],B=DB.T.bounty&&DB.T.bounty[id];const tv=(...a)=>t?(typeof t=='function'?t(...a):t):null;
   if(B&&typeof Bounty!='undefined'){const b=(G.bounty&&G.bounty.b[id])||{};
    if(B.kind=='通緝'){if(b.s=='已擒'||b.s=='已殺')return{back:1,label:b.s=='已擒'?'押去公告牆交人':'帶首級回公告牆'};if(b.s!='追緝')return null;
-    const o=pts('bounty:'+id+'=').concat(tv(s,b)||[]);if(o.length)return o;const n=[].concat(B.enemy||[])[0];if(n&&DB.T.npc[n])return{npc:n,label:n+'（亮出海捕文書）'};if(B.at)return Object.assign({label:'通緝犯：'+B.name},B.at);return null}
+    const o=pts('bounty:'+id+'=').concat(tv(s,b)||[]);if(o.length)return o;const n=[].concat(B.enemy||[])[0];if(n&&DB.T.npc[n])return{npc:n,label:n+'（亮出通緝令）'};if(B.at)return Object.assign({label:'通緝犯：'+B.name},B.at);return null}
    if(b.s!='接下')return null;let p={};try{p=Bounty.progress(id)}catch(e){}
    if(p.ok)return{back:1,label:'回公告牆交差'};const o=pts('bounty:'+id+'=').concat(tv(s,b)||[]);if(o.length)return o;
    if(B.need&&B.need.kill)return{mob:[].concat(B.need.kill)[0],label:'怪物出沒'};return null}

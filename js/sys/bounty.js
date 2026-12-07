@@ -103,7 +103,7 @@ const Bounty=(()=>{
     const r=document.createElement('div');r.className='row end';r.style.marginTop='8px';for(const[t,f,k]of btns){const x=document.createElement('button');x.className='btn sm'+(k=='give'?' red':k=='off'?' ln':'');x.textContent=t;x.disabled=k=='off';x.onclick=async()=>{await f();draw()};r.append(x)}if(btns.length)c.append(r);b.append(c)};
    const rk=t=>t=='可交付'?0:t=='進行中'||t=='追緝中'?1:2;
    const W=L.filter(o=>o.kind=='通緝'&&st(o.id)&&st(o.id).s!='完成'&&st(o.id).s!='放走'&&st(o.id).s!='失敗'&&onBoard(o,rg));
-   sec('鐵衣司黑榜・府衙海捕');if(!W.length)b.append(Object.assign(document.createElement('p'),{className:'mut',textContent:'目前沒有貼出的通緝。'}));
+   sec('鐵衣司黑榜・府衙通緝');if(!W.length)b.append(Object.assign(document.createElement('p'),{className:'mut',textContent:'目前沒有貼出的通緝。'}));
    const wt=s=>s=='貼出'?'可接':s=='已擒'||s=='已殺'?'可交付':'追緝中';W.sort((a,c)=>rk(wt(st(a.id).s))-rk(wt(st(c.id).s)));
    for(const o of W){const s=st(o.id).s;const btn=[];if(s=='貼出')btn.push(['揭下畫像（接下）',()=>take(o.id),'take']);if(s=='已擒'||s=='已殺'){btn.push(['交給鐵衣司',()=>give(o.id,'鐵衣司'),'give']);btn.push(['交給府衙',()=>give(o.id,'府衙'),'give']);for(const x of o.extra||[])if(!x.cond||Cond.ok(x.cond))btn.push([x.t,async()=>{set(o.id,'完成');Quest.act(o.id,'done');await Fx.run(x.fx)},'give'])}
     card(esc(o.name),wt(s),`<small class="mut">${esc(o.list||'黑榜')}・${esc(o.rank||'')}${s=='已擒'?'・已擒':s=='已殺'?'・已殺':''}</small><small>${esc(o.crime||'')}；出沒：${esc(o.where||'不明')}</small><small>賞金 ${fm(o.money)}</small>`,btn)}
