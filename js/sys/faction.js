@@ -157,7 +157,7 @@ const Fac=(()=>{
  DB.hook('facBetray',(id,...w)=>{betray(id,w.filter(x=>typeof x=='string').join(' '))});
  /* 洞察（捕快）：看 NPC 近三天做過的壞事（DB.npc 的 crime 欄，或旗標「洞察:NPC=文字」） */
  DB.hook('insight',async id=>{if(!hasSkill('洞察')){UI.toast('你不會洞察');return}if(!useSkill('洞察'))return;const n=DB.T.npc[id]||{};const t=World.flag('洞察:'+id)||(typeof n.crime=='function'?n.crime(G):n.crime);Snd.play('buff');
-  await UI.ask('洞察：'+(n.name||id),`<p class="systx">${UI.esc(t?Txt.fill(t):'近三日：沒有作奸犯科的事。')}</p>`,[['收回目光',1]]);World.mem(id,'被洞察過')});
+  await UI.ask('洞察：'+(n.name||id),`<p class="systx">${UI.esc(t?Txt.fill(t):'近三日：沒有作奸犯科的事。')}</p>`,[['收回目光',1]]);World.mem(id,'被洞察過');DB.emit('insight',id)});/* 劇情可以接「洞察了誰」（例如洞察王二＝盯上王二） */
  /* 禪定（武僧）：靜坐一個時辰，當天內功上限 +20% */
  DB.hook('zen',async()=>{if(!hasSkill('禪定')){UI.toast('你不會禪定');return}if(G.daily.zen){UI.toast('今天已經禪定過了');return}if(Idle.on)return;G.daily.zen=1;Idle.start({kind:'work',work:'禪定',min:Idle.SH,title:'禪定（靜坐一個時辰）'});UI.toast('禪定：今天的內功上限 +20%，恐懼、心魔一掃而空','gold')});
  /* 勘脈（礦師）：標出 20 格內的礦脈 */
