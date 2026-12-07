@@ -1,4 +1,6 @@
 'use strict';
+/* 測試分頁不存檔（使用者 2026-12-07 同意開代理全面測試）：網址加 ?dev=1&sandbox=1，存檔只放在這個分頁的記憶體，一開始複製一份現有存檔進來（可讀），之後寫入都不會動到真正的存檔；關掉分頁就沒了。 */
+if(/[?&]sandbox=1/.test(location.search)){const R=window.localStorage,M={};try{for(let i=0;i<R.length;i++){const k=R.key(i);M[k]=R.getItem(k)}}catch(e){}Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>k in M?M[k]:null,setItem:(k,v)=>{M[k]=String(v)},removeItem:k=>{delete M[k]},clear:()=>{for(const k in M)delete M[k]},key:i=>Object.keys(M)[i]??null,get length(){return Object.keys(M).length}}});console.log('沙盒模式：不會寫入真正的存檔')}
 /* ═══ 資料註冊表 DB、條件 Cond、效果 Fx、文字變數 Txt ═══
    所有內容（地圖設定、NPC、對話、事件、戰鬥、物品、功法、出生地）都用 DB.xxx({...}) 登記，寫在 data/p01/ 裡。
    規則程式不寫死任何劇情內容。格式說明見 game/DEV.md。 */
