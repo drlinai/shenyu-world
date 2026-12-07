@@ -279,7 +279,7 @@ const Quest=(()=>{
  /* 給面板用：分頁 → 條目 [{title, sub, lines[], state, buttons[]}] */
  function entries(tab){const o=[],EV=Object.values(DB.T.event);
   if(tab=='主線'){
-   {const r=idleLv();if(r&&r.lv)o.push({title:'下一步目標',tag:'主線',org:'',state:'',badge:`${r.lv} 級`,lines:[{d:`達到 ${r.lv} 級，下一個任務就會出現。可以練等，或是去做任何你想做的事。`},{k:'現在',v:`${G.p.lv} 級`}],btns:[],t:1e9});
+   {const r=idleLv();/* 自由活動時間（使用者 2026-12-07：不寫要達到幾級） */if(r&&r.lv)o.push({title:'自由活動時間',tag:'主線',org:'',state:'',lines:[{d:'可以去做任何你想做的事，或是練功升級，解鎖更多任務。'}],btns:[],t:1e9});
     if(r&&r.day){const n=r.day-G.cal.day;o.push({title:'下一步目標',tag:'主線',org:'',state:'',badge:`${n} 天後`,lines:[{d:`下一段劇情你的等級已經夠了，它照故事裡的時間走，要到開服第 ${r.day} 天才會發生（還有 ${n} 天）。可以睡覺、掛機打發時間，或是去做支線、委託。`},{k:'今天',v:`開服第 ${G.cal.day} 天`}],btns:[],t:1e9})}}
    /* 使用者 2026-12-06：第一天引導是主線第 1 則、活下去是第 2 則，再來才是世界主線 */
    for(const id of Object.keys(G.quests).filter(id=>{const q=DB.T.quest[id];return q&&/開局目標/.test(q.tab||'')}).sort((a,b)=>((DB.T.quest[a].pri||99)-(DB.T.quest[b].pri||99))))o.push(qEntry(id));
@@ -309,7 +309,7 @@ const Quest=(()=>{
   for(const e of Object.values(DB.T.event)){if(e.kind!='chance')continue;const c=Ev.cs(e.id);if(c.track&&c.s=='開放'){const W=Ev.limWin(e),n=W&&W.B!=null?W.B-G.cal.day:null;return{t:'追蹤中的機緣',h:Ev.qt(e),s:'區域：'+((Ev.variant(e.id).where||{}).area||'')+dw(Ev.variant(e.id))+(n==null?'':n<=0?'　今天是最後一天':`　剩 ${n} 天`)}}}
   for(const id of Object.keys(G.quests).sort((a,b)=>(((DB.T.quest[a]||{}).pri||99)-((DB.T.quest[b]||{}).pri||99)))){const s=G.quests[id];if(s.s=='進行中')return qf(id)}
   if(LA[0])return lf(LA[0]);
-  {const r=idleLv();if(r)return{t:'下一步目標',h:[r.lv?`達到 ${r.lv} 級`:'',r.day?`等 ${r.day-G.cal.day} 天（開服第 ${r.day} 天）`:''].filter(Boolean).join('／'),s:r.day?'下一段劇情照故事時間走；可以睡覺、掛機，或做支線、委託':'可以練等，或是去做任何你想做的事'}}
+  {const r=idleLv();if(r)return r.day?{t:'下一步目標',h:`等 ${r.day-G.cal.day} 天（開服第 ${r.day} 天）`,s:'下一段劇情照故事時間走；可以睡覺、掛機，或做支線、委託'}:{t:'自由活動時間',h:'可以去做任何你想做的事',s:'或是練功升級，解鎖更多任務'}}
   return null}
  /* 下一步目標（使用者 2026-12-06）：完全沒有任務可做（沒有待發生的節點、進行中的任務、開放中的機緣）時，回傳下一個任務的出現等級 */
  function idleLv(){if(!G)return null;const EV=Object.values(DB.T.event);
