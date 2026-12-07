@@ -65,7 +65,7 @@ TDGEN.inner([
 /* ── 規則 ── */
 DB.map({id:'山河宗演武場',name:'演武場',points:[{x:700,label:'和弟子對練',prop:'rack',act:'call train 演武場 fac:山河宗'}]});
 DB.map({id:'金剛竹林',name:'後山金剛竹林',danger:.15,ambush:['山魈'],points:[{x:900,label:'砍金剛竹',prop:'bamboo',act:'call work 砍金剛竹'}]});
-DB.map({id:'山河宗靜室',name:'靜室',lock:{cond:'facr:山河宗>=2',msg:'看門的弟子：「靜室只給內門以上的師兄用。」'},points:[{x:700,label:'打坐（練內功）',prop:'incense',act:'call train 靜室'}]});
+DB.map({id:'山河宗靜室',name:'靜室',lock:{cond:'facr:山河宗>=1',msg:'看門的弟子：「靜室只給內門以上的師兄用。」'},points:[{x:700,label:'打坐（練內功）',prop:'incense',act:'call train 靜室'}]});
 DB.map({id:'山河宗藏武樓',name:'藏武樓',lock:{cond:'fac:山河宗',msg:'守樓弟子：「藏武樓是宗門重地。」'}});
 DB.map({id:'何秋白書房',name:'何秋白書房',lock:{cond:'flag:何秋白書房可進',msg:'門鎖著。'}});DB.map({id:'紅英居所',name:'紅英居所',lock:{cond:'flag:紅英召見',msg:'女弟子攔住你：「師父不見男客。」'}});
 for(let i=1;i<=6;i++)DB.map({id:'山河弟子房'+['','一','二','三','四','五','六'][i],points:[{x:400,label:'床鋪（宗門弟子睡覺）',prop:'bed',act:'sleep',cond:'fac:山河宗'}]});
