@@ -536,12 +536,12 @@ DB.dialog('d_P1Q14交',`
 # ok
 鐵牛：（一個個捏過毒囊，又掂了掂赤金）好料。說吧，要刀，還是要鋤？
 ? 訂製精鋼刀（力量 +6、攻擊 +28，三天後取） {item 鐵刺蜘蛛毒囊 -20; item ore2 -50; flag P1Q14=刀; call dLaterDay 3 P1Q14取刀日; quest P1Q14 stage 1} -> blade
-? 替我打百鍊赤金鶴嘴鋤（另付兩千兩，工期一個月） {item 鐵刺蜘蛛毒囊 -20; item ore2 -50; flag P1Q14=鶴嘴鋤; quest P1Q14 stage 2; quest P1Q14 done} -> pick
+? 替我打百鍊赤金鶴嘴鋤（另付兩千兩，工期三天） {item 鐵刺蜘蛛毒囊 -20; item ore2 -50; flag P1Q14=鶴嘴鋤; quest P1Q14 stage 2; quest P1Q14 done} -> pick
 # blade
 鐵牛：三天。三天後來拿，少一天都不給。
 -> end
 # pick
-鐵牛：這些料我收下，算你訂金的一部分。兩千兩、一個月，到鋪子裡的鍛造台下單。
+鐵牛：這些料我收下，算你訂金的一部分。兩千兩、三天，到鋪子裡的鍛造台下單。
 ! forge 鐵牛
 `);
 DB.hook('dLaterDay',(n,k)=>{World.set(k,G.cal.day+(+n||1))});
@@ -741,7 +741,7 @@ C({id:'P1委-清蜘蛛',name:'礦洞清怪・鐵刺蜘蛛',giver:'礦幫會館',
 C({id:'P1委-清赤金螳',name:'礦洞清怪・赤金螳',giver:'山河宗',board:['赤金礦'],level:'九品',desc:'赤金 1 號礦洞深處的赤金螳又冒出來了，清掉二十隻。',need:{kill:['赤金螳',20]},reward:{money:1000,exp:'2h',fac:['山河宗',5]}});
 const MARKS=['赤金3號礦洞','赤金4號礦洞','赤金5號礦洞','石家坳一號洞','石家坳二號洞'];
 const markN=G=>MARKS.filter(m=>G.flags['_D標點:'+m]).length;
-C({id:'P1委-標礦點',name:'礦洞標點',giver:'礦幫會館',board:['會館街','赤金礦'],desc:'到赤金 3～5 號礦洞、石家坳一二號洞找新礦點，標出三處，每處二兩。看得懂岩紋的才接（礦幫勘脈技能，或精神 12）。',
+C({id:'P1委-標礦點',name:'礦洞標點',giver:'礦幫會館',board:['會館街','赤金礦'],desc:'礦點挖不了多久就空了，會館得一直找新的：到赤金 3～5 號礦洞、石家坳一二號洞找新礦點，標出三處，每處二兩。看得懂岩紋的才接（礦幫勘脈技能，或精神 12）。',
  need:{cond:G=>markN(G)>=3,get text(){return`已標 ${G?Math.min(3,markN(G)):0}／3 處`}},reward:{money:6000,fac:['礦幫',3]},onTake:'call dMarkReset'});
 DB.hook('dMarkReset',()=>{for(const m of MARKS)delete G.flags['_D標點:'+m]});
 for(const m of MARKS)DB.map({id:m,points:[{id:'d標點:'+m,x:1250,label:'可疑的岩紋',prop:'crystal',cond:`bounty:P1委-標礦點=接下,!flag:_D標點:${m}`,act:'call dMark '+m}]});
@@ -754,8 +754,11 @@ C({id:'P1委-巡街',name:'巡街',giver:'鐵衣司',board:['青山城','長河�
 DB.T.bounty['P1委-巡街'].need.cond=G=>workH('巡街')(G)>=1;
 C({id:'P1委-抓小偷',name:'抓小偷',giver:'青山府衙',board:['青山城'],desc:'東市一帶有扒手，偷了好幾家的錢袋。去東市把人抓住。',need:{kill:['小偷',1]},reward:{money:150,fac:['鐵衣司',1,'功勞']}});
 C({id:'P1委-平鬥毆',name:'平鬥毆',giver:'州府府衙',board:['長河州府內城'],desc:'南門碼頭的力工為了搶活打起來了，去把帶頭的兩個撂倒。',need:{kill:['鬥毆力工',2]},reward:{money:200,fac:['鐵衣司',2,'功勞']}});
-C({id:'P1委-尋人',name:'尋人・走失的貨郎',giver:'青山府衙・救援小組',board:['青山城','長河州府內城','青山礦區'],level:'不入品',desc:'一個貨郎三天前出城收貨，到現在沒回來。家裡人說他往青山城外的荒野去了。',
- need:{cond:'flag:_D尋人',text:'找到貨郎，帶他回來'},reward:{money:3000,exp:'1h'},onTake:'unflag _D尋人'});
+/* 尋人（使用者 2026-12-07：委託會一直重貼，不能每次都是同一個貨郎走失）：每次接下抽一個走失的人（貨郎、採藥人、砍柴少年、老獵戶），上一次的人不會連著再走失 */
+const SEEK1={貨郎:['坐在樹下的貨郎','小販'],採藥人:['縮在山溝裡的採藥人','m1'],砍柴少年:['哭著的砍柴少年','np2'],老獵戶:['蹲在樹上的老獵戶','m3']};
+C({id:'P1委-尋人',name:'尋人・城外走失的人',giver:'青山府衙・救援小組',board:['青山城','長河州府內城','青山礦區'],level:'不入品',desc:'青山城外的荒野常有人走失：出城收貨的貨郎、上山的採藥人、砍柴的孩子……家裡人報到府衙，救援小組貼出來找人幫忙。接下才知道這次是誰。',
+ need:{cond:'flag:_D尋人',get text(){const w=G&&G.flags._D尋人誰;return w?`找到走失的${w}，帶他回城（青山城外荒野）`:'找到走失的人，帶他回城'}},reward:{money:3000,exp:'1h'},onTake:'unflag _D尋人; call dSeekPick'});
+DB.hook('dSeekPick',()=>{const L=Object.keys(SEEK1).filter(k=>k!=G.flags._D尋人誰);World.set('_D尋人誰',L[Math.floor(Math.random()*L.length)])});
 C({id:'P1委-採藥',name:'採藥・草藥',giver:'藥幫',board:['藥行街','槐陰鎮','青山城'],desc:'藥幫收草藥，交十把。',need:{item:['herb',10]},reward:{money:300,fac:['藥幫',2]}});
 C({id:'P1委-採岩苔',name:'採藥・岩苔',giver:'藥幫',board:['藥行街','青山礦區'],desc:'岩苔做外傷藥用，交五片。',need:{item:['moss',5]},reward:{money:300,fac:['藥幫',2]}});
 C({id:'P1委-押藥',name:'押藥',giver:'藥幫',board:['藥行街'],level:'九品',desc:'押一車藥材從州府藥行街送到槐陰鎮的藥材收購行。路上有盜匪。',
@@ -775,11 +778,29 @@ DB.hook('dCart',async kind=>{const drug=kind=='藥車';
 DB.map({id:'蛇幫宅邸門前',points:[{id:'d扒手',x:1500,label:'鬼鬼祟祟的人',look:'thug',cond:'bounty:P1委-抓小偷=接下,!bountyok:P1委-抓小偷',act:'call dFightPt 委_小偷 扒手撞了你一下，轉身就跑——就是他！'}]});
 DB.map({id:'州府南門碼頭',points:[{id:'d鬥毆',x:1300,label:'打成一團的力工',look:'m2',cond:'bounty:P1委-平鬥毆=接下,!bountyok:P1委-平鬥毆',act:'call dFightPt 委_鬥毆 兩個力工打紅了眼，誰勸就打誰。'}]});
 DB.hook('dFightPt',async(id,...t)=>{const s=t.filter(x=>typeof x=='string').join(' ');if(s)await Dlg.line('旁白',s);await Fight.start(id);if(typeof Ex!='undefined')Ex.build()/* 打完馬上重畫：目標達成的人當場消失（使用者 2026-12-06） */});
-DB.map({id:'青山城外荒野',points:[{id:'d貨郎',x:1700,label:'坐在樹下的貨郎',look:'小販',cond:'bounty:P1委-尋人=接下,!flag:_D尋人',act:'dialog d_委尋人'}]});
+for(const k in SEEK1)DB.map({id:'青山城外荒野',points:[{id:'d尋人:'+k,x:1700,label:SEEK1[k][0],look:SEEK1[k][1],cond:`bounty:P1委-尋人=接下,!flag:_D尋人,flag:_D尋人誰=${k}`,act:'dialog d_委尋人'}]});
+/* 沒抽過人的舊存檔：當作貨郎 */
+DB.map({id:'青山城外荒野',points:[{id:'d貨郎',x:1700,label:'坐在樹下的貨郎',look:'小販',cond:'bounty:P1委-尋人=接下,!flag:_D尋人,!flag:_D尋人誰',act:'dialog d_委尋人'}]});
 DB.dialog('d_委尋人',`
+@if flag:_D尋人誰=採藥人 -> c2
+@if flag:_D尋人誰=砍柴少年 -> c3
+@if flag:_D尋人誰=老獵戶 -> c4
 旁白：老樹底下坐著一個貨郎，腳踝腫得像饅頭，擔子倒在一邊。
 貨郎：您、您是城裡來找我的？我崴了腳，躲了兩天野狗，乾糧都吃完了……
-? 扶他回城（一個時辰） {time +60; stam -10; flag _D尋人} -> ok
+-> ask
+# c2
+旁白：山溝底下縮著一個採藥人，藥簍摔得稀爛，一條腿卡在石縫裡。
+採藥人：總算有人來了！我爬了一天一夜，爬不上去……
+-> ask
+# c3
+旁白：林子邊上，一個十來歲的少年抱著柴刀蹲在地上，臉上全是淚痕。
+砍柴少年：我、我追一隻兔子，追著追著就找不到路了……
+-> ask
+# c4
+旁白：一棵老樹的枝椏上蹲著一個老獵戶，樹下的泥地全是野狗的爪印。
+老獵戶：狗群剛走。我在樹上蹲了兩夜，腿都麻了，下不來。
+# ask
+? 帶他回城（一個時辰） {time +60; stam -10; flag _D尋人} -> ok
 ? 等等再來 -> end
 # ok
 旁白：你一路扶著他走回城門口，他家裡人早就在那裡等著了。

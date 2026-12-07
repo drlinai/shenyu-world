@@ -900,7 +900,7 @@ DB.hook('a2Close',async()=>{if(F('_a2結案'))return;World.set('_a2結案',1);co
  const first=F('巨靈門功勞第一')=='玩家',h=+F('巨靈門案功勞')||0;
  let rank=first?1:(h>=5||(+F('巨靈門功勞')||0)>=60)?2:h>0||F('巨靈門協查')?3:0;World.set('巨靈門功勞排名',rank);
  if(rank)await UI.sys(`巨靈門案結案。\n名冊大抓捕三天，共抓 ${n} 人${F('名冊')=='全'&&n>=1324?'，其中戎族奸細 384 名':''}。${F('何秋白落網')?'山河宗長老何秋白落網，供出楊志文和三十多個名字。':''}`);
- if(rank){await Fx.run(`merit 巨靈門案 +${rank==1?6:rank==2?4:2}h 結案`);await Fx.run('merit 巨靈門案 pay');await UI.sys(rank==1?'功勞簿上，你排第一。京都的賞賜過兩天就到。':rank==2?'功勞簿上，你排在前五。京都的賞賜過兩天就到。':'功勞簿上記了你一筆協查。')}
+ if(rank){await Fx.run(`merit 巨靈門案 +${rank==1?6:rank==2?4:2}h 結案`);await Fx.run('delayexp 巨靈門案 '+(1+Math.floor(Math.random()*3)));/* 使用者 2026-12-07：功勞結案後 1～3 天入帳 */await UI.sys(rank==1?'功勞簿上，你排第一。京都的賞賜過兩天就到。':rank==2?'功勞簿上，你排在前五。京都的賞賜過兩天就到。':'功勞簿上記了你一筆協查。')}
  World.set('何秋白落網',1);await Fx.run('call a2Fallout');await Fx.run('quest P2E04查案 stage 4; quest P2E04查案 done')});
 
 /* ═══ P2E05 苦覺寺覺明尋仇（P2E04e 完成後第 1 天）═══

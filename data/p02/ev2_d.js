@@ -422,13 +422,13 @@ DB.hook('d2Roster',async kind=>{const n=F('_d2名冊');const used=String(F('_d2�
  if(used.length>=ROSTER.length)S('_d2名冊完',1)});
 
 /* ── P2Q08 鐵牛的飛刀（第 1 期結束後就有；不限期）──
-   百鍊赤金飛刀每把 50 兩，先付一半；普通飛刀一百把共 50 兩，送百格腰帶。工期 5 天；加價一倍趕工 2 天；自帶赤金（每把五兩）減價三成。 */
+   百鍊赤金飛刀每把 50 兩，先付一半；普通飛刀一百把共 50 兩，送百格腰帶。工期 3 天；加價一倍趕工 1 天（使用者 2026-12-07：打造都等 1～3 天）；自帶赤金（每把五兩）減價三成。 */
 DB.hook('d2Knife',async()=>{if(F('P2Q08')=='訂'){UI.toast('上一批還沒打好');return}
  const kind=await UI.ask('訂製飛刀','<p>鐵牛：「百鍊赤金飛刀，一把五十兩，薄、沉、準。普通飛刀便宜，一百把五十兩，再送你一條百格腰帶。」</p>',[['百鍊赤金飛刀',1],['普通飛刀一百把（送百格腰帶）',2],['再想想',0]]);if(!kind)return;
  let n=100,price=50000;if(kind==1){n=await UI.ask('幾把？','<p>一把 50 兩，先付一半。</p>',[['十把（500 兩）',10],['二十把（1000 兩）',20],['算了',0]]);if(!n)return;price=n*50000}
- const way=await UI.ask('工期','<p>鐵牛：「照規矩五天。急的話加一倍工錢，兩天給你。自己帶赤金來，一把五兩，工錢減三成。」</p>',[['等五天',1],['加價一倍，兩天',2],kind==1?['自帶赤金（每把 5 兩赤金），減三成',3,Inv.count('ore2')<n*5]:null,['算了',0]].filter(Boolean));if(!way)return;
+ const way=await UI.ask('工期','<p>鐵牛：「照規矩三天。急的話加一倍工錢，明天就給你。自己帶赤金來，一把五兩，工錢減三成。」</p>',[['等三天',1],['加價一倍，明天拿',2],kind==1?['自帶赤金（每把 5 兩赤金），減三成',3,Inv.count('ore2')<n*5]:null,['算了',0]].filter(Boolean));if(!way)return;
  if(way==2)price*=2;if(way==3)price=Math.round(price*.7);const first=Math.round(price/2);if(G.p.money<first){UI.toast('錢不夠付訂金');return}
- if(way==3)Inv.take('ore2',n*5);Pl.money(-first);S('P2Q08','訂');S('_d2刀種',kind==1?'赤金':'普通');S('_d2刀數',n);S('_d2尾款',price-first);S('P2Q08取刀日',G.cal.day+(way==2?2:5));
+ if(way==3)Inv.take('ore2',n*5);Pl.money(-first);S('P2Q08','訂');S('_d2刀種',kind==1?'赤金':'普通');S('_d2刀數',n);S('_d2尾款',price-first);S('P2Q08取刀日',G.cal.day+(way==2?1:3));
  if(!G.quests.P2Q08)Quest.act('P2Q08','start');Quest.act('P2Q08','stage',1);await say2('鐵牛',`訂金收了。第 ${F('P2Q08取刀日')} 天來取，尾款 ${fmt(price-first)}。`)});
 DB.hook('d2KnifeGet',async()=>{const due=+F('P2Q08取刀日')||0;if(G.cal.day<due){await say2('鐵牛',`還沒好。第 ${due} 天再來。`);return}
  const owe=+F('_d2尾款')||0;if(G.p.money<owe){await say2('鐵牛',`尾款 ${fmt(owe)}，錢帶夠了再來。`);return}Pl.money(-owe);

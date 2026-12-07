@@ -21,7 +21,7 @@ const Bounty=(()=>{
  const D=id=>DB.T.bounty[id];
  const esc=s=>UI.esc(s==null?'':s);
  const fm=w=>Pl.fmtMoney(w||0);
- function rewardText(o){if(o.kind=='通緝')return`賞金 ${fm(o.money)}（交鐵衣司全額＋功勞；交府衙多兩成、名聲＋5，沒有功勞）`;const r=o.reward||{},L=[];if(r.money)L.push(fm(r.money));if(r.exp)L.push('經驗 '+(/h$/i.test(String(r.exp))?'約 '+parseFloat(r.exp)+' 個時辰的挖礦量':r.exp));if(r.fame)L.push(r.fame[0]+'名聲 +'+r.fame[1]);if(r.fac)L.push(r.fac[0]+(r.fac[2]||'貢獻')+' +'+r.fac[1]);if(r.text)L.push(r.text);return L.join('、')||'—'}
+ function rewardText(o){if(o.kind=='通緝')return`賞金 ${fm(o.money)}（交鐵衣司全額＋功勞；交府衙多兩成、名聲＋5，沒有功勞）`;const r=o.reward||{},L=[];if(r.money)L.push(fm(r.money));if(r.exp)L.push('經驗 '+(/h$/i.test(String(r.exp))?'約 '+Pl.questH(parseFloat(r.exp))+' 個時辰的挖礦量'/* 顯示換算後的（使用者 2026-12-07 任務換算 ÷3） */:r.exp));if(r.fame)L.push(r.fame[0]+'名聲 +'+r.fame[1]);if(r.fac)L.push(r.fac[0]+(r.fac[2]||'貢獻')+' +'+r.fac[1]);if(r.text)L.push(r.text);return L.join('、')||'—'}
  /* 這個委託要給哪個區的公告牆看 */
  const LINK={};const regs=rg=>[rg,...(LINK[rg]||[])];
  const onBoard=(o,rg)=>!o.board||!rg||regs(rg).some(r=>[].concat(o.board).includes(r));

@@ -459,7 +459,7 @@ DB.dialog('d_B礦難',`
 `);
 
 /* ═══ 巨靈門的接觸、蛇幫入夥、臥底（P1E06 立場） ═══ */
-DB.event({id:'V吳滿接觸',kind:'visit',pre:'P1E01-e',gap:5,hour:21,req:G=>F('P1E01')=='吳缺同黨'&&!F('P1E06')&&!F('吳滿死'),start:'d_B吳滿接觸'});
+DB.event({id:'V吳滿接觸',kind:'visit',pre:'P1E01-e',gap:5,wait:1,hour:21,req:G=>F('P1E01')=='吳缺同黨'&&!F('P1E06')&&!F('吳滿死'),start:'d_B吳滿接觸'});
 DB.event({id:'V吳滿接觸2',kind:'visit',pre:'P1E05-c',gap:1,hour:21,req:G=>F('P1E05')=='楊志文'&&!F('P1E06'),start:'d_B吳滿接觸'});
 DB.dialog('d_B吳滿接觸',`
 # start
