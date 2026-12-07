@@ -2,7 +2,7 @@
 /* ═══ 第 1 期整合補丁（主線程）═══ 各代理檔案之間的銜接放這裡，最後載入。 */
 
 /* P1S07 礦賊王：接手吳缺的走私網後，史信大搜捕那天，沒有在鐵衣司裡協辦的人，網子會被抄掉 */
-DB.event({id:'V走私網大搜捕',kind:'visit',pre:'P1E01-e',get gap(){return P1E06b_GAP()},hour:9,req:'flag:接手走私網,!flag:走私網落網',start:'d_V走私網大搜捕'});
+DB.event({id:'V走私網大搜捕',kind:'visit',pre:'P1E01-e',get gap(){return P1E06b_GAP()},wait:1,waitFor:'P1E06-a+1',hour:9,req:'flag:接手走私網,!flag:走私網落網',start:'d_V走私網大搜捕'});
 DB.dialog('d_V走私網大搜捕',`
 # start
 @if flag:P1E06b=協辦 -> inside

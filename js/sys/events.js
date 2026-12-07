@@ -40,13 +40,16 @@ const Ev=(()=>{
     e.dueFn:()=>日 的（楊凌哪天去拿機緣這種）照它算，不看等級。
     沒有 id 的臨時物件（排行榜的 until 之類）照舊算法。 */
  const lvOk=e=>!e||!e.lv||!G||G.p.lv>=e.lv;
- const relG=(e,g)=>g||0;
+ /* 實際要等的天數（使用者 2026-12-07 天數間隔盤點：保留的照舊，其他改成 1 天）：寫了 wait 就照 wait 等，gap 留著當小說參考日（世界日、出現等級照 gap 算）。
+    waitFor：另外要等某件事（不要和事件本身的 after 效果欄位搞混），'P1E06-a+1'＝那個節點完成後隔天，或函式回傳日子（null＝還不能算）。 */
+ const relG=(e,g)=>e.wait!=null?e.wait:(g||0);
+ const aft=e=>{const x=e.waitFor;if(typeof x=='function')return x();const m=/^(.+)\+(\d+)$/.exec(x);const d=doneDay(m[1]);return d==null?null:d+ +m[2]};
  function apDay(e){const A=G.lvap||(G.lvap={});if(A[e.id]!=null)return A[e.id];if(base(e)==null||!lvOk(e))return null;return A[e.id]=G.cal.day}
  function due(e){if(!e.id){if(e.day!=null&&!e.pre)return e.day;const b=base(e);return b==null?null:b+(e.gap||0)}
   const b=base(e);if(b==null)return null;
   if(e.dueFn){const v=e.dueFn();if(v==null)return null;const a=apDay(e);return a==null?null:Math.max(b,a,v)}
   /* 有預告（notice）的節點：等級到了那天先發預告，照原本提前的天數之後才發生（例如王叔、傳聞說「明天」五哥要來算帳） */
-  const a=apDay(e);if(a==null)return null;const lead=e.notice&&a>b?(e.notice.days||5):0;return e.pre?Math.max(a+lead,b+relG(e,e.gap)):a+lead}
+  const a=apDay(e);if(a==null)return null;const lead=e.notice&&a>b?(e.notice.days||5):0;let r=e.pre?Math.max(a+lead,b+relG(e,e.gap)):a+lead;if(e.waitFor){const v=aft(e);if(v==null)return null;r=Math.max(r,v)}return r}
  /* 下一步目標：前置都做完、只差等級的任務裡，最低的出現等級（沒有就 null） */
  function nextLv(){if(!G)return null;let n=null;for(const e of Object.values(E())){if(!e.lv||lvOk(e)||e.id[0]=='P'&&e.id[1]>'2')continue;
    if(e.kind=='chance'){if(cs(e.id).from!=null&&cs(e.id).s!='未開')continue}else{const s=(G.ev[e.id]||{}).s;if(s&&s!='未到')continue;if(e.kind=='fac'&&!member(e.fac))continue;if(e.kind=='mark'||e.kind=='首達')continue}
@@ -56,7 +59,8 @@ const Ev=(()=>{
  function estDone(id,k){const e=E()[id];if(!e)return null;const dd=doneDay(id);if(dd!=null)return dd;const d=estDue(e,k);return d==null?null:d+((e.len||1)-1)}
  function estDue(e,k=0){if(k>8||!lvOk(e)||e.dueFn)return null;const s=G.ev[e.id];if(s&&s.due!=null)return s.due;let b=0;
   for(const p of[].concat(e.pre||[])){if(p=='開服')continue;const x=estDone(p,k+1);if(x==null)return null;b=Math.max(b,x)}
-  const a=(G.lvap||{})[e.id],ap=a!=null?a:G.cal.day;return e.pre?Math.max(ap,b+(e.gap||0)):ap}
+  const a=(G.lvap||{})[e.id],ap=a!=null?a:G.cal.day;let r=e.pre?Math.max(ap,b+relG(e,e.gap)):ap;
+  if(e.waitFor){let v;if(typeof e.waitFor=='string'){const m=/^(.+)\+(\d+)$/.exec(e.waitFor);const d=estDone(m[1],k+1);v=d==null?null:d+ +m[2]}else v=e.waitFor();if(v==null)return null;r=Math.max(r,v)}return r}
  function nextDay(){if(!G)return null;const day=G.cal.day;let n=null;
   for(const e of Object.values(E())){if(e.id[0]!='P'||e.id[1]>'2'||(e.kind!='big'&&e.kind!='fac')||e.line=='支線'||isLim(e))continue;const s=(G.ev[e.id]||{}).s;if(s&&s!='未到'&&s!='預告')continue;
    if(e.kind=='fac'&&(!member(e.fac)||e.by&&isDone(e.by)))continue;if(e.elig&&!Cond.ok(e.elig))continue;if(e.req&&!(typeof e.req=='function'?e.req():Cond.ok(e.req)))continue;

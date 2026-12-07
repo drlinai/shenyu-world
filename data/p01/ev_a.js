@@ -136,7 +136,9 @@ DB.hook('p1E01d',()=>{const f=F(),L=[];
  else if(f.五哥屍體=='發現')L.push('五哥那伙人的案子還沒查清，王敬乾脆讓人把整個 1 號礦洞翻了一遍，說是要找新礦脈。');
  for(const t of L)news(t)});
 
-/* ── P1E01-e：吳缺選替死鬼（P1E02 後第 10 天決定）── */
+/* ── P1E01-e：吳缺選替死鬼（使用者 2026-12-07 天數間隔改 1 天：P1E02 後第 1 天、你到了邀約的等級就決定；邀約後天攤牌）── */
+function scapeChk(d){const f=F(),b=p1eDay(),e=DB.T.event['P1E01-e-邀約'];if(b!=null&&d-b>=1&&!f.吳缺替死鬼&&G.p.lv>=((e&&e.lv)||10))pickScapegoat()}
+DB.on('hour',d=>{if(G)scapeChk(d)});
 function pickScapegoat(){const f=F(),p=G.p;
  const c1=(p.oreTotal||0)>=22*G.cal.day;                         // 上交量排名第一（楊凌每天約交 22 兩，原創換算）
  const c2=!!f.楊家子弟||(f.P1Q19&&f.P1Q19!='否認');               // 被牛管事懷疑是楊家子弟（P1Q19）
@@ -169,7 +171,7 @@ DB.on('day',d=>{if(!G)return;const f=F();
  /* 舉報五哥：吳缺放他「逃走」，再滅口 */
  if(f.五哥逃&&!f.五哥死&&d>=+f.五哥逃+2){f.五哥死=1;f.五哥屍體='埋';World.npcSet('五哥','dead');news('五哥好幾天沒露面了。有人說他逃出了礦場，也有人看見吳監事的護衛半夜扛著麻袋往 1 號礦洞走。')}
  /* P1E02 後第 10 天：楊凌買戶籍（只寫進世界狀態）、吳缺選定替死鬼 */
- const b=p1eDay();if(b!=null&&d-b>=10){if(!f.楊凌戶籍&&!yangDead())f.楊凌戶籍=1;if(!f.吳缺替死鬼)pickScapegoat()}
+ const b=p1eDay();if(b!=null&&d-b>=10&&!f.楊凌戶籍&&!yangDead())f.楊凌戶籍=1;scapeChk(d)
  /* 跳車逃走 10 天後，吳缺另找替死鬼 */
  if(f.P1E01e=='逃'&&f._逃日!=null&&d>=+f._逃日+10&&!f._另找){f._另找=1;news('聽說吳監事又帶了一個礦工進城。那個人再也沒回來。')}});
 /* 半夜在礦區掛機挖礦：有機會被五哥的人看見 */
@@ -220,20 +222,20 @@ DB.event({id:'P1E02',kind:'big',name:'經書失竊・慧能搜礦',gap:17,len:1,
  notice:{days:3,text:'苦覺寺丟了一部經書，聽說寺裡要派人到青山城外的火晶岩礦，把礦工一個個搜身。',ch:'傳聞'},
  join:'人在火晶岩礦',stances:['私藏自學','私藏不學（埋書）','交還慧能','賣給王敬','賣給吳缺','栽贓別人','救張豪','什麼也不做'],
  start:'d_P1E02',def:'call p1E02Def',defText:'{flag:_P1E02文}'});
-DB.event({id:'P1E01-d',kind:'notice',pre:'P1E02',gap:3,popup:false,ch:'公告',text:'山河宗礦業帳房的王敬帶人到火晶岩礦，下令開挖 1 號礦洞。',fx:'call p1E01d'});
-DB.event({id:'P1N-救援小組',kind:'notice',pre:'P1E02',gap:9,popup:false,ch:'傳聞',text:'又一批玩家被送進火晶岩礦。其中幾個人說話做事很有條理，自稱「國家救援小組」，領頭的叫陳國慶。'});
-DB.event({id:'P1E04',kind:'big',line:'支線',name:'林國梁搶礦',pre:'P1E02',gap:11,req:()=>inMine(),
+DB.event({id:'P1E01-d',kind:'notice',pre:'P1E02',gap:3,wait:1,popup:false,ch:'公告',text:'山河宗礦業帳房的王敬帶人到火晶岩礦，下令開挖 1 號礦洞。',fx:'call p1E01d'});
+DB.event({id:'P1N-救援小組',kind:'notice',pre:'P1E02',gap:9,wait:1,popup:false,ch:'傳聞',text:'又一批玩家被送進火晶岩礦。其中幾個人說話做事很有條理，自稱「國家救援小組」，領頭的叫陳國慶。'});
+DB.event({id:'P1E04',kind:'big',line:'支線',name:'林國梁搶礦',pre:'P1E02',gap:11,wait:1,req:()=>inMine(),
  where:{map:'vein',npc:'林國梁',x:700,area:'火晶岩礦脈・東頭'},when:'hour:6-12',whenText:'上午（卯時到午時）',
  join:'人在火晶岩礦',stances:['調停（賠一兩）','幫玩家搶礦','幫土著礦工','不管'],
  start:'d_P1E04',def:'call p1E04Def',defText:'{flag:_P1E04文}'});
-DB.event({id:'P1E01-e-邀約',kind:'visit',pre:'P1E02',gap:10,hour:18,req:'flag:吳缺替死鬼=玩家',start:'d_P1E01e_邀約'});
-DB.event({id:'P1E01-e',kind:'big',name:'吳缺攤牌',pre:'P1E02',gap:12,len:1,elig:'flag:吳缺替死鬼=玩家',
+DB.event({id:'P1E01-e-邀約',kind:'visit',pre:'P1E02',gap:10,wait:1,hour:18,req:'flag:吳缺替死鬼=玩家',start:'d_P1E01e_邀約'});
+DB.event({id:'P1E01-e',kind:'big',name:'吳缺攤牌',pre:'P1E02',gap:12,wait:1,waitFor:()=>{if(!G)return 0;const f=F();if(!f.吳缺替死鬼)return null;if(f.吳缺替死鬼!='玩家')return 0;const s=G.ev['P1E01-e-邀約'];return s&&s.s=='完成'?s.day+2:null},len:1,elig:'flag:吳缺替死鬼=玩家',
  where:{map:'qs1',npc:'吳缺',x:1500,area:'吳監事院子（上馬車）'},when:'hour:8-18',whenText:'辰時到酉時',
  notice:{days:2,text:'吳監事這幾天要進城一趟，聽說會帶一個礦工同行。',ch:'傳聞'},
  join:'只有被吳缺選為替死鬼的人',stances:['答應當頭領','假意答應、反咬','動手殺吳缺','跳車逃走'],
  start:'d_P1E01e',def:'call p1E01eDef',defText:'{flag:_P1E01e文}'});
-DB.event({id:'P1E01-f',kind:'notice',pre:'P1E01-e',gap:2,popup:false,ch:'公告',text:'山河宗執事堂的李執事到火晶岩礦，查吳監事的帳。',fx:'call p1E01f'});
-DB.event({id:'P1E01-f-查問',kind:'visit',pre:'P1E01-e',gap:2,hour:10,req:()=>F().P1E01e=='殺吳缺'&&!F().吳缺帳冊報官&&inMine(),start:'d_P1E01f'});
+DB.event({id:'P1E01-f',kind:'notice',pre:'P1E01-e',gap:2,wait:1,popup:false,ch:'公告',text:'山河宗執事堂的李執事到火晶岩礦，查吳監事的帳。',fx:'call p1E01f'});
+DB.event({id:'P1E01-f-查問',kind:'visit',pre:'P1E01-e',gap:2,wait:1,hour:10,req:()=>F().P1E01e=='殺吳缺'&&!F().吳缺帳冊報官&&inMine(),start:'d_P1E01f'});
 
 /* ═══ 對話 ═══ */
 /* ── 礦區 NPC（從 dialogs.js 搬過來）── */

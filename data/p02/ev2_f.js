@@ -277,7 +277,7 @@ DB.dialog('d_P2F鐵02',`
 
 /* P2F鐵03 孫彪的交接帳（P2E06＝P2E04e 後第 2 天，最晚第 3 期第一個世界節點之前）
    旗標：孫彪帳=巡查處|抹平|史信|楚家補繳、人情:孫彪 */
-F2.N({id:'P2F鐵03',fac:'鐵衣司',name:'孫彪的交接帳',pre:'P2E04e',gap:2,
+F2.N({id:'P2F鐵03',fac:'鐵衣司',name:'孫彪的交接帳',pre:'P2E04e',gap:2,wait:1,
  where:{map:'治安處值房',npc:'史信',area:'長河州府・治安處值房'},join:'鐵衣司成員',stances:['交巡查處張鐵','替孫彪抹平','原封交給史信'],
  start:'d_P2F鐵03',def:'flag 孫彪帳=史信',defText:'史信自己清完了治安處一處的舊帳，有一本私帳收進了他的抽屜。'});
 DB.dialog('d_P2F鐵03',`
@@ -398,8 +398,8 @@ DB.dialog('d_P2F苦01',`
 `);
 
 /* P2F苦02 十個名額：報名（P1E11 後第 3 天起；報名截止＝比試當天）　旗標：苦覺報名、苦覺派系=武僧堂|講經堂|無 */
-F2.N({id:'P2F苦02',fac:'苦覺寺',name:'十個名額：報名',pre:'P1E11',gap:3,elig:'!flag:覺明=死',
- until:()=>{const d=F2.dday('P2E04e');return d!=null&&G.cal.day>=d+5||Ev.isDone('P2E08')},
+F2.N({id:'P2F苦02',fac:'苦覺寺',name:'十個名額：報名',pre:'P1E11',gap:3,wait:1,elig:'!flag:覺明=死',
+ until:()=>{const d=F2.dday('P2E04e');return d!=null&&G.cal.day>=d+1||Ev.isDone('P2E08')},
  where:{map:'武僧堂練功場',npc:'覺忘',area:'苦覺山・武僧堂練功場'},join:'苦覺寺弟子，功德 50 以上',stances:['掛武僧堂的名','掛講經堂的名','不掛名'],
  start:'d_P2F苦02',def:'flag 苦覺派系=未報名',defText:'苦覺寺的名額比試報名截止了，你沒有報名。',autoText:'你殺了覺明，苦覺寺的名額與你無關。'});
 DB.hook('f2kujueGong',()=>{World.set('_功德',Fac.contrib('苦覺寺'))});
@@ -435,7 +435,7 @@ DB.dialog('d_P2F苦02',`
 `);
 
 /* P2F苦02b 十個名額：比試（P2E04e 後第 5 天，最晚 P2E08 之前）　旗標：苦覺名額=1|讓出、苦覺比試第一 */
-F2.N({id:'P2F苦02b',fac:'苦覺寺',name:'十個名額：比試',pre:'P2E04e',gap:5,by:'P2E08',elig:'flag:苦覺報名',
+F2.N({id:'P2F苦02b',fac:'苦覺寺',name:'十個名額：比試',pre:'P2E04e',gap:5,wait:1,by:'P2E08',elig:'flag:苦覺報名',
  where:{map:'武僧堂練功場',npc:'覺忘',area:'苦覺山・武僧堂練功場'},when:'hour:6-18',whenText:'白天',join:'已報名的苦覺寺弟子',stances:['出戰','贏了讓給師兄弟'],
  start:'d_P2F苦02b',def:'flag 苦覺名額=0',defText:'苦覺寺十個水麒麟洞名額照排名給了武僧，慧東在其中。',autoText:'苦覺寺十個水麒麟洞名額照排名給了武僧，慧東在其中。'});
 DB.dialog('d_P2F苦02b',`
@@ -496,7 +496,7 @@ DB.dialog('d_P2F苦02b',`
 /* P2F苦03 覺明的去留（P2E05 結算後，最晚第 3 期第一個世界節點之前）
    旗標：苦覺保釋文書、覺明口供、慧悟遺骨、覺明陪練（依 覺明= 換版本） */
 F2.N({id:'P2F苦03',fac:'苦覺寺',name:'覺明的去留',pre:'P2E04e',gap:1,elig:'!flag:覺明=死',
- req:()=>Ev.isDone('P2E05')||G.cal.day>=(F2.dday('P2E04e')||0)+2,
+ req:()=>Ev.isDone('P2E05')||G.cal.day>=(F2.dday('P2E04e')||0)+1,
  steps:()=>{const j=F2.jueming();if(j=='下獄')return[{map:'大雄寶殿',area:'苦覺山・大雄寶殿（方丈室外）'},{map:'州府大牢',area:'長河州府・州府大牢'}];
   if(j=='理虧')return[{map:'武僧堂練功場',area:'苦覺山・武僧堂練功場'},{map:'赤金36號礦洞',area:'赤金礦・36 號礦洞'}];
   if(j=='賠錢')return[{map:'大雄寶殿',area:'苦覺山・大雄寶殿'}];return[{map:'武僧堂練功場',npc:'覺明',area:'苦覺山・武僧堂練功場'}]},
@@ -579,7 +579,7 @@ DB.dialog('d_P2F苦03',`
 
 /* P2F山01 帳本的回聲（P1E11 後第 1 天；勒索版第 3 天夜裡；最晚 P2E04a 之前）
    旗標：山河帳本線=跟蹤|作證|殺手|對帳|運金|自首、曲衡被擒、曲衡起疑 */
-F2.N({id:'P2F山01',fac:'山河宗',pre:'P1E11',get gap(){return G&&F2.F('P1E05')!='楊志文'&&F2.F('何秋白帳本')=='勒索'?3:1},by:'P2E04a',
+F2.N({id:'P2F山01',fac:'山河宗',pre:'P1E11',get gap(){return G&&F2.F('P1E05')!='楊志文'&&F2.F('何秋白帳本')=='勒索'?3:1},wait:1,by:'P2E04a',
  get name(){if(!G)return'帳本的回聲';return F2.F('P1E05')=='楊志文'?'滅口的前夜':'帳本的回聲'},
  steps:()=>{const b=F2.F('何秋白帳本');if(F2.F('P1E05')=='楊志文')return[{map:'赤金礦',area:'赤金礦・收礦廣場'}];
   if(b=='交徐青')return[{map:'赤金礦',npc:'徐青',area:'赤金礦・收礦廣場'},{map:'州府礦幫會館前',area:'長河州府・礦幫會館後巷',when:'hour:18-5',whenText:'晚上'}];
@@ -788,7 +788,7 @@ DB.dialog('d_P2F山02',`
 `);
 
 /* P2F山03 宗主殿議事（P2E04e 後第 3 天，最晚 P2E08 之前）　旗標：山河執事=徐青|玩家|梁嶽、山河名額、赤金礦歸屬=徐青|宗門 */
-F2.N({id:'P2F山03',fac:'山河宗',name:'宗主殿議事',pre:'P2E04e',gap:3,by:'P2E08',
+F2.N({id:'P2F山03',fac:'山河宗',name:'宗主殿議事',pre:'P2E04e',gap:3,wait:1,by:'P2E08',
  where:{map:'山河宗宗主殿',npc:'梁嶽',area:'山河宗・宗主殿'},join:'山河宗弟子',stances:['推徐青','自己爭執事','附和梁嶽'],
  start:'d_P2F山03',def:'flag 山河執事=徐青',defText:'山河宗議事：徐青接了執事，六個水麒麟洞名額給了內門弟子。'});
 DB.dialog('d_P2F山03',`
@@ -919,7 +919,7 @@ DB.dialog('d_P2F山04',`
 /* ═══════════════════════ 礦幫 ═══════════════════════ */
 
 /* P2F礦01 名額差事（P1E11 後第 3 天，最晚 P2E08 之前）　旗標：礦幫名額=梁嶽|綿正東、綿正東舊圖、礦幫名額差事=等賀系|失手 */
-F2.N({id:'P2F礦01',fac:'礦幫',name:'名額差事',pre:'P1E11',gap:3,by:'P2E08',
+F2.N({id:'P2F礦01',fac:'礦幫',name:'名額差事',pre:'P1E11',gap:3,wait:1,by:'P2E08',
  steps:()=>{const c=F2.F('_礦01差事');const s1=c=='梁嶽'?{map:'州府官道二',area:'青山城往長河州府的官道'}:{map:'礦股帳房',area:'會館街・礦股帳房（舊檔庫）'};return[{map:'會館執事院',npc:'會館執事',area:'會館街・執事院'},s1]},
  join:'礦幫成員',stances:['替梁嶽押車','替綿正東翻舊檔','等賀系名額重分'],start:'d_P2F礦01',def:'flag 礦幫名額差事=預設',
  defText:'礦幫的八個水麒麟洞名額給了各系的礦頭。'});
@@ -986,7 +986,7 @@ DB.dialog('d_P2F礦01',`
 `);
 
 /* P2F礦01b 賀系名額重分・鬥礦（P2E04e 後第 2 天，最晚 P2E08 之前）　旗標：礦幫名額=賀系 */
-F2.N({id:'P2F礦01b',fac:'礦幫',name:'賀系名額重分',pre:'P2E04e',gap:2,by:'P2E08',elig:'!flag:礦幫名額,!flag:巨靈門眼線',
+F2.N({id:'P2F礦01b',fac:'礦幫',name:'賀系名額重分',pre:'P2E04e',gap:2,wait:1,by:'P2E08',elig:'!flag:礦幫名額,!flag:巨靈門眼線',
  where:{map:'礦石交易所',area:'會館街・礦石市交易所'},when:'hour:6-18',whenText:'白天',join:'沒拿到名額的礦幫成員（當過降龍幫供奉的不行）',stances:['鬥礦'],
  start:'d_P2F礦01b',def:'flag 礦幫名額賀系=預設',defText:'賀系的兩個名額重分了，鬥礦第一、二名都是綿家和梁家的礦頭。',autoText:'賀系的兩個名額在礦石市重分了，沒有你的份。'});
 DB.dialog('d_P2F礦01b',`
@@ -1199,8 +1199,8 @@ if(typeof DB.contract=='function'){F2約('P2F藥約楚家3','楚家收購約（�
  F2約('P2F藥約楚家1','楚家收購約（預支培元丹 1 顆）',{peiyuan:1});F2約('P2F藥約公所','楚家席收購約（公所代管，沒有預支）',{});
  F2約('P2F藥約白馬','白馬藥行收購約（預支殘次蘊靈丹 10 顆）',{yunling2:10});F2約('P2F藥約陳家','陳家收購約（預支防寒藥 5 帖）',{'防寒藥':5})}
 /* P2F藥02 試藥定名額：報名（P1E11 後第 3 天起；報名截止＝試藥當天）　旗標：藥幫報名、藥幫收購約=楚家|白馬|陳家 */
-F2.N({id:'P2F藥02',fac:'藥幫',name:'試藥定名額：報名',pre:'P1E11',gap:3,
- until:()=>{const d=F2.dday('P2E04e');return d!=null&&G.cal.day>=d+3||Ev.isDone('P2E08')},
+F2.N({id:'P2F藥02',fac:'藥幫',name:'試藥定名額：報名',pre:'P1E11',gap:3,wait:1,
+ until:()=>{const d=F2.dday('P2E04e');return d!=null&&G.cal.day>=d+1||Ev.isDone('P2E08')},
  where:{map:'藥幫公所',area:'藥行街・藥幫公所'},join:'藥徒以上',stances:['掛楚家','掛白馬藥行','掛陳家'],
  start:'d_P2F藥02',def:'flag 藥幫報名=0',defText:'藥幫的試藥大會報名截止了，你沒有報名。'});
 DB.dialog('d_P2F藥02',`
@@ -1263,7 +1263,7 @@ DB.dialog('d_P2F藥02',`
 
 DB.hook('f2yaoQuota',()=>{World.set('藥幫名額',World.flag('藥幫收購約')||'公所')});
 /* P2F藥02b 試藥大會（P2E04e 後第 3 天，最晚 P2E08 之前）　旗標：藥幫名額=楚家|白馬|陳家、試藥前八 */
-F2.N({id:'P2F藥02b',fac:'藥幫',name:'試藥大會',pre:'P2E04e',gap:3,by:'P2E08',elig:'flag:藥幫報名',
+F2.N({id:'P2F藥02b',fac:'藥幫',name:'試藥大會',pre:'P2E04e',gap:3,wait:1,by:'P2E08',elig:'flag:藥幫報名',
  where:{map:'藥幫公所',area:'藥行街・藥幫公所'},when:'hour:7-19',whenText:'白天',join:'已報名的藥幫成員',stances:['試藥'],
  start:'d_P2F藥02b',def:'flag 藥幫名額=0',defText:'藥幫的八個名額給了試藥前八名的藥徒。',autoText:'藥幫的試藥大會辦完了，八個名額給了別人。'});
 DB.dialog('d_P2F藥02b',`

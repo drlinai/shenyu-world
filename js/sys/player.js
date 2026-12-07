@@ -6,6 +6,8 @@ const Pl=(()=>{
  function need(L){return EXPC.needOf(L)}
  /* 時辰當量（設計書 6.2）：n 個「照當期主力礦挖一個時辰」的經驗，照你現在的等級換算 */
  const hourExp=n=>Math.round(n*EXPC.hour(G.p.lv));
+ /* 任務、委託給的時辰當量（使用者 2026-12-07）：資料照舊寫，發的時候換算＝÷3，最少 0.5、最多 1.5。做任務跟花同樣時間挖礦差不多，任務一下子來很多也不會連跳好幾級 */
+ const questH=n=>n<=.5?n:Math.min(1.5,Math.max(.5,n*.3));
  /* 10 級未轉職積存的經驗沒有上限（使用者 2026-12-06）；bankLv：轉職結算後會到幾級、剩多少 */
  const bankLv=()=>{const p=G.p;let lv=p.lv,x=p.exp+p.bank;while(x>=need(lv)){x-=need(lv);lv++}return{lv,rest:x,need:need(lv)}};
  function gearOf(k){return Gear.sum(k)}/* 8 格裝備全部相加（使用者 2026-12-06）；攻擊另外取兩手較高的那把，見 Gear.atk */
@@ -53,7 +55,7 @@ const Pl=(()=>{
  function addQi(n){const p=G.p;p.qi=Math.max(0,Math.min(qiMax(),(p.qi||0)+n))}
  /* 查看他人面板（5.4）：精神要高於對方 */
  function canView(spi){return G.p.priv.viewPanel&&st('spi')>spi}
- return{NM,need,hourExp,bankLv,st,base,boost,gearOf,hpMax,qiMax,syncHp,power,title,gainExp,levelLoop,jobChange,ptCap,canAdd,addPt,allocSum,resetPts,rank,rankTxt,karma,camp,fame,money,fmtMoney,stamina,heal,addQi,canView}})();
+ return{NM,need,hourExp,questH,bankLv,st,base,boost,gearOf,hpMax,qiMax,syncHp,power,title,gainExp,levelLoop,jobChange,ptCap,canAdd,addPt,allocSum,resetPts,rank,rankTxt,karma,camp,fame,money,fmtMoney,stamina,heal,addQi,canView}})();
 
 /* ═══ 行囊 ═══ 物品資料見 DB.item；數量存在 G.inv */
 const Inv={

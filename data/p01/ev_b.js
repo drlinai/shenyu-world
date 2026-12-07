@@ -121,13 +121,13 @@ DB.hook('B卡口',async()=>{let blk=0,press=0,round=0,ok=true;
 
 /* ═══ 赤金礦：監事與開荒（P1E05 a、b 段） ═══ */
 DB.hook('B監事',(op)=>{if(F('赤金監事'))return;if(op!='拒'&&B.qual())return;set('赤金監事',B.lingDead()?'徐青':'楊凌')});
-DB.event({id:'P1E05-a',kind:'notice',pre:'P1E01-e',gap:3,ch:'公告',
+DB.event({id:'P1E05-a',kind:'notice',pre:'P1E01-e',gap:3,wait:1,ch:'公告',
  get text(){const j=B.qual()&&!F('赤金監事')?'':B.jianshi();
   const who=j=='楊凌'?'帶著礦上的楊凌和陳旭、陳國慶':j=='徐青'?'獨自帶著幾個刀衛':'說是要找一個能替他管礦的人，';
   const tail={貧民巷:'州府礦幫會館跟著貼出告示：赤金礦招礦丁，會館出車錢（會館街・礦工介紹所）。',漁村:'碼頭上的人說，赤金礦缺人缺得厲害：坐船到州府，再坐馬車去青山城，出南門往南六十里。',苦竹村:'香客說，青山城南邊的赤金礦缺人：先到州府，坐馬車去青山城，再出南門。'}[B.birth()]||'赤金礦在青山城南門外六十里，山河宗正缺人手。';
   return `山河宗三代弟子徐青現身火晶岩礦，${who}南下赤金礦，在宗門立下軍令狀：三個月內，赤金月產從三千斤拉到三千五百斤。${tail}`},
  fx:'call B監事'});
-DB.event({id:'V徐青招攬',kind:'visit',pre:'P1E01-e',gap:3,hour:8,req:G=>!F('赤金監事')&&B.qual(),start:'d_B徐青招攬'});
+DB.event({id:'V徐青招攬',kind:'visit',pre:'P1E01-e',gap:3,wait:1,hour:8,req:G=>!F('赤金監事')&&B.qual(),start:'d_B徐青招攬'});
 DB.dialog('d_B徐青招攬',`
 # start
 ! call B同步
@@ -162,7 +162,7 @@ DB.dialog('d_B招礦丁',`
 ? 不去 -> end
 `);
 /* 方青陽私下招攬（P1E01-e 後第 4 天起；楊志文的暗樁） */
-DB.event({id:'P1E05-暗樁',kind:'chance',name:'方青陽的私下招攬',pre:'P1E01-e',days:[4,7],tries:[{}],
+DB.event({id:'P1E05-暗樁',kind:'chance',name:'方青陽的私下招攬',pre:'P1E01-e',days:[4,7],wait:1,tries:[{}],
  req:G=>!!F('赤金礦工')&&F('赤金監事')!='玩家',where:{npc:'方青陽',area:'赤金礦・收礦廣場（方青陽）'},need:'登記成赤金礦工',start:'d_B暗樁'});
 DB.dialog('d_B暗樁',`
 # start
@@ -184,7 +184,7 @@ DB.dialog('d_B暗樁',`
 -> end
 `);
 /* 礦難前盯住王二（阻止礦難的前置） */
-DB.event({id:'P1E05-王二',kind:'chance',name:'王二的油布包',pre:'P1E01-e',days:[4,8],tries:[{}],
+DB.event({id:'P1E05-王二',kind:'chance',name:'王二的油布包',pre:'P1E01-e',days:[4,8],wait:1,tries:[{}],
  where:{npc:'王二',area:'赤金礦（王二：卯時 AM 05:00～巳時 AM 09:00 在伙房、巳時 AM 09:00～酉時 PM 06:00 在收礦廣場、酉時 PM 06:00 以後在礦工木屋）'},need:'洞察；或敏捷 12 跟蹤；或監事身分搜身',start:'d_B王二'});
 DB.dialog('d_B王二',`
 # start
@@ -216,7 +216,7 @@ DB.dialog('d_B王二',`
 -> end
 `);
 /* P1E05-b 赤金礦開荒、組沖級小隊（1.2.1 支線 P1Q08：P1E01-e 後第 4 天開放，做到 P1E05-c 為止） */
-DB.event({id:'P1E05-b',kind:'big',line:'支線',name:'赤金礦開荒・沖級小隊',pre:'P1E01-e',gap:4,len:1,
+DB.event({id:'P1E05-b',kind:'big',line:'支線',name:'赤金礦開荒・沖級小隊',pre:'P1E01-e',gap:4,wait:1,len:1,
  req:G=>F('赤金監事')=='玩家'||!!F('赤金礦工')||Fac.member('山河宗')||Fac.member('礦幫'),
  where:{map:'赤金礦',npc:'徐青',area:'赤金礦・收礦廣場'},when:'hour:6-19',whenText:'白天',
  join:'人在赤金礦（登記過的礦工、山河宗、礦幫、監事）',stances:['當隊長（監事）','當楊凌的隊員','另組一隊','不參加'],
@@ -289,7 +289,7 @@ DB.hook('B卵預設',()=>{if(!F('小白持有者'))set('小白持有者',B.lingM
 DB.hook('B處置預設',()=>{if(!F('方青陽下場'))set('方青陽下場',F('P1E05處置')||'送官')});
 DB.hook('B處置日',()=>set('P1E05處置日',G.cal.day));
 DB.hook('B礦難預設',()=>{B.closeNode('P1E05-b');if(!F('礦難'))set('礦難','發生');set('方青陽落網',1);set('王二落網',1);if(!F('方青陽下場'))set('方青陽下場','送官');if(!F('小白持有者'))set('小白持有者',B.lingMine()?'楊凌':'無');if(F('赤金監事')=='玩家'&&!F('P1E05'))World.addFav('徐青',-20)});
-DB.event({id:'P1E05-c',kind:'big',name:'赤金礦礦難',pre:'P1E01-e',gap:8,len:1,
+DB.event({id:'P1E05-c',kind:'big',name:'赤金礦礦難',pre:'P1E01-e',gap:8,wait:1,len:1,
  where:{map:'赤金礦',npc:'徐青',area:'赤金礦（收礦廣場、1 號礦洞）'},when:'hour:6-20',whenText:'白天',
  get notice(){const t={礦區:'方青陽到處放話：赤金礦的洞，礦蟲、礦賊、坍塌，三樣都要命。徐青還在招人下礦。',貧民巷:'州府礦幫會館還在招礦丁送去赤金礦（會館街・礦工介紹所，車錢會館出）。',漁村:'聽說赤金礦的管事在放話，說礦洞兇險。要去的話：坐船到州府，再坐馬車到青山城，出南門。',苦竹村:'香客說赤金礦最近人心惶惶，管事說礦洞要出事。要去得先到州府，坐馬車到青山城，出南門。'}[B.birth()]||'赤金礦的管事放話，說礦洞兇險。';
   return{days:3,ch:'傳聞',text:t+(Fac.member('山河宗')?'（宗門要你這幾天去赤金礦幫忙。）':Fac.member('礦幫')?'（會館派你去赤金礦看著。）':'')}},
@@ -531,7 +531,7 @@ DB.hook('B吳滿預設',()=>{B.closeNode('P1E05-b');if(F('吳滿死'))return;con
  else if(t=='玩家'){set('吳滿下場','北逃');World.npcSet('吳滿','dead')}
  else set('吳滿下場','待捕')});
 DB.event({id:'P1E06-a',kind:'big',name:'吳滿當街攔殺',pre:'P1E01-e',
- get gap(){return B.wq()=='死'&&B.lynchEarly()?12:9},len:1,
+ get gap(){return B.wq()=='死'&&B.lynchEarly()?12:9},wait:1,len:1,
  where:{area:'青山城（一進城就會遇上）'},when:G=>B.rg(G.map)=='青山城'||(F('P1E01')=='逃'&&B.outdoor(G.map)),whenText:'進青山城時',
  elig:G=>B.target()=='玩家'||B.joiner(),
  get notice(){const s=B.wq();return{days:3,ch:'傳聞',text:s=='獄'?'這幾天，鐵衣司大牢外頭老有一個鐵塔似的壯漢在轉悠。':s=='活'?'青山城裡來了兩個長得很像的漢子，一個斯文、一個壯得像鐵塔，到處打聽一個人。':'青山城裡來了個鐵塔似的壯漢，到處打聽是誰殺了吳監事。'}},
@@ -681,7 +681,7 @@ DB.dialog('d_B押運招募',`
 DB.hook('B押運賞',()=>{let any=0;for(const[f,n]of[['山河宗',30],['鐵衣司',30],['礦幫',20]])if(Fac.member(f)){Fac.addC(f,n,'押運');any=1}if(!any)Pl.money(2000)});
 DB.hook('B押運功',()=>{let any=0;for(const f of['山河宗','鐵衣司','礦幫'])if(Fac.member(f)){Fac.addC(f,30,'茶攤報功');any=1}if(!any)Pl.money(3000)});
 DB.hook('B茶攤預設',()=>{B.closeNode('P1E05-b');if(!F('茶攤'))set('茶攤','擊退');set('林言升官',1)});
-DB.event({id:'P1E06-c',kind:'big',name:'押運赤金・茶攤伏擊',pre:['P1E05-c','P1E06-a'],gap:10,len:1,
+DB.event({id:'P1E06-c',kind:'big',name:'押運赤金・茶攤伏擊',pre:['P1E05-c','P1E06-a'],gap:10,wait:1,len:1,
  where:{map:'官道茶攤',area:'官道茶攤（青山城北門外，往山河宗的官道）'},when:'hour:7-19',whenText:'白天',
  get notice(){const t={礦區:'赤金礦、青山城都貼出了押運招募：山河宗要把赤金送回宗門，招護衛。',貧民巷:'青山城那邊在招押運護衛。坐馬車到青山城，十字街的公告牆就能報名。',漁村:'聽說青山城在招押運護衛：坐船到州府，再坐馬車去青山城。',苦竹村:'香客說青山城在招押運護衛：經州府坐馬車去青山城。'}[B.birth()]||'青山城在招押運護衛。';
   return{days:3,ch:'傳聞',text:t+'車隊會在官道茶攤歇腳。'}},
@@ -775,7 +775,7 @@ DB.dialog('d_B茶攤',`
 
 /* ═══ P1E06-d宴 林言升官酒宴（P1E06-d 的賓客版：給不是鐵衣司的受邀者；鐵衣司成員走勢力代理的 P1E06-d） ═══ */
 const INVITED=G=>!Fac.member('鐵衣司')&&(!!F('P1E06c')&&F('P1E06c')!='伏擊'||F('赤金監事')=='玩家'||Fac.member('藥幫')||World.fav('林言')>=20);
-DB.event({id:'P1E06-d宴',kind:'big',line:'支線',name:'林言升官酒宴',pre:'P1E06-c',gap:6,len:1,req:INVITED,
+DB.event({id:'P1E06-d宴',kind:'big',line:'支線',name:'林言升官酒宴',pre:'P1E06-c',gap:6,wait:1,len:1,req:INVITED,
  where:{map:'醉仙樓雅間',area:'青山城・醉仙樓二樓雅間'},when:'hour:17-24',whenText:'傍晚以後',
  notice:{days:1,ch:'傳聞',text:'林捕頭要升去州府了，醉仙樓訂了二樓雅間請客。'},
  join:'有功的人、赤金礦監事、藥幫的人會被請去（鐵衣司成員走勢力主線）',stances:['收黃四海的錢替白之行說和','推掉黃四海的請託'],
@@ -826,7 +826,7 @@ DB.hook('B蛇幫覆滅',()=>{set('齊大龍死',1);World.npcSet('齊大龍','dea
 DB.hook('B鴻門收尾',()=>{B.closeNode('P1E06-d宴');if(!F('張偉線'))set('張偉線',B.lingDead()?'死':'楊凌眼線');if(!F('蛇幫')){set('齊大龍死',1);World.npcSet('齊大龍','dead');set('陳龍死',1);World.npcSet('陳龍','dead');set('蛇幫','覆滅')}
  if(!F('鐵興虎')){if(F('吳滿得手'))set('鐵興虎','未來');else if(!B.lingDead()){if(B.noLingxu()&&Math.random()<.5)set('鐵興虎','逃');else{set('鐵興虎','死');set('鐵興虎死',1)}}else set('鐵興虎','逃');World.npcSet('鐵興虎','dead')}});
 DB.hook('B鴻門功',()=>{if(!Fac.member('鐵衣司'))return;Fac.addC('鐵衣司',F('P1E06')=='臥底'?100:50,'鴻門宴')});
-DB.event({id:'P1E06-e',kind:'big',name:'蛇幫鴻門宴・抄蛇幫',pre:'P1E06-c',gap:7,len:1,
+DB.event({id:'P1E06-e',kind:'big',name:'蛇幫鴻門宴・抄蛇幫',pre:'P1E06-c',gap:7,wait:1,len:1,
  where:{map:'蛇幫總堂',area:'青山城・河岸碼頭的蛇幫總堂'},when:'hour:17-24',whenText:'晚上',
  get notice(){const t={礦區:'青山城碼頭傳出風聲：蛇幫要在總堂擺酒，請鐵衣司的人。',貧民巷:'州府的人說，青山城蛇幫和鐵衣司要攤牌了。坐馬車到青山城就能看到。',漁村:'船家說青山城的蛇幫要出大事。坐船到州府，再坐馬車去青山城。',苦竹村:'香客說青山城的蛇幫要出大事。經州府坐馬車去青山城。'}[B.birth()]||'青山城蛇幫要出大事。';return{days:2,ch:'傳聞',text:t}},
  elig:G=>Fac.member('鐵衣司')||['蛇幫','巨靈門','臥底'].includes(F('P1E06'))||!!F('鴻門宴請帖'),
@@ -1037,7 +1037,7 @@ DB.dialog('d_B鴻門宴',`
 `);
 
 /* ═══ P1E07 霸王鬼蛛（小機緣三段） ═══ */
-const CAVE_OPEN=G=>{const b=Ev.base(DB.T.event['P1E07-a']);return b!=null&&G.cal.day>=b+2&&!F('石窟封存')};
+const CAVE_OPEN=G=>{const b=Ev.base(DB.T.event['P1E07-a']);return b!=null&&G.cal.day>=b+1&&!F('石窟封存')};
 DB.hook('B得石窟',(how)=>{if(!F('石窟情報'))set('石窟情報',typeof how=='string'?how:1);set('鬼蛛石窟開',1);const c=Ev.cs('P1E07-a');if(c.s!='完成'){c.s='完成';c.day=G.cal.day}Ev.cact('P1E07-b','heard');UI.toast('得知了石窟的位置：赤金 36 號礦洞，順暗河往下游','gold')});
 DB.hook('B公蛛首殺',()=>{set('P1E07','首殺');set('公蛛死',1);set('隱身符持有者','玩家');Inv.give('隱身符',1,true);Pl.fame('青山城',5,'霸王鬼蛛首殺');Ev.cact('P1E07-b','done');Ev.cact('P1E07-c','heard');if(B.lingMine())DB.T.hook.B凌好感(-10);if(F('赤金監事')=='玩家')set('赤金壁',300);return DB.T.hook.B升級(3)});
 DB.hook('B公蛛組隊',(who)=>{set('P1E07','組隊');set('公蛛死',1);set('結義可開',1);set('隱身符持有者',who=='玩家'?'玩家':'楊凌');if(who=='玩家')Inv.give('隱身符',1,true);Ev.cact('P1E07-b','done');Ev.cact('P1E07-c','heard');DB.T.hook.B凌好感(30);return DB.T.hook.B升級(who=='玩家'?2:1)});
@@ -1046,7 +1046,7 @@ DB.hook('B凌殺母蛛',()=>{if(F('母蛛死'))return;set('母蛛死',1);B.close
 DB.hook('B報石窟',()=>{set('P1E07','報官');set('公蛛死',1);set('母蛛死',1);set('石窟封存',1);set('隱身符持有者','無');DB.T.hook.B功勞(30);B.closeChance('P1E07-b','鬼蛛被宗門和官府圍剿了');B.closeChance('P1E07-c','石窟被山河宗封存了')});
 DB.hook('B母蛛',()=>{set('P1E07b','殺');set('母蛛死',1);Arts.learn('十二路金剛腿');Inv.give('百年火人參',1,true);Ev.cact('P1E07-c','done');if(B.lingMine())DB.T.hook.B凌好感(-10);if(F('小白持有者')=='玩家'){set('赤金壁',(+F('赤金壁')||0)+300);UI.toast('小白在石壁上刨出一大片赤金牆','gold')}});
 /* 石窟情報：高琛三人組（1.8.3、P1Q09） */
-DB.event({id:'P1E07-a',kind:'chance',name:'高琛三人組的秘密',pre:['P1E05-c','P1E06-a'],days:[2,9999],tries:[{}],
+DB.event({id:'P1E07-a',kind:'chance',name:'高琛三人組的秘密',pre:['P1E05-c','P1E06-a'],days:[2,9999],wait:1,tries:[{}],
  where:{npc:'高琛',area:'赤金礦・礦洞群東（高琛三人組）'},need:'黑虎拳，或一百兩加一門武學',start:'d_B高琛'});
 DB.dialog('d_B高琛',`
 # start
@@ -1117,7 +1117,7 @@ DB.dialog('d_B跟蹤楊凌',`
 -> end
 `);
 /* 公蛛首殺：石窟情報出現後就能打；楊凌在 P1E06-c 完成後第 5 天拿走 */
-DB.event({id:'P1E07-b',kind:'chance',name:'霸王鬼蛛首殺',pre:['P1E05-c','P1E06-a'],days:[2,9999],tries:[{}],req:'flag:石窟情報,!flag:石窟封存',
+DB.event({id:'P1E07-b',kind:'chance',name:'霸王鬼蛛首殺',pre:['P1E05-c','P1E06-a'],days:[2,9999],wait:1,tries:[{}],req:'flag:石窟情報,!flag:石窟封存',
  where:{map:'鬼蛛石窟',x:900,area:'赤金礦 36 號礦洞深處・鬼蛛石窟',label:'霸王鬼蛛的巢'},need:'知道石窟；等級 20 以上',takenBy:'楊凌',start:'d_B鬼蛛',
  /* 限時：跟著楊凌的監事（N楊凌鬼蛛 那天的前一天過完就被他打掉）；沒有楊凌監事就沒有期限 */
  until:()=>{if(!B.lingMine()||F('公蛛死')||F('石窟封存'))return null;const d=Ev.due(DB.T.event['N楊凌鬼蛛']);return d==null?null:{day:d-1,hour:24}}});
@@ -1227,7 +1227,7 @@ DB.dialog('d_B鬼蛛',`
 -> end
 `);
 /* 雙母蛛：公蛛死後就能打；楊凌在 P1E09＋P1E10 完成後第 1 天白天拿走 */
-DB.event({id:'P1E07-c',kind:'chance',name:'雙母蛛',pre:['P1E05-c','P1E06-a'],days:[2,9999],tries:[{}],req:'flag:公蛛死,!flag:石窟封存',
+DB.event({id:'P1E07-c',kind:'chance',name:'雙母蛛',pre:['P1E05-c','P1E06-a'],days:[2,9999],wait:1,tries:[{}],req:'flag:公蛛死,!flag:石窟封存',
  where:{map:'鬼蛛石窟',x:1500,area:'赤金礦 36 號礦洞深處・鬼蛛石窟更深處',label:'更深處的岩洞'},need:'霸王鬼蛛已死；等級 20 以上',takenBy:'楊凌',start:'d_B母蛛',
  until:()=>{if(!B.lingMine()||F('母蛛死')||F('石窟封存'))return null;const d=Ev.due(DB.T.event['V楊凌母蛛']);return d==null?null:{day:d,hour:16}}});
 DB.event({id:'V楊凌母蛛',kind:'visit',pre:['P1E09','P1E10'],gap:1,hour:16,req:G=>B.lingMine()&&!!F('公蛛死')&&!F('母蛛死')&&!F('石窟封存'),start:'call B凌殺母蛛'});

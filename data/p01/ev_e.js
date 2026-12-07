@@ -48,7 +48,7 @@ DB.on('day',()=>{if(!G)return;for(const id of E5.IDS){const e=DB.T.event[id],s=G
 if(!DB.T.enemy['覺癡'])DB.enemy({id:'覺癡',name:'惡僧覺癡',look:'hn',str:40,agi:22,hp:420,exp:2600,skills:['e_hit','e_charge','e_roar'],boss:1});
 if(!DB.T.enemy['張三'])DB.enemy({id:'張三',name:'張三',look:'thug',str:14,agi:10,hp:150,exp:320,skills:['e_cut','e_stab']});
 if(!DB.T.enemy['藏經閣夜賊'])DB.enemy({id:'藏經閣夜賊',name:'夜行人',look:'zei2',str:16,agi:16,hp:160,exp:420,skills:['e_cut','e_stab']});
-if(!DB.T.item['精鋼鶴嘴鋤'])DB.item({id:'精鋼鶴嘴鋤',name:'精鋼鶴嘴鋤',price:5000,desc:'精鋼打的鶴嘴鋤。力量 +4、攻擊 +12，鑿擊倍率 1.5。',eq:{slot:'wield',str:4,atk:12,mine:1.5,look:'pick'}});
+if(!DB.T.item['精鋼鶴嘴鋤'])DB.item({id:'精鋼鶴嘴鋤',name:'精鋼鶴嘴鋤',price:5000,desc:'精鋼打的鶴嘴鋤。力量 +4、攻擊 +12，鑿擊倍率 1.35。',eq:{slot:'wield',str:4,atk:12,mine:1.35,look:'pick'}});
 if(!DB.T.item['戎文帳本'])DB.item({id:'戎文帳本',name:'戎文帳本',price:0,desc:'寫滿戎族文字的帳本，從何秋白的書房找到。'});
 if(!DB.T.item['莊頭帳本'])DB.item({id:'莊頭帳本',name:'莊頭的帳本',price:0,desc:'苦竹村寺田莊頭的私帳，剋扣的糧一筆一筆記得很清楚。'});
 DB.battle({id:'F_張三',title:'第一案：張三拒捕',enemies:['張三'],lethal:false,flee:false,loseText:'張三撞開你，翻牆跑了。'});
@@ -246,7 +246,7 @@ DB.dialog('d_P1F鐵衣03',`
    旗標：P1E06b=協辦|預設、孫瘸子落網、史信大搜捕、舉薦九品（表現好時史信舉薦） */
 const P1E06b_GAP=()=>{if(!G)return 10;const w=World.flag('吳缺生死');if(w=='獄')return 3;if(w=='活')return 20;
  if(World.flag('P1E01')=='殺吳缺'&&(World.flag('吳缺帳冊')=='報官'||World.flag('吳缺失蹤案')=='追查'))return 2;if(World.flag('P1E05處置')=='私刑')return 13;return 10};
-E5.N({id:'P1E06-b',fac:'鐵衣司',name:'史信大搜捕',pre:'P1E01-e',get gap(){return P1E06b_GAP()},by:'P1E06-e',
+E5.N({id:'P1E06-b',fac:'鐵衣司',name:'史信大搜捕',pre:'P1E01-e',get gap(){return P1E06b_GAP()},wait:1,waitFor:'P1E06-a+1',by:'P1E06-e',
  steps:[{map:'青山城鐵衣司',area:'青山城・鐵衣司衙門大堂'},{map:'當鋪地窖',area:'青山城・孫瘸子當鋪地窖'}],
  join:'鐵衣司成員可協辦',stances:['協辦搜捕'],start:'d_P1E06b',def:'flag P1E06b=預設; flag 孫瘸子落網; flag 史信大搜捕',
  defText:'史信帶人在青山城順藤摸瓜，一夜抓了近百人，孫瘸子的當鋪也被抄了。'});
@@ -300,10 +300,10 @@ DB.dialog('d_P1E06b',`
 ! flag 舉薦九品
 `);
 /* 不是鐵衣司的人：大搜捕照樣發生（公告）；鐵衣司的人由 P1E06-b 本身（或它的 def）寫旗標 */
-DB.event({id:'P1E06-b公告',kind:'notice',pre:'P1E01-e',get gap(){return P1E06b_GAP()},req:'!fac:鐵衣司',popup:false,ch:'傳聞',
+DB.event({id:'P1E06-b公告',kind:'notice',pre:'P1E01-e',get gap(){return P1E06b_GAP()},wait:1,waitFor:'P1E06-a+1',req:'!fac:鐵衣司',popup:false,ch:'傳聞',
  text:'鐵衣司的史信在青山城連夜收網，抓了近百人，收贓的孫瘸子也落網了。',fx:'flag 史信大搜捕; flag 孫瘸子落網'});
 /* P1E01=吳缺同黨：大搜捕時被抓（D-秋決），或逃往北方 */
-DB.event({id:'V吳缺同黨落網',kind:'visit',pre:'P1E01-e',get gap(){return P1E06b_GAP()},hour:8,req:'flag:P1E01=吳缺同黨,!flag:吳缺同黨落網,!flag:北逃',start:'d_V吳缺同黨落網'});
+DB.event({id:'V吳缺同黨落網',kind:'visit',pre:'P1E01-e',get gap(){return P1E06b_GAP()},wait:1,waitFor:'P1E06-a+1',hour:8,req:'flag:P1E01=吳缺同黨,!flag:吳缺同黨落網,!flag:北逃',start:'d_V吳缺同黨落網'});
 DB.dialog('d_V吳缺同黨落網',`
 # start
 旁白：天還沒亮，門外響起一片腳步聲。火把把窗紙照得通紅。
@@ -327,7 +327,7 @@ DB.dialog('d_V吳缺同黨落網',`
 
 /* 主線 5 捕頭之位＝P1E06-d（P1E06-c 之後第 6 天，最晚 P1E06-e 之前）：林言升官、捕頭交接、酒宴洞察齊大龍、黃四海請託
    旗標：捕頭=玩家|楊凌|老趙、捕頭任命（玩家當捕頭時）、P1E06d=收|拒（玩家當捕頭時；另有 說和，見 P1F藥幫03）、洞察齊大龍 */
-E5.N({id:'P1E06-d',fac:'鐵衣司',name:'捕頭之位・酒宴',pre:'P1E06-c',gap:6,by:'P1E06-e',
+E5.N({id:'P1E06-d',fac:'鐵衣司',name:'捕頭之位・酒宴',pre:'P1E06-c',gap:6,wait:1,by:'P1E06-e',
  where:{map:'青山城鐵衣司',npc:'林言',area:'青山城・鐵衣司衙門大堂'},join:'鐵衣司成員',stances:['讓給楊凌','爭捕頭之位'],
  start:'d_P1E06d',def:'call e5boss',defText:'林言升任州府巡查處，青山城的捕頭由別人接了。醉仙樓的酒宴你也沒去。'});
 DB.dialog('d_P1E06d',`
@@ -616,7 +616,7 @@ DB.dialog('d_P1F苦覺04',`
 
 /* 原創（補 P1E01-e～P1E05-c／P1E06-a 的空檔）寺田的帳（P1E01-e 後第 2 天，最晚 P1E06-c 之前）
    講經堂派你去苦竹村收寺田租；莊頭剋扣。旗標：寺田帳=揭發|收賄|講經堂|預設 */
-E5.N({id:'P1F苦覺07',fac:'苦覺寺',name:'寺田的帳',pre:'P1E01-e',gap:2,by:'P1E06-c',
+E5.N({id:'P1F苦覺07',fac:'苦覺寺',name:'寺田的帳',pre:'P1E01-e',gap:2,wait:1,by:'P1E06-c',
  steps:[{map:'講經堂',npc:'明心',area:'苦覺山・講經堂'},{map:'莊頭宅',area:'苦竹村・莊頭宅'}],
  join:'苦覺寺弟子',stances:['揭發莊頭','收莊頭的好處','交給講經堂'],start:'d_P1F苦覺07',def:'flag 寺田帳=預設',defText:'苦竹村的寺田租照舊收上來了，佃戶們照舊吃不飽。'});
 DB.dialog('d_P1F苦覺07',`
@@ -652,7 +652,7 @@ DB.dialog('d_P1F苦覺07',`
 
 /* 主線 5 法會（P1E05-c＋P1E06-a 之後第 7 天，最晚 P1E09 之前）：結識楚元初（P1E09 前置）
    旗標：法會=招呼香客|維持秩序|誦經|預設、結識楚元初 */
-E5.N({id:'P1F苦覺05',fac:'苦覺寺',name:'大法會',pre:['P1E05-c','P1E06-a'],gap:7,by:'P1E09',
+E5.N({id:'P1F苦覺05',fac:'苦覺寺',name:'大法會',pre:['P1E05-c','P1E06-a'],gap:7,wait:1,by:'P1E09',
  where:{map:'大雄寶殿',area:'苦覺山・大雄寶殿'},join:'苦覺寺弟子',stances:['招呼香客','維持秩序','殿後誦經'],
  start:'d_P1F苦覺05',def:'flag 法會=預設',defText:'苦覺寺辦了大法會，州府的達官和楚家家主都上山上香了。'});
 DB.dialog('d_P1F苦覺05',`
@@ -729,7 +729,7 @@ DB.dialog('d_P1F苦覺09',`
 `);
 
 /* 主線 6 夜襲計畫（P1E06-e 之後第 3 天，最晚 P1E11 之前）　旗標：夜襲計畫=入夥|拒絕|告密|告覺明|預設 */
-E5.N({id:'P1F苦覺06',fac:'苦覺寺',name:'夜襲計畫',pre:'P1E06-e',gap:3,by:'P1E11',
+E5.N({id:'P1F苦覺06',fac:'苦覺寺',name:'夜襲計畫',pre:'P1E06-e',gap:3,wait:1,by:'P1E11',
  where:{map:'武僧堂練功場',npc:'慧悟',area:'苦覺山・武僧堂練功場'},join:'苦覺寺弟子',stances:['入夥','拒絕','告密給榜首','告訴覺明'],
  start:'d_P1F苦覺06',def:'flag 夜襲計畫=預設'});
 DB.dialog('d_P1F苦覺06',`
@@ -811,7 +811,7 @@ DB.dialog('d_P1F山河01',`
 
 /* 主線 2 火晶礦查帳 之一：王敬派你在 1 號礦洞挖（P1E02 之後第 3 天開放，最晚 P1E01-e 之前）
    旗標：挖洞=上報|私藏|預設 */
-E5.N({id:'P1F山河02',fac:'山河宗',name:'火晶礦查帳：挖一號洞',pre:'P1E02',gap:3,by:'P1E01-e',
+E5.N({id:'P1F山河02',fac:'山河宗',name:'火晶礦查帳：挖一號洞',pre:'P1E02',gap:3,wait:1,by:'P1E01-e',
  where:{map:'cave1',area:'火晶岩礦・1號礦洞'},join:'山河宗弟子',stances:['照實上報','藏起屍骨上的東西'],
  start:'d_P1F山河02',def:'flag 挖洞=預設',defText:'山河宗的王敬派人把 1 號礦洞翻了一遍，挖出幾具屍骨。'});
 DB.dialog('d_P1F山河02',`
@@ -831,7 +831,7 @@ DB.dialog('d_P1F山河02',`
 ! flag 挖洞=私藏; money +2000; karma -5; call facContrib 山河宗 +10 一號洞查帳
 `);
 /* 主線 2 之二：李執事查吳缺的帳（P1E01-e 之後第 2 天，最晚 P1E05-c 之前）　旗標：查帳=實查|放水|預設 */
-E5.N({id:'P1F山河02b',fac:'山河宗',name:'火晶礦查帳：吳缺的帳',pre:'P1E01-e',gap:2,by:'P1E05-c',
+E5.N({id:'P1F山河02b',fac:'山河宗',name:'火晶礦查帳：吳缺的帳',pre:'P1E01-e',gap:2,wait:1,by:'P1E05-c',
  where:{map:'吳監事帳房',area:'火晶岩礦・吳監事帳房'},join:'山河宗弟子',stances:['照實查','替人遮掩'],
  start:'d_P1F山河02b',def:'flag 查帳=預設',defText:'李執事在火晶岩礦查吳缺的帳，查不出東西，悻悻地回山了。'});
 DB.dialog('d_P1F山河02b',`
@@ -866,7 +866,7 @@ DB.dialog('d_P1F山河02b',`
 
 /* 主線 3 赤金礦爭產（P1E01-e 之後第 3 天徐青赴赤金礦；高潮是 P1E05-c，最晚 P1E05-c 之前）
    旗標：山河派系=徐青|楊志文|兩邊、楊志文暗樁 */
-E5.N({id:'P1F山河03',fac:'山河宗',name:'赤金礦爭產：軍令狀',pre:'P1E01-e',gap:3,by:'P1E05-c',
+E5.N({id:'P1F山河03',fac:'山河宗',name:'赤金礦爭產：軍令狀',pre:'P1E01-e',gap:3,wait:1,by:'P1E05-c',
  where:{map:'赤金礦',area:'赤金礦・收礦廣場'},join:'山河宗弟子',stances:['站徐青','做楊志文的暗樁','兩邊敷衍'],
  start:'d_P1F山河03',def:'flag 山河派系=預設',defText:'徐青在赤金礦立了軍令狀：三個月內月產三千五百斤。'});
 DB.dialog('d_P1F山河03',`
@@ -1137,7 +1137,7 @@ DB.dialog('d_P1F礦幫04',`
 /* 主線 3 鬥礦大會（P1E05-c＋P1E06-a 之後第 4 天開放，最晚 P1E06-c 之前）
    各礦場派人比一個時辰的產量，前三名得礦股資格和精鋼鶴嘴鋤。楊凌還在火晶礦（沒殺吳缺）時才會參加。
    旗標：鬥礦名次=N、鬥礦前三（factions.js 堂口管事要用） */
-E5.N({id:'P1F礦幫03',fac:'礦幫',name:'鬥礦大會',pre:['P1E05-c','P1E06-a'],gap:4,by:'P1E06-c',
+E5.N({id:'P1F礦幫03',fac:'礦幫',name:'鬥礦大會',pre:['P1E05-c','P1E06-a'],gap:4,wait:1,by:'P1E06-c',
  where:{map:'石家坳鬥礦台',area:'石家坳・鬥礦台',x:900},when:'hour:6-18',whenText:'白天',join:'礦幫成員',
  start:'d_P1F礦幫03',def:'flag 鬥礦名次=0',defText:'石家坳辦了鬥礦大會，石紅姑拿了頭名。'});
 DB.dialog('d_P1F礦幫03',`
@@ -1170,7 +1170,7 @@ DB.dialog('d_P1F礦幫03',`
 
 /* 主線 5 賀東風召見（P1E06-c 之後第 2 天開放，最晚 P1E11 之前）：運一批「特殊礦」去北邊
    旗標：賀東風召見=照辦|拒絕|通報（沒做設 無）、巨靈門案證人、賀東風同黨 */
-E5.N({id:'P1F礦幫05',fac:'礦幫',name:'賀東風召見',pre:'P1E06-c',gap:2,by:'P1E11',
+E5.N({id:'P1F礦幫05',fac:'礦幫',name:'賀東風召見',pre:'P1E06-c',gap:2,wait:1,by:'P1E11',
  where:{map:'賀府前廳',npc:'賀東風',area:'會館街・賀東風別院前廳'},when:'hour:18-23',whenText:'晚上（酉時到亥時）',join:'礦幫成員',
  stances:['照辦','拒絕','暗中通報鐵衣司'],start:'d_P1F礦幫05',def:'flag 賀東風召見=無'});
 DB.dialog('d_P1F礦幫05',`
@@ -1304,7 +1304,7 @@ DB.dialog('d_P1F藥幫09',`
 
 /* 原創（補 P1E01-e～P1E05-c／P1E06-a 的空檔）押藥槐陰（P1E01-e 後第 2 天，最晚 P1E06-c 之前）
    旗標：押藥槐陰=完成|失手|預設 */
-E5.N({id:'P1F藥幫08',fac:'藥幫',name:'押藥槐陰',pre:'P1E01-e',gap:2,by:'P1E06-c',
+E5.N({id:'P1F藥幫08',fac:'藥幫',name:'押藥槐陰',pre:'P1E01-e',gap:2,wait:1,by:'P1E06-c',
  steps:[{map:'藥車行',area:'藥行街・藥車行'},{map:'西郊官道',area:'西郊官道'}],
  join:'藥幫成員',start:'d_P1F藥幫08',def:'flag 押藥槐陰=預設'});
 DB.dialog('d_P1F藥幫08',`
@@ -1355,7 +1355,7 @@ DB.dialog('d_P1F藥幫10',`
 /* 主線 4 錢掌櫃失蹤（P1E06-c 之後第 2 天開放，當晚就出事；查案最晚 P1E09 之前）＝P1Q12 的藥幫版本
    白天錢掌櫃找你訴苦 → 當晚護他（打贏＝P1E09=救錢）→ 沒護住就查：楚家帳房 → 西郊槐樹林挖屍 → 交治安處或楚華天
    讀：P1E09=救錢、錢掌櫃死、P1Q12（別人已經處理過就跳過）。寫：P1E09=救錢、錢掌櫃死、楚家真帳、錢掌櫃屍體、P1Q12=交治安處|交楚華天 */
-E5.N({id:'P1F藥幫04',fac:'藥幫',name:'錢掌櫃失蹤',pre:'P1E06-c',gap:2,by:'P1E09',
+E5.N({id:'P1F藥幫04',fac:'藥幫',name:'錢掌櫃失蹤',pre:'P1E06-c',gap:2,wait:1,waitFor:()=>{const c=G&&G.chance&&G.chance['P1Q12-前夜'];return c&&c.from!=null?c.from+1:null},by:'P1E09',
  steps:[{map:'楚家藥倉一',npc:'錢掌櫃',area:'藥行街・楚家藥倉（甲）',when:'hour:6-19',whenText:'白天'},
   {map:'楚家大門',area:'長河州府・楚家藥行門口',when:'hour:19-5',whenText:'當晚'},
   {map:'楚家帳房',area:'長河州府・楚家帳房'},{map:'西郊槐樹林',area:'西郊・槐樹林'}],
@@ -1422,7 +1422,7 @@ DB.dialog('d_P1F藥幫04',`
 /* 主線 3 白之行的私仇（P1E06-c 之後第 6 天開放，最晚 P1E06-e 之前）：黃四海要你找捕頭調停（P1E06-d）
    讀：捕頭、P1E06d。寫：白之行私仇=調停|自談|不管|預設、白馬支線結（factions.js 掌櫃條件）、
    P1E06d=收|說和（說和＝沒收錢也替他擺平了：不斷腿、沒有收錢的謝禮；酒宴上拒絕過的，在這裡擺平也改成說和） */
-E5.N({id:'P1F藥幫03',fac:'藥幫',name:'白之行的私仇',pre:'P1E06-c',gap:6,by:'P1E06-e',
+E5.N({id:'P1F藥幫03',fac:'藥幫',name:'白之行的私仇',pre:'P1E06-c',gap:6,wait:1,by:'P1E06-e',
  where:{map:'白馬藥行',npc:'黃四海',area:'青山城・白馬藥行'},join:'藥幫成員',stances:['找捕頭調停','自己去找蛇幫談','不管'],
  start:'d_P1F藥幫03',def:'flag 白之行私仇=預設'});
 DB.dialog('d_P1F藥幫03',`

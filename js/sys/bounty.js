@@ -49,7 +49,7 @@ const Bounty=(()=>{
   if(n.item){const[k,c]=[].concat(n.item);const h=Inv.count(k),it=DB.T.item[k]||{};return{ok:h>=(c||1),txt:`${it.name||k} ${h}／${c||1}${it.unit||''}`}}
   if(n.cond)return{ok:Cond.ok(n.cond),txt:n.text||''};return{ok:false,txt:'要照劇情完成'}}
  async function finish(id){const o=D(id),r=o.reward||{};const n=o.need||{};if(n.item){const[k,c]=[].concat(n.item);Inv.take(k,c||1)}
-  const b=set(id,'完成');b.n=(b.n||0)+1;Quest.act(id,'done');if(r.money)Pl.money(r.money);if(r.exp)Pl.gainExp(/h$/i.test(String(r.exp))?Pl.hourExp(parseFloat(r.exp)):+r.exp,'委託');if(r.fame)Pl.fame(r.fame[0],r.fame[1],r.fame[2]||'');
+  const b=set(id,'完成');b.n=(b.n||0)+1;Quest.act(id,'done');if(r.money)Pl.money(r.money);if(r.exp)Pl.gainExp(/h$/i.test(String(r.exp))?Pl.hourExp(Pl.questH(parseFloat(r.exp))):+r.exp,'委託');if(r.fame)Pl.fame(r.fame[0],r.fame[1],r.fame[2]||'');
   if(r.fac&&typeof Fac!='undefined'&&Fac.member(r.fac[0]))Fac.addC(r.fac[0],r.fac[1],o.name);if(r.fx)await Fx.run(r.fx);Snd.play('coin')}
  /* ── 通緝犯：在地圖上遇到 ── */
  DB.hook('bountyMeet',async id=>{const o=D(id);if(!o||!st(id)||st(id).s!='追緝')return;

@@ -815,7 +815,7 @@ const yl=()=>yangDead()?'雲若':'楊凌';
 const CH=[
  {id:'P2C天意神刀',key:'天意神刀',name:'天意神刀（二流飛刀術）',area:'長河州府鐵衣司（巨靈門案頭功）',need:'巨靈門案功勞第一',
   open:()=>done('P2E04a')||done('P2E04d'),mine:()=>!!G.p.arts['天意神刀']||isMe(F('天意神刀持有者'))||isMe(F('巨靈門功勞第一')),
-  lost:()=>done('P2E06')||(dday('P2E04e')!=null&&G.cal.day>=dday('P2E04e')+2),alt:()=>{S('楊凌飛刀','流星飛刀');return`${yl()}沒拿到天意神刀，改領了三流飛刀術「流星飛刀」。`}},
+  lost:()=>done('P2E06')||(dday('P2E04e')!=null&&G.cal.day>=dday('P2E04e')+1),alt:()=>{S('楊凌飛刀','流星飛刀');return`${yl()}沒拿到天意神刀，改領了三流飛刀術「流星飛刀」。`}},
  {id:'P2C行宮彩頭',key:'行宮彩頭',name:'行宮彩頭（金剛菩提、神魂大還丹、蘊靈丹與培元丹、極焰窟名額）',area:'雲紋省府・行宮',need:'行宮比武擊敗對應宗門',
   open:()=>done('P2E04e'),mine:()=>flagsHas(/^行宮彩頭:/,'玩家'),lost:()=>done('P2E08'),alt:()=>`${yl()}在行宮少拿了幾樣彩頭，精神卡在六、七十之間。`},
  {id:'P2C七寸劍',key:'七寸劍',name:'七寸劍',area:'雲紋省府・行宮',need:'行宮挑戰鐵衣司席，或替鐵衣司拿下',

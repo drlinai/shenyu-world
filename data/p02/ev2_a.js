@@ -194,7 +194,7 @@ DB.dialog('a2_再勒索',`
 DB.hook('a2HalfMoney',()=>{Pl.money(-Math.floor(G.p.money*.5))});
 
 /* ═══ P2E02 溫遊來訪、羅宇舉報（P1E11 後第 2 天；人在赤金礦或青山城；只有當天）═══ */
-DB.event({id:'P2E02',kind:'big',line:'支線',name:'溫遊來訪・羅宇舉報',pre:'P1E11',gap:2,req:()=>inRg('赤金礦','青山城','青山礦區'),
+DB.event({id:'P2E02',kind:'big',line:'支線',name:'溫遊來訪・羅宇舉報',pre:'P1E11',gap:2,wait:1,req:()=>inRg('赤金礦','青山城','青山礦區'),
  where:{map:'赤金礦村',npc:'溫遊',x:900,area:'赤金礦礦工村・伙房門口'},when:'hour:8-19',whenText:'白天（辰時到酉時）',
  join:'當天人在赤金礦或青山城',stances:['替羅宇求情','幫羅宇登記鐵衣司民團','附和杖責','不吭聲'],
  start:'a2_E02',def:'',get defText(){return ylDead()?'世子幫的溫遊帶人到赤金礦找人，撲了個空。玩家羅宇想拉世子幫當靠山不成，當眾舉報別人「流民出身」，被溫遊下令杖責三十。':'世子幫的溫遊帶白之行、楚華天到赤金礦找楊凌。玩家羅宇想拉世子幫當靠山不成，當眾舉報楊凌「流民出身」，被溫遊下令杖責三十。楊凌出關後婉拒了「太上長老」的位子，溫遊把父親的五顆培元丹送給了他。'}});
@@ -267,12 +267,12 @@ DB.dialog('a2_E02',`
 ? 告辭 -> end
 # drink
 旁白：溫遊叫人從馬上解下一罈酒。幾碗下肚，他拍著你的肩說：「你這個朋友，我溫遊交了。」
-! flag 溫遊結交; fav 溫遊 +10; call eatMeal 30
+! flag 溫遊結交; fav 溫遊 +10; call eatMeal 15
 `);
 
 /* ═══ P2E03 水麒麟洞名額消息傳開（P1E11 後第 3 天）═══ */
-DB.event({id:'P2E03',kind:'notice',pre:'P1E11',gap:3,ch:'傳聞',
- text:'各地的酒樓、茶館都在傳：天元河底的水麒麟洞八十年開一次，再過二十多天就要開了。只准七品以下進去，名額由朝廷分給鐵衣司、各宗門、各幫。到酒樓茶館打聽，就知道名額怎麼拿。',
+DB.event({id:'P2E03',kind:'notice',pre:'P1E11',gap:3,wait:1,ch:'傳聞',
+ text:'各地的酒樓、茶館都在傳：天元河底的水麒麟洞八十年開一次，再過不久就要開了。只准七品以下進去，名額由朝廷分給鐵衣司、各宗門、各幫。到酒樓茶館打聽，就知道名額怎麼拿。',
  fx:'flag 聽說水麒麟洞; flag 名額消息'});
 /* 楊凌三天挖赤金換錢（預設行為，傳聞） */
 DB.event({id:'P2E03-楊凌',kind:'notice',pre:'P1E11',gap:5,req:'!flag:楊凌死',popup:false,ch:'傳聞',text:'赤金礦的人說，楊凌出關後三天挖了兩百七十多斤赤金，換了五百多兩銀子，礦上的老礦工都看傻了。'});
@@ -293,7 +293,7 @@ DB.dialog('a2_名額',`
 /* ═══ P2E04a 巨靈門案爆發（世界主線節點，2 天）═══
    段落（旗標 _a2段:P2E04a）：（空）＝第 1 天降龍幫綁人 → 04b＝第 2 天午時西郊伏擊 → 04c＝第 2 天夜溫府宴。
    第 1 段開始那天記 _a2起:P2E04a；04b、04c 照這一天算。錯過時段就照預設往下推（見最下面的自動推進）。 */
-DB.event({id:'P2E04a',kind:'big',name:'巨靈門案爆發',pre:'P1E11',gap:6,len:2,
+DB.event({id:'P2E04a',kind:'big',name:'巨靈門案爆發',pre:'P1E11',gap:6,wait:1,len:2,
  get where(){const k=stg('P2E04a');if(k=='04b')return{map:m04b(),x:900,label:'柴道上的伏擊點',area:'長河州府西郊山道'};
   if(k=='04c')return{map:m04c(),x:800,label:'溫府宴席',area:'長河州府・溫府'};
   const m=m04a();return m?{map:m,x:800,label:'降龍幫大堂',area:'長河州府・降龍幫總舵'}:{map:'武市街',npc:'溫遊',x:1300,area:'長河州府北城武市（找溫遊）'}},
@@ -483,7 +483,7 @@ DB.dialog('a2_04',`
 ? 宴席散了，送戴懷瑾一程 [?flag:_a2聽3] -> escort
 ? 吃完就走 -> cleave
 # t1
-! flag _a2聽1; flag 溫府宴聽藥幫; call eatMeal 50
+! flag _a2聽1; flag 溫府宴聽藥幫; call eatMeal 20
 溫空懸：水麒麟洞裡的奇花異草，藥幫要收。誰肯簽約，藥幫先預支培元丹，出洞再拿貨來抵。
 藥幫管事：溫大人肯作保，藥幫自然放心。
 旁白：看來想簽收購約的話，可以來找溫空懸。
@@ -552,7 +552,7 @@ DB.hook('a2Yao',n=>{n=+n||0;if(typeof Fac!='undefined'&&Fac.member('藥幫'))DB.
 DB.hook('a2Gong',(h,...w)=>{gong(+h,w.filter(x=>typeof x=='string').join(' '))});
 DB.quest({id:'P2E04查案',name:'巨靈門案',tab:'主線',giver:'溫遊、溫空懸',stages:['降龍幫綁人、西郊伏擊……長河州府不太平。案發隔天晚上（酉時 PM 06:00 以後）溫府設宴。','戴懷瑾死了。到長河州府治安處找雲若（或孫彪）報案，三日限期內破案。','夜探賀府。','名冊大抓捕：抓捕期三天，抓捕開始後第 5 天結案（確切日子看主線的那一則）。','巨靈門案結案了。'],reward:'功勞、天意神刀、七品鐵衣考核資格'});
 /* 和溫遊結交的人：P2E04a 第 1 天早上溫遊派人來接 */
-DB.event({id:'P2E04a-溫遊',kind:'visit',pre:'P1E11',gap:6,hour:9,late:0,req:()=>!!F('溫遊結交')&&Ev.st('P2E04a').s=='待發生'&&!stg('P2E04a'),start:'a2_溫遊請'});
+DB.event({id:'P2E04a-溫遊',kind:'visit',pre:'P1E11',gap:6,wait:1,hour:9,late:0,req:()=>!!F('溫遊結交')&&Ev.st('P2E04a').s=='待發生'&&!stg('P2E04a'),start:'a2_溫遊請'});
 DB.dialog('a2_溫遊請',`
 # start
 旁白：一個世子幫的少年騎馬狂奔而來，在你面前勒住韁繩。
@@ -1040,7 +1040,7 @@ DB.hook('a2Jail',n=>{n=+n||3;Clock.skipTo(day()+n,8);G.p.hp=Math.max(1,Math.roun
 DB.hook('a2PayMax',n=>{Pl.money(-Math.min(G.p.money,+n||0))});
 DB.hook('a2KillJM',()=>{World.set('苦覺寺通緝',1);news('苦覺寺為武僧堂覺明辦了三天法事。寺裡的僧人說起殺他的兇手，個個咬牙切齒。','公告');if(typeof Fac!='undefined'&&Fac.member('苦覺寺'))Fac.betray('苦覺寺','殺了覺明')});
 /* 賠血錢的人：P2E04e 後第 4 天，三個玩家找上門勒索（其他玩家覺得你好欺負） */
-DB.event({id:'P2E05-勒索',kind:'visit',pre:'P2E04e',gap:4,hour:15,req:'flag:覺明=賠錢',start:'a2_勒索'});
+DB.event({id:'P2E05-勒索',kind:'visit',pre:'P2E04e',gap:4,wait:1,hour:15,req:'flag:覺明=賠錢',start:'a2_勒索'});
 DB.dialog('a2_勒索',`
 # start
 旁白：三個玩家晃到你面前，嘻嘻哈哈地把你圍住。
@@ -1056,11 +1056,11 @@ DB.dialog('a2_勒索',`
 `);
 
 /* ═══ P2E06 京都獎賞與七品鐵衣考核（P2E04e 完成後第 2 天）═══ */
-DB.event({id:'P2E06',kind:'notice',pre:'P2E04e',gap:2,ch:'公告',fx:'call a2E06',
+DB.event({id:'P2E06',kind:'notice',pre:'P2E04e',gap:2,wait:1,ch:'公告',fx:'call a2E06',
  text:'鐵衣司公告：巨靈門案結案，京都嘉獎有功人員，一律按最高規格。治安處一處主事孫彪下月調任京都，由司主史信暫代。七品鐵衣考核同日公布：考核任務是護衛四皇子入天元河水麒麟洞，以洞中表現為準。'});
 DB.hook('a2E06',()=>{const r=+F('巨靈門功勞排名')||0;if(r==1)return;if(!F('天意神刀持有者'))World.set('天意神刀持有者',ylDead()?'京都':'楊凌');
  news(ylDead()?'天意神刀賞給了治安處的雲若。她用不了飛刀，原封不動地上繳了京都。':'聽說巨靈門案的頭功是楊凌，京都賞了他一門二流飛刀術「天意神刀」。')});
-DB.event({id:'P2E06-領賞',kind:'visit',pre:'P2E04e',gap:2,hour:9,req:G=>(+World.flag('巨靈門功勞排名')||0)>0,start:'a2_E06'});
+DB.event({id:'P2E06-領賞',kind:'visit',pre:'P2E04e',gap:2,wait:1,hour:9,req:G=>(+World.flag('巨靈門功勞排名')||0)>0,start:'a2_E06'});
 DB.hook('a2Book',async()=>{if(Pl.st('spi')<60){UI.toast('精神要 60 才參悟得了《天意神刀》');Inv.give('天意神刀秘笈',1);return}Arts.learnNow('天意神刀');World.set('天意神刀持有者','玩家');UI.toast('參悟了天意神刀','gold')});
 DB.hook('a2Sync06',()=>{const r=+F('巨靈門功勞排名')||0;SF('_a2第一',r==1);SF('_a2前五',r==1||r==2);SF('_a2八品',typeof Fac!='undefined'&&Fac.member('鐵衣司')&&Fac.rank('鐵衣司')>=3);
  SF('_a2舉薦',World.fav('史信')>=60||World.fav('雲若')>=60);SF('_a2可入司',typeof Fac!='undefined'&&!Fac.member('鐵衣司')&&Fac.canJoin('鐵衣司').ok)});
@@ -1127,7 +1127,7 @@ DB.dialog('a2_E06',`
 
 /* ═══ P2E07 赴雲紋省府（P2E04e 後第 2 天動身，騎馬 7 日，最晚 P2E08 前到）═══ */
 const e07ok=()=>Cond.ok('quota')||!!F('七品考核資格');
-DB.event({id:'P2E07',kind:'big',line:'支線',name:'赴雲紋省府（官道七日）',pre:'P2E04e',gap:2,req:()=>e07ok(),
+DB.event({id:'P2E07',kind:'big',line:'支線',name:'赴雲紋省府（官道七日）',pre:'P2E04e',gap:2,wait:1,req:()=>e07ok(),
  where:{map:'治安處值房',npc:'雲若',x:700,area:'長河州府治安處（和雲若會合）'},when:'hour:6-20',whenText:'白天',
  join:'有水麒麟洞名額（或七品鐵衣考核資格）的人',stances:['與雲若騎馬走官道七日','自己搭馬車去（錯過青石驛）','不去'],
  start:'a2_E07',def:'',get defText(){return ylDead()?'雲若帶著鐵衣司的名額持有者，騎馬往雲紋省府去了。':'楊凌和雲若帶著鐵衣司的名額持有者，騎馬往雲紋省府去了。'}});
@@ -1194,7 +1194,7 @@ DB.dialog('a2_青石驛',`
 ! flag 雲若青石驛=1
 `);
 /* 抵雲紋：陸雲琛、秦末、李懷義（騎馬同行的人在路上接著跑；自己來的人走進雲紋鐵衣司就開始） */
-DB.event({id:'P2E07-抵雲紋',kind:'big',line:'支線',name:'抵雲紋：陸雲琛、秦末、李懷義',pre:'P2E04e',gap:2,req:()=>e07ok()||!!F('赴雲紋'),
+DB.event({id:'P2E07-抵雲紋',kind:'big',line:'支線',name:'抵雲紋：陸雲琛、秦末、李懷義',pre:'P2E04e',gap:2,wait:1,req:()=>e07ok()||!!F('赴雲紋'),
  get where(){const m=mYun();return m?{map:m,x:800,area:'雲紋省府鐵衣司省衙'}:{map:'_a2無此圖',area:'雲紋省府鐵衣司省衙'}},when:'hour:7-21',whenText:'白天',
  join:'到雲紋省府的人',stances:['收秦末當跟班','問出鯰魚後門','追問退出方法','回嗆李懷義','和李懷義和解'],
  start:'a2_抵雲紋',def:'',defText:'楊凌在雲紋省府結識了玩家秦末，也被死人谷的李懷義當眾質疑沒資格去水麒麟洞。'});

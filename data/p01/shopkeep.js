@@ -6,8 +6,8 @@
 const AT=(map,x,h)=>({h,map,x}),HIDE=h=>({h,hide:1});
 const BUY='? 看看貨';
 /* 新的吃食（礦區包子鋪） */
-DB.item({id:'baozi',name:'肉包子',price:3,desc:'熱騰騰的肉包子。吃一頓體力 +25。一天最多吃三頓。',use:{stam:25,meal:1}});
-DB.item({id:'zhou',name:'白粥',price:1,desc:'一碗稀粥，墊墊肚子。吃一頓體力 +12。一天最多吃三頓。',use:{stam:12,meal:1}});
+DB.item({id:'baozi',name:'肉包子',price:3,desc:'熱騰騰的肉包子。吃一頓體力 +15。一天最多吃三頓。',use:{stam:15,meal:1}});
+DB.item({id:'zhou',name:'白粥',price:1,desc:'一碗稀粥，墊墊肚子。吃一頓體力 +10。一天最多吃三頓。',use:{stam:10,meal:1}});
 
 /* 商店 */
 DB.shop({id:'qs_smith',name:'馮記鐵匠鋪',items:['pick1','pick2','knife','精鐵棍','皮帽','皮甲','皮護腕','皮靴'],open:'hour:7-19',closed:'鐵匠鋪熄爐了'});

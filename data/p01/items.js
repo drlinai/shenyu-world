@@ -5,15 +5,15 @@
 DB.item({id:'ore',name:'火晶岩',unit:'兩',price:10,desc:'礦上最常見的礦。十兩一斤，一斤約一百文。'});
 DB.item({id:'ore2',name:'赤金',unit:'兩',price:40,desc:'比火晶岩值錢四倍。'});
 DB.item({id:'pick1',name:'破鎬子',price:50,desc:'礦上發的普通鎬子，又舊又鈍。力量 +1。',eq:{slot:'wield',str:1,mine:1,look:'pick'}});
-DB.item({id:'pick2',name:'精鐵鎬子',price:200,desc:'王鐵匠打的精鐵鎬。力量 +2、攻擊 +1，鑿得比破鎬快。',eq:{slot:'wield',str:2,atk:1,mine:1.15,look:'pick'}});
-DB.item({id:'pick3',name:'精鋼鎬子',price:500,desc:'外觀和精鐵鎬一模一樣，其實是精鋼。力量 +3、攻擊 +8。',eq:{slot:'wield',str:3,atk:8,mine:1.3,look:'pick'}});
+DB.item({id:'pick2',name:'精鐵鎬子',price:200,desc:'王鐵匠打的精鐵鎬。力量 +2、攻擊 +1，鑿得比破鎬快。',eq:{slot:'wield',str:2,atk:1,mine:1.1,look:'pick'}});
+DB.item({id:'pick3',name:'精鋼鎬子',price:500,desc:'外觀和精鐵鎬一模一樣，其實是精鋼。力量 +3、攻擊 +8。',eq:{slot:'wield',str:3,atk:8,mine:1.2,look:'pick'}});
 DB.item({id:'knife',name:'精鐵短刀',price:1000,desc:'敏捷 +1、攻擊 +5。',eq:{slot:'wield',agi:1,atk:5,look:'blade'}});
 DB.item({id:'cloth',name:'粗布衣',price:30,desc:'流民穿的粗布衣。防禦 +1。',eq:{slot:'armor',def:1}});
-/* 吃的：use.meal 算一頓，一天最多 3 頓（設計書 5.1） */
-DB.item({id:'bing',name:'餅子',price:2,desc:'乾糧。吃一頓體力 +20。一天最多吃三頓。',use:{stam:20,meal:1}});
-DB.item({id:'noodle',name:'一碗麵',price:5,desc:'麵攤的熱湯麵。吃一頓體力 +30、生命 +10。一天最多吃三頓。',use:{stam:30,hp:10,meal:1}});
-DB.item({id:'caifan',name:'客棧飯菜',price:20,desc:'一葷一素一碗飯。吃一頓體力 +40。一天最多吃三頓。',use:{stam:40,meal:1}});
-DB.item({id:'haocai',name:'酒樓好菜',price:100,desc:'醉仙樓的招牌菜，有魚有肉。吃一頓體力 +50、生命 +20。一天最多吃三頓。',use:{stam:50,hp:20,meal:1}});
+/* 吃的：use.meal 算一頓，一天最多 3 頓（設計書 5.1）。使用者 2026-12-07：低等（粥、餅）一頓體力 +10、中等（包子、麵、客棧飯菜）+15、高等（酒樓好菜）+20 */
+DB.item({id:'bing',name:'餅子',price:2,desc:'乾糧。吃一頓體力 +10。一天最多吃三頓。',use:{stam:10,meal:1}});
+DB.item({id:'noodle',name:'一碗麵',price:5,desc:'麵攤的熱湯麵。吃一頓體力 +15、生命 +10。一天最多吃三頓。',use:{stam:15,hp:10,meal:1}});
+DB.item({id:'caifan',name:'客棧飯菜',price:20,desc:'一葷一素一碗飯。吃一頓體力 +15。一天最多吃三頓。',use:{stam:15,meal:1}});
+DB.item({id:'haocai',name:'酒樓好菜',price:100,desc:'醉仙樓的招牌菜，有魚有肉。吃一頓體力 +20、生命 +20。一天最多吃三頓。',use:{stam:20,hp:20,meal:1}});
 DB.item({id:'jcy',name:'金瘡藥',price:30,desc:'恢復 30 點生命。戰鬥中也能用。',use:{hp:30}});
 DB.item({id:'jdw',name:'解毒丸',price:20,desc:'解除毒傷。',use:{cleanse:1}});
 DB.item({id:'yangqi',name:'養氣丸',price:300,desc:'內功經驗 +50，不算每日上限。',use:{artxp:'內功',n:50}});
@@ -47,4 +47,4 @@ DB.loot({id:'herb',items:[['herb',[1,2]]]});
 DB.loot({id:'boss1',items:[['money',800],['yangqi',1],['jcy',3],['exp',200]]});
 DB.loot({id:'boss',items:[['money',[150,300]],['jcy',1,.6]]});
 /* 劇情裡吃一頓（算頓數）：call eatMeal 體力值 */
-DB.hook('eatMeal',a=>{const n=G.daily.meal||0;if(n>=3){UI.toast('今天已經吃了三頓，吃不下了');return}G.daily.meal=n+1;Pl.stamina(+a||20)});
+DB.hook('eatMeal',a=>{const n=G.daily.meal||0;if(n>=3){UI.toast('今天已經吃了三頓，吃不下了');return}G.daily.meal=n+1;Pl.stamina(+a||10)});

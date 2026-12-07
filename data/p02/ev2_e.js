@@ -674,7 +674,7 @@ DB.dialog('d_P2F衍02',`
 -> end
 `);
 /* 劇情線 3 水麒麟洞名額：P2E04e 完成後第 6 天，最晚 P2E08 之前　旗標：大衍名額、方芸入洞、大衍賄賂、名額:大衍劍宗 */
-E5.N({id:'P2F衍03',fac:'大衍劍宗',name:'水麒麟洞名額',pre:'P2E04e',gap:6,by:'P2E08',elig:'facr:大衍劍宗>=1',
+E5.N({id:'P2F衍03',fac:'大衍劍宗',name:'水麒麟洞名額',pre:'P2E04e',gap:6,wait:1,by:'P2E08',elig:'facr:大衍劍宗>=1',
  where:{map:'演劍坪',area:'大衍山・演劍坪（宗門比劍）'},when:'hour:7-19',whenText:'白天',join:'大衍劍宗外門以上',stances:['比劍','讓給方芸','買下名額'],
  start:'d_P2F衍03',def:'flag 大衍名額=無; flag 方芸入洞=1',defText:'大衍劍宗最後一個水麒麟洞名額比劍決定，方芸拿到了。'});
 DB.dialog('d_P2F衍03',`

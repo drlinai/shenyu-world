@@ -115,7 +115,7 @@ DB.quest({id:'P1Q20',name:'湯告不服',tab:'支線',giver:'徐青',stages:['�
 
 /* ═══════════════ P1Q01 王叔：礦工失蹤 ═══════════════
    開服就有。P1E02 完成後第 9 天前把王叔帶離礦場，他就活下來（王叔證人：ev_a 的吳缺攤牌報官時功勞 +30）；不管就失蹤。 */
-DB.event({id:'P1Q01-失蹤',kind:'notice',pre:'P1E02',gap:9,req:'!flag:王叔進城',popup:false,ch:'傳聞',
+DB.event({id:'P1Q01-失蹤',kind:'notice',pre:'P1E02',gap:9,wait:1,req:'!flag:王叔進城',popup:false,ch:'傳聞',
  text:'礦工村又少了一個人：王叔。他的鎬子還靠在木屋門口，人卻再也沒回來。',fx:'flag 王叔失蹤; call dP1Q01fail'});
 DB.hook('dP1Q01fail',()=>{const q=G.quests.P1Q01;if(q&&q.s=='進行中')Quest.act('P1Q01','fail');World.set('P1Q01結',1)});
 DB.map({id:'qs9',points:[{id:'d王叔墳',x:1300,label:'沒立碑的新墳',prop:'grave',cond:'flag:P1Q01=查,!flag:P1Q01墳',act:'dialog d_P1Q01墳'}]});

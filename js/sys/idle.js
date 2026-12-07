@@ -76,10 +76,10 @@ const Idle=(()=>{
 
 /* ═══ 念經、讀書 Recite ═══（設計書 6.2「念經、讀書經驗」，使用者定案）
    和挖礦對稱：每時辰經驗＝(60＋精神×2)×經書倍率×地點倍率（經堂、課堂、藏書樓 ×2，住處 ×1）；每時辰體力 −20（照分鐘連續扣）。
-   經書倍率照礦種排：入門 1、中階 4、高階 300、上乘 400、秘傳 500、至寶 2000。
+   經書倍率照礦種排（使用者 2026-12-07，每階 ×2）：入門 1、中階 2、高階 4、上乘 8、秘傳 16、至寶 32。
    開始：Idle.start({kind:'chant'|'read', tier:經書倍率, hall:是否在經堂／書院, book:'經書名', min, title}) */
 const Recite={
- TIER:{入門:1,中階:3,高階:6,上乘:10,秘傳:25,至寶:60},
+ TIER:{入門:1,中階:2,高階:4,上乘:8,秘傳:16,至寶:32},
  perHour(tier,hall){return Math.round((60+Pl.st('spi')*2)*(tier||1)*(hall?2:1))},
  round(s,fr){const exp=Math.round(this.perHour(s.tier,s.hall)*fr);Pl.gainExp(exp,s.kind=='chant'?'念經':'讀書');return{exp}}};
 
@@ -87,7 +87,8 @@ const Recite={
    每時辰鑿擊數＝(60＋力量×2)×鎬的速度倍率；每鑿一下給礦種倍率的經驗（礦洞 ×2）；每時辰體力 −20（使用者定案，特權不回體力；照分鐘連續扣，手動鑿每下扣 20÷每時辰鑿擊數）。
    同一個礦點一天挖超過 4 輪，產量一輪比一輪少；每過一天恢復 2 輪。 */
 const Mine={
- MULT:{ore:1,ore2:3,ore_chf:6,ore3:10,ore4:25,ore_blood:60},
+ /* 使用者 2026-12-07：新礦每下的經驗是舊礦的 2 倍（火晶岩 1、赤金 2、宗門礦 4、烈金／赤火鐵 8、麒麟鐵 16、血精礦 32） */
+ MULT:{ore:1,ore2:2,寒鐵:4,赤銅:4,冰晶石:4,ore3:8,ore_chf:8,ore4:16,ore_blood:32},
  hitsPer(){return Math.round((60+Pl.st('str')*2)*(Inv.pickMult()||0))},
  expPer(ore,cave){return(this.MULT[ore]||1)*(cave?2:1)},
  /* 中途停下的那一段（不滿一輪）：照比例給鑿擊數、經驗、礦石（礦石零頭累積到下次） */

@@ -252,8 +252,8 @@ const Sys2=(()=>{
  const Merit=(()=>{
   const M=()=>sub('merit',()=>({}));
   const ent=k=>M()[k]||(M()[k]={h:0,fx:[],s:'待發',due:null,why:[]});
-  async function pay(k,auto){const e=M()[k];if(!e||e.s!='待發')return;e.s='已發';e.paid=G.cal.day;const x=e.h>0?Pl.hourExp(e.h):0;
-   UI.sysQueue('功勞簿',`「${k}」${auto?'覆核完畢，':''}結案。功勞經驗入帳${x?`：${x}（約 ${e.h} 個時辰）`:''}。`);if(x)Pl.gainExp(x,'功勞');for(const f of e.fx)await Fx.run(f)}
+  async function pay(k,auto){const e=M()[k];if(!e||e.s!='待發')return;e.s='已發';e.paid=G.cal.day;const hh=Math.round(e.h/3*10)/10,x=e.h>0?Pl.hourExp(hh):0;/* 使用者 2026-12-07：功勞是整個案子的加總，照任務換算 ÷3（不設上限） */
+   UI.sysQueue('功勞簿',`「${k}」${auto?'覆核完畢，':''}結案。功勞經驗入帳${x?`：${x}（約 ${hh} 個時辰）`:''}。`);if(x)Pl.gainExp(x,'功勞');for(const f of e.fx)await Fx.run(f)}
   Fx.add('merit',async(arg,A)=>{const k=A[0],op=A[1]||'';if(!k)return;const e=ent(k);
    if(/^[+-]?[\d.]+h?$/i.test(op)){if(e.s!='待發'){e.s='待發';e.h=0;e.fx=[]}e.h+=num(op);if(A[2])e.why.push(A.slice(2).join(' '));UI.toast(`功勞簿：「${k}」記上一筆（結案後發放）`,'gold');return}
    if(op=='fx'){e.fx.push(A.slice(2).join(' '));return}

@@ -192,7 +192,7 @@ DB.battle({id:'B2禹春春_早',title:'冰霧山：搶在他獻祭之前',enemie
 DB.hook('B2死戰',async id=>{const oa=UI.ask;UI.ask=function(t,...a){return t=='昏迷'?Promise.resolve(1):oa.call(this,t,...a)};try{const r=await Fight.start(id);set('_勝',r.win?1:0)}finally{UI.ask=oa}});
 
 /* ═══ P2E08 雲紋省府行宮比武（世界主線節點） ═══ */
-DB.event({id:'P2E08',kind:'big',name:'雲紋省府行宮比武',pre:'P2E04e',gap:10,len:2,
+DB.event({id:'P2E08',kind:'big',name:'雲紋省府行宮比武',pre:'P2E04e',gap:10,wait:1,waitFor:()=>{if(!G||World.flag('赴雲紋')!='同行')return 0;const s=G.ev['P2E07-抵雲紋'];return s&&s.s=='完成'?s.day+1:null},len:2,
  get where(){return F('_P2E08段')=='挑戰'?{map:B.mp('行宮演武場'),npc:'戒海',area:'雲紋省府・行宮演武場（挑戰輪）'}:{map:B.mp('行宮庭院'),area:'雲紋省府・行宮庭院'}},
  get when(){return F('_P2E08段')=='挑戰'?(G=>G.cal.day>(+World.flag('P2E08起日')||0)&&Clock.hour()>=7&&Clock.hour()<19):'hour:7-19'},
  get whenText(){return F('_P2E08段')=='挑戰'?`開服第 ${(+World.flag('P2E08起日')||0)+1} 天起的白天，${Clock.at(7)}～${Clock.at(19)}`:'白天'},
@@ -829,7 +829,7 @@ DB.dialog('d_P2E09b',`
 DB.hook('B2上報神仙教',async()=>{if(F('上報神仙教'))return;set('上報神仙教',1);set('神仙教上報','玩家');Pl.camp('朝廷',10);await Dlg.line('旁白','你把禹春春、天狼衛和那些「戎族來的炸藥」，一五一十報了上去。')});
 const canReport=G=>Ev.isDone('P2E11')&&!Ev.isDone('P2E09c')&&!F('上報神仙教')&&!!(F('禹春春')||F('神仙教')=='舉報'||F('神仙教')=='臥底'||F('知曉炸藥'));
 for(const m of['鐵衣司省衙大堂','陸雲琛主事房','雲紋省府鐵衣司大堂'])DB.map({id:m,points:[{id:'B2上報',x:1100,label:'上報神仙教的炸藥',prop:'board',act:'call B2上報神仙教',cond:canReport}]});
-DB.event({id:'P2E09c',kind:'notice',pre:'P2E11',gap:2,ch:'公告',
+DB.event({id:'P2E09c',kind:'notice',pre:'P2E11',gap:2,wait:1,ch:'公告',
  get text(){const w=F('神仙教上報')||(F('上報神仙教')?'玩家':(B.lingDead()?'秦末':'楊凌'));
   return w=='玩家'?'雲紋省府鐵衣司下令：依你上報的神仙教與戎族炸藥一案，各州府即日起嚴查夜市傳道，神仙教的人四散躲藏。':`雲紋省府鐵衣司下令：據${w}上報，神仙教勾結戎族、私藏炸藥。各州府即日起嚴查夜市傳道，神仙教的人四散躲藏。`},
  fx:'call B2清剿令'});

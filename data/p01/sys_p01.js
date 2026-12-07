@@ -60,7 +60,7 @@ DB.hook('p1e03top30',()=>{Inv.give('白箱',1,true);UI.sysPop('前三十位 10 �
 /* 排行榜相關的公告（1.2.1、1.8.4） */
 DB.event({id:'P1E03-30',kind:'notice',pre:'P1E02',gap:7,req:'!flag:楊凌=死',popup:false,ch:'傳聞',text:'聽說火晶岩礦那個叫楊凌的礦工也到了 10 級，還說開出了一個只有他自己看得見的白色寶箱。'});
 DB.event({id:'P1R01',kind:'notice',pre:'P1E01-e',gap:1,req:'!flag:楊凌=死',popup:false,ch:'公頻',text:'排行榜上多了一個名字：鐵衣司捕快楊凌，排第七。原來先辦戶籍、再找衙門打點，就能轉職捕快——這條路一下子傳開了。'});
-DB.event({id:'P1R02',kind:'notice',pre:'P1E01-e',gap:8,popup:false,ch:'公頻',text:'等級排行榜大洗牌：一流宗門的玩家一口氣衝上來，原本登頂的羅開，名字從榜上消失了。'});
+DB.event({id:'P1R02',kind:'notice',pre:'P1E01-e',gap:8,wait:1,popup:false,ch:'公頻',text:'等級排行榜大洗牌：一流宗門的玩家一口氣衝上來，原本登頂的羅開，名字從榜上消失了。'});
 
 /* ═══ 4. 首達寶箱與內容 ═══ */
 for(const[id,n]of[['白箱','白色寶箱'],['藍箱','藍色寶箱'],['銀箱','銀色寶箱'],['金箱','金色寶箱']])
@@ -74,11 +74,11 @@ DB.art({id:'凌虛步',name:'凌虛步',tier:'一流',type:'身法',req:'agi>=10
 DB.art({id:'神猿觀想圖',name:'神猿觀想圖',tier:'一流',type:'內功',sub:'精神類',spirit:1,multi:1,req:'spi>=30',perm:{spi:[10,20,40,80,120]},desc:'一流精神類內功。觀想一頭巨猿，精神隨境界大增；修了它，精神不再卡在 30。'});
 
 /* ═══ 5. 鍛造（1.9 裝備鍛造、P1Q14）═══ */
-DB.item({id:'精鋼鶴嘴鋤',name:'精鋼鶴嘴鋤',price:3000,desc:'赤金礦配發的鶴嘴鋤。力量 +5、攻擊 +12。',eq:{slot:'wield',str:5,atk:12,mine:1.5,look:'pick'}});
+DB.item({id:'精鋼鶴嘴鋤',name:'精鋼鶴嘴鋤',price:3000,desc:'赤金礦配發的鶴嘴鋤。力量 +5、攻擊 +12。',eq:{slot:'wield',str:5,atk:12,mine:1.35,look:'pick'}});
 DB.item({id:'赤金礦精',name:'赤金礦精',price:50000,desc:'赤金凝成的礦精，拳頭大，會發紅光，能引來赤金螳。鍛造赤金鶴嘴鋤的主料。'});
 DB.item({id:'百鍊赤金',name:'百鍊赤金',unit:'兩',price:8000,desc:'十斤赤金反覆鍛打，才煉得出一兩。打造好兵器、好礦具的材料。'});
-DB.item({id:'赤金鶴嘴鋤',name:'赤金鶴嘴鋤',price:60000,desc:'赤金打的鶴嘴鋤，白色品質，原本是赤金礦監事專用。力量 +10、攻擊 +40，鑿擊 ×2。',eq:{slot:'wield',str:10,atk:40,mine:2,look:'pick'}});
-DB.item({id:'百鍊赤金鶴嘴鋤',name:'百鍊赤金鶴嘴鋤',price:2000000,desc:'鐵牛訂製的百鍊赤金鶴嘴鋤。力量 +20、攻擊 +60。',eq:{slot:'wield',str:20,atk:60,mine:2.6,look:'pick'}});
+DB.item({id:'赤金鶴嘴鋤',name:'赤金鶴嘴鋤',price:60000,desc:'赤金打的鶴嘴鋤，白色品質，原本是赤金礦監事專用。力量 +10、攻擊 +40，鑿擊 ×1.5。',eq:{slot:'wield',str:10,atk:40,mine:1.5,look:'pick'}});
+DB.item({id:'百鍊赤金鶴嘴鋤',name:'百鍊赤金鶴嘴鋤',price:2000000,desc:'鐵牛訂製的百鍊赤金鶴嘴鋤。力量 +20、攻擊 +60。',eq:{slot:'wield',str:20,atk:60,mine:1.75,look:'pick'}});
 DB.smithy({id:'鐵牛',name:'鐵牛鐵匠鋪',npc:'鐵牛',open:'hour:7-20',closed:'鐵牛鐵匠鋪打烊了（辰時 AM 07:00 到戌時 PM 08:00）'});
 DB.smithy({id:'赤金礦鐵匠鋪',name:'赤金礦鐵匠鋪',open:'hour:6-20',closed:'鐵匠鋪打烊了'});
 DB.recipe({id:'百鍊赤金',name:'百鍊赤金（請鐵牛煉）',at:['鐵牛'],need:{ore2:100},money:3000,out:{百鍊赤金:1},time:120,desc:'十斤赤金煉一兩百鍊赤金。鐵牛手藝穩，不會失手；工錢三兩，要一個時辰。'});

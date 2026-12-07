@@ -244,11 +244,11 @@ DB.hook('cGradeSet',()=>{const g=P1C.F('造冊品級')||'';G.p.regRank=g;if(/八
    第 2 天：小機緣「錢掌櫃失蹤那晚」——夜裡（戌時）楚家護院來帳房綁人；護住他＝P1E09=救錢。
    錯過（或沒護住）＝錢掌櫃死；第 5 天起錢家娘子在楚家藥行門口求人（支線 P1Q12：帳房 → 西郊槐樹 → 挖屍 → 報官或告訴楚華天）。 */
 DB.event({id:'V錢掌櫃求助',kind:'visit',pre:'P1E06-c',gap:1,hour:10,req:'fav:錢掌櫃>=30,!flag:錢掌櫃死',start:'c_錢掌櫃求助'});
-DB.event({id:'P1Q12-前夜',kind:'chance',name:'錢掌櫃對帳的那晚',pre:'P1E06-c',days:[2,2],tries:[{}],when:'hour:7-21',
+DB.event({id:'P1Q12-前夜',kind:'chance',name:'錢掌櫃對帳的那晚',pre:'P1E06-c',days:[2,2],wait:1,tries:[{}],when:'hour:7-21',
  where:{map:'楚家帳房',npc:'錢掌櫃',x:760,label:'錢掌櫃的帳房',area:'長河州府・楚家帳房'},need:'當天亥時 PM 09:00 以前到帳房守著錢掌櫃（他酉時 PM 06:00 以後回帳房對帳，來早了可以等）',
  start:'c_P1Q12前夜',onMiss:['call cQianGone']});
 DB.hook('cQianGone',()=>{if(P1C.F('錢掌櫃獲救'))return;World.set('錢掌櫃失蹤',1);World.set('錢掌櫃死',1);Ev.news('楚家藥倉的錢掌櫃昨晚對完帳就沒回家，帳房裡一片狼藉。','傳聞')});
-DB.event({id:'P1Q12-報案',kind:'notice',pre:'P1E06-c',gap:5,req:'flag:錢掌櫃死',ch:'傳聞',popup:false,
+DB.event({id:'P1Q12-報案',kind:'notice',pre:'P1E06-c',gap:5,wait:1,waitFor:()=>{const c=G&&G.chance&&G.chance['P1Q12-前夜'];return c&&c.from!=null?c.from+3:null},req:'flag:錢掌櫃死',ch:'傳聞',popup:false,
  text:'楚家藥行的錢掌櫃已經三天沒回家。錢家娘子天天在楚家藥行門口哭著求人幫忙找。'});
 DB.map({id:'楚家帳房',points:[{id:'c帳桌',x:980,label:'錢掌櫃的帳桌',prop:'desk',cond:'flag:P1Q12進度=1,!flag:P1E09起日',act:'c_P1Q12帳桌'}]});
 DB.map({id:'西郊槐樹林',points:[{id:'c槐樹',x:820,label:'大槐樹下的新土',prop:'tree',cond:'flag:P1Q12進度=2,!flag:P1E09起日',act:'c_P1Q12挖'}]});
@@ -373,7 +373,7 @@ DB.dialog('c_P1Q12挖',`
 `);
 
 /* ─────────────── P1E09 楚家藥行冤案（世界主線節點，和 P1E10 並列） ─────────────── */
-DB.event({id:'P1E09',kind:'big',name:'楚家藥行冤案',pre:'P1E06-e',gap:2,len:2,
+DB.event({id:'P1E09',kind:'big',name:'楚家藥行冤案',pre:'P1E06-e',gap:2,wait:1,len:2,
  get where(){const k=P1C.F('_P1E09段');
   if(k=='挖屍')return{map:'西郊槐樹林',x:820,label:'大槐樹',area:'長河州府西郊・槐樹林'};
   if(k=='帳房')return{map:'楚家帳房',x:980,label:'帳櫃',area:'長河州府・楚家帳房'};
@@ -596,10 +596,10 @@ DB.dialog('c_P1E09',`
 
 /* ─────────────── P1E10 羅宇罷工（世界主線節點，和 P1E09 並列） ─────────────── */
 /* 前置：P1E06-c 完成後第 4 天羅宇到礦；玩家是監事時他找上門，被拒絕就記仇 */
-DB.event({id:'P1E10-羅宇到礦',kind:'notice',pre:'P1E06-c',gap:4,ch:'傳聞',popup:false,fx:'flag 羅宇到礦',
+DB.event({id:'P1E10-羅宇到礦',kind:'notice',pre:'P1E06-c',gap:4,wait:1,ch:'傳聞',popup:false,fx:'flag 羅宇到礦',
  text:'一個叫羅宇的玩家到了赤金礦，自稱現實裡是應急部的督察，說要「代表玩家」接管礦場。'});
-DB.event({id:'V羅宇到礦',kind:'visit',pre:'P1E06-c',gap:4,hour:9,req:'flag:山河監事',start:'c_羅宇到礦'});
-DB.event({id:'P1E10',kind:'big',name:'羅宇罷工',pre:'P1E06-e',gap:4,len:1,
+DB.event({id:'V羅宇到礦',kind:'visit',pre:'P1E06-c',gap:4,wait:1,hour:9,req:'flag:山河監事',start:'c_羅宇到礦'});
+DB.event({id:'P1E10',kind:'big',name:'羅宇罷工',pre:'P1E06-e',gap:4,wait:1,waitFor:()=>{if(!G)return 0;const d=id=>{const s=G.ev[id];return s&&Ev.isDone(id)?s.day:null};const k=Fac.member('山河宗')?'P1F山河08':Fac.member('礦幫')?'P1F礦幫06':null;if(!k)return 0;const x=d(k);return x==null?null:x+1},len:1,
  where:{map:'赤金礦',npc:'羅宇',x:1700,area:'赤金礦・收礦廣場'},when:'hour:6-20',whenText:'白天（卯時到戌時）',
  notice:{days:1,ch:'傳聞',get text(){const b=G&&G.p.birth;const how={礦區:'人就在礦上',貧民巷:'坐馬車到青山城，出南門',漁村:'坐船到州府，轉馬車到青山城，出南門',苦竹村:'經州府坐馬車到青山城，出南門'}[b]||'到青山城出南門';
   return`羅宇在赤金礦的玩家之間串連，揚言要罷工：交出武學秘笈、給十個捕快名額，不然誰也別下礦。（${how}）`}},
@@ -1368,7 +1368,7 @@ RS('韓烈',2,`
 RS('韓烈',3,`
 韓烈：碼頭現在歸我們自己管了。（推過來一碗麵）第一件事，請你吃麵。
 韓烈：沒什麼好東西。……以後也一樣，有我一口，就有你一口。
-! call eatMeal 30
+! call eatMeal 15
 `);
 RS('韓烈',4,`
 旁白：碼頭倉庫的屋頂上，江風很大。韓烈把外衣披在你肩上，一句話也沒說。
