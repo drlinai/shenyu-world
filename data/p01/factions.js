@@ -6,12 +6,12 @@
 
 /* ── 物品 ── */
 DB.item({id:'guandao',name:'官刀',price:3000,desc:'鐵衣司配發的制式官刀。力量 +3、攻擊 +20。辭職要交還。',eq:{slot:'wield',str:3,atk:20,look:'blade'}});
-DB.item({id:'guandao9',name:'九品官刀',price:8000,desc:'九品鐵衣捕快的官刀。力量 +5、攻擊 +25。',eq:{slot:'wield',str:5,atk:25,look:'blade'}});
-DB.item({id:'guandao8',name:'八品官刀',price:20000,desc:'八品鐵衣捕快的官刀。力量 +8、敏捷 +2、攻擊 +30。',eq:{slot:'wield',str:8,agi:2,atk:30,look:'blade'}});
+DB.item({id:'guandao9',name:'九品官刀',price:8000,desc:'九品鐵衣的官刀。力量 +5、攻擊 +25。',eq:{slot:'wield',str:5,atk:25,look:'blade'}});
+DB.item({id:'guandao8',name:'八品官刀',price:20000,desc:'八品鐵衣的官刀。力量 +8、敏捷 +2、攻擊 +30。',eq:{slot:'wield',str:8,agi:2,atk:30,look:'blade'}});
 DB.item({id:'bkfu',name:'捕快服',price:500,desc:'普通捕快服。防禦 +3。穿著它，城裡的人說話客氣多了。',eq:{slot:'armor',def:3}});
 DB.item({id:'tieyi9',name:'九品鐵衣',price:10000,desc:'九品鐵衣。防禦 +5、生命 +100。',eq:{slot:'armor',def:5,hp:100}});
 DB.item({id:'tieyi8',name:'八品鐵衣',price:30000,desc:'八品鐵衣。防禦 +8、生命 +200。',eq:{slot:'armor',def:8,hp:200}});
-DB.item({id:'lingpai8',name:'八品令牌',price:0,desc:'八品鐵衣捕快的令牌，可以調動地方捕快。',eq:{slot:'acc',def:1}});
+DB.item({id:'lingpai8',name:'八品令牌',price:0,desc:'八品鐵衣的令牌，可以調動地方捕快。',eq:{slot:'acc',def:1}});
 DB.item({id:'sengpao',name:'僧袍',price:200,desc:'苦覺寺弟子的灰布僧袍。防禦 +2。',eq:{slot:'armor',def:2}});
 DB.item({id:'dudie',name:'寺籍度牒',price:0,desc:'苦覺寺發的度牒，效力等同戶籍。'});
 DB.item({id:'shfu',name:'山河宗弟子服',price:800,desc:'山河宗外門弟子的青衣。防禦 +3。',eq:{slot:'armor',def:3}});
@@ -35,7 +35,7 @@ S('k_baicao','百草拳',{pw:1.3,cd:1,fx:'fist',eff:[['poison',.2,2]],d:'拳上�
 S('k_yuanpan','猿攀步',{t:'腿',kind:'buff',rg:[0,0],sh:'self',cd:6,fx:'gold',eff:[['haste',1,2]],d:'像猿猴一樣竄高伏低。'});
 S('k_bdz','拔刀斬',{t:'刀',pw:2.2,cd:3,fx:'slash',d:'刀衛專屬：刀在鞘中時第一擊傷害加倍。收刀一回合後可以再用。'});
 DB.art({id:'擒拿手',name:'擒拿手',tier:'不入流',type:'武技',sub:'掌',req:'str>=6',boost:{str:[2,4,6,8,12]},skill:'k_qinna',desc:'空手擒拿，擒住的人不會死。鐵衣司功勞 30 換。'});
-DB.art({id:'擒虎刀法',name:'擒虎刀法',tier:'三流',type:'武技',sub:'刀',req:'agi>=12',boost:{both:[3,6,9,12,20]},skill:'k_qinhu',desc:'八品鐵衣捕快配發。'});
+DB.art({id:'擒虎刀法',name:'擒虎刀法',tier:'三流',type:'武技',sub:'刀',req:'agi>=12',boost:{both:[3,6,9,12,20]},skill:'k_qinhu',desc:'八品鐵衣配發。'});
 DB.art({id:'羅漢拳',name:'羅漢拳',tier:'不入流',type:'武技',sub:'拳',req:'str>=5',boost:{str:[3,6,9,12,20]},skill:'k_luohan',desc:'苦覺寺入寺就教。'});
 DB.art({id:'苦覺心經',name:'苦覺心經',tier:'二流',type:'內功',req:'str>=8,spi>=10',realms:['未入層','第一層','第二層','第三層','登堂入室','出神入化'],boost:{both:[10,20,40,40,60]},hp:[100,200,0,0,0],qi:[0,50,50,100,200],desc:'苦覺寺武僧堂的內功。武僧堂弟子＋功德 150 才能學。'});
 DB.art({id:'山河十二拳',name:'山河十二拳',tier:'三流',type:'武技',sub:'拳',req:'str>=15',boost:{str:[4,8,12,16,25]},skill:'k_shanhe12',desc:'山河宗內門拳法。'});
@@ -48,10 +48,13 @@ DB.art({id:'百草拳',name:'百草拳',tier:'不入流',type:'武技',sub:'拳'
 /* ── 勢力 ── */
 DB.faction({id:'鐵衣司',name:'鐵衣司',job:'捕快',cname:'功勞',master:'林言',hall:'青山城鐵衣司',joinDialog:'d_join_鐵衣司',
  ranks:[{name:'捕快',title:'{姓}捕快',pay:3000,grey:[3000,5000],give:['guandao','bkfu'],arts:['擒賊刀法'],perk:'月俸 3 兩＋灰色收入 3～5 兩'},
-  {name:'九品鐵衣捕快',c:100,cond:'flag:舉薦九品',need:'功勞 100＋上級舉薦（八品以上一句話也行）',pay:5000,grey:[5000,8000],give:['guandao9','tieyi9','yunling'],arts:['鐵衣心法'],perk:'九品官刀、九品鐵衣、蘊靈丹 1 顆、鐵衣心法；洞察每天 2 次'},
-  {name:'青山城捕頭',cond:'flag:捕頭任命',need:'九品；前任調走時被推薦（劇情）',pay:8000,grey:[10000,20000],perk:'月俸 8 兩＋每月幫派孝敬 10～20 兩'},
-  {name:'八品鐵衣捕快',c:300,cond:'flag:造冊八品,artr:擒賊刀法>=3',need:'功勞 300＋造冊判中八品以上＋擒賊刀法爐火純青',pay:12000,grey:[10000,20000],give:['guandao8','tieyi8','lingpai8'],arts:['擒虎刀法'],perk:'八品官刀、八品鐵衣、令牌、擒虎刀法；洞察每天 3 次',cap:1}],
- skill:{id:'洞察',name:'洞察',desc:'凝視一個人兩三秒，看見他近三日做過的壞事。對話裡選「洞察」。每天 1 次；九品 2 次；八品 3 次。',uses:[1,2,2,3]},
+  {name:'九品鐵衣',c:100,cond:'flag:舉薦九品',need:'功勞 100＋上級舉薦（八品以上一句話也行）',condNeed:'上級舉薦',pay:5000,grey:[5000,8000],give:['guandao9','tieyi9','yunling'],arts:['鐵衣心法'],perk:'九品官刀、九品鐵衣、蘊靈丹 1 顆、鐵衣心法；洞察每天 2 次'},
+  {name:'八品鐵衣',c:300,cond:'flag:造冊八品,artr:擒賊刀法>=3',need:'功勞 300＋造冊判中八品以上＋擒賊刀法爐火純青',condNeed:'造冊判中八品以上＋擒賊刀法爐火純青',pay:12000,grey:[10000,20000],give:['guandao8','tieyi8','lingpai8'],arts:['擒虎刀法'],perk:'八品官刀、八品鐵衣、令牌、擒虎刀法；洞察每天 3 次',cap:1}],
+ /* 職位等級、職缺、造冊實力是三件事（使用者 2026-12-08）：九品鐵衣＞八品鐵衣＞七品鐵衣……是職位等級；
+    捕頭、主事是任職單位的職缺名，不排進升官順序；X 品高手是造冊判的實力（七品武者也可能只當八品鐵衣）。
+    posts：職缺，條件成立就掛著，月俸、灰色收入取職位和職缺裡較高的那個 */
+ posts:[{name:'青山城捕頭',title:'{姓}捕頭',cond:()=>!!World.flag('捕頭任命')&&!World.flag('鐵衣調州府')&&World.flag('調州府')!='答應',pay:8000,grey:[10000,20000],perk:'月俸 8 兩＋每月幫派孝敬 10～20 兩'}],
+ skill:{id:'洞察',name:'洞察',desc:'凝視一個人兩三秒，看見他近三日做過的壞事。對話裡選「洞察」。每天 1 次；九品 2 次；八品 3 次。',uses:[1,2,3]},
  gear:['guandao','guandao9','guandao8','bkfu','tieyi9','tieyi8','lingpai8'],
  arts:[{art:'擒拿手',r:0,c:30},{art:'鐵衣心法',r:1},{art:'擒虎刀法',r:3}],
  duty:{name:'點卯',desc:'每天到衙門點個卯；或巡街',c:1,menu:1},
@@ -60,8 +63,9 @@ DB.faction({id:'鐵衣司',name:'鐵衣司',job:'捕快',cname:'功勞',master:'
 DB.faction({id:'苦覺寺',name:'苦覺寺',job:'武僧',cname:'功德',master:'覺忘',hall:'苦覺山門廣場',joinDialog:'d_join_苦覺寺',
  ranks:[{name:'記名弟子',give:['sengpao'],arts:['羅漢拳'],perk:'入寺：羅漢拳；到 10 級就能轉職武僧，不用等開山門'},
   {name:'武僧（外院）',onJob:1,need:'轉職武僧',perk:'專屬技能「禪定」'},
-  {name:'武僧堂弟子',c:100,need:'功德 100',perk:'可學開碑手、疾風步；功德 150 可學苦覺心經'},
-  {name:'執事僧',c:300,cond:'flag:堂主同意',need:'功德 300＋堂主覺忘同意（劇情）',perk:'藏經閣二樓',cap:1}],
+  {name:'武僧堂弟子',c:100,need:'功德 100',perk:'可學開碑手、疾風步；功德 150 可學苦覺心經',cap:1},
+  /* 執事僧本期不開放（使用者 2026-12-08：之後的期數應該有） */
+  {name:'執事僧',c:300,cond:'flag:堂主同意',need:'本期還不開放',perk:'藏經閣二樓',cap:1}],
  skill:{id:'禪定',name:'禪定',desc:'每天一次，靜坐一個時辰：當天練內功的上限 +20%。',uses:[1],act:'call zen'},
  gear:['sengpao'],
  arts:[{art:'開碑手',r:2},{art:'疾風步',r:2},{art:'苦覺心經',r:2,c:150}],
@@ -94,7 +98,7 @@ DB.faction({id:'礦幫',name:'礦幫',job:'礦師',cname:'礦幫貢獻',master:'
  betray:{do:['私賣礦給戎族'],hunt:'礦幫打手',txt:'礦幫下處死令，每 10 天派打手來；鐵衣司也會把你當叛徒追捕。'}});
 DB.faction({id:'藥幫',name:'藥幫',job:'藥徒',cname:'藥行貢獻',master:'黃四海',hall:'白馬藥行',joinDialog:'d_join_藥幫',jobRank:1,
  ranks:[{name:'藥童',give:['yhcs'],perk:'跑腿、搬藥；做滿 10 天自動推薦考試'},
-  {name:'藥徒',cond:'huji,flag:識藥考過',need:'戶籍＋識藥考試＋推薦人',perk:'可以轉職藥徒；學猿攀步、百草拳'},
+  {name:'藥徒',cond:'huji,flag:識藥考過',need:'戶籍＋識藥考試',condNeed:()=>[!Cond.ok('huji')&&'戶籍',!World.flag('識藥考過')&&'識藥考試'].filter(Boolean).join('＋'),perk:'可以轉職藥徒；學猿攀步、百草拳'},
   {name:'坐堂',c:120,need:'藥行貢獻 120',fen:10,perk:'在藥行買蘊靈丹九折'},
   {name:'掌櫃',cond:'flag:楚家案結｜flag:白馬支線結',need:'做完楚家案或白馬藥行支線',fen:50,perk:'在藥行買蘊靈丹八折',cap:1}],
  skill:{id:'辨藥',name:'辨藥',desc:'看穿丹藥和藥材的真實品質、毒性、是不是殘次品；在藥鋪看貨時自動生效。',uses:[99]},
@@ -112,7 +116,7 @@ DB.enemy({id:'山河追殺',name:'山河宗刀手',look:'gd',str:22,agi:20,hp:28
 DB.enemy({id:'礦幫打手',name:'礦幫打手',look:'m2',str:20,agi:12,hp:260,exp:500,skills:['e_hit']});
 
 /* ── 每天的雜項檢查：轉職、藥童滿 10 天、勢力要用的臨時旗標 ── */
-DB.hook('p1Check',()=>{const p=G.p,f=G.flags;f._交礦夠=(p.oreTotal||0)>=500||(p.ore2Total||0)>=100?1:0;f._天賦=['str','agi','spi'].some(k=>Pl.base(k)>=15)?1:0;
+DB.hook('p1Check',()=>{const p=G.p,f=G.flags;f._交礦夠=(p.oreTotal||0)>=500||(p.ore2Total||0)>=100?1:0;f._交火=p.oreTotal||0;f._交赤=p.ore2Total||0;f._天賦=['str','agi','spi'].some(k=>Pl.base(k)>=14)?1:0;
  const s=Fac.st('藥幫');f._藥童滿十天=s&&Fac.member('藥幫')&&G.cal.day-s.day>=10?1:0;f._屬性夠=(p.str||0)>=8?1:0});
 /* 戶籍：玉簡＋入籍（畫像一個月內，見設計書 1.4 共通流程） */
 DB.hook('huji',async(where)=>{if(G.p.id&&G.p.id!='流民'){await Dlg.line('書吏','你已經有戶籍了。');return}
@@ -120,3 +124,7 @@ DB.hook('huji',async(where)=>{if(G.p.id&&G.p.id!='流民'){await Dlg.line('書�
  await Dlg.line('書吏','玉簡寫好了，名冊上也記了你。記住，一個月內來畫像存檔，不然籍貫作廢。');UI.hud()});
 DB.hook('huaxiang',async()=>{if(!World.flag('戶籍')){await Dlg.line('畫師','先去戶房辦戶籍。');return}if(World.flag('畫像')){await Dlg.line('畫師','你的像早畫好了。');return}World.set('畫像',1);await Dlg.line('畫師','坐好，別動……行了。從今天起，你的籍貫算是落定了。')});
 DB.on('day',d=>{if(!G||!World.flag('戶籍')||World.flag('畫像'))return;const d0=World.flag('戶籍日')||d;if(d-d0>30){World.set('戶籍',undefined);G.p.id='流民';UI.sysQueue('戶籍作廢','你沒有在一個月內畫像存檔，籍貫失效，又變回流民了。')}});
+
+/* 舊存檔：鐵衣司拿掉「青山城捕頭」這一階（使用者 2026-12-08），職位序號往前挪：捕頭→九品、八品 3→2 */
+DB.on('enter',()=>{if(!G||!G.flags||G.flags._鐵衣職位v2)return;G.flags._鐵衣職位v2=1;const s=G.fac&&G.fac['鐵衣司'];if(!s)return;
+ if(s.r>=3)s.r-=1;else if(s.r==2)s.r=1;if(!s.left&&!s.enemy){World.set('職位:鐵衣司',DB.T.faction['鐵衣司'].ranks[s.r].name);Fac.sync()}});

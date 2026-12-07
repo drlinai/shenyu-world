@@ -32,7 +32,8 @@ DB.dialog('d_join_鐵衣司',`
 # start
 林捕頭：想吃鐵衣司這碗飯？青山城的缺不多，先說說你憑什麼。
 ? 我有戶籍、到了 10 級，還有介紹信 [huji,lv>=10,has:jieshao] -> exam
-? 這是五兩，請捕頭關照（報出徐青或牛管事的名號） [money>=5000,fav:徐青>=15｜money>=5000,fav:牛管事>=15] {money -5000} -> exam
+? 銀子已經給過了，我來考核 [?flag:_鐵衣打點] -> exam
+? 這是五兩，請捕頭關照（報出徐青或牛管事的名號） [money>=5000,fav:徐青>=15｜money>=5000,fav:牛管事>=15｜flag:_鐵衣打點] -> pay5
 ? 我抓到一名通緝犯，人已經交到衙門了 [?flag:抓到通緝犯] -> direct
 ? 楊捕頭說，要我來找他報到 [?node:P1E06-d宴,fav:楊凌>=30] -> yang
 ? 要什麼條件？ -> rule
@@ -50,7 +51,8 @@ DB.dialog('d_join_鐵衣司',`
 林捕頭：當然，你要是能抓個通緝犯來，什麼都不用談。
 -> start
 # pay5
-! money -5000
+@if flag:_鐵衣打點 -> exam
+! money -5000; flag _鐵衣打點
 旁白：你把五兩銀子遞過去，報上名號。
 -> exam
 # exam
@@ -93,7 +95,7 @@ DB.dialog('d_join_鐵衣司_亭江',`
 -> start
 # ok
 王世昌：痛快。從今天起，你就是亭江的捕快了。
-! call facJoin 鐵衣司
+! flag 鐵衣入職地=亭江; call facJoin 鐵衣司
 `);
 
 /* ── 苦覺寺：知客僧慧遠（入寺三關）── */
@@ -210,10 +212,10 @@ DB.dialog('d_join_山河宗',`
 ! call p1Check
 @if flag:山河引見 -> sent
 李執事：山河宗收人，看出身、錢財、天賦，三樣至少佔一樣。你佔哪一樣？
-? 我在礦上立了功，有徐青師兄（或王敬管事）推薦 [flag:山河立功,fav:徐青>=20｜flag:山河立功,fav:王敬>=20] {flag 山河引見=推薦} -> see
+? 我在礦上立了功，有徐青師兄（或王敬管事）推薦（要在礦上立過大功：舉報礦賊、阻止礦難，或當監事達成軍令；徐青或王敬好感 20） [flag:山河立功,fav:徐青>=20｜flag:山河立功,fav:王敬>=20] {flag 山河引見=推薦} -> see
 ? 王敬管事答應過給我外門弟子的名額 [?flag:山河宗外門資格] {flag 山河引見=推薦} -> see
 ? 我帶了三千兩 [money>=3000000] {money -3000000; flag 山河引見=捐} -> see
-? 我的天賦夠（10 級，任一屬性底子 15 以上） [lv>=10,flag:_天賦=1] {flag 山河引見=天賦} -> see
+? 我的天賦夠（10 級，任一屬性底子 14 以上） [lv>=10,flag:_天賦=1] {flag 山河引見=天賦} -> see
 ? 有哪些路？ -> rule
 ? 入門有什麼好處、要守什麼規矩？ -> perk
 ? 打擾了 -> end
@@ -288,9 +290,9 @@ const SH_REC=w=>{if(DB.T.hook.p1Check)DB.T.hook.p1Check();const t=w=='徐青'?'�
  if(World.flag('山河引見'))return[['入門的路已經定了'+go,SH_SEE,false]];/* 跟李執事的「宗主等著見你」一樣：已經選過路（例如拔刀試沒過），再帶一次，不重收錢 */
  const ok=!!World.flag('山河立功')&&World.fav(w)>=20,L=[];
  if(w=='王敬'&&!ok&&World.flag('山河宗外門資格'))L.push(['管事答應過給我外門弟子的名額'+go,SH_GO,false]);
- else L.push([`我在礦上立了功（${w}好感 20）`+go,SH_GO,!ok]);
+ else L.push([`我在礦上立了功（要立過大功：舉報礦賊、阻止礦難，或當監事達成軍令；${w}好感 20）`+go,SH_GO,!ok]);
  L.push(['我帶了三千兩'+go,async()=>{if(G.p.money<3000000)return;Pl.money(-3000000);World.set('山河引見','捐');await SH_SEE()},G.p.money<3000000]);
- L.push(['我的天賦夠（10 級，任一屬性底子 15 以上）'+go,async()=>{World.set('山河引見','天賦');await SH_SEE()},!(G.p.lv>=10&&G.flags._天賦==1)]);
+ L.push(['我的天賦夠（10 級，任一屬性底子 14 以上）'+go,async()=>{World.set('山河引見','天賦');await SH_SEE()},!(G.p.lv>=10&&G.flags._天賦==1)]);
  return L};
 DB.faction({id:'鐵衣司',enroll:['林言'],guide:{line:'想吃鐵衣司的飯，得青山城鐵衣司的林捕頭點頭，別人說了不算。',
  cond:'找青山城鐵衣司的林捕頭。路一：戶籍＋10 級＋介紹信（牛管事或徐青好感 25 可以請他寫）。路二：5 兩＋徐青或牛管事好感 15。抓過通緝犯直接收。考核：抓十字街的慣偷。',
@@ -301,7 +303,7 @@ DB.faction({id:'苦覺寺',enroll:['慧遠'],guide:{line:'想入寺，得找客�
  paths:()=>World.flag('三關報名')?[{t:'我報名了入寺三關，想去客堂看看進度',at:'progress'}]:[{t:'我要報名入寺三關（初一、十五開山門那天才能報）',cond:'mday=1｜mday=15',at:'sign'},
   {t:'我有寺裡長輩寫的推薦信',hide:'has:tuijian',at:'direct'},{t:'我想捐一百兩香油錢，免挑水這一關',cond:'money>=100000',at:'pay100'}]}});
 DB.faction({id:'山河宗',enroll:['李執事','梁嶽'],enrollDlg:{梁嶽:'d_山河見宗主'},guide:{line:'入門的事歸執事堂的李執事管，最後要宗主點頭。',
- cond:'三條路：礦上立大功＋徐青或王敬好感 20 推薦；3000 兩；10 級且任一屬性底子 15。不管哪條路，都要上宗主殿見梁宗主，再到演武場考拔刀試（撐過五招），沒過隔天再考。',
+ cond:'三條路：礦上立大功＋徐青或王敬好感 20 推薦；3000 兩；10 級且任一屬性底子 14。不管哪條路，都要上宗主殿見梁宗主，再到演武場考拔刀試（撐過五招），沒過隔天再考。',
  opts:w=>w=='徐青'||w=='王敬'?SH_REC(w):[],meet:'梁嶽'}});
 DB.faction({id:'礦幫',enroll:['會館執事'],guide:{line:'入會要到會館街的會館執事院，找會館執事辦。',
  cond:'找會館執事院的會館執事。要戶籍、累計交礦（五百兩火晶岩或一百兩赤金）、牛管事或石紅姑好感 10 推薦。考核：到石家坳挖一個時辰（力量 8）。',
@@ -315,6 +317,7 @@ DB.dialog('d_join_礦幫',`
 # start
 ! call p1Check
 會館執事：想入礦幫？戶籍、交過的礦、推薦人，一樣都不能少。
+系統：你累計交過火晶岩 {flag:_交火}／500 兩、赤金 {flag:_交赤}／100 兩（兩樣有一樣夠數就行）。
 ? 都齊了（戶籍、交過五百兩火晶岩或一百兩赤金、牛管事或石紅姑推薦） [huji,flag:_交礦夠=1,fav:牛管事>=10｜huji,flag:_交礦夠=1,fav:石紅姑>=10] -> exam
 ? 入會的條件是什麼？ -> rule
 ? 入會有什麼好處、要守什麼規矩？ -> perk
@@ -326,6 +329,7 @@ DB.dialog('d_join_礦幫',`
 -> start
 # rule
 會館執事：有戶籍。累計交過五百兩火晶岩，或一百兩赤金。再找個礦頭推薦——牛管事、石家坳的石紅姑都行。
+會館執事：火晶岩交給青山礦區收礦台的牛管事，赤金交給赤金礦收礦廣場的管事桌；石家坳的收礦秤房兩樣都收。都記在同一本帳上。
 會館執事：齊了以後，到石家坳露天礦脈考一個時辰。
 -> start
 # exam
@@ -374,7 +378,7 @@ const P1_HERBS=[['黃連','味道苦得舌頭發麻，根是黃的'],['當歸','
 DB.hook('herbExam',async()=>{const L=P1_HERBS.slice().sort(()=>Math.random()-.5).slice(0,10);let ok=0;const hint=Pl.st('spi')>=6;
  for(let i=0;i<L.length;i++){const[a,d]=L[i];const opts=[a,...P1_HERBS.filter(h=>h[0]!=a).sort(()=>Math.random()-.5).slice(0,2).map(h=>h[0])].sort(()=>Math.random()-.5);
   const c=await UI.choose(`識藥考試 第 ${i+1}／10 題：${d}${hint?'':'（看不太出來）'}`,opts.map(o=>[o+(hint&&o==a?' <small>（你隱約覺得是這個）</small>':''),o]));if(c==a)ok++}
- if(ok>=8){World.set('識藥考過',1);await Dlg.line('管事',`${ok} 種都認對了。行，你就是藥徒了。`);if(Fac.member('藥幫')&&Fac.rank('藥幫')<1)Fac.promote('藥幫')}
+ if(ok>=8){World.set('識藥考過',1);if(!Cond.ok('huji'))await Dlg.line('管事',`${ok} 種都認對了，考過了。藥徒要有戶籍，等你辦好戶籍再來，就讓你當藥徒。`);else{await Dlg.line('管事',`${ok} 種都認對了。行，你就是藥徒了。`);if(Fac.member('藥幫')&&Fac.rank('藥幫')<1)Fac.promote('藥幫')}}
  else await Dlg.line('管事',`才認對 ${ok} 種。回去多看看藥材，下次再考。`)});
 /* 藥童做滿 10 天自動推薦 */
 DB.on('day',()=>{if(!G||!Fac.member('藥幫')||Fac.rank('藥幫')>0||World.flag('藥童推薦'))return;const s=Fac.st('藥幫');if(G.cal.day-s.day>=10){World.set('藥童推薦',1);if(!World.flag('識藥考過'))UI.sysQueue('藥幫','你做滿十天藥童，管事替你寫了推薦。找藥行（黃四海、錢掌櫃、陳老爺子）的「門內事務」考識藥試，過了就是藥徒。')}});

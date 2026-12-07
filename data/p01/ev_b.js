@@ -105,7 +105,7 @@ DB.hook('B收尾',(id)=>B.closeNode(id));
 DB.hook('B功勞',(n)=>{if(Fac.member('鐵衣司'))Fac.addC('鐵衣司',+n,'立功')});
 DB.hook('B凌死',(who)=>{set('楊凌','死');set('楊凌死',1);set('楊凌死因',who=='玩家'?'玩家':'其他');World.npcSet('楊凌','dead');if(who=='玩家'){Pl.karma(-200);set('上黑榜',1);UI.toast('有人看見了。你上了鐵衣司的黑榜。')}});
 DB.hook('B戰楊凌',async(mod,...w)=>{const t=w.filter(x=>typeof x=='string').join(' ')||'楊凌';const r=await Fight.start({id:'B楊凌',title:t,enemies:[B.lingUnit(+mod||1)],lethal:false,flee:false,boss:1,loseText:'楊凌的刀比傳聞中還快。你倒下前，只看見他收刀的背影。'});set('_勝',r.win?1:0)});
-DB.hook('B升九品',()=>{set('舉薦九品',1);if(Fac.member('鐵衣司')&&Fac.rank('鐵衣司')<1){Fac.setRank('鐵衣司',1);UI.toast('史信一句話，你升了九品鐵衣捕快','gold')}else if(!Fac.member('鐵衣司'))UI.toast('史信答應舉薦你：哪天進了鐵衣司，攢滿 100 功勞就能升九品。','gold')});
+DB.hook('B升九品',()=>{set('舉薦九品',1);if(Fac.member('鐵衣司')&&Fac.rank('鐵衣司')<1){Fac.setRank('鐵衣司',1);UI.toast('史信一句話，你升了九品鐵衣','gold')}else if(!Fac.member('鐵衣司'))UI.toast('史信答應舉薦你：哪天進了鐵衣司，攢滿 100 功勞就能升九品。','gold')});
 
 /* ── 卡口小遊戲（P1E05「關鍵戰鬥」）：十個回合內堵住四個岔口 ── */
 DB.hook('B卡口',async()=>{let blk=0,press=0,round=0,ok=true;
@@ -126,7 +126,7 @@ DB.event({id:'P1E05-a',kind:'notice',pre:'P1E01-e',gap:3,wait:1,ch:'公告',
  get text(){const j=B.qual()&&!F('赤金監事')?'':B.jianshi();
   const who=j=='楊凌'?'帶著礦上的楊凌和陳旭、陳國慶':j=='徐青'?'獨自帶著幾個刀衛':'說是要找一個能替他管礦的人，';
   const tail={貧民巷:'州府礦幫會館跟著貼出告示：赤金礦招礦丁，會館出車錢（會館街・礦工介紹所）。',漁村:'碼頭上的人說，赤金礦缺人缺得厲害：坐船到州府，再坐馬車去青山城，出南門往南六十里。',苦竹村:'香客說，青山城南邊的赤金礦缺人：先到州府，坐馬車去青山城，再出南門。'}[B.birth()]||'赤金礦在青山城南門外六十里，山河宗正缺人手。';
-  return `山河宗三代弟子徐青現身火晶岩礦，${who}南下赤金礦，在宗門立下軍令狀：三個月內，赤金月產從三千斤拉到三千五百斤。${tail}`},
+  return `山河宗三代弟子徐青現身火晶岩礦，${who}南下赤金礦，在宗門立下軍令狀：限期把赤金月產從三千斤拉到三千五百斤。${tail}`},
  fx:'call B監事'});
 DB.event({id:'V徐青招攬',kind:'visit',pre:'P1E01-e',gap:3,wait:1,hour:8,req:G=>!F('赤金監事')&&B.qual(),start:'d_B徐青招攬'});
 DB.dialog('d_B徐青招攬',`
@@ -138,7 +138,7 @@ DB.dialog('d_B徐青招攬',`
 ? 答應（當赤金礦監事：每月 50 兩；要把赤金月產拉到三千五百斤） {flag 赤金監事=玩家; flag 山河監事; flag 赤金礦工; flag 監事召見; flag 庫房可進; fav 徐青 +10} -> yes
 ? 婉拒（監事改由別人當） {call B監事 拒} -> no
 # yes
-徐青：好。軍令狀是月產從三千斤拉到三千五百斤，等本期最後一件大事（慧悟夜襲）了結那天驗收。
+徐青：好。軍令狀是月產從三千斤拉到三千五百斤。驗收的日子宗門說了算，到時候全礦都會知道。
 徐青：產量看人：你組的沖級小隊人越多、開荒越久越高，大約半個月到頂。一百五十人差不多夠；一百人還得再加把勁，殺了石窟的公蛛（露出赤金壁）或拿到小白都算；五十人怎麼都不夠。
 徐青：沒達標，礦歸楊志文師兄，你的監事和月俸跟著沒了，我也得滾蛋。
 徐青：方青陽那幾個管事是楊志文師兄的人，你提防著點。
@@ -166,7 +166,7 @@ DB.dialog('d_B招礦丁',`
 `);
 /* 方青陽私下招攬（P1E01-e 後第 4 天起；楊志文的暗樁） */
 DB.event({id:'P1E05-暗樁',kind:'chance',name:'方青陽的私下招攬',pre:'P1E01-e',days:[4,7],wait:1,tries:[{}],
- req:G=>!!F('赤金礦工')&&F('赤金監事')!='玩家',where:{npc:'方青陽',area:'赤金礦・收礦廣場（方青陽）'},need:'登記成赤金礦工',start:'d_B暗樁'});
+ req:G=>!!F('赤金礦工')&&F('赤金監事')!='玩家',where:{npc:'方青陽',area:'赤金礦・收礦廣場（方青陽）'},need:'登記成赤金礦工',lost:'方青陽的邀約就作廢了',start:'d_B暗樁'});
 DB.dialog('d_B暗樁',`
 # start
 方青陽：新來的？赤金礦可不比火晶岩。礦蟲、礦賊、坍塌，哪樣都要命。這個月能交兩千斤，就要燒高香了。
@@ -195,7 +195,7 @@ DB.on('insight',id=>{if(id!='王二'||!wang2Plot())return;set('盯上王二',1);
  UI.toast('你盯上王二了：世界主線「赤金礦礦難」開始時，可以選擇當場攔住他','gold')});
 /* 礦難前盯住王二（阻止礦難的前置） */
 DB.event({id:'P1E05-王二',kind:'chance',name:'王二的油布包',pre:'P1E01-e',days:[4,8],wait:1,tries:[{}],
- where:{npc:'王二',area:'赤金礦（王二：卯時 AM 05:00～巳時 AM 09:00 在伙房、巳時 AM 09:00～酉時 PM 06:00 在收礦廣場、酉時 PM 06:00 以後在礦工木屋）'},need:'洞察；或敏捷 12 跟蹤；或監事身分搜身',start:'d_B王二'});
+ where:{npc:'王二',area:'赤金礦（王二：卯時 AM 05:00～巳時 AM 09:00 在伙房、巳時 AM 09:00～酉時 PM 06:00 在收礦廣場、酉時 PM 06:00 以後在礦工木屋）'},need:'洞察；或敏捷 12 跟蹤；或監事身分搜身',lost:'王二就把油布包脫手了',start:'d_B王二'});
 DB.dialog('d_B王二',`
 # start
 @if flag:盯上王二 -> done
@@ -302,8 +302,10 @@ DB.hook('B礦難預設',()=>{B.closeNode('P1E05-b');if(!F('礦難'))set('礦難'
 DB.event({id:'P1E05-c',kind:'big',name:'赤金礦礦難',pre:'P1E01-e',gap:8,wait:1,len:1,
  where:{map:'赤金礦',npc:'徐青',area:'赤金礦（收礦廣場、1 號礦洞）'},when:'hour:6-20',whenText:'白天',
  join:'人在赤金礦（山河宗、礦幫直接派去；鐵衣司可以去護礦）',stances:['阻止礦難（要先盯上王二）','守卡口收拾','幫方青陽（楊志文的暗樁）','中立只挖礦'],
- start:'d_B礦難',def:'call B礦難預設',
+ start:'d_B礦難',def:'call B礦難預設; call B收礦難機緣',after:'call B收礦難機緣',
  get defText(){return B.lingMine()?'赤金礦 1 號礦洞出了礦難，赤金螳咬死了十個礦工和一個玩家。楊凌守住卡口殺光了螳群，還帶出一顆赤金色的大卵；管事方青陽和礦工王二被揪了出來，扭送鐵衣司。':'赤金礦 1 號礦洞出了礦難，赤金螳咬死了十個礦工和一個玩家。山河宗的徐山帶刀衛收拾了殘局，管事方青陽和礦工王二被揪出來送了官。'}});
+/* 礦難發生了，方青陽的招攬、王二的油布包就沒了（巡查 2026-12-08：王二已經落網，還跳「今天是最後一天」） */
+DB.hook('B收礦難機緣',()=>{for(const id of['P1E05-暗樁','P1E05-王二']){const s=((G.chance||{})[id]||{}).s;if(s!='完成'&&s!='沒機會'&&s!='進行中')Ev.cact(id,'taken','礦難已經發生了')}});
 DB.dialog('d_B礦難',`
 # start
 ! call B同步; call B收尾 P1E05-b
@@ -383,23 +385,23 @@ DB.dialog('d_B礦難',`
 -> catch
 # catch
 ! flag 礦難=發生
-旁白：清點下來，十個礦工被咬死，還有一個玩家。洞口的豬血已經乾了。
+旁白：清點下來，十個礦工被咬死，還有一個玩家。洞口地上有一大灘乾掉的血，腥味很重——是豬血。
 徐青：這不是意外。有人把螳螂引出來的。
 ? 洞察在場的礦工 [skill:洞察] -> c1
 ? 盯著人群裡最慌的那個（精神 15） [spi>=15] -> c1
 ? 交給徐青去查 -> c2
 # c1
 旁白：王二的手在抖，袖口上沾著乾掉的豬血。你一把把他拎了出來。
-王二：……是方管事。他給我礦精，叫我扔進洞裡。
+王二：……是方管事，赤金礦的管事方青陽。他給我礦精和一袋豬血，叫我扔進洞裡、把血灑在岔口。
 ! flag 方青陽落網; flag 王二落網; fav 徐青 +10
 -> deal
 # c2
 @if flag:_B凌在礦 -> c2L
-旁白：徐山把礦工一個一個叫去問，傍晚時抓出了王二，連帶把方青陽也綁了，送去青山城。
+旁白：徐山把礦工一個一個叫去問，傍晚時抓出了伙房的王二。王二供出指使他的人：赤金礦的管事方青陽。兩人一起被綁去了青山城。
 ! flag 方青陽落網; flag 王二落網; call B處置預設
 -> reward
 # c2L
-旁白：楊凌只看了人群一眼，就把王二拎了出來。方青陽被他扭斷四肢，扔上了去青山城的馬車。
+旁白：楊凌只看了人群一眼，就把伙房的王二拎了出來。王二供出指使他的是赤金礦的管事方青陽；方青陽被楊凌扭斷四肢，扔上了去青山城的馬車。
 ! flag 方青陽落網; flag 王二落網; call B處置預設
 -> reward
 # deal
@@ -472,13 +474,32 @@ DB.event({id:'V吳滿接觸2',kind:'visit',pre:'P1E05-c',gap:1,hour:21,req:G=>F(
 DB.dialog('d_B吳滿接觸',`
 # start
 @if flag:吳滿死 -> alt
+@if flag:_B吳滿來過 -> again
 旁白：夜裡有人敲門。門外站著一個鐵塔似的壯漢，身上一股羊膻味。
-吳滿：我姓吳。你替我哥做過事，也替方青陽做過事——巨靈門都記得。
+@if flag:P1E01=吳缺同黨 -> both
+吳滿：我姓吳。礦難那天你幫著方青陽，替楊志文出了力——巨靈門都記得。
+-> offer
+# both
+@if flag:P1E05=楊志文 -> both2
+吳滿：我姓吳。你替我哥做過事——巨靈門都記得。
+-> offer
+# both2
+吳滿：我姓吳。你替我哥做過事，礦難那天又幫著方青陽——巨靈門都記得。
+-> offer
+# again
+旁白：夜裡又有人敲門。還是那個鐵塔似的壯漢。
+吳滿：上回你說不。礦難那天你倒是挺會挑邊站的……我再問你一次。
+# offer
+! flag _B吳滿來過
 吳滿：跟我們走。混鐵功傳你，等哪天大軍南下，你就是開路的功臣。
 -> pick
 # alt
 旁白：夜裡有人從門縫塞進一張紙條，約你去孫瘸子收購行的後院。等你的是一個操外地口音的漢子。
-戎族漢子：吳滿死了，巨靈門還在。你替方青陽做過事，門裡記得你。
+@if flag:P1E05=楊志文 -> alt2
+戎族漢子：吳滿死了，巨靈門還在。你替吳缺做過事，門裡記得你。
+-> pick
+# alt2
+戎族漢子：吳滿死了，巨靈門還在。礦難那天你幫著方青陽，門裡記得你。
 -> pick
 # pick
 ? 答應（投巨靈門：學混鐵功；戎族那邊 +20、朝廷 −20，善惡 −100） {flag P1E06=巨靈門; camp 戎族 +20; camp 朝廷 -20; karma -100; art 混鐵功} -> yes
@@ -857,9 +878,26 @@ DB.dialog('d_B鴻門宴',`
 -> hall2
 # hall2
 旁白：酒還沒過三巡，大門被一腳踢開。一個赤著上身的漢子走進來，每走一步，地板就震一下。
+@if flag:吳缺生死=獄 -> tigerJ
+@if flag:吳缺生死=活 -> tigerA
 鐵興虎：巨靈門，鐵興虎。門主有令——殺吳缺的人，把頭留下。
+@if flag:P1E01=殺吳缺 -> tigerMe
+-> tigerY
+# tigerJ
+鐵興虎：巨靈門，鐵興虎。門主有令——把吳缺送進大牢的人，把頭留下。
+@if flag:P1E01=活捉吳缺 -> tigerMe
+-> tigerY
+# tigerA
+鐵興虎：巨靈門，鐵興虎。門主有令——壞了吳缺好事的人，把頭留下。
+@if flag:P1E01=逃 -> tigerMe
+-> tigerY
+# tigerMe
+旁白：大堂裡沒有人應聲。鐵興虎的目光掃過一桌又一桌，最後停在你身上。
+? 站起來迎戰 -> fight
+? 低頭不語 -> flee
+# tigerY
 @if flag:_B凌死 -> nol
-楊凌：（放下酒杯）我殺的。
+楊凌：（放下酒杯）是我。
 ? 讓楊凌出手 -> lingact
 ? 搶在楊凌前面出手 -> fight
 # nol
@@ -1126,7 +1164,7 @@ DB.event({id:'P1E07-b',kind:'chance',name:'霸王鬼蛛首殺',pre:['P1E05-c','P
  /* 限時：跟著楊凌的監事（N楊凌鬼蛛 那天一早就被他打掉）；沒有楊凌監事就沒有期限 */
  until:()=>{if(!B.lingMine()||F('公蛛死')||F('石窟封存'))return null;const d=Ev.due(DB.T.event['N楊凌鬼蛛']);return d==null?null:{day:d-1,hour:24}}});
 DB.event({id:'N楊凌鬼蛛',kind:'notice',pre:'P1E06-c',gap:6,
- req:G=>B.lingMine()&&!F('公蛛死')&&!F('石窟封存'),text:'今天一早，楊凌帶著小隊下了赤金礦 36 號礦洞的石窟，首殺霸王鬼蛛，連升三級。',fx:'call B凌殺公蛛'});
+ req:G=>B.lingMine()&&!F('公蛛死')&&!F('石窟封存'),text:'今天一早，楊凌帶著小隊下了赤金礦 36 號礦洞的石窟，首殺霸王鬼蛛。',fx:'call B凌殺公蛛'});
 DB.dialog('d_B鬼蛛',`
 # start
 ! call B同步
@@ -1230,7 +1268,7 @@ DB.dialog('d_B鬼蛛',`
 DB.event({id:'P1E07-c',kind:'chance',name:'雙母蛛',pre:['P1E05-c','P1E06-a'],days:[2,9999],wait:1,tries:[{}],req:'flag:公蛛死,!flag:石窟封存',
  where:{map:'鬼蛛石窟',x:1500,area:'赤金礦 36 號礦洞深處・鬼蛛石窟更深處',label:'更深處的岩洞'},need:'霸王鬼蛛已死；等級 20 以上',takenBy:'楊凌',start:'d_B母蛛',
  until:()=>{if(!B.lingMine()||F('母蛛死')||F('石窟封存'))return null;const d=Ev.due(DB.T.event['V楊凌母蛛']);return d==null?null:{day:d,hour:16}}});
-DB.event({id:'V楊凌母蛛',kind:'visit',pre:['P1E09','P1E10'],gap:1,hour:16,req:G=>B.lingMine()&&!!F('公蛛死')&&!F('母蛛死')&&!F('石窟封存'),start:'call B凌殺母蛛'});
+DB.event({id:'V楊凌母蛛',kind:'visit',quiet:1,pre:['P1E09','P1E10'],gap:1,hour:16,req:G=>B.lingMine()&&!!F('公蛛死')&&!F('母蛛死')&&!F('石窟封存'),start:'call B凌殺母蛛'});
 DB.dialog('d_B母蛛',`
 # start
 @if flag:母蛛死 -> gone

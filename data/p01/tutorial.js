@@ -46,7 +46,8 @@ setInterval(()=>{if(typeof App=='undefined'||App.mode!='game'||!G||!G.p||!TUT[G.
  for(const id of M0){const q=G.quests[id];if(!q||q.s!='進行中')continue;const st=q.stage||0;
   if(G.p.job){Quest.act(id,'stage',2);Quest.act(id,'done');Track.fresh();Ex.dirty()}
   else if(st<2&&Cond.ok('huji')){Quest.act(id,'stage',2);Track.fresh();Ex.dirty();UI.toast('有戶籍了。下一步：升到 10 級，找門路轉職','gold')}
-  else if(st<1&&G.cal.day>1){Quest.act(id,'stage',1);Track.fresh();Ex.dirty()}}
+  /* 第一步（使用者巡查 2026-12-08：引導睡一覺就第 2 天，第一步沒人看得到）：礦區要真的交過一次礦才算；其他出生地在引導裡就領過工錢 */
+  else if(st<1&&(id=='P1M00'?(G.p.oreTotal||0)>0:G.cal.day>1)){Quest.act(id,'stage',1);Track.fresh();Ex.dirty();if(id=='P1M00')UI.toast('交到礦換到錢了。下一步：存 5 兩買戶籍','gold')}}
  let s=G.quests['P1T引導'];
  if(!s){if(G.cal.day==1&&!G.flags._tut){G.flags._tut=1;Quest.act('P1T引導','start');s=G.quests['P1T引導'];s.d0=G.cal.day;s.m0=G.daily.meal||0;s.f0=mealCnt();Track.fresh();Ex.dirty()}
   /* 不是第一天開的局（或引導被跳過）：「活下去」直接接 */

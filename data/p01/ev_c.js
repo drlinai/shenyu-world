@@ -20,7 +20,7 @@ const P1C=(()=>{
  const ylLv=()=>{const v=Ev.curve('楊凌');if(v)return v;return Ev.isDone('P1E11')?32:(Ev.isDone('P1E09')||Ev.isDone('P1E10'))?29:28};
  const otherLv=()=>Ev.curve('吳嘯塵')||22;
  /* P1E11 的目標：當晚的榜首。玩家在榜上就看 Rank.board()；沒上榜時用等級和楊凌比（楊凌死了改和吳嘯塵比） */
- function target(){if(typeof Rank!='undefined'&&Rank.board){try{const B=Rank.board();if(B[0]&&B[0].me)return'玩家';if(B.length&&B.some(e=>e.me))return ylDead()?'吳嘯塵':'楊凌'}catch(e){}}
+ function target(){const fz=F('_c夜襲定');if(fz)return fz;if(typeof Rank!='undefined'&&Rank.board){try{const B=Rank.board();if(B[0]&&B[0].me)return'玩家';if(B.length&&B.some(e=>e.me))return ylDead()?'吳嘯塵':'楊凌'}catch(e){}}
   if(ylDead())return G.p.lv>otherLv()?'玩家':'吳嘯塵';return G.p.lv>ylLv()?'玩家':'楊凌'}
  /* 楊凌當晚的落腳處：監事宅（他是監事、礦沒被奪）→ 捕頭宅 → 州府會館客房 */
  function ylPlace(){if(!F('山河監事')&&F('P1E10')!='奪礦')return'赤金礦監事宅院';if(!F('捕頭任命'))return'青山捕頭宅';return'會館客房一'}
@@ -28,7 +28,7 @@ const P1C=(()=>{
  function realGrade(){const r=Pl.rank();if(!r.k)return'';return r.sub+r.n}
  function shift(g,d){const i=STEP.indexOf(g);if(i<0)return d>0?'下九品':'';return STEP[Math.max(0,Math.min(STEP.length-1,i+d))]}
  /* 知道夜襲計畫：慧悟本人／同伴那裡聽來的、洞察慧悟，或苦覺寺線（P1F苦覺06）答應入夥、轉頭去告密的 */
- const knows=()=>!!(F('慧悟夜襲知情')||F('慧悟夜襲')||['入夥','告密'].includes(F('夜襲計畫')));
+ const knows=()=>!!(F('慧悟夜襲知情')||F('慧悟夜襲')||['入夥','告密','知情'].includes(F('夜襲計畫')));
  /* 慧悟找人的時間：P1E06-e 完成後第 3 天起，到 P1E11 為止 */
  const planPhase=()=>Ev.isDone('P1E06-e')&&G.cal.day>=(Ev.st('P1E06-e').day||0)+3&&!Ev.isDone('P1E11');
  const mapName=id=>(DB.T.map[id]&&DB.T.map[id].name)||(typeof MAP!='undefined'&&MAP[id]&&MAP[id].n)||id;
@@ -149,13 +149,13 @@ for(const id of['雲若','沈荷','石紅姑','阿禾','江小魚','紅英','芸
 /* ─────────────── P1E08 造冊考核（臨時加開＝小機緣；常態場＝每月初一、十五） ─────────────── */
 DB.event({id:'P1E08-加開',kind:'notice',pre:'P1E06-e',gap:0,ch:'公告',fx:'chance P1E08 heard',
  get text(){const b=G&&G.p.birth;const how={礦區:'青山城坐馬車當天就到',貧民巷:'就在內城北邊',漁村:'亭江坐船到州府',苦竹村:'走半天或騎馬到州府'}[b]||'坐馬車當天就到';
-  return`蛇幫抄了。史信要青山城一帶有本事的人立刻造冊：明天長河州府治安處臨時加開一場造冊考核，只開一天（${how}）。`}});
-DB.event({id:'P1E08',kind:'chance',name:'造冊考核（臨時加開）',pre:'P1E06-e',days:[1,1],tries:[{}],
+  return`蛇幫抄了。史信要青山城一帶有本事的人立刻造冊：明天起長河州府治安處臨時加開造冊考核，只開兩天（${how}）。`}});
+DB.event({id:'P1E08',kind:'chance',name:'造冊考核（臨時加開）',pre:'P1E06-e',days:[1,1],tries:[{}],lost:'加開的考核就結束了（之後每月初一、十五還有常態場）',
  where:{map:'造冊院',x:950,label:'臨時造冊報名桌',area:'長河州府・鐵衣司治安處演武場'},need:'練過一門內功；造冊銀 10 兩',
  start:'c_P1E08臨時'});
-/* 楊凌的預設：加開那天刀架孫彪脖子，判上八品。傳聞在加開造冊的隔天（使用者 2026-12-07：跟著你那場造冊，不會比它早） */
-DB.event({id:'P1E08-楊凌',kind:'notice',pre:'P1E06-e',gap:2,wait:1,waitFor:()=>{const c=G.chance&&G.chance.P1E08;return c&&c.from!=null?c.from+1:null},ch:'傳聞',popup:false,req:'!flag:楊凌死,!flag:楊凌=死',
- text:'聽說昨天州府造冊，青山城那個楊凌用一手快刀把刀架上了孫彪的脖子，當場判了上八品。'});
+/* 楊凌的預設：加開那天刀架孫彪脖子，判上八品。傳聞在加開造冊結束的隔天（使用者 2026-12-07：跟著你那場造冊，不會比它早；巡查 2026-12-08：加開場開兩天，等關了才傳） */
+DB.event({id:'P1E08-楊凌',kind:'notice',pre:'P1E06-e',gap:2,wait:1,waitFor:()=>{const c=G.chance&&G.chance.P1E08;return c&&c.to!=null?c.to+1:null},ch:'傳聞',popup:false,req:'!flag:楊凌死,!flag:楊凌=死',
+ text:'聽說這回州府加開造冊，青山城那個楊凌用一手快刀把刀架上了孫彪的脖子，當場判了上八品。'});
 /* 常態場：初一、十五的告示 */
 DB.on('day',day=>{const d=Clock.md(day).d;if(d==1||d==15)Ev.news('今天是'+(d==1?'初一':'十五')+'，長河州府治安處和青山府衙開放造冊。練過內功的武者可以去考品級。','公告')});
 /* 常態造冊：每月初一、十五。州府治安處的造冊院有報名桌（只在當天出現）；青山府衙另有常駐的報名牌，給錯過 P1E08 或想升品的人 */
@@ -250,10 +250,11 @@ DB.hook('cGradeSet',()=>{const g=P1C.F('造冊品級')||'';G.p.regRank=g;if(/八
    第 2 天：小機緣「錢掌櫃失蹤那晚」——夜裡（戌時）楚家護院來帳房綁人；護住他＝P1E09=救錢。
    錯過（或沒護住）＝錢掌櫃死；第 5 天起錢家娘子在楚家藥行門口求人（支線 P1Q12：帳房 → 西郊槐樹 → 挖屍 → 報官或告訴楚華天）。 */
 DB.event({id:'V錢掌櫃求助',kind:'visit',pre:'P1E06-c',gap:1,hour:10,req:'fav:錢掌櫃>=30,!flag:錢掌櫃死',start:'c_錢掌櫃求助'});
-DB.event({id:'P1Q12-前夜',kind:'chance',name:'錢掌櫃對帳的那晚',pre:'P1E06-c',days:[2,2],wait:1,tries:[{}],when:'hour:7-21',
+/* 信上寫「明晚」：收信（第 1 天）的隔天才開始，只開那一天（exact）；沒收到信的人看不到，時間過了照樣出事（巡查 2026-12-08） */
+DB.event({id:'P1Q12-前夜',kind:'chance',name:'錢掌櫃對帳的那晚',pre:'P1E06-c',days:[2,2],wait:2,exact:1,req:'flag:錢掌櫃來信',tries:[{}],when:'hour:7-21',lost:'錢掌櫃會被人帶走',
  where:{map:'楚家帳房',npc:'錢掌櫃',x:760,label:'錢掌櫃的帳房',area:'長河州府・楚家帳房'},need:'當天亥時 PM 09:00 以前到帳房守著錢掌櫃（他酉時 PM 06:00 以後回帳房對帳，來早了可以等）',
  start:'c_P1Q12前夜',onMiss:['call cQianGone']});
-DB.hook('cQianGone',()=>{if(P1C.F('錢掌櫃獲救'))return;World.set('錢掌櫃失蹤',1);World.set('錢掌櫃死',1);Ev.news('楚家藥倉的錢掌櫃昨晚對完帳就沒回家，帳房裡一片狼藉。','傳聞')});
+DB.hook('cQianGone',()=>{if(P1C.F('錢掌櫃獲救'))return;World.set('錢掌櫃失蹤',1);World.set('錢掌櫃死',1);Ev.news('楚家帳房出事了：錢掌櫃對完帳就沒回家，帳房裡一片狼藉。','傳聞')});
 DB.event({id:'P1Q12-報案',kind:'notice',pre:'P1E06-c',gap:5,wait:1,waitFor:()=>{const c=G&&G.chance&&G.chance['P1Q12-前夜'];return c&&c.from!=null?c.from+3:null},req:'flag:錢掌櫃死',ch:'傳聞',popup:false,
  text:'楚家藥行的錢掌櫃已經三天沒回家。錢家娘子天天在楚家藥行門口哭著求人幫忙找。'});
 DB.map({id:'楚家帳房',points:[{id:'c帳桌',x:980,label:'錢掌櫃的帳桌',prop:'desk',cond:'flag:P1Q12進度=1,!flag:P1E09起日',act:'c_P1Q12帳桌'}]});
@@ -271,7 +272,7 @@ DB.dialog('c_錢掌櫃求助',`
 錢掌櫃：楚家帳上兩萬兩的缺口，批條都不是家主的筆跡。我這兩天被人盯上了。
 錢掌櫃：明晚我在帳房把真帳理出來。你若信得過我，來陪我坐一會兒。
 # heard
-! chance P1Q12-前夜 heard
+! flag 錢掌櫃來信; chance P1Q12-前夜 heard
 ! chance P1Q12-前夜 track
 `);
 DB.dialog('c_P1Q12前夜',`
@@ -303,18 +304,18 @@ DB.dialog('c_P1Q12前夜',`
 ! battle P1Q12_護院
 @if flag:_勝=1 -> win
 旁白：等你醒來，帳房裡空無一人。油燈翻倒在地，帳本被撕得一頁不剩。
-! chance P1Q12-前夜 taken
+! chance P1Q12-前夜 taken 沒能護住錢掌櫃，他被人帶走了
 旁白：（你沒能護住錢掌櫃。他被人帶走了，這一去，人是救不回來了。）
 -> end
 # hide
 旁白：兩個護院一左一右架起錢掌櫃，捂著他的嘴拖出門去。你遠遠跟了一段，看見他們出了西城門，往西郊去了。
 ! flag 錢掌櫃埋屍線索; mem 錢掌櫃 見死不救
-! chance P1Q12-前夜 taken
+! chance P1Q12-前夜 taken 錢掌櫃被人帶走了
 旁白：（錢掌櫃就這樣被帶走了。這一去，人是救不回來了。）
 -> end
 # late
 旁白：帳房裡一片狼藉。油燈翻倒，帳本被撕得粉碎，錢掌櫃不見了。
-! chance P1Q12-前夜 taken
+! chance P1Q12-前夜 taken 來晚了，錢掌櫃已經被人帶走
 -> end
 # win
 旁白：一個護院倒地不起，另一個爬起來就往外跑。
@@ -507,8 +508,11 @@ DB.dialog('c_P1E09',`
 -> end
 # dig
 @if fav:雲若>=20 -> digyun
-@if fac:鐵衣司 -> digyun
+@if fac:鐵衣司 -> digyun0
 旁白：西郊的槐樹林裡沒有半點聲音。最大那棵老槐樹下，有一片土的顏色比旁邊深。
+-> dig2
+# digyun0
+旁白：治安處的雲若主事提著一盞燈籠跟了上來。「治安處的案子，鐵衣司也得有人在場。」她走在前頭，一路沒再說話。
 -> dig2
 # digyun
 旁白：雲若提著一盞燈籠跟了上來。「治安處的案子，我總得在場。」她嘴上這麼說，眼睛卻一直盯著燈芯。
@@ -547,7 +551,9 @@ DB.dialog('c_P1E09',`
 -> watch
 # e_body
 旁白：你把玉扳指放在案上，說出西郊大槐樹下的事。錢家娘子當場就認了出來，哭倒在地。
--> bolt
+錢家娘子：（指著堂上）那天晚上，巷口賣餛飩的看見兩個人把我家那口子架出西城門……穿的是楚家二房護院的衣服！
+孫彪：（看向楚家二房那一桌）二房的護院？楚華升！
+-> bolt2
 # e_two
 旁白：你把兩本帳攤在案上。假帳上的缺口，在另一本裡每一筆都蓋著楚華升的私印。
 -> bolt
@@ -556,6 +562,7 @@ DB.dialog('c_P1E09',`
 -> bolt
 # bolt
 孫彪：（翻了兩頁，臉色一沉）楚華升！
+# bolt2
 旁白：楚華升臉色大變，一腳踢翻茶几，撞開側門就跑。
 ! battle P1E09_楚華升
 @if flag:_勝=1 -> caught
@@ -564,7 +571,7 @@ DB.dialog('c_P1E09',`
 # caught
 旁白：你在後院追上楚華升，一把將他按在牆上。
 # caught2
-旁白：楚元昊見大勢已去，癱坐在椅子上。父子兩人一起被押進了州府大牢，楚元初當堂開釋。
+旁白：楚華升的父親、楚家二老爺楚元昊見大勢已去，癱坐在椅子上。父子兩人一起被押進了州府大牢，楚元初當堂開釋。
 ! flag 楚華升落網; flag 楚家結果=翻案; flag 楚家案結; flag 楚家供藥
 ! call cP1E09win
 # faction
@@ -715,11 +722,13 @@ DB.event({id:'P1E11',kind:'big',name:'慧悟夜襲榜首',pre:['P1E09','P1E10'],
  get join(){return P1C.target()=='玩家'?'你是榜首：當晚在哪裡都會被找上':'事先知道夜襲計畫（苦覺寺線、洞察慧悟）'},
  stances:['迎戰並殺慧悟','打退不殺','說出「秘密」','交出秘笈（你是目標）','事先告密','和慧悟一起夜襲（你不是目標）','目擊不管（你不是目標）'],
  /* 開場前的自動存檔由 Ev.startBig 做（推一代、存成還沒開始的樣子）；夜襲進行中不再自動存檔：死了讀最新自動存檔＝回到夜襲開場前 */
- start:async ctx=>{UI.toast('夜襲開始前，已自動存檔');cRaidHold=G;try{await Dlg.run('c_P1E11',null,ctx)}finally{cRaidHold=null}},
+ start:async ctx=>{World.set('_c夜襲定',P1C.target());UI.toast('夜襲開始前，已自動存檔');cRaidHold=G;try{await Dlg.run('c_P1E11',null,ctx)}finally{cRaidHold=null}},
  def:'call cP1E11def',after:'call cPhaseEnd',
  get defText(){const t=P1C.target();if(t=='玩家')return'那一夜慧悟一夥撲了個空，悻悻地回了苦覺寺。';if(t=='楊凌')return'夜裡，慧悟帶著三個師弟摸進楊凌的住處。楊凌冷冷地說了句「這也配叫高僧」，然後把四個人都踢死了。榜上從此少了慧悟的名字。';return'慧悟一夥夜襲吳嘯塵，把人打成重傷，搶了一包碎銀走了。'}});
 let cRaidHold=null;{const sa=Save.auto;Save.auto=function(...a){if(cRaidHold&&cRaidHold===G)return false;return sa.apply(this,a)}}
-DB.hook('cP1E11def',async()=>{const t=P1C.target();if(t=='楊凌'&&!P1C.F('慧悟死')){World.set('慧悟死',1);World.npcSet('慧悟','dead');World.npcSet('慧悟同伴','dead')}await DB.T.hook.cPhaseEnd()});
+DB.hook('cP1E11def',async()=>{const t=P1C.target();World.set('_c夜襲定',t);if(t=='楊凌'&&!P1C.F('慧悟死')){World.set('慧悟死',1);World.npcSet('慧悟','dead');World.npcSet('慧悟同伴','dead')}await DB.T.hook.cPhaseEnd()});
+/* 苦覺寺「夜襲計畫」：玩家自己就是榜首時，慧悟不會邀你去打你自己 */
+DB.hook('cTopChk',()=>{if(P1C.target()=='玩家')G.flags._c我是榜首=1;else delete G.flags._c我是榜首});
 /* 夜襲時的場景描述：照當時所在的地方 */
 DB.hook('cRaidScene',async()=>{const n=P1C.mapName(G.map);const inside=/屋|宅|房|客棧|禪|舍|鋪|堂|院|艙|廟/.test(n);
  await Dlg.line('旁白',inside?`夜深了。${n}的門閂「喀」地一聲被人從外面挑開，四條黑影閃了進來。`:`夜深了。你在${n}歇腳，四周忽然靜得連蟲聲都沒了——有人摸了過來。`)});

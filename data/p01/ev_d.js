@@ -101,20 +101,20 @@ DB.battle({id:'委_小偷',title:'抓扒手',enemies:['小偷'],lethal:false,fle
 DB.battle({id:'委_鬥毆',title:'平鬥毆',enemies:['鬥毆力工','鬥毆力工'],lethal:false,flee:true});
 
 /* ═══ 任務日誌 ═══ */
-DB.quest({id:'P1Q01',name:'礦工一個個不見了',tab:'支線',giver:'王叔',stages:['王叔說這兩個月礦上少了好幾個人。去亂葬崗（礦工村南）看看新墳，夜裡（戌時 PM 07:00～卯時 AM 05:00）到吳監事的院子附近聽聽動靜','兩條線索都有了，回去告訴王叔','王叔知道了真相，但不肯走。吳監事的人已經盯上他：主線「經書失竊」過後九天內不帶他離開礦場，他就會出事','王叔已經離開礦場'],reward:'王叔活著：礦場與吳缺的情報；吳缺攤牌時多一名證人'});
+DB.quest({id:'P1Q01',name:'礦工一個個不見了',tab:'支線',giver:'王叔',stages:['王叔說這兩個月礦上少了好幾個人。去亂葬崗（礦工村南）看看新墳，夜裡（戌時 PM 07:00～卯時 AM 05:00）到吳監事的院子附近聽聽動靜','兩條線索都有了，回去告訴王叔','王叔知道了真相，但不肯走。吳監事的人已經盯上他：主線「經書失竊」的隔天他就會出事，在那之前帶他離開礦場（給盤纏送他走，或帶他去青山城鐵衣司）','王叔已經離開礦場'],reward:'王叔活著：礦場與吳缺的情報；吳缺攤牌時多一名證人'});
 DB.quest({id:'P1Q05',name:'火晶岩礦精的去處',tab:'支線',giver:'（自己）',stages:['賣給孫瘸子（青山城貧民區）、獻給吳監事、交給牛管事，或埋在礦工木屋的床底下','礦精有了去處'],reward:'孫瘸子出最高價一百兩（收贓，善惡 −10）；吳監事會看重你；交給牛管事拿二十兩賞錢，上頭也會注意到你；也可以先埋在床底下，之後再決定'});
-DB.quest({id:'P1Q06',name:'失蹤者名單',tab:'支線',giver:'陳國慶',stages:['在礦區找到 5 個名單上的玩家（張偉、陳旭、楊凌、林國梁、吳萌、王騰、李天野……問問他們）','找夠 5 個了，回去告訴陳國慶','名單上的人找到了'],reward:'陳國慶好感 +30；救援小組的情報'});
+DB.quest({id:'P1Q06',name:'失蹤者名單',tab:'支線',giver:'陳國慶',stages:['陳國慶已經找到陳旭，再找 4 個名單上的玩家（張偉、楊凌、林國梁、吳萌、王騰、李天野，問問他們；在哪裡看地圖上的標記）','找夠 5 個了，回去告訴陳國慶','名單上的人找到了'],reward:'陳國慶好感 +30；救援小組的情報'});
 DB.quest({id:'P1Q07',name:'馬猴的礦位',tab:'支線',giver:'馬猴',stages:['馬猴要你去教訓占了他礦位的老礦工孫老蔫','事情了結'],reward:'孫老蔫簍子裡的礦，或礦工們的好感'});
 DB.quest({id:'P1Q10',name:'芸娘的舊契紙',tab:'支線',giver:'林言',stages:['夜裡（戌時 PM 07:00～卯時 AM 05:00）到青山城碼頭倉庫，把勒索芸娘的人找出來','拿回契紙了，回去告訴林言','事情了結'],reward:'林言好感'});
 DB.quest({id:'P1Q13',name:'世子幫的酒',tab:'支線',giver:'溫遊',stages:['和溫遊在武市起了衝突。過一天再去找他','事情了結'],reward:'溫遊好感，或溫空懸好感'});
 DB.quest({id:'P1Q14',name:'真正的好刀',tab:'支線',giver:'鐵牛',stages:['帶 20 個鐵刺蜘蛛毒囊（赤金 2 號礦洞的鐵刺蜘蛛）和五十兩赤金去州府武市找鐵牛','鐵牛在打刀，三天後去取','完成'],reward:'訂製精鋼刀，或打百鍊赤金鶴嘴鋤',prog:s=>F('P1Q14')=='接'?`鐵刺蜘蛛毒囊 ${Math.min(20,Inv.count('鐵刺蜘蛛毒囊')+Math.max(0,((G.stats.kills||{})['鐵刺蜘蛛']||0)-(+F('_P1Q14基準')||0)))}／20；赤金 ${Math.min(50,Inv.count('ore2'))}／50 兩`:''});
 DB.quest({id:'P1Q16',name:'黑水寨的水匪',tab:'支線',giver:'江伯',stages:['一個人打上水寨的快船（亭江城江邊沉船）、找總捕頭王世昌出兵，或跟水匪談分成','事情辦完了，回去告訴江伯','完成'],reward:'漁村好感、亭江捕快名額'});
-DB.quest({id:'P1Q17',name:'後山的狼群',tab:'支線',giver:'田老漢',stages:['到苦竹村的林子（獵戶小屋那邊）找狼窩殺狼王，或去苦覺寺武僧堂請覺忘堂主幫忙','狼的事解決了，回去告訴田老漢','完成'],reward:'狼皮、苦覺寺功德 +10'});
+DB.quest({id:'P1Q17',name:'後山的狼群',tab:'支線',giver:'田老漢',stages:['到苦竹村的林子（獵戶小屋那邊）找狼窩殺狼王，或去苦覺寺武僧堂請覺忘堂主幫忙','狼的事解決了，回去告訴田老漢','完成'],reward:'田老漢好感；苦覺寺的人記功德 +10（自己殺狼王的另得狼皮）'});
 DB.quest({id:'P1Q18',name:'爛泥巷的孩子',tab:'支線',giver:'獨眼劉',stages:['追到州府西郊山谷，找人牙子的窩棚','孩子救回來了，帶回爛泥巷','完成'],reward:'州府名聲 +5；或 5 兩'});
 DB.quest({id:'P1Q20',name:'湯告不服',tab:'支線',giver:'徐青',stages:['去赤金礦收礦廣場找湯告談','完成'],reward:'湯告好感，或把他趕出赤金礦'});
 
 /* ═══════════════ P1Q01 王叔：礦工失蹤 ═══════════════
-   開服就有。P1E02 完成後第 9 天前把王叔帶離礦場，他就活下來（王叔證人：ev_a 的吳缺攤牌報官時功勞 +30）；不管就失蹤。 */
+   開服就有。P1E02 完成的隔天前（原本 9 天，2026-12-07 天數盤點改成 1 天）把王叔帶離礦場，他就活下來（王叔證人：ev_a 的吳缺攤牌報官時功勞 +30）；不管就失蹤。 */
 DB.event({id:'P1Q01-失蹤',kind:'notice',pre:'P1E02',gap:9,wait:1,req:'!flag:王叔進城',popup:false,ch:'傳聞',
  text:'礦工村又少了一個人：王叔。他的鎬子還靠在木屋門口，人卻再也沒回來。',fx:'flag 王叔失蹤; call dP1Q01fail'});
 DB.hook('dP1Q01fail',()=>{const q=G.quests.P1Q01;if(q&&q.s=='進行中')Quest.act('P1Q01','fail');World.set('P1Q01結',1)});
@@ -143,8 +143,9 @@ DB.dialog('d_P1Q01',`
 -> end
 # again
 王叔：（壓低聲音）我想過了，我在這礦上十幾年，走了能去哪？我不說話就是了……
-? 再勸勸他：今晚就走，去青山城（給他 1 兩盤纏） [money>=1000] {money -1000} -> send
-? 那你千萬別亂說話 -> end
+? 再勸勸他：今晚就走，去青山城避一避（給他 1 兩盤纏） [money>=1000] {money -1000} -> send
+? 帶他去青山城鐵衣司，把事情說出來（不用花錢；你會跟他一起到青山城） -> report
+? 那你千萬別亂說話（主線「經書失竊」的隔天，吳監事的人就會動手） -> end
 # tell
 旁白：你把新墳裡看到的、院牆下聽到的，一五一十告訴王叔。
 王叔：（臉一下子白了）吳、吳監事……那老劉他們……
@@ -152,8 +153,8 @@ DB.dialog('d_P1Q01',`
 我：他們是說了不該說的話。王叔，你也說過。
 王叔：（手在發抖）那我怎麼辦？我在這礦上十幾年了，除了挖礦，什麼都不會。
 ? 收拾東西，今晚就走，去青山城避一避（給他 1 兩盤纏；王叔好感 +20，往後告吳監事多一個證人） [money>=1000] {money -1000} -> send
-? 跟我去青山城鐵衣司，把這件事說出來（不用花錢；王叔好感 +20、林捕頭好感 +5，往後告吳監事多一個證人） -> report
-? 你先別聲張，裝作什麼都不知道（王叔留在礦上，凶多吉少） -> stay
+? 跟我去青山城鐵衣司，把這件事說出來（不用花錢，你會跟他一起到青山城；王叔好感 +20、林捕頭好感 +5，往後告吳監事多一個證人） -> report
+? 你先別聲張，裝作什麼都不知道（王叔留在礦上：主線「經書失竊」的隔天，吳監事的人就會動手） -> stay
 # send
 旁白：那天夜裡，王叔背著一個小包袱，跟著運礦的空車出了礦場大門。
 王叔：（回頭看了一眼）我在城裡茶館有個老相識，先去那兒幫忙燒水。等這陣風過去……你自己也小心。
@@ -224,7 +225,7 @@ DB.dialog('d_王叔進城',`
 DB.event({id:'P1Q02',kind:'chance',name:'張偉被打到瀕死',days:[5,5],tries:[{}],
  where:{map:'village',x:860,area:'礦工村',label:'倒在泥地上的張偉',look:'zw',ps:'down'},
  loud:'礦工村有人說，張偉交不夠定額，被打得趴在泥地上起不來了。',need:'金瘡藥，或分他幾兩火晶岩湊定額',
- get takenBy(){return yangDead()?null:'楊凌'},start:'d_P1Q02',onMiss:['call dP1Q02miss']});
+ get takenBy(){return yangDead()?null:'楊凌'},lost:()=>yangDead()?'張偉就沒救了':'楊凌會先把張偉救走',start:'d_P1Q02',onMiss:['call dP1Q02miss']});
 /* 機緣開放期間，平常的張偉不出現（倒在泥地上那個才是他）；原本寫死第 5 天，改成等級制後跟著機緣（使用者 2026-12-07） */
 DB.npc({id:'張偉',sched:[{h:[0,24],hide:1,cond:'chance:P1Q02=開放'}]});
 DB.hook('dP1Q02miss',()=>{const f=G.flags;if(f.P1Q02)return;
@@ -379,13 +380,13 @@ DB.dialog('d_P1Q06',`
 # start
 @if flag:P1Q06數>=5 -> done
 @if flag:P1Q06=找 -> wait
-陳國慶：（從懷裡掏出一張摺得很整齊的紙）你也是玩家吧？我們是國家派進來的救援小組。
-陳國慶：這是失蹤者名單，上面的人都是外面家屬報上來的。我想先確認，有多少人還……還好好的。
-陳國慶：礦上人多，我們剛進來，誰也不認識。你幫我問問？
-? 幫他問 {flag P1Q06=找; quest P1Q06 start} -> yes
+陳國慶：（從懷裡掏出一張摺得很整齊的紙）有件事想請你幫忙。這是失蹤者名單，上面的人都是外面家屬報上來的。
+陳國慶：我們救援小組想先確認，有多少人還……還好好的。名單上的陳旭我問過了，就是跟我在同一個礦脈挖礦的小夥子。
+陳國慶：我們人手少，礦上的人又多。剩下的，你幫我問問？
+? 幫他問 {flag P1Q06=找; flag P1Q06:陳旭; flag P1Q06數=1; quest P1Q06 start} -> yes
 ? 我自己都顧不上 -> end
 # yes
-陳國慶：謝謝。名單上的名字我抄一份給你。找到五個人，就夠我們先報平安了。
+陳國慶：謝謝。名單上的名字我抄一份給你。連陳旭湊滿五個人，就夠我們先報平安了。
 -> end
 # wait
 陳國慶：找到幾個了？不急，慢慢來。
@@ -395,7 +396,7 @@ DB.dialog('d_P1Q06',`
 @if flag:P1Q06林吳 -> lw
 -> news
 # lw
-陳國慶：林國梁和吳萌也在名單上？那兩個孩子……唉，家裡人託我一定要把他們帶回去。
+陳國慶：林國梁和吳萌你也找到了？那兩個孩子……唉，家裡人託我一定要把他們帶回去。
 # news
 陳國慶：你幫了大忙，我也跟你說點外面的事。
 陳國慶：外面已經過了兩個多月了。進遊戲的人，身體都被集中送到幾家醫院，有專人照護。
@@ -431,6 +432,9 @@ DB.dialog('d_P1Q07',`
 馬猴：喲，翅膀硬了？兄弟們，給他鬆鬆骨頭！
 ! battle P1Q07_馬猴
 @if flag:_勝=1 -> rev2
+旁白：你醒過來時，馬猴正蹲在旁邊剔牙。
+馬猴：就這點本事，也學人出頭？孫老蔫的礦位歸我了，你往後少在我面前晃。
+! flag P1Q07=反打輸; karma +5; fav 馬猴 -20; quest P1Q07 fail; mem 馬猴 把你打趴過
 -> end
 # rev2
 旁白：馬猴捂著肚子跪在地上，他那兩個跟班早跑沒影了。圍觀的礦工裡，不知誰帶頭叫了一聲好。
@@ -493,14 +497,22 @@ DB.dialog('d_P1Q13衝突',`
 溫遊：（愣了一下，隨即冷笑）在長河州府，還沒人敢這樣跟本少爺說話。給我打！
 ! flag 頂撞世子幫; call dDay 溫遊衝突日; quest P1Q13 start; battle P1Q13_打手
 @if flag:_勝=1 -> win
+! flag 溫遊衝突=敗
 -> end
 # win
+! flag 溫遊衝突=勝
 旁白：兩個打手躺在地上哼哼。溫遊的臉一陣青一陣白，丟下一句「你給我等著」，轉身走了。
 `);
 DB.dialog('d_P1Q13和解',`
 # start
+@if flag:溫遊衝突=敗 -> lost
 溫遊：（遠遠就拱起手，滿臉堆笑）哎呀，可算等到你了！上回是我有眼不識泰山。
-溫遊：今天我做東，醉仙樓的雅間都訂好了。一杯酒，咱們把前帳一筆勾銷？
+溫遊：今天我做東，在溫家的花廳擺了一桌。一杯酒，咱們把前帳一筆勾銷？
+-> feast
+# lost
+溫遊：（搖著扇子走過來）喲，還認得本少爺吧？上回我的人下手重了點。
+溫遊：本少爺不記仇。今天我做東，在溫家的花廳擺了一桌。一杯酒，咱們把前帳一筆勾銷？
+# feast
 旁白：席上，溫遊親手替你斟酒，一口一個「兄弟」，把世子幫在州府的門路吹得天花亂墜。
 ? 一笑泯恩仇，交他這個朋友 -> forgive
 ? 放下酒杯，當著眾人的面賞他一巴掌 -> slap
@@ -511,7 +523,7 @@ DB.dialog('d_P1Q13和解',`
 # slap
 旁白：清脆的一聲。滿樓的人都安靜了。溫遊捂著臉，愣了半晌，居然站起來朝你作了個揖。
 溫遊：是、是我不懂規矩。這一巴掌，我認。
-旁白：隔天，治安處的溫空懸派人捎來一句話：「我那姪兒不成器，教訓得好。」
+旁白：隔天，治安處的溫空懸——溫遊的爹——派人捎來一句話：「我那兒子不成器，教訓得好。」
 ! flag P1Q13=掌嘴; fav 溫空懸 +10; mem 溫空懸 你當眾教訓過溫遊; mem 溫遊 被你當眾掌嘴; rep 長河州府 +5; quest P1Q13 stage 1; quest P1Q13 done
 `);
 
@@ -631,9 +643,9 @@ DB.dialog('d_P1Q17狼窩',`
 DB.dialog('d_P1Q17武僧',`
 # start
 覺忘：苦竹村的狼？那是寺裡的佃戶，哪有不管的道理。
-覺忘：明天我帶幾個弟子上山。施主有心了。
-旁白：兩天後，武僧堂的人扛著幾張狼皮下了山。
-! flag P1Q17=武僧堂; flag P1Q17進度=2; quest P1Q17 stage 1; time +60
+覺忘：明天我帶幾個弟子上山，兩天後就有結果。施主有心了。
+系統：兩天後，再去苦竹村找田老漢。
+! flag P1Q17=武僧堂; flag P1Q17進度=2; call dLaterDay 2 P1Q17狼解日; quest P1Q17 stage 1; time +60
 `);
 DB.dialog('d_P1Q17回報',`
 # start
@@ -643,8 +655,12 @@ DB.dialog('d_P1Q17回報',`
 ! fav 田老漢 +20; fav 阿禾 +10; rep 苦竹村 +5; call facContrib 苦覺寺 +10 苦竹村除狼害; karma +10; flag P1Q17進度=3; quest P1Q17 stage 2; quest P1Q17 done
 -> end
 # monk
-田老漢：武僧堂的師父們來過了，狼群散了。多虧你跑這一趟。
+@if !d到:P1Q17狼解日 -> monkw
+田老漢：武僧堂的師父們上山去了，昨天扛著幾張狼皮下來，狼群散了。多虧你跑這一趟。
 ! fav 田老漢 +10; call facContrib 苦覺寺 +10 苦竹村除狼害; flag P1Q17進度=3; quest P1Q17 stage 2; quest P1Q17 done
+-> end
+# monkw
+田老漢：寺裡答應了？那就好……師父們還沒下山，再等兩天看看。
 `);
 
 /* ═══════════════ P1Q18 爛泥巷的孩子（原創）═══════════════ */
@@ -660,14 +676,14 @@ DB.dialog('d_P1Q18',`
 `);
 DB.dialog('d_P1Q18窩棚',`
 # start
-旁白：山谷裡搭著一個破窩棚，裡面傳出小孩壓著嗓子的哭聲。一個精瘦的漢子擋在門口，身後站著兩個拿刀的盜匪。
+旁白：山谷裡搭著一個破窩棚，裡面傳出小孩壓著嗓子的哭聲。一個精瘦的漢子擋在門口，身後站著一個拿刀的盜匪。
 人牙子：（打量你一眼，從懷裡摸出一錠銀子）朋友，路過的吧？這是五兩，當沒看見，大家都好。
 ? 動手救人 {battle P1Q18_窩棚} -> fight
-? 收下銀子，轉身走人 {money +5000; karma -30; flag P1Q18=收錢; quest P1Q18 fail} -> take
+? 收下銀子，轉身走人（善惡 −30；任務失敗，孩子會被賣掉；獨眼劉會知道） {money +5000; karma -30; flag P1Q18=收錢; quest P1Q18 fail} -> take
 ? 先退 -> end
 # fight
 @if flag:_勝=0 -> end
-旁白：你砍斷繩子，窩棚裡縮著四五個孩子，最小的還不到你的腰。小石頭一把抱住你的腿，哭得說不出話。
+旁白：你砍斷繩子，窩棚角落裡縮著兩個孩子——小石頭和丫丫，丫丫還不到你的腰。小石頭一把抱住你的腿，哭得說不出話。
 ! flag P1Q18=救人; flag P1Q18進度=2; quest P1Q18 stage 1
 -> end
 # take
@@ -681,6 +697,14 @@ DB.dialog('d_P1Q18回報',`
 ! fav 獨眼劉 +20; rep 長河州府 +5; karma +20; flag P1Q18進度=3; quest P1Q18 stage 2; quest P1Q18 done; mem 獨眼劉 你救回了爛泥巷的孩子
 `);
 
+/* 收了人牙子的錢：獨眼劉知道以後（測試總表 59） */
+DB.dialog('d_P1Q18劉知',`
+# start
+獨眼劉：（擋在巷口，獨眼死死盯著你）有人看見你從西郊山谷回來，懷裡揣著銀子。
+獨眼劉：小石頭和丫丫，再也回不來了。聽說是被賣去了北邊的礦上。
+獨眼劉：滾出爛泥巷。往後別讓我在南城看見你。
+! flag P1Q18劉知; fav 獨眼劉 -50; mem 獨眼劉 你收了人牙子的錢，害爛泥巷丟了兩個孩子
+`);
 /* ═══════════════ P1Q19 牛管事：「你是洪坤城楊家的人嗎？」（3 級起，第一次找他交礦時）═══════════════
    ev_a 選替死鬼時讀 P1Q19（不是「否認」就算被懷疑）和 楊家子弟。 */
 DB.dialog('d_P1Q19',`
@@ -735,11 +759,11 @@ const C=o=>DB.bounty(Object.assign({kind:'委託',auto:1,repeat:1,level:'不入�
 const workH=(...ids)=>G=>{const w=G.daily.work||{};return ids.reduce((s,k)=>s+(w[k]||0),0)};
 C({id:'P1委-交礦火晶岩',name:'交礦定額・火晶岩',giver:'火晶岩礦收礦台',board:['青山礦區'],desc:'礦上今天的定額還差一截，急收火晶岩十兩，照三倍價給三百文（牛管事平常一兩收十文）。',need:{item:['ore',10]},reward:{money:300,exp:'1h',fx:'fav 牛管事 +1'}});
 C({id:'P1委-交礦赤金',name:'交礦定額・赤金',giver:'赤金礦帳房',board:['赤金礦'],desc:'帳房急收赤金五兩，給三兩銀子（管事桌平常一兩赤金收四十文，五兩才兩百文）。',need:{item:['ore2',5]},reward:{money:3000,exp:'1h'}});
-C({id:'P1委-清礦鼠',name:'礦洞清怪・礦鼠',giver:'火晶岩礦管事',board:['青山礦區','青山城'],desc:'礦洞裡的礦鼠又多起來了，清掉四十隻。',need:{kill:['w_rat',40]},reward:{money:1000,exp:'1.5h'}});
+C({id:'P1委-清礦鼠',name:'礦洞清怪・礦鼠',giver:'火晶岩礦管事',board:['青山礦區','青山城'],desc:'礦洞裡的礦鼠又多起來了，清掉四十隻。',need:{kill:['w_rat',40,'!赤金']},reward:{money:1000,exp:'1.5h'}});
 C({id:'P1委-清礦蟲',name:'礦洞清怪・礦蟲',giver:'火晶岩礦管事',board:['青山礦區'],desc:'5 號礦洞的礦蟲爬到坑道口來了，清掉三十隻。',need:{kill:['scorp',30]},reward:{money:1500,exp:'2h'}});
-C({id:'P1委-清赤金鼠',name:'礦洞清怪・赤金礦鼠',giver:'赤金礦帳房',board:['赤金礦'],desc:'赤金礦洞裡的礦鼠咬斷了好幾條繩梯，清掉四十隻。',need:{kill:['w_rat',40]},reward:{money:2000,exp:'1.5h',fac:['山河宗',3]}});
+C({id:'P1委-清赤金鼠',name:'礦洞清怪・赤金礦鼠',giver:'赤金礦帳房',board:['赤金礦'],desc:'赤金礦洞裡的礦鼠咬斷了好幾條繩梯，清掉四十隻（只算赤金礦打的）。',need:{kill:['w_rat',40,'赤金']},reward:{money:2000,exp:'1.5h',fac:['山河宗',3]}});
 C({id:'P1委-清蜘蛛',name:'礦洞清怪・鐵刺蜘蛛',giver:'礦幫會館',board:['赤金礦','會館街'],level:'九品',desc:'赤金 2 號礦洞的鐵刺蜘蛛又結網了，清掉二十隻。',need:{kill:['鐵刺蜘蛛',20]},reward:{money:1000,exp:'2h',fac:['礦幫',5]}});
-C({id:'P1委-清赤金螳',name:'礦洞清怪・赤金螳',giver:'山河宗',board:['赤金礦'],level:'九品',desc:'赤金 1 號礦洞深處的赤金螳又冒出來了，清掉二十隻。',need:{kill:['赤金螳',20]},reward:{money:1000,exp:'2h',fac:['山河宗',5]}});
+C({id:'P1委-清赤金螳',name:'礦洞清怪・赤金螳',giver:'山河宗',board:['赤金礦'],level:'九品',desc:'赤金 1 號礦洞深處的赤金螳又冒出來了，清掉二十隻。',need:{kill:['赤金螳',20]},reward:{money:3000,exp:'2h',fac:['山河宗',5]}});
 const MARKS=['赤金3號礦洞','赤金4號礦洞','赤金5號礦洞','石家坳一號洞','石家坳二號洞'];
 const markN=G=>MARKS.filter(m=>G.flags['_D標點:'+m]).length;
 C({id:'P1委-標礦點',name:'礦洞標點',giver:'礦幫會館',board:['會館街','赤金礦'],desc:'礦點挖不了多久就空了，會館得一直找新的：到赤金 3～5 號礦洞、石家坳一二號洞找新礦點，標出三處，每處二兩。看得懂岩紋的才接（礦幫勘脈技能，或精神 12）。',
@@ -757,7 +781,7 @@ C({id:'P1委-抓小偷',name:'抓小偷',giver:'青山府衙',board:['青山城'
 C({id:'P1委-平鬥毆',name:'平鬥毆',giver:'州府府衙',board:['長河州府內城'],desc:'南門碼頭的力工為了搶活打起來了，去把帶頭的兩個撂倒。',need:{kill:['鬥毆力工',2]},reward:{money:200,fac:['鐵衣司',2,'功勞']}});
 /* 尋人（使用者 2026-12-07：委託會一直重貼，不能每次都是同一個貨郎走失）：每次接下抽一個走失的人（貨郎、採藥人、砍柴少年、老獵戶），上一次的人不會連著再走失 */
 const SEEK1={貨郎:['坐在樹下的貨郎','小販'],採藥人:['縮在山溝裡的採藥人','m1'],砍柴少年:['哭著的砍柴少年','np2'],老獵戶:['蹲在樹上的老獵戶','m3']};
-C({id:'P1委-尋人',name:'尋人・城外走失的人',giver:'青山府衙・救援小組',board:['青山城','長河州府內城','青山礦區'],level:'不入品',desc:'青山城外的荒野常有人走失：出城收貨的貨郎、上山的採藥人、砍柴的孩子……家裡人報到府衙，救援小組貼出來找人幫忙。接下才知道這次是誰。',
+C({id:'P1委-尋人',name:'尋人・城外走失的人',giver:'青山府衙',board:['青山城','長河州府內城','青山礦區'],level:'不入品',desc:'青山城外的荒野常有人走失：出城收貨的貨郎、上山的採藥人、砍柴的孩子……家裡人報到府衙，府衙人手不夠，貼出來找人幫忙。接下才知道這次是誰。',
  need:{cond:'flag:_D尋人',get text(){const w=G&&G.flags._D尋人誰;return w?`找到走失的${w}，帶他回城（青山城外荒野）`:'找到走失的人，帶他回城'}},reward:{money:3000,exp:'1h'},onTake:'unflag _D尋人; call dSeekPick'});
 DB.hook('dSeekPick',()=>{const L=Object.keys(SEEK1).filter(k=>k!=G.flags._D尋人誰);World.set('_D尋人誰',L[Math.floor(Math.random()*L.length)])});
 C({id:'P1委-採藥',name:'採藥・草藥',giver:'藥幫',board:['藥行街','槐陰鎮','青山城'],desc:'藥幫收草藥，交十把。',need:{item:['herb',10]},reward:{money:300,fac:['藥幫',2]}});
@@ -788,7 +812,7 @@ DB.map({id:'車隊大院',points:[{id:'d交礦車2',x:600,label:'交礦車',prop
 DB.map({id:'藥材市場',points:[{id:'d交藥車',x:1700,label:'交藥車',prop:'cart',cond:'bounty:P1委-押藥=接下,!flag:_D藥車到',act:'call dCart 藥車'}]});
 DB.hook('dCart',async kind=>{const drug=kind=='藥車';
  if(drug||Math.random()<.2){await Dlg.line('旁白',drug?'藥車剛停穩，幾個蒙面盜匪就從巷子裡竄了出來！':'快到地方時，路邊竄出兩個流寇，要劫礦車！');await Fight.start(drug?'委_押藥':'委_劫礦車')}
- World.set(drug?'_D藥車到':'_D礦車到',1);UI.toast((drug?'藥車':'礦車')+'送到了，回公告牆交差','gold');Ex.dirty()});
+ World.set(drug?'_D藥車到':'_D礦車到',1);UI.toast((drug?'藥車':'礦車')+'送到了，'+Bounty.backTxt(drug?'P1委-押藥':'P1委-護送礦車'),'gold');Ex.dirty()});
 DB.map({id:'蛇幫宅邸門前',points:[{id:'d扒手',x:1500,label:'鬼鬼祟祟的人',look:'thug',cond:'bounty:P1委-抓小偷=接下,!bountyok:P1委-抓小偷',act:'call dFightPt 委_小偷 扒手撞了你一下，轉身就跑——就是他！'}]});
 DB.map({id:'州府南門碼頭',points:[{id:'d鬥毆',x:1300,label:'打成一團的力工',look:'m2',cond:'bounty:P1委-平鬥毆=接下,!bountyok:P1委-平鬥毆',act:'call dFightPt 委_鬥毆 兩個力工打紅了眼，誰勸就打誰。'}]});
 DB.hook('dFightPt',async(id,...t)=>{const s=t.filter(x=>typeof x=='string').join(' ');if(s)await Dlg.line('旁白',s);await Fight.start(id);if(typeof Ex!='undefined')Ex.build()/* 打完馬上重畫：目標達成的人當場消失（使用者 2026-12-06） */});
@@ -819,10 +843,10 @@ DB.dialog('d_委尋人',`
 # ok
 旁白：你一路扶著他走回城門口，他家裡人早就在那裡等著了。
 ! call warp as4 300
-系統：回公告牆交差。
+系統：回接委託的那面公告牆交差（青山城、長河州府內城、青山礦區都收）。
 `);
 DB.map({id:'大雄寶殿',points:[{id:'d法會',x:1100,label:'法會幫手',look:'hn',cond:'bounty:P1委-法會=接下,!flag:_D法會',act:'call dFahui'}]});
-DB.hook('dFahui',async()=>{if(G.p.stam<40){UI.toast('體力不夠（要 40）');return}Clock.advance(120,'法會');Pl.stamina(-40);World.set('_D法會',1);await Dlg.line('旁白','你搬了一上午的供桌，點了上百盞油燈。法會散了，知客僧遠遠朝你合十。');Ex.dirty()});
+DB.hook('dFahui',async()=>{if(G.p.stam<40){UI.toast('體力不夠（要 40）');return}Clock.advance(120,'法會');Pl.stamina(-40);World.set('_D法會',1);await Dlg.line('旁白','你搬了兩個時辰的供桌，點了上百盞油燈。法會散了，知客僧遠遠朝你合十。');Ex.dirty()});
 /* 青山城十字街和礦區收礦台的公告牆同步（使用者 2026-12-06）：同一份委託，哪邊接、哪邊交都可以 */
 Bounty.link('青山城','青山礦區');
 /* 各區的委託板（青山城十字街、州府衙門、赤金礦收礦廣場原本就有公告牆） */
@@ -839,7 +863,7 @@ W({id:'P1W01',name:'「囚人屠」張豪',rank:'不入品',crime:'劫囚車殺�
  give:{鐵衣司:'flag 苦覺寺盯上',府衙:'flag 苦覺寺盯上; call dLater 1 silence P1W01'},giveDead:{鐵衣司:'flag 苦覺寺盯上',府衙:'flag 苦覺寺盯上'}});
 W({id:'P1W02',name:'「血狼」屠剛',rank:'九品中',crime:'鬼王寨強盜，滅一支商隊二十三人',where:'青山城往州府的官道（州府官道二，白天）',money:150000,merit:60,enemy:['屠剛'],city:'長河州府',
  meet:'屠剛把刀往肩上一扛：「通緝令？上一個拿這玩意兒找我的捕快，墳頭草都三尺高了。」',give:{府衙:'call dLater 10 escape P1W02'},warn:'府衙的大牢關不住他：交府衙的話，他可能越獄，通緝會重新貼出。'});
-W({id:'P1W03',name:'「白面郎」柳無痕',rank:'九品下',crime:'採花賊，殺受害人全家滅口',where:'長河州府南城（爛泥巷口，入夜後）',money:120000,enemy:['柳無痕'],city:'長河州府',
+W({id:'P1W03',name:'「白面郎」柳無痕',rank:'九品下',crime:'採花賊，殺受害人全家滅口',where:'長河州府南城（南城貧民巷，入夜後）',money:120000,enemy:['柳無痕'],city:'長河州府',
  meet:'白衣公子收起摺扇，笑容一點一點冷下去：「可惜了，本想跟你交個朋友。」',
  give:{鐵衣司:'fav 雲若 +10; mem 雲若 你抓了採花賊柳無痕; sys 雲若親自審了柳無痕，一夜之間問出三樁舊案。她出來時只說了一句：「抓得好。」'},
  giveDead:{鐵衣司:'fav 雲若 +3; mem 雲若 你殺了採花賊柳無痕; sys 雲若看了一眼柳無痕的首級：「死了也好。只是他身上那幾樁舊案，再也問不出來了。」'}});
@@ -847,7 +871,7 @@ W({id:'P1W04a',name:'「黑水雙煞」魏大',rank:'九品下',crime:'劫江，
  battle:{id:'bounty_P1W04a',title:'通緝犯：魏大',enemies:['魏大','黑水寨水匪'],flee:true,lethal:false},meet:'魏大一腳踩在船舷上：「老二，又來了個送死的！」',give:{府衙:'call dLater 5 escape P1W04a'},warn:'府衙的大牢關不住他：交府衙的話，他可能逃回江上，通緝會重新貼出。'});
 W({id:'P1W04b',name:'「黑水雙煞」魏二',rank:'九品下',crime:'劫江，滅蘆花灣一戶漁家',where:'亭江城江邊沉船（入夜後）',money:80000,city:'亭江城',
  battle:{id:'bounty_P1W04b',title:'通緝犯：魏二',enemies:['魏二','黑水寨水匪'],flee:true,lethal:false},meet:'魏二咧嘴一笑，從船底抽出一把魚叉。',give:{府衙:'call dLater 5 escape P1W04b'},warn:'府衙的大牢關不住他：交府衙的話，他可能逃回江上，通緝會重新貼出。'});
-W({id:'P1W05',name:'「毒娘子」苗三娘',rank:'九品下',crime:'毒殺夫家滿門；藥幫叛徒',where:'槐陰鎮藥材市場（白天裝成藥販）、採藥山林的藏身處',money:150000,enemy:['苗三娘'],city:'槐陰鎮',
+W({id:'P1W05',female:1,name:'「毒娘子」苗三娘',rank:'九品下',crime:'毒殺夫家滿門；藥幫叛徒',where:'槐陰鎮藥材市場（白天裝成藥販）、採藥山林的藏身處',money:150000,enemy:['苗三娘'],city:'槐陰鎮',
  meet:'藥販大嬸的笑容僵在臉上，手指悄悄摸向腰間的藥囊。',give:{鐵衣司:'fav 黃四海 +10; call facContrib 藥幫 +10 交出苗三娘; sys 藥幫的人聽說苗三娘落網，黃四海特地派人來道謝。'},
  giveDead:{鐵衣司:'fav 黃四海 +8; call facContrib 藥幫 +8 苗三娘伏法; sys 藥幫的人聽說苗三娘伏法，黃四海特地派人來道謝。'}});
 W({id:'P1W06',name:'惡僧覺癡',rank:'下八品',crime:'苦覺寺叛僧，殺師、血洗一座禪院',where:'苦覺山後山・覺癡藏身洞',money:300000,merit:100,enemy:['覺癡'],city:'長河州府',cond:'!flag:覺癡伏法',
@@ -927,7 +951,7 @@ DB.dialog('d_P1E01c再1',`
 -> end
 # lose
 旁白：你被打得滾出溶洞。等你回過神，裡面的火已經滅了。
-! chance P1E01-c-再1 taken
+! chance P1E01-c-再1 taken 被打出溶洞，裡面的人散了
 `);
 DB.dialog('d_P1E01c再2',`
 # start
@@ -945,7 +969,7 @@ DB.dialog('d_P1E01c再2',`
 -> end
 # lose
 旁白：你被一刀背砸暈。醒來時流寇已經拔營走了。
-! chance P1E01-c-再2 taken
+! chance P1E01-c-再2 taken 被打暈，流寇已經拔營走了
 `);
 DB.dialog('d_P1E02b再1',`
 # start
@@ -960,7 +984,7 @@ DB.dialog('d_P1E02b再1',`
 -> end
 # lose
 旁白：蟲群像潮水一樣湧上來，你連滾帶爬逃出了坑道。等你再回來，石縫已經被塌下來的碎石堵死了。
-! chance P1E02-b-再1 taken
+! chance P1E02-b-再1 taken 石縫被塌下來的碎石堵死了
 `);
 DB.dialog('d_P1E02b再2',`
 # start
@@ -979,7 +1003,7 @@ DB.dialog('d_P1E02b再2',`
 -> end
 # lose
 旁白：你被打倒在地，流寇搶走了經書和那塊紅石頭，一溜煙跑了。老頭把五十兩塞回你手裡，直說對不住。
-! money +50000; chance P1E02-b-再2 taken
+! money +50000; chance P1E02-b-再2 taken 流寇搶走了經書
 `);
 
 /* ═══════════════ 每天子時、每個整點、換地圖：同步狀態 ═══════════════ */
@@ -995,7 +1019,7 @@ function tickDay(day){
  if(F('頂撞世子幫')&&F('溫遊衝突日')==null){World.set('溫遊衝突日',day);if(!G.quests.P1Q13)Quest.act('P1Q13','start')}}
 function sync(){if(!G||!G.flags)return;
  /* 礦精到手：P1Q05 開始 */
- if(Inv.count('kuangjing')&&!F('P1Q05')&&!G.quests.P1Q05){Quest.act('P1Q05','start');UI.sysQueue('支線','你手上有一顆火晶岩礦精。賣給收贓的孫瘸子、獻給吳監事、交給牛管事，還是先埋在木屋床底下？')}
+ if(Inv.count('kuangjing')&&!F('P1Q05')&&!G.quests.P1Q05){Quest.act('P1Q05','start');/* 只列還找得到的人（使用者 2026-12-08：吳監事可能已經死了或逃了） */const ok=n=>{const N=DB.T.npc[n];return N&&!(G.npcs[n]||{}).dead&&(!N.cond||Cond.ok(N.cond))};const L=[ok('孫瘸子')&&'賣給收贓的孫瘸子',ok('吳缺')&&'獻給吳監事',ok('牛管事')&&'交給牛管事','先埋在木屋床底下'].filter(Boolean);UI.sysQueue('支線',`你手上有一顆火晶岩礦精。${L.slice(0,-1).join('、')}${L.length>1?'，還是':''}${L[L.length-1]}？`)}
  /* P1Q14：殺鐵刺蜘蛛 → 毒囊 */
  if(F('P1Q14')=='接'){const k=(G.stats.kills||{})['鐵刺蜘蛛']||0,b=+F('_P1Q14基準')||0;if(k>b){Inv.give('鐵刺蜘蛛毒囊',k-b,true);World.set('_P1Q14基準',k)}}
  /* 通緝犯已經被別人（劇情）處理掉 */
@@ -1008,16 +1032,16 @@ DB.on('enter',()=>sync());
    選項插在每一個「? 離開」前面；dScene 插在 # start 後面（劇情要先跑的，在這裡接手）。 */
 const INJ={};
 const opt=(id,...L)=>{(INJ[id]=INJ[id]||{opts:[]}).opts.push(...L)};
-const SCENE=new Set(['牛管事','溫遊','王叔']);
+const SCENE=new Set(['牛管事','溫遊','王叔','獨眼劉']);
 opt('王叔','? 礦上那些不見了的人 [?!flag:王叔失蹤,!flag:王叔進城,!flag:P1Q01結,qlv:P1Q01] {dialog d_P1Q01} -> end');
 opt('牛管事','? 把火晶岩礦精交給牛管事 [?has:kuangjing,!flag:P1Q05｜has:kuangjing,flag:P1Q05=埋] {dialog d_P1Q05牛} -> end');
 opt('孫瘸子','? 出手一顆火晶岩礦精 [?has:kuangjing,!flag:P1Q05｜has:kuangjing,flag:P1Q05=埋] {dialog d_P1Q05孫} -> end');
 opt('吳缺','? 把火晶岩礦精獻給監事大人 [?has:kuangjing,!flag:P1Q05｜has:kuangjing,flag:P1Q05=埋] {dialog d_P1Q05吳} -> end');
 for(const id in P1Q06L)opt(id,`? 你在不在失蹤者名單上？ [?flag:P1Q06=找,!flag:P1Q06:${id},!flag:P1Q06數>=5] {call dP1Q06 ${id}} -> end`);
 opt('陳國慶','? 你們在找什麼人？ [?d後:P1E02+9,!flag:P1Q06,qlv:P1Q06] {dialog d_P1Q06} -> end','? 失蹤者名單的事 [?flag:P1Q06=找,!flag:P1Q06結] {dialog d_P1Q06} -> end');
-opt('馬猴','? 馬猴好像有事找你 [?!flag:P1Q07,qlv:P1Q07] {dialog d_P1Q07} -> end');
+opt('馬猴','? 「一直朝我使眼色，找我有事？」 [?!flag:P1Q07,qlv:P1Q07] {dialog d_P1Q07} -> end');
 opt('林言','? 林捕頭今天心不在焉 [?d後:P1E06-c+6,!flag:P1Q10,!flag:P1Q10進度,qlv:P1Q10] {dialog d_P1Q10} -> end','? 芸娘的事辦好了 [?flag:P1Q10進度=2] {dialog d_P1Q10回報} -> end');
-opt('溫遊','? 頂回去：「路是你家開的？」 [?!flag:頂撞世子幫,!flag:P1Q13,qlv:P1Q13] {dialog d_P1Q13衝突} -> end');
+opt('溫遊','? 頂回去：「路是你家開的？」（會跟他的兩個打手打起來；打輸會昏過去，被搜走身上一成的錢） [?!flag:頂撞世子幫,!flag:P1Q13,qlv:P1Q13] {dialog d_P1Q13衝突} -> end');
 opt('鐵牛','? 你說的「真正的好刀」是什麼？ [?!flag:P1Q14,qlv:P1Q14] {dialog d_P1Q14} -> end','? 毒囊和赤金帶來了 [?flag:P1Q14=接] {dialog d_P1Q14交} -> end','? 來取刀 [?flag:P1Q14=刀,d到:P1Q14取刀日] {dialog d_P1Q14取} -> end');
 opt('江伯','? 江伯，你在發什麼愁？ [?!flag:P1Q16進度,qlv:P1Q16] {dialog d_P1Q16} -> end','? 黑水寨的事辦完了 [?flag:P1Q16進度=2] {dialog d_P1Q16回報} -> end');
 opt('王世昌','? 請總捕頭出兵黑水寨 [?flag:P1Q16進度=1] {dialog d_P1Q16官兵} -> end');
@@ -1032,7 +1056,8 @@ for(const id in WANT)opt(WANT[id],`? 亮出通緝令：「${WANT[id]}，跟我�
 DB.hook('dScene',async id=>{const f=G.flags;
  if(id=='牛管事'&&!f.P1Q19&&G.p.lv>=3&&!Ev.isDone('P1E01-e')){await Dlg.run('d_P1Q19',id);return}
  if(id=='溫遊'&&f.頂撞世子幫&&!f.P1Q13&&Cond.ok('d過:溫遊衝突日>=1')){await Dlg.run('d_P1Q13和解',id);return'end'}
- if(id=='王叔'&&f.王叔進城){await Dlg.run('d_王叔進城',id);return'end'}});
+ if(id=='王叔'&&f.王叔進城){await Dlg.run('d_王叔進城',id);return'end'}
+ if(id=='獨眼劉'&&f.P1Q18=='收錢'&&!f.P1Q18劉知){await Dlg.run('d_P1Q18劉知',id);return'end'}});
 addEventListener('DOMContentLoaded',()=>{try{
  for(const id in INJ){const n=DB.T.npc[id];if(!n||!n.talk){console.warn('ev_d：沒有 NPC '+id+'，選項沒插進去');continue}const d=DB.T.dialog[n.talk];if(!d||typeof d.text!='string'){console.warn('ev_d：'+id+' 沒有對話 '+n.talk);continue}
   const L=d.text.split('\n');const si=L.findIndex(l=>l.trim()=='# start');let k=0;
@@ -1043,7 +1068,7 @@ addEventListener('DOMContentLoaded',()=>{try{
  /* P1Q03：趙侯已經賣過地圖的那一段（# have）後面加「退貨」 */
  const z=DB.T.dialog.d_趙侯;if(z&&typeof z.text=='string'){const L=z.text.split('\n');const h=L.findIndex(l=>l.trim()=='# have');
   if(h>=0){let j=h+1;while(j<L.length&&L[j].trim()&&!L[j].trim().startsWith('#')&&!L[j].trim().startsWith('?'))j++;
-   L.splice(j,0,'? 地圖我背下來了，退給你吧 [?has:map5,!flag:P1Q03,spi>=8] {dialog d_P1Q03退貨} -> end','? 離開 -> end');z.text=L.join('\n');z._p=null}
+   L.splice(j,0,'? 地圖我背下來了，退給你吧 [?has:map5,!flag:P1Q03,spi>=8] {dialog d_P1Q03退貨} -> end');/* 「離開」原本就有，不再多插一個（測試總表 162） */z.text=L.join('\n');z._p=null}
   else console.warn('ev_d：d_趙侯 找不到 # have，退貨選項沒插進去')}
 }catch(e){console.error('ev_d：插入對話失敗',e)}});
 })();
