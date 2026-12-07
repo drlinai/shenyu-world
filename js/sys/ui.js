@@ -175,7 +175,8 @@ function tChar(b){const p=G.p,d=el('div','');d.innerHTML='<div></div>';const R=d
  /* 屬性欄（使用者 2026-12-07：寫清楚最終總額，再分項；字要分得出來）：
     第一行總數（基礎＋裝備＋功法）加粗放大；第二行小字分項，裝備綠、功法金並註明只在戰鬥中；第三行基礎上限 */
  const sv=(k,cap)=>{const g=Pl.gearOf(k),bo=Pl.boost(k),bs=Pl.base(k);const x=[`基礎 ${bs}`];if(g)x.push(`<span style="color:var(--jade)">裝備 ${g}</span>`);if(bo)x.push(`<span style="color:#b98a2e">功法 ${bo}（戰鬥中）</span>`);
-  return`<b style="font-size:22px;line-height:1.2">${Pl.st(k)+bo}</b><small class="mut">${x.join(' ＋ ')}</small>${cap?`<small class="mut" style="opacity:.7">${cap}</small>`:''}`};
+  /* 功法只在戰鬥中算，平時的檢查（精神 12 才看得出礦脈等）只看基礎＋裝備：大字分開寫（使用者 2026-12-07：明明精神 20 卻說不到 12） */
+  return`<b style="font-size:22px;line-height:1.2">${bo?`平時 ${Pl.st(k)}　<span style="color:#b98a2e">戰鬥中 ${Pl.st(k)+bo}</span>`:Pl.st(k)}</b><small class="mut">${x.join(' ＋ ')}</small>${cap?`<small class="mut" style="opacity:.7">${cap}</small>`:''}`};
  const r=Pl.rank(),nd=Pl.need(p.lv);
  let h=`<table>${row('人物',esc(p.sur+p.name)+'　'+p.sex)}${row('職業',typeof Fac!='undefined'?Fac.jobTxt():p.job||'無')}${row('身份',p.id)}${row('等級',`${p.lv}　經驗 ${Math.floor(p.exp)}/${nd}`+meter(p.exp,nd,'xp')+(p.bank?`<small>10 級未轉職，存著 ${Math.floor(p.bank)}（沒有上限；轉職時一次結算，可升到 Lv${Pl.bankLv().lv}）</small>`:''))}${row('品級',Pl.rankTxt()+'<small class="mut">（戰力評估）</small>')}${row('造冊品級',World.flag('造冊品級')?esc(World.flag('造冊品級')):'<span class="mut">未造冊</span>')}
  ${row('力量',sv('str','基礎上限 150（本境界）'))}${row('敏捷',sv('agi','基礎上限 150（本境界）'))}${row('精神',sv('spi',Arts.list().some(a=>a.d.spirit)?'':'基礎上限 30（未修精神類功法）'))}

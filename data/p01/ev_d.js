@@ -745,7 +745,7 @@ C({id:'P1委-標礦點',name:'礦洞標點',giver:'礦幫會館',board:['會館�
  need:{cond:G=>markN(G)>=3,get text(){return`已標 ${G?Math.min(3,markN(G)):0}／3 處`}},reward:{money:6000,fac:['礦幫',3]},onTake:'call dMarkReset'});
 DB.hook('dMarkReset',()=>{for(const m of MARKS)delete G.flags['_D標點:'+m]});
 for(const m of MARKS)DB.map({id:m,points:[{id:'d標點:'+m,x:1250,label:'可疑的岩紋',prop:'crystal',cond:`bounty:P1委-標礦點=接下,!flag:_D標點:${m}`,act:'call dMark '+m}]});
-DB.hook('dMark',async m=>{if(!(Cond.ok('skill:勘脈')||Pl.st('spi')>=12)){UI.toast('看不出哪條是新礦脈（要勘脈技能，或精神 12）');return}
+DB.hook('dMark',async m=>{if(!(Cond.ok('skill:勘脈')||Pl.st('spi')>=12)){UI.toast(`看不出哪條是新礦脈（要勘脈技能，或精神 12；你平時精神 ${Pl.st('spi')}${Pl.boost('spi')?'，功法加的只在戰鬥中算':''}）`);return}
  Clock.advance(60,'標礦點');World.set('_D標點:'+m,1);UI.toast(`在岩壁上刻下記號（已標 ${Math.min(3,markN(G))}／3 處）`,'gold');Ex.dirty()});
 C({id:'P1委-護送礦車',name:'護送礦車',giver:'礦幫・山河宗',board:['赤金礦'],level:'九品',desc:'把一車赤金從赤金礦送到青山城運輸行，或州府會館街的車隊大院。路上可能遇劫。',
  need:{cond:'flag:_D礦車到',text:'把礦車送到青山城運輸行或會館街車隊大院'},reward:{money:10000,exp:'1.5h',fac:['礦幫',3]},onTake:'unflag _D礦車到; toast 礦車套好了，送到青山城運輸行或會館街車隊大院就算交差'});
