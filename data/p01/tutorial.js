@@ -34,7 +34,7 @@ window.P1T={pend};   // 兩把一樣的鎬子（P1Q04）等引導做完才出現
 const M0=['P1M00','P1M00a','P1M00b','P1M00c'];
 /* 引導還沒完成：「活下去」先記著，不接 */
 const qa=Quest.act;Quest.act=function(id,op,...a){if(op=='start'&&M0.includes(id)&&G&&G.p&&pend()){G.flags._p1m=id;return}return qa.call(this,id,op,...a)};
-const done=()=>{Quest.act('P1T引導','stage',5);Quest.act('P1T引導','done');const id=G.flags._p1m;if(id&&!G.quests[id]){G.flags._p1m=0;Quest.act(id,'start');UI.toast('主線換成下一則：「活下去」','gold')}Track.fresh();Ex.dirty();UI.hud()};
+const done=()=>{Quest.act('P1T引導','stage',5);Quest.act('P1T引導','done');const id=G.flags._p1m;if(id&&!G.quests[id]){G.flags._p1m=0;Quest.act(id,'start');UI.toast('主線換成下一則：「活下去」','gold')}Track.fresh();Ex.dirty();UI.hud();/* 兩把一樣的鎬子（P1Q04）等引導做完：馬上檢查一次，不用等下一個時辰才出現（使用者 2026-12-07 回報做完引導機緣是空的） */setTimeout(()=>{if(G&&typeof Ev!='undefined')Ev.check(false)},0)};
 /* 睡覺（床、草堆）：引導進行中，睡一覺就完成 */
 addEventListener('DOMContentLoaded',()=>{const sl=App.sleep;App.sleep=async function(...a){const r=await sl.apply(this,a);try{if(G&&live())done()}catch(e){console.error('引導 睡覺',e)}return r}});
 const step=(s,n,msg)=>{Quest.act('P1T引導','stage',n);s.m0=G.daily.meal||0;s.f0=mealCnt();Track.fresh();Ex.dirty();UI.toast(msg,'gold');UI.hud()};
