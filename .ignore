@@ -1,0 +1,8 @@
+# 搜尋（ripgrep / Claude 的 Grep）跳過美術圖檔：裡面是 base64 圖片，搜到只會浪費 token（2026-12-07）
+js/lib/art.js
+js/lib/art2.js
+js/lib/art3.js
+js/lib/art4.js
+js/lib/art5.js
+js/lib/art6.js
+js/lib/ink.js.map
