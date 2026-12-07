@@ -91,7 +91,7 @@ TDGEN.addDoor('礦工村外',[16,15.6],'礦場護衛哨');
  for(const k of['as2','as4','青山城街','蛇幫宅邸門前','青山城碼頭','as1','as9','青山城外官道','青山城外荒野'])if(MAP[k])MAP[k].prop=[];
  /* 礦區小地圖的用途說明（手工舊圖） */
  const U={vein:'露天礦脈：主要挖礦區（倍率 1.0）、收礦台（牛管事）；1、2、5 號礦洞口',village:'礦工村西：破木屋、王鐵匠的鐵匠鋪、麵攤（王叔晚上在這裡）',qs1:'吳缺住處、帳房（藏帳冊）、護衛房',qs2:'礦脈北段：露天礦點、礦鼠',qs3:'礦脈東段：3、4 號礦洞口；崖頂的斷崖金雕',
-  qs6:'礦脈深處：廢棄坑道（洞底蛛母）',qs7:'礦工村南：吳監事的藥房、食鋪',礦工村外:'礦場大門：護衛哨、流民押送點、驛車（往青山城）',qs9:'亂葬崗：埋屍處，夜裡有野狗',hut:'破木屋：礦工睡覺的地方',吳監事住所:'吳缺的住處（要被召見才進得去）',
+  qs6:'礦脈深處：廢棄坑道（洞底蛛母）',qs7:'礦工村南：吳監事的藥房、食鋪',礦工村外:'礦場大門：護衛哨、流民押送點、車馬站（往青山城）',qs9:'亂葬崗：埋屍處，夜裡有野狗',hut:'破木屋：礦工睡覺的地方',吳監事住所:'吳缺的住處（要被召見才進得去）',
   cave1:'1 號礦洞：最彎繞、岔路多；五哥一夥的伏擊點、埋屍點',cave2:'2 號礦洞：有天然溶洞，可休息、有地下水',cave5:'5 號礦洞：最彎繞，深處是死路；礦蟲巢',cave5b:'5 號洞底：礦蟲王；張豪藏礦精和經書的地方','4號礦洞':'4 號礦洞：中等，容易坍塌',cave_h:'廢棄坑道：洞底蛛母'};
  for(const k in U)if(MAP[k]){MAP[k].u=U[k];MAP[k].rg='青山礦區'}
  for(const k of['hut','吳監事住所'])if(MAP[k])MAP[k].par=k=='hut'?'village':'qs1';for(const k of['cave1','cave2','cave5'])if(MAP[k])MAP[k].par='vein';if(MAP.cave5b)MAP.cave5b.par='cave5';if(MAP['4號礦洞'])MAP['4號礦洞'].par='qs3';if(MAP.cave_h)MAP.cave_h.par='qs6'})();
@@ -100,7 +100,7 @@ TDGEN.addDoor('礦工村外',[16,15.6],'礦場護衛哨');
 const P1_CAVE_LOCK={cond:'has:map5',msg:'礦洞裡岔路多，沒有地圖會迷路。（向礦工村的趙侯買礦洞地圖，200 文）'};
 DB.map({id:'qs1',name:'吳監事院子',danger:0});DB.map({id:'qs2',name:'礦脈北段'});DB.map({id:'qs3',name:'礦脈東段',danger:.08});DB.map({id:'qs6',name:'礦脈深處'});
 DB.map({id:'qs7',name:'礦工村南',danger:0,points:[{x:1500,label:'麵攤',prop:'stall',act:'call work 礦區修屋'}]});
-DB.map({id:'礦工村外',name:'礦場大門',danger:0,points:[{at:[24,15.6],label:'驛車（往青山城）',prop:'cart',act:'call travel 礦場驛車'}]});
+DB.map({id:'礦工村外',name:'礦場大門',danger:0,points:[{at:[24,15.6],label:'車馬站（往青山城）',prop:'cart',act:'call travel 礦場驛車'}]});
 DB.map({id:'qs9',name:'亂葬崗',danger:.15,ambush:['野狗']});
 DB.map({id:'village',name:'礦工村',points:[{at:[16,21.4],label:'幫人修屋、搬貨',prop:'crate',act:'call work 礦區修屋'}]});
 DB.map({id:'3號礦洞',name:'3號礦洞',cave:1,lock:P1_CAVE_LOCK,ambush:['zei','w_rat','scorp']});

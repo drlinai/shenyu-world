@@ -14,8 +14,10 @@ const Travel=(()=>{
  const all=()=>Object.values(DB.T.station);
  const dist=(a,b)=>Math.round(Math.hypot(a.pos[0]-b.pos[0],a.pos[1]-b.pos[1])*1.15);  /* 路不是直的，多算一成五 */
  const ok=s=>!s.cond||Cond.ok(s.cond);
- function price(k,a,b){const[r,min]=PRICE[k];let p=Math.max(min,Math.round(dist(a,b)*r));if(k=='商'&&a.caravan&&a.caravan==b.caravan&&typeof Fac!='undefined'&&Fac.member(a.caravan))p=0;return p}
- function dests(a,k){return all().filter(b=>b.id!=a.id&&ok(b)&&(b.kinds||[]).includes(k)&&MAP[b.map]&&!(k=='商'&&a.caravan&&b.caravan&&a.caravan!=b.caravan&&!(a.hub||b.hub)))}
+ /* 礦幫、藥幫成員從自家車馬行坐商隊免費（目的地都是驛車點，所以只看出發站） */
+ function price(k,a,b){const[r,min]=PRICE[k];let p=Math.max(min,Math.round(dist(a,b)*r));if(k=='商'&&a.caravan&&typeof Fac!='undefined'&&Fac.member(a.caravan))p=0;return p}
+ /* 馬車、商隊的目的地只列驛車點（data/p02/yiche.js，使用者 2026-12-07）；船照舊只在碼頭之間 */
+ function dests(a,k){return all().filter(b=>b.id!=a.id&&ok(b)&&(b.kinds||[]).includes(k)&&MAP[b.map]&&(k=='船'||b.yiche))}
  /* ── 車馬行／碼頭選單 ── */
  async function menu(id){const a=S(id);if(!a){console.warn('沒有車站 '+id);return}
   const K=(a.kinds||[]).filter(k=>k!='馬');let k=K[0];
@@ -47,13 +49,13 @@ const Travel=(()=>{
   B.hidden=!(G&&hasHorse());B.textContent=mounted()?'下馬 R':'騎馬 R';B.style.background=mounted()?'#e0b860':'#f3e3bf'}
  document.addEventListener('keydown',e=>{if((e.key=='r'||e.key=='R')&&typeof App!='undefined'&&App.mode=='game'&&G&&!UI.modal()&&!Ex.busy&&hasHorse())ride()});
  /* ── 世界圖（地圖分頁下方）：各站的相對位置 ── */
- function worldMap(b){const L=all().filter(s=>s.pos&&ok(s));if(!L.length)return;const h=document.createElement('h3');h.textContent='長河州一帶（車馬行、碼頭）';b.append(h);
+ function worldMap(b){const L=all().filter(s=>s.pos&&ok(s));if(!L.length)return;const h=document.createElement('h3');h.textContent='長河州一帶（驛車、碼頭）';b.append(h);
   const W=560,H=420,xs=L.map(s=>s.pos[0]),ys=L.map(s=>s.pos[1]),x0=Math.min(...xs)-40,x1=Math.max(...xs)+40,y0=Math.min(...ys)-40,y1=Math.max(...ys)+40,k=Math.min(W/(x1-x0),H/(y1-y0));
   const c=document.createElement('canvas');c.width=W;c.height=H;c.style.cssText='width:100%;max-width:560px;background:#efe2c2;border-radius:8px;display:block';const x=c.getContext('2d');const P=s=>[(s.pos[0]-x0)*k+(W-(x1-x0)*k)/2,(s.pos[1]-y0)*k+(H-(y1-y0)*k)/2];
-  const seen=new Set();x.lineWidth=2;for(const a of L)for(const kk of a.kinds||[])for(const q of dests(a,kk)){const key=[a.id,q.id].sort().join('|')+kk;if(seen.has(key))continue;seen.add(key);const[p1,q1]=P(a),[p2,q2]=P(q);x.strokeStyle=kk=='船'?'#4a86b5':kk=='商'?'#a07a3a':'#8a6a4a';x.setLineDash(kk=='船'?[6,4]:kk=='商'?[2,4]:[]);x.beginPath();x.moveTo(p1,q1);x.lineTo(p2,q2);x.stroke()}
+  /* 驛車點彼此都通，馬車、商隊的線不畫（會滿版）；只畫船線 */const seen=new Set();x.lineWidth=2;for(const a of L)for(const kk of a.kinds||[]){if(kk!='船')continue;for(const q of dests(a,kk)){const key=[a.id,q.id].sort().join('|')+kk;if(seen.has(key))continue;seen.add(key);const[p1,q1]=P(a),[p2,q2]=P(q);x.strokeStyle=kk=='船'?'#4a86b5':kk=='商'?'#a07a3a':'#8a6a4a';x.setLineDash(kk=='船'?[6,4]:kk=='商'?[2,4]:[]);x.beginPath();x.moveTo(p1,q1);x.lineTo(p2,q2);x.stroke()}}
   x.setLineDash([]);const here=all().filter(s=>s.map==G.map).map(s=>s.id);const done=new Set();
   for(const s of L){const[p,q]=P(s);const nm=s.region||s.name;if(done.has(nm+Math.round(p/30)+Math.round(q/30)))continue;done.add(nm+Math.round(p/30)+Math.round(q/30));x.fillStyle=here.includes(s.id)?'#c02a1a':'#5a3a1a';x.beginPath();x.arc(p,q,6,0,7);x.fill();x.font='700 14px serif';x.textAlign='center';x.lineWidth=4;x.strokeStyle='#fff6dc';x.strokeText(nm,p,q-10);x.fillStyle='#3a2410';x.fillText(nm,p,q-10)}
-  b.append(c);const lg=document.createElement('p');lg.className='mut';lg.innerHTML='實線：馬車　點線：商隊　虛線：船　紅點：你所在的車站。步行、騎馬就走官道和野外地圖，越遠的地方中間的地圖越多。';b.append(lg)}
+  b.append(c);const lg=document.createElement('p');lg.className='mut';lg.innerHTML='有驛車的地方都能互相坐馬車、商隊（每個城村兩個驛車點）。虛線：船　紅點：你所在的車站。步行、騎馬就走官道和野外地圖，越遠的地方中間的地圖越多。';b.append(lg)}
  DB.hook('travel',id=>menu(id));
  const num=(v,d)=>typeof v=='string'||typeof v=='number'?+v:d;
  DB.hook('buyHorse',c=>buyHorse(num(c,5000)));
