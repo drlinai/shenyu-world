@@ -106,7 +106,7 @@ const Bounty=(()=>{
    sec('鐵衣司黑榜・府衙通緝');if(!W.length)b.append(Object.assign(document.createElement('p'),{className:'mut',textContent:'目前沒有貼出的通緝。'}));
    const wt=s=>s=='貼出'?'可接':s=='已擒'||s=='已殺'?'可交付':'追緝中';W.sort((a,c)=>rk(wt(st(a.id).s))-rk(wt(st(c.id).s)));
    for(const o of W){const s=st(o.id).s;const btn=[];if(s=='貼出')btn.push(['揭下畫像（接下）',()=>take(o.id),'take']);if(s=='已擒'||s=='已殺'){btn.push(['交給鐵衣司',()=>give(o.id,'鐵衣司'),'give']);btn.push(['交給府衙',()=>give(o.id,'府衙'),'give']);for(const x of o.extra||[])if(!x.cond||Cond.ok(x.cond))btn.push([x.t,async()=>{set(o.id,'完成');Quest.act(o.id,'done');await Fx.run(x.fx)},'give'])}
-    card(esc(o.name),wt(s),`<small class="mut">${esc(o.list||'黑榜')}・${esc(o.rank||'')}${s=='已擒'?'・已擒':s=='已殺'?'・已殺':''}</small><small>${esc(o.crime||'')}；出沒：${esc(o.where||'不明')}</small><small>賞金 ${fm(o.money)}</small>`,btn)}
+    card(esc(o.name),wt(s),`<small class="mut">${esc(o.list||'黑榜')}・${esc(o.rank||'')}${s=='已擒'?'・已擒':s=='已殺'?'・已殺':''}</small><small>${esc(o.crime||'')}；出沒：${esc(o.where||'不明')}</small><small>賞金 ${fm(o.money)}</small>${o.warn?`<small class="mut">${esc(o.warn)}</small>`:''}`,btn)}
    const C=L.filter(o=>o.kind!='通緝'&&st(o.id)&&(st(o.id).s=='貼出'||st(o.id).s=='接下')&&onBoard(o,rg));
    sec('委託');if(!C.length)b.append(Object.assign(document.createElement('p'),{className:'mut',textContent:'今天沒有新的委託。'}));
    const ct=o=>{const s=st(o.id).s;if(s=='貼出')return'可接';let ok=false;try{ok=progress(o.id).ok}catch(e){}return ok?'可交付':'進行中'};C.sort((a,c)=>rk(ct(a))-rk(ct(c)));

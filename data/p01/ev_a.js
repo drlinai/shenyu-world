@@ -32,7 +32,7 @@ const news=(t,ch='傳聞')=>Ev.news(t,ch);
 
 /* ═══ 物品、功法、敵人、戰鬥 ═══ */
 DB.item({id:'jgjing',name:'《金剛明王功》經書',price:0,desc:'封皮發黃的經書，油布包著。苦覺寺正在找它。力量、精神都到 10 才參悟得了；參悟後書會化成光消失。',use:{fx:'call p1Book'}});
-DB.item({id:'kuangjing',name:'火晶岩礦精',price:100000,desc:'拳頭大的火晶岩礦精，透著紅光。可以賣、可以送人，也能拿去鍛造。'});
+DB.item({id:'kuangjing',name:'火晶岩礦精',price:100000,desc:'拳頭大的火晶岩礦精，透著紅光。可以賣，也可以送人。'});
 DB.item({id:'zhangce',name:'吳缺的帳冊',price:0,desc:'哪天、多少斤火晶岩、交給誰，一筆一筆記得清清楚楚。交給官府是大功一件。'});
 DB.item({id:'huoba',name:'火把',price:10,desc:'浸了油的火把。礦洞裡照明，也能用來嚇退蟲獸。'});
 DB.shop({id:'bing',items:['huoba']});

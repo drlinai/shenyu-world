@@ -5,8 +5,8 @@
 DB.item({id:'ore',name:'火晶岩',unit:'兩',price:10,desc:'礦上最常見的礦。十兩一斤，一斤約一百文。'});
 DB.item({id:'ore2',name:'赤金',unit:'兩',price:40,desc:'比火晶岩值錢四倍。'});
 DB.item({id:'pick1',name:'破鎬子',price:50,desc:'礦上發的普通鎬子，又舊又鈍。力量 +1。',eq:{slot:'wield',str:1,mine:1,look:'pick'}});
-DB.item({id:'pick2',name:'精鐵鎬子',price:200,desc:'王鐵匠打的精鐵鎬。力量 +2、攻擊 +1，鑿得比破鎬快。',eq:{slot:'wield',str:2,atk:1,mine:1.1,look:'pick'}});
-DB.item({id:'pick3',name:'精鋼鎬子',price:500,desc:'外觀和精鐵鎬一模一樣，其實是精鋼。力量 +3、攻擊 +8。',eq:{slot:'wield',str:3,atk:8,mine:1.2,look:'pick'}});
+DB.item({id:'pick2',name:'精鐵鎬子',price:200,desc:'王鐵匠打的精鐵鎬。鑿礦快一成；力量 +2、攻擊 +1。',eq:{slot:'wield',str:2,atk:1,mine:1.1,look:'pick'}});
+DB.item({id:'pick3',name:'精鋼鎬子',price:500,desc:'外觀和精鐵鎬一模一樣，其實是精鋼。鑿礦快兩成；力量 +3、攻擊 +8。',eq:{slot:'wield',str:3,atk:8,mine:1.2,look:'pick'}});
 DB.item({id:'knife',name:'精鐵短刀',price:1000,desc:'敏捷 +1、攻擊 +5。',eq:{slot:'wield',agi:1,atk:5,look:'blade'}});
 DB.item({id:'cloth',name:'粗布衣',price:30,desc:'流民穿的粗布衣。防禦 +1。',eq:{slot:'armor',def:1}});
 /* 吃的：use.meal 算一頓，一天最多 3 頓（設計書 5.1）。使用者 2026-12-07：低等（粥、餅）一頓體力 +10、中等（包子、麵、客棧飯菜）+15、高等（酒樓好菜）+20 */
