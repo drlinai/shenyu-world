@@ -163,6 +163,7 @@ DB.hook('p1E04Def',()=>{const f=F();f.P1E04='預設';
 /* 過了時限的支線事件：照預設結果（defIf 不成立的就當沒發生） */
 const STALE=[{id:'P1E01-a',span:3,defIf:()=>G.p.birth=='礦區'||!!F().礦區早到},{id:'P1E01-b',span:1,defIf:'flag:加班被看見'},{id:'P1E04',span:0}];
 DB.on('day',d=>{if(!G)return;const f=F();
+ if(wuGone()&&!Ev.isDone('P1E01-b')&&Ev.st('P1E01-b').s!='進行中')Ev.skip('P1E01-b','五哥不在了');
  for(const o of STALE){const e=DB.T.event[o.id];if(!e||Ev.isDone(o.id))continue;const s=Ev.st(o.id).s;if(s=='進行中')continue;const du=Ev.due(e);if(du==null||d<=du+o.span)continue;if(!o.defIf||Cond.ok(o.defIf))Ev.skip(o.id,'過期')}
  /* 半夜偷偷加班：每晚 20% 被看見（五哥死前、張偉告密之前） */
  if((f.夜裡加班||f.新人稅=='加班')&&!f.五哥死&&!f.加班被看見&&!['完成','放棄','自動','進行中'].includes((G.ev['P1E01-b']||{}).s)&&Math.random()<.2){if(f.張偉線!='死'&&World.fav('張偉')>=40)f.張偉猶豫=1;else{f.加班被看見=1;f._加班被看見日=d}}
@@ -194,7 +195,10 @@ DB.event({id:'P1E01-a',kind:'big',line:'支線',name:'五哥勒索',day:8,req:P1
  where:{map:'vein',npc:'五哥',x:2300,area:'火晶岩礦脈'},when:'hour:6-18',whenText:'白天（卯時到酉時）',
  join:'礦區出生，或五哥上門以前就來到礦場',stances:['交出一半（順從）','表面順從、暗中加班','拒絕，動手'],
  start:'d_P1E01a',def:'flag P1E01a=避開; flag 五哥記仇',defText:'你這幾天都沒在礦脈露面，五哥的人撲了個空，放話說「躲得了初一，躲不過十五」。'});
-DB.event({id:'P1E01-b',kind:'big',line:'支線',name:'張偉告密',day:12,req:'flag:加班被看見',
+/* 張偉告密要排在 1 號礦洞伏擊（P1E01-c）前面（使用者 2026-12-07：在 1 號礦洞把五哥打死了，礦工村還跳出五哥要打斷手臂）：
+   五哥死了、逃了就不會發生（下面的「day」掛勾記成放棄）；被看見加班、告密還沒了結時，伏擊等告密了結隔天才開放（P1E01-c 的 waitFor） */
+const wuGone=()=>{const f=F();return!!(f.五哥死||f.五哥逃)};
+DB.event({id:'P1E01-b',kind:'big',line:'支線',name:'張偉告密',day:12,req:()=>!!F().加班被看見&&!wuGone(),
  where:{map:'village',npc:'五哥',x:2250,area:'礦工村'},when:'hour:17-23',whenText:'傍晚到亥時',
  join:'在礦區，且半夜加過班',stances:['動手','賠錢','挨打'],
  start:'d_P1E01b',def:'flag P1E01b=避開',noNews:1/* 使用者 2026-12-07：「五哥的人在礦工村堵了你兩個晚上」這則傳聞刪掉 */});
@@ -204,6 +208,7 @@ DB.T.event['P1E01-b'].dueFn=()=>{const f=F();if(!f.加班被看見)return null;i
  const aDone=Ev.isDone('P1E01-a');if(!aDone&&(G.p.birth=='礦區'||f.礦區早到))return null;
  return Math.max(+f._加班被看見日+1,aDone&&sa.day!=null?sa.day+1:0)};
 DB.event({id:'P1E01-c',kind:'chance',name:'1 號礦洞的伏擊',days:[13,13],
+ waitFor:()=>{if(!G)return 0;const f=F();if(!f.加班被看見||wuGone())return 0;if(!Ev.isDone('P1E01-b'))return null;const s=G.ev['P1E01-b'];return s&&s.day!=null?s.day+1:0},
  where:{map:'cave1',x:1900,area:'1 號礦洞深處',label:'岔路深處的紅光'},need:'帶著礦洞地圖下 1 號礦洞',takenBy:'楊凌',
  start:'d_P1E01c',tries:[{}],onMiss:['call p1E01cMiss']});
 DB.event({id:'P1E02-a',kind:'notice',day:14,req:()=>inMine()&&!Ev.isDone('P1E02')&&!G.flags.張豪落網&&!G.flags.張豪死,popup:false,ch:'傳聞',
