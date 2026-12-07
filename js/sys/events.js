@@ -223,8 +223,10 @@ const Ev=(()=>{
  function spots(map){const o=[];
   /* 只標「現在去就會發生」的（使用者 2026-12-06：五哥頭上有！，講話卻沒反應——那是明天才開始的預告）：
      待發生、而且在它要的時段內才掛金色！；預告、等勢力不標，也不放可點的點（點了只會說「約在第幾天」）。待發生但時段未到：點還在，不掛！。 */
-  for(const e of big().concat(facNodes())){const s=st(e.id).s;if(s!='待發生')continue;const w=e.where||{};if(w.map!=map)continue;const now=!e.when||Cond.ok(e.when);o.push({kind:'big',id:e.id,w,label:w.label||(e.kind=='fac'?'勢力主線':'主線大事'),mark:now?'q':null,npc:w.npc})}
-  for(const e of ofKind('chance')){const c=cs(e.id);if(c.s!='開放')continue;const v=variant(e.id),w=v.where||{};if(w.map!=map)continue;o.push({kind:'chance',id:e.id,w,label:w.label||qt(e),mark:!v.when||Cond.ok(v.when)?'note':null,npc:w.npc})}
+  /* where 只寫 npc、沒寫 map（NPC 照時辰換地方，例如王二）：看他現在在哪張圖（使用者 2026-12-07：跟王二講話完全沒有劇情對話） */
+  const onMap=w=>(w.map||(w.npc&&(World.where(w.npc)||{}).map))==map;/* 只看這個時辰：人不在就不列，免得地上多一個空點 */
+  for(const e of big().concat(facNodes())){const s=st(e.id).s;if(s!='待發生')continue;const w=e.where||{};if(!onMap(w))continue;const now=!e.when||Cond.ok(e.when);o.push({kind:'big',id:e.id,w,label:w.label||(e.kind=='fac'?'勢力主線':'主線大事'),mark:now?'q':null,npc:w.npc})}
+  for(const e of ofKind('chance')){const c=cs(e.id);if(c.s!='開放')continue;const v=variant(e.id),w=v.where||{};if(!onMap(w))continue;o.push({kind:'chance',id:e.id,w,label:w.label||qt(e),mark:!v.when||Cond.ok(v.when)?'note':null,npc:w.npc})}
   return o}
  /* 區域地圖、小地圖：[格x,格y,字,顏色]；小機緣只標大概區域 */
  /* 小地圖（使用者 2026-12-07）：主線金色！、機緣藍色！；掛在人身上而人這個時辰不在的不標 */
