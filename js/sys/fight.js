@@ -28,7 +28,7 @@ const Fight=(()=>{
 const threat=(e,me)=>{const r=e/Math.max(1,me);return r<.1?0:Math.min(2,r)};
  async function start(id,opt={}){const cfg=typeof id=='string'?DB.T.battle[id]:id;if(!cfg){console.warn('沒有戰鬥 '+id);return{win:false}}
   Idle.stop('force');UI.hideSay(1);const lethal=cfg.lethal!=null?cfg.lethal:!!opt.lethal;
-  const me=Units.player();if(G.p.stam<=0)UI.toast('餓肚子：體力 0，這場戰鬥力量、敏捷、精神 −15%');const E=(cfg.enemies||[]).map(e=>Units.enemy(e,cfg.mod)).filter(Boolean);const myPow=Pl.power();/* 開場就帶的狀態（例如 fear＝驚懼：攻擊、防禦、速度、閃避 −25%，整場有效） */if(cfg.fear)E.forEach(e=>e.st0={fear:{n:999}});
+  const me=Units.player();if(G.p.stam<=0){UI.toast('餓肚子：體力 0，這場戰鬥力量、敏捷、精神 −15%');me.st0={hungry:{n:999}}/* 戰鬥畫面的狀態格「餓」（只是標示，數值已經在 Units.player 打折） */}const E=(cfg.enemies||[]).map(e=>Units.enemy(e,cfg.mod)).filter(Boolean);const myPow=Pl.power();/* 開場就帶的狀態（例如 fear＝驚懼：攻擊、防禦、速度、閃避 −25%，整場有效） */if(cfg.fear)E.forEach(e=>e.st0={fear:{n:999}});
   let r,turns=0,quick=false;
   /* 快速結算（11.5）：每個敵人都不到你戰力的 10% */
   if(E.every(e=>e.pow<myPow*.1)&&!cfg.noQuick){quick=true;r={win:true,flee:false,b:{units:[me,...E.map(e=>Object.assign(e,{dead:true}))],turns:1}};turns=1;await UI.ask('快速結算',`<p>對方實力遠不如你（不到一成），一招就解決了。</p>`,[['好',1]])}

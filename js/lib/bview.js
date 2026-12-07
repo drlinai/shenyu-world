@@ -58,7 +58,7 @@ async function playEv(ev){for(const u of b.units)if(u.vis===undefined)u.vis=null
  case'dmg':if(!e.dot){anim(u,'hit',300);splat(u,'#1b1a1c',e.cr?20:9);if(e.cr)splat(u,CIN,12);Snd.play(e.cr?'crit':'hit');shake=Math.max(shake,e.cr?10:4);u.flash=tnow+90}if(e.sh)txt(u,'盾 '+e.sh,'#e2c25a');txt(u,(e.back?'背襲 ':'')+(e.wall?'撞擊 ':'')+e.d+(e.cr?'！':''),e.c||(e.cr?'#ffcf5a':u.side?'#fff5e0':'#ff8a70'),e.cr);await wait(e.dot?160:80);break;
  case'heal':txt(u,'+'+e.d,'#9fe0a8');Snd.play('heal');await wait(120);break;
  case'miss':txt(u,'閃避','#d0d0d0');Snd.play('miss');await wait(90);break;
- case'st':txt(u,{stun:'暈眩',bleed:'流血',poison:'中毒',burn:'灼燒',slow:'遲緩',armor:'破甲',weak:'虛弱',mark:'破綻',taunt:'激怒',might:'奮力',guard:'護體',haste:'疾行',regen:'回春',shield:'護盾',evade:'隱影',focus:'專注',fear:'驚懼'}[e.s],ST[e.s][1]=='#6a6a6a'?'#cfcfcf':Ink.mix(ST[e.s][1],'#ffffff',.35));await wait(60);break;
+ case'st':txt(u,{stun:'暈眩',bleed:'流血',poison:'中毒',burn:'灼燒',slow:'遲緩',armor:'破甲',weak:'虛弱',mark:'破綻',taunt:'激怒',might:'奮力',guard:'護體',haste:'疾行',regen:'回春',shield:'護盾',evade:'隱影',focus:'專注',fear:'驚懼',hungry:'餓肚子'}[e.s],ST[e.s][1]=='#6a6a6a'?'#cfcfcf':Ink.mix(ST[e.s][1],'#ffffff',.35));await wait(60);break;
  case'txt':txt(u,e.s,e.c);await wait(100);break;
  case'push':await slide(u,e.from,e.to,110);break;
  case'die':anim(u,'down',600);u.dieT=tnow;Snd.play('down');splat(u,'#1b1a1c',26);await wait(180);break;
@@ -68,6 +68,7 @@ async function playEv(ev){for(const u of b.units)if(u.vis===undefined)u.vis=null
  await wait(200)}
 /* 流程 */
 async function start(cfg){if(!cfg.raw2){const w0=cfg.W||10,h0=cfg.H||8;cfg=Object.assign({},cfg,{W:Math.min(18,Math.max(13,Math.round(w0*1.45))),H:Math.min(11,Math.max(8,Math.round(h0*1.28)))});for(const u of cfg.allies)u.mov=(u.mov||4)+2;for(const u of cfg.enemies)u.mov=(u.mov||4)+(u.mov<4?2:1)}b=new Battle(cfg);lastS=null;active=true;auto=!!cfg.auto||auto&&cfg.auto!==false&&G.set.keepAuto;fx=[];cut=null;info=null;busy=true;sel=null;cells=null;area=null;sc=Ink.scene(cfg.theme,cfg.deco,(cfg.seed||1)%50+3);for(const u of b.units){u.vis=null;u.face=u.side?-1:1}makeBoard();document.body.classList.add('inbattle');$('bhud').hidden=false;fit();Snd.bgm(cfg.boss?'boss':'battle');Snd.play('gong');const ban=$('bbanner');ban.innerHTML=`<b>${cfg.title||'交鋒'}</b><span>${cfg.survive?'支撐 '+cfg.survive+' 回合':cfg.boss?'擊敗首領':'擊敗所有敵人'}</span>`;ban.className='show';setTimeout(()=>ban.className='',1500);hud();await wait(900);
+ /* 餓肚子（體力 0，使用者 2026-12-07：戰鬥畫面要讓人知道）：開場在頭上飄一次 */setTimeout(()=>{if(active&&b)for(const u of b.units)if(u.st&&u.st.hungry&&!u.dead)txt(u,'餓肚子','#e8d2a4')},700);
  return new Promise(r=>{res=r;loop()})}
 async function loop(){while(active&&!b.over){const u=b.next();cur=u;G.stats.turns++;focus(u);const s=b.begin(u);hud();if(s.ev.length)await playEv(s.ev);if(b.over)break;if(u.dead)continue;if(s.stun){u.pend=null;txt(u,'暈眩','#e2c25a');await wait(400);b.end(u);continue}
   if(u.pend){await playEv(b.firePend(u));if(!u.dead)b.end(u);continue}
@@ -105,7 +106,7 @@ function hud(){if(!b)return;const od=$('border');od.innerHTML='';b.order(innerWi
  $('bok').hidden=!(my&&mode=='skill'&&(hover||cells&&cells.length==1));
  $('btip').innerHTML=my?(sel?`<b>${SK[sel].n}</b>　<i style="color:#b98a2e;font-style:normal">〔${Battle.rangeText(SK[sel])}〕</i>${SK[sel].d||''}<small>${hover?'再點一次目標或按「確認」出招':cells&&cells.length==1?'按「確認」施放':'點範圍內的目標'}</small>`:mode=='item'?'選擇三格內的隊友':cur.moved?'選招式，或按調息結束':'點藍格移動，或選招式打範圍內的敵人'):auto?'自動戰鬥中':'';
  $('bundo').disabled=!(my&&undo);$('bauto').classList.toggle('on',auto);$('bspd').textContent='速 ×'+spd();$('bflee').style.display=b.cfg.noflee?'none':'';
- const g=$('bgoal');if(g.dataset.k!=b.nid+''+(b.cfg.title||'')){g.dataset.k=b.nid+''+(b.cfg.title||'');g.innerHTML=`<summary>${b.cfg.title||'戰場'}</summary><p>勝利</p><b>${b.cfg.boss?'擊倒首領':b.cfg.survive?'撐過時限':'敵方全部倒下'}</b><p>失敗</p><b>你倒下</b>`}}
+ const g=$('bgoal');if(g.dataset.k!=b.nid+''+(b.cfg.title||'')){g.dataset.k=b.nid+''+(b.cfg.title||'');g.innerHTML=`<summary>${b.cfg.title||'戰場'}</summary><p>勝利</p><b>${b.cfg.boss?'擊倒首領':b.cfg.survive?'撐過時限':'敵方全部倒下'}</b><p>失敗</p><b>你倒下</b>`+(b.units.some(q=>q.side==0&&q.st&&q.st.hungry)?'<p>狀態</p><b>餓肚子：體力 0，力量、敏捷、精神 −15%</b>':'')}}
 /* 運功一排：不佔回合，點一下選、再點一下施展；可收的功再點一次收 */
 function qiRow(u,my){const r=$('bqi'),L=u&&!u.vip?u.sk.filter(s=>SK[s].free):[];r.hidden=!L.length;r.innerHTML='';for(const s of L){const k=SK[s],on=k.eff.some(e=>u.st[e[0]])&&/^q_/.test(s),cd=u.cd[s]||0,ok=my&&b.can(cur,s),c=b.mpc(u,s),d=document.createElement('button');d.className='qp'+(on?' on':'')+(sel==s&&my?' sel':'')+(ok||on&&k.tog?'':' no');d.innerHTML=`${k.n.replace(/^運功：/,'')}${c?`<var>${c}</var>`:''}${cd>0?`<u>${cd}</u>`:''}`;d.onclick=()=>{if(!my||busy)return;if(k.tog&&on){for(const e of k.eff)delete u.st[e[0]];Snd.play('click');UI.toast('收功：'+k.n);hud();return}if(!ok){UI.toast(b.why(cur,s));return}if(sel==s){confirm2();return}setMode('skill',s);area=b.area(cur,s,cells[0][0],cells[0][1]);hud()};r.append(d)}}
 const CAT=['普攻','招式','絕招','輕功','內功'];function cat(k){return Battle.basic(k.id)?0:k.t=='身'?3:k.kind=='buff'||k.t=='內'&&k.pw<=1?4:k.g>=3||k.cd>=3||k.pw>=1.95?2:1}

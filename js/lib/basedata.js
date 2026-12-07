@@ -43,7 +43,7 @@ const EN={};const N=(id,n,look,str,agi,hk,sk,o={})=>EN[id]=Object.assign({id,n,l
 N('lackey','五哥手下','thug',4,3,.7,['e_hit']);
 N('zei','礦賊','zei',4,4,.6,['e_cut','e_stab']);
 N('scorp','礦蟲','scorp',5,6,.5,['e_sting'],{df:.5,mov:4});
-const ST={stun:['暈','#c9a23a',0],bleed:['血','#b5322a',0],poison:['毒','#5a8a3a',0],burn:['灼','#d8622a',0],slow:['緩','#4a7a9a',0],armor:['破','#8a6a4a',0],weak:['虛','#6a6a6a',0],mark:['印','#9a4a9a',0],taunt:['怒','#c84a3a',0],might:['奮','#c4622a',1],guard:['護','#4d7a62',1],haste:['疾','#3a8aa0',1],regen:['春','#5aa06a',1],shield:['盾','#b98a2e',1],evade:['影','#5a5a8a',1],focus:['專','#c4952f',1],fear:['懼','#7a5a9a',0]};
+const ST={stun:['暈','#c9a23a',0],bleed:['血','#b5322a',0],poison:['毒','#5a8a3a',0],burn:['灼','#d8622a',0],slow:['緩','#4a7a9a',0],armor:['破','#8a6a4a',0],weak:['虛','#6a6a6a',0],mark:['印','#9a4a9a',0],taunt:['怒','#c84a3a',0],might:['奮','#c4622a',1],guard:['護','#4d7a62',1],haste:['疾','#3a8aa0',1],regen:['春','#5aa06a',1],shield:['盾','#b98a2e',1],evade:['影','#5a5a8a',1],focus:['專','#c4952f',1],fear:['懼','#7a5a9a',0],hungry:['餓','#8a6a3a',2]};/* 第 3 欄 2＝整場都在、淨化拿不掉（體力 0 的餓肚子，使用者 2026-12-07） */
 const DIFF=[{n:'輕鬆',d:'敵人較弱，適合看劇情',hp:.8,atk:.75},{n:'標準',d:'一般挑戰',hp:1,atk:1},{n:'困難',d:'敵人較強',hp:1.12,atk:1.1}];
 
 /* 通用敵人招式與武學招式（原 ext.js） */
