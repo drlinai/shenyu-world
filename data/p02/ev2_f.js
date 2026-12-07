@@ -612,7 +612,7 @@ DB.dialog('d_P2F山01',`
 @if spi>=30 -> seen
 @if flag:_山01跟丟>=2 -> bribe
 ! call dAdd _山01跟丟 1
-旁白：曲衡在巷子裡拐了三個彎，你跟丟了。明天晚上再來。
+旁白：曲衡在巷子裡拐了三個彎，你跟丟了。晚上再來會館後巷守著吧。
 ! call f2stay P2F山01
 -> end
 # bribe

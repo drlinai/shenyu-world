@@ -412,7 +412,7 @@ DB.dialog('d2_名冊',`
 ! call d2Roster free
 -> end
 # lose
-旁白：他翻過牆頭跑了。明天再來這一帶守著吧。
+旁白：他翻過牆頭跑了。他還會回這一帶，再來守著吧。
 `);
 DB.hook('d2Roster',async kind=>{const n=F('_d2名冊');const used=String(F('_d2名冊用')||'').split('|').filter(Boolean);used.push(n);S('_d2名冊用',used.join('|'));
  S('_d2名冊結',1);S('_d2名冊地',undefined);World.set('P2Q07名冊',(+F('P2Q07名冊')||0)+1);
