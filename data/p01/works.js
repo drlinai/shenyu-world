@@ -4,7 +4,9 @@
 DB.work({id:'礦區修屋',name:'礦工村：幫人修屋、搬貨',rate:.4,pay:3,cap:4});
 DB.work({id:'拉風箱',name:'鐵匠鋪：拉風箱、打鐵',rate:.5,pay:3,cap:6,fav:['王鐵匠',1]});
 DB.work({id:'巡街',name:'巡街',rate:.5,pay:0,cap:6,fac:'鐵衣司',c:.5,req:'fac:鐵衣司',reqMsg:'只有捕快能巡街。',fx:'call patrolCase'});
-DB.work({id:'青山扛包',name:'青山城碼頭：扛包',rate:.6,pay:20,cut:.5,cutWhy:'碼頭是蛇幫的地盤，工錢五五分',cap:4,first:'sys 碼頭的蛇幫打手抽走了一半工錢：「碼頭是蛇幫的地盤，規矩就是五五分。」'});
+/* 蛇幫抄掉以後（使用者 2026-12-07）：碼頭歸力工自己管（韓烈當話事人），不再抽成 */
+DB.work({id:'青山扛包',name:'青山城碼頭：扛包',rate:.6,pay:20,cut:()=>World.flag('蛇幫')=='覆滅'?0:.5,cutWhy:'碼頭是蛇幫的地盤，工錢五五分',cap:4,first:'call qsDockFirst'});
+DB.hook('qsDockFirst',()=>{if(World.flag('蛇幫')!='覆滅')return Fx.run('sys 碼頭的蛇幫打手抽走了一半工錢：「碼頭是蛇幫的地盤，規矩就是五五分。」')});
 DB.work({id:'州府扛包',name:'州府南門碼頭：扛包',rate:.6,pay:20,cap:4});
 DB.work({id:'楚家藥倉',name:'楚家藥倉：搬藥、搗藥',rate:.5,pay:10,cap:6,fac:'藥幫',c:1,fav:['錢掌櫃',1],fx:'flag 藥倉做工',first:'dialog d_錢掌櫃初見'});
 DB.work({id:'倒夜香',name:'爛泥巷：倒夜香',rate:.4,pay:15,cap:4});

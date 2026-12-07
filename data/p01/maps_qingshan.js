@@ -16,7 +16,7 @@ TDGEN.region('青山城',[
   ['蛇幫宅邸門前','東市','城','','',{u:'客棧、車馬行（馬車、商隊、買馬租馬）、運輸行',fill:['inn','stall','house'],folk:['小販','富商','船夫','農夫']}]],
  [['青山貧民區','貧民區','村','','',{u:'破屋、流民聚集處、收贓人孫瘸子的當鋪（後院、地窖）',fill:['hut','hut','house'],folk:['np','np2','老翁','大嬸']}],
   ['青山南門','南門','城門S','','',{u:'南城門；出城往火晶岩礦（西）、柳樹鎮與赤金礦（南）'}],
-  ['青山城碼頭','河岸碼頭','水岸','','',{u:'蛇幫地盤、力工扛包、蛇幫總堂、碼頭倉庫、齊大龍私宅、渡船'}]]]);
+  ['青山城碼頭','河岸碼頭','水岸','','',{u:'力工扛包、蛇幫總堂、碼頭倉庫、齊大龍私宅、渡船（鴻門宴以前是蛇幫的地盤）'}]]]);
 TDGEN.inner([
  ['青山城府衙','青山府衙區','大堂',{n:'青山府衙',b:'yamen',u:'府衙大堂；裡面有戶房、畫像房、仵作房'}],
  ['青山府衙戶房','青山城府衙','帳房',{n:'府衙戶房',u:'辦戶籍（玉簡、入籍）；戶房書吏'}],
@@ -111,7 +111,7 @@ DB.map({id:'吳監事藥房',name:'吳監事的藥房',mobs:false});DB.map({id:'
 DB.map({id:'青山府衙區',name:'府衙區'});DB.map({id:'as2',name:'北門'});DB.map({id:'青山富戶區',name:'富戶區'});DB.map({id:'as4',name:'西市'});
 DB.map({id:'青山城街',name:'十字街',points:[{x:1200,label:'公告牆',prop:'board',act:'dialog d_公告牆'}]});
 DB.map({id:'蛇幫宅邸門前',name:'東市'});DB.map({id:'青山貧民區',name:'貧民區'});DB.map({id:'青山南門',name:'南門'});
-DB.map({id:'青山城碼頭',name:'河岸碼頭',points:[{x:700,label:'扛包（蛇幫抽五成）',prop:'crate',act:'call work 青山扛包'},{x:1900,label:'渡船',prop:'boat',act:'call travel 青山碼頭'}]});
+DB.map({id:'青山城碼頭',name:'河岸碼頭',points:[{x:700,label:'扛包（蛇幫抽五成）',prop:'crate',act:'call work 青山扛包',cond:'!flag:蛇幫=覆滅'},{x:700,label:'扛包',prop:'crate',act:'call work 青山扛包',cond:'flag:蛇幫=覆滅'},{x:1900,label:'渡船',prop:'boat',act:'call travel 青山碼頭'}]});
 DB.map({id:'青山城外荒野',name:'青山城外荒野',danger:.12});DB.map({id:'as9',name:'南郊田野',danger:.1});DB.map({id:'青山城外官道',name:'青山城外官道',danger:.1});
 DB.map({id:'as1',name:'北郊獵場',danger:.12});DB.map({id:'城外破廟',name:'城外破廟',danger:.12});DB.map({id:'石家坳山路',name:'石家坳山路',danger:.12});
 DB.map({id:'柳樹鎮',name:'柳樹鎮'});DB.map({id:'馬車內',name:'馬車內',noRide:1});
