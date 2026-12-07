@@ -103,7 +103,7 @@ const Fac=(()=>{
   await Dlg.run(dlg||(d.enrollDlg&&d.enrollDlg[E])||d.joinDialog,E)}
  async function guide(id,who){const d=D(id),g=d.guide||{},E=d.enroll[0],en=(DB.T.npc[E]||{}).name||E,me=(DB.T.npc[who]||{}).name||who;
   await Dlg.line(me,g.line||`入門的事，得找${en}，別人說了不算。`);
-  const B=(g.opts?g.opts(who):[]).map(o=>[o[0],o[1],o[2]]);B.push([`帶我去見${en}（瞬移過去，不花時間）`,'go']);B.push(['我再想想',0]);
+  const B=(g.opts?g.opts(who):[]).map(o=>[o[0],o[1],o[2]]);if(!g.noGo)B.push([`帶我去見${en}（瞬移過去，不花時間）`,'go']);/* noGo：只能照條件選路，不能白白傳送（使用者 2026-12-07：徐青變成免費傳送師） */B.push(['我再想想',0]);
   const c=await UI.ask('想入'+d.name,`<p>${UI.esc(g.cond||'')}</p>`,B);
   if(c=='go')await goMeet(id,E);else if(typeof c=='function')await c()}
  async function menu(id,ctx){const d=D(id);if(!d)return;if(!member(id)){const c=canJoin(id);if(st(id)&&(st(id).left||st(id).enemy)){await Dlg.line((DB.T.npc[d.master]||{}).name||d.name,st(id).enemy?'叛徒還敢回來？滾！':'你已經不是我們的人了。');return}
