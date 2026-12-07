@@ -30,6 +30,7 @@ Track.def('P1T引導',s=>{const t=T();return[t.W,t.F,null,t.W,t.B,null][Math.min
 DB.map({id:'蘆花灣',points:[{id:'t漁村攤',x:1100,label:'漁村雜貨攤（乾糧）',look:'小販',act:'shop bing'}]});
 const live=()=>{const s=G&&G.quests&&G.quests['P1T引導'];return s&&s.s=='進行中'};
 const pend=()=>TUT[G&&G.p&&G.p.birth]&&(!G.quests['P1T引導']||live());
+window.P1T={pend};   // 兩把一樣的鎬子（P1Q04）等引導做完才出現
 const M0=['P1M00','P1M00a','P1M00b','P1M00c'];
 /* 引導還沒完成：「活下去」先記著，不接 */
 const qa=Quest.act;Quest.act=function(id,op,...a){if(op=='start'&&M0.includes(id)&&G&&G.p&&pend()){G.flags._p1m=id;return}return qa.call(this,id,op,...a)};

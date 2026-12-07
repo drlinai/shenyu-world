@@ -190,8 +190,8 @@ const Ev=(()=>{
   /* 出現日起算（使用者 2026-12-06「期限要改成出現那天起算幾天」；2026-12-07 定案 1A、2B）：
      等級到了（有前置的再加上原本的相對天數）當天就開始，不再提前 3 天預告；期限長度不變，
      但只有一天的機緣至少開到隔天結束（深夜才升級也來得及） */
-  if(c.from==null){const b=base(e);if(b==null)return;const a=apDay(e);if(a==null)return;const d0=v.days[0];
-   c.from=e.pre&&e.pre!='開服'?Math.max(b+relG(e,d0),a):a;c.to=c.from+Math.max(1,v.days[1]-d0)}
+  if(c.from==null){const b=base(e);if(b==null)return;const a=apDay(e);if(a==null)return;const d0=v.days[0];let w=0;if(e.waitFor){w=aft(e);if(w==null)return}/* 機緣也可以等另一件事（waitFor） */
+   c.from=Math.max(e.pre&&e.pre!='開服'?Math.max(b+relG(e,d0),a):a,w);c.to=c.from+Math.max(1,v.days[1]-d0)}
   /* 日期是別處排的（再出現的機緣）、到了等級卻還不夠：等到等級夠才開始，期限跟著往後挪 */
   if(c.s=='未開'&&c.from!=null&&day>=c.from&&!lvOk(e)&&c.to<9000){const L=c.to-c.from;c.from=day+1;c.to=c.from+L;c.heard=0}
   /* 先聽說、但離開始還遠的（使用者 2026-12-06：第 7 天就提示第 13 天的事）：到開始前 3 天才記進日誌 */
