@@ -77,7 +77,7 @@ TDGEN.inner([
  ['礦區包子鋪','qs7','店',{n:'包子鋪',u:'包子、粥'}],
  ['礦場護衛哨','礦工村外','屋',{n:'護衛哨',u:'礦脈護衛輪值；流民押送點'}]]);
 TDGEN.addDoor('qs1',[14,16],'吳監事帳房');TDGEN.addDoor('qs1',[27,12.8],'吳監事護衛房');TDGEN.addDoor('qs3',[10.6,13],'3號礦洞');
-TDGEN.addDoor('village',[6,20.6],'礦區鐵匠鋪');TDGEN.addDoor('qs7',[10,16.6],'吳監事藥房');TDGEN.addDoor('qs7',[29,12.8],'礦區乾糧鋪');TDGEN.addDoor('qs7',[34,12.8],'礦區包子鋪');
+/* 王鐵匠的鐵匠鋪：門開在王鐵匠身後那間看得到的鋪子（使用者 2026-12-07：進不去鋪子；原本的門在左下角，被村口大門蓋住）；原本那間背景裝飾不再畫，免得變兩間 */TDGEN.addDoor('village',[13.3,8.4],'礦區鐵匠鋪');TDGEN.after(()=>{const M=MAP.village,i=(M.prop||[]).findIndex(p=>p[0]=='forge');if(i>=0){M.td.skip=(M.td.skip||[]).concat(i);delete M.td._sc}});TDGEN.addDoor('qs7',[10,16.6],'吳監事藥房');TDGEN.addDoor('qs7',[29,12.8],'礦區乾糧鋪');TDGEN.addDoor('qs7',[34,12.8],'礦區包子鋪');
 TDGEN.addDoor('礦工村外',[16,15.6],'礦場護衛哨');
 (()=>{/* 手工改：吳監事住所搬到西北塊（吳監事院子）；4 號礦洞從東段進出；裂縫改叫廢棄坑道 */
  const q1=MAP.qs1.td;q1.objs=q1.objs||[];q1.doors=q1.doors||[];q1.objs.push(['mansion',7,8,.96,'吳監事住所']);q1.doors.push([7,8.45,'吳監事住所','吳監事住所',[7,9.6]]);if(q1.chests&&q1.chests[0])q1.chests[0]=[4,11,'good'];
