@@ -49,7 +49,7 @@ DB.item({id:'狼皮',name:'狼皮',price:300,desc:'苦竹村後山狼王的皮�
 DB.item({id:'鐵刺蜘蛛毒囊',name:'鐵刺蜘蛛毒囊',price:50,desc:'從鐵刺蜘蛛身上割下來的毒囊。鐵牛要拿它淬火。'});
 DB.item({id:'精鋼刀',name:'精鋼刀',price:30000,desc:'鐵牛用毒囊淬火、赤金包脊打出來的刀。力量 +6、攻擊 +28。',eq:{slot:'wield',str:6,atk:28,look:'blade'}});
 DB.item({id:'百毒譜殘卷',name:'《百毒譜》殘卷',price:0,desc:'苗三娘從藥幫偷出來的毒經殘卷，只剩幾十頁。藥幫的人看了會很不高興，最好別讓他們知道在你手上。'});
-DB.item({id:'孫瘸子帳簿',name:'孫瘸子的帳簿',price:0,desc:'吳缺的火晶岩怎麼從當鋪地窖出去、交給哪些戎族人，一筆一筆都在上面。'});
+DB.item({id:'孫瘸子帳簿',name:'孫瘸子的帳簿',price:0,desc:'吳缺的火晶岩怎麼從收購行地窖出去、交給哪些戎族人，一筆一筆都在上面。'});
 DB.item({id:'焚岳心經',name:'《焚岳心經》殘本',price:0,desc:'一本燒焦了邊角的內功經書。力量、精神都到 10 才參悟得了；參悟後書會化成灰。',use:{fx:'call dFenyue'}});
 DB.art({id:'焚岳心經',name:'焚岳心經',tier:'一流',type:'內功',req:'str>=10,spi>=10',boost:{all:[15,30,60,60,100]},pts:[5,10,20,40,100],hp:[100,200,500,0,0],qi:[0,50,100,1000,0],
  desc:'一流內功。火晶岩礦底下埋了不知多少年的殘本，心法以火煉骨，和金剛明王功同一個層次。'});
@@ -761,8 +761,8 @@ C({id:'P1委-尋人',name:'尋人・城外走失的人',giver:'青山府衙・�
 DB.hook('dSeekPick',()=>{const L=Object.keys(SEEK1).filter(k=>k!=G.flags._D尋人誰);World.set('_D尋人誰',L[Math.floor(Math.random()*L.length)])});
 C({id:'P1委-採藥',name:'採藥・草藥',giver:'藥幫',board:['藥行街','槐陰鎮','青山城'],desc:'藥幫收草藥，交十把。',need:{item:['herb',10]},reward:{money:300,fac:['藥幫',2]}});
 C({id:'P1委-採岩苔',name:'採藥・岩苔',giver:'藥幫',board:['藥行街','青山礦區'],desc:'岩苔做外傷藥用，交五片。',need:{item:['moss',5]},reward:{money:300,fac:['藥幫',2]}});
-C({id:'P1委-押藥',name:'押藥',giver:'藥幫',board:['藥行街'],level:'九品',desc:'押一車藥材從州府藥行街送到槐陰鎮的藥材收購行。路上有盜匪。',
- need:{cond:'flag:_D藥車到',text:'把藥車送到槐陰鎮藥材收購行'},reward:{money:10000,exp:'2h',fac:['藥幫',5]},onTake:'unflag _D藥車到; toast 藥車套好了，送到槐陰鎮的藥材收購行'});
+C({id:'P1委-押藥',name:'押藥',giver:'藥幫',board:['藥行街'],level:'九品',desc:'押一車藥材從州府藥行街送到槐陰鎮的藥材市場。路上有盜匪。',
+ need:{cond:'flag:_D藥車到',text:'把藥車送到槐陰鎮藥材市場'},reward:{money:10000,exp:'2h',fac:['藥幫',5]},onTake:'unflag _D藥車到; toast 藥車套好了，送到槐陰鎮的藥材市場'});
 C({id:'P1委-挑水',name:'挑水',giver:'苦覺寺',board:['苦覺山','苦竹村'],desc:'寺裡缺水，今天挑三擔上山（「挑水上山」出力三個時辰）。',need:{cond:'flag:_D不用',text:'今天挑水三擔'},reward:{money:3,fac:['苦覺寺',3,'功德']}});
 DB.T.bounty['P1委-挑水'].need.cond=G=>workH('挑水')(G)>=3;
 C({id:'P1委-法會',name:'法會幫手',giver:'苦覺寺',board:['苦覺山'],desc:'大雄寶殿要辦法會，缺人搬供桌、點燈、引香客，要兩個時辰。',need:{cond:'flag:_D法會',text:'到大雄寶殿幫忙兩個時辰'},reward:{fac:['苦覺寺',5,'功德'],fx:'karma +5',text:'善惡 +5'},onTake:'unflag _D法會'});
@@ -784,7 +784,7 @@ C({id:'P1委-交魚',name:'釣魚交貨',giver:'陳家藥行',board:['亭江城'
 /* 委託要用的互動點 */
 DB.map({id:'青山運輸行',points:[{id:'d交礦車1',x:600,label:'交礦車',prop:'cart',cond:'bounty:P1委-護送礦車=接下,!flag:_D礦車到',act:'call dCart 礦車'}]});
 DB.map({id:'車隊大院',points:[{id:'d交礦車2',x:600,label:'交礦車',prop:'cart',cond:'bounty:P1委-護送礦車=接下,!flag:_D礦車到',act:'call dCart 礦車'}]});
-DB.map({id:'藥材收購行',points:[{id:'d交藥車',x:600,label:'交藥車',prop:'cart',cond:'bounty:P1委-押藥=接下,!flag:_D藥車到',act:'call dCart 藥車'}]});
+DB.map({id:'藥材市場',points:[{id:'d交藥車',x:1700,label:'交藥車',prop:'cart',cond:'bounty:P1委-押藥=接下,!flag:_D藥車到',act:'call dCart 藥車'}]});
 DB.hook('dCart',async kind=>{const drug=kind=='藥車';
  if(drug||Math.random()<.2){await Dlg.line('旁白',drug?'藥車剛停穩，幾個蒙面盜匪就從巷子裡竄了出來！':'快到地方時，路邊竄出兩個流寇，要劫礦車！');await Fight.start(drug?'委_押藥':'委_劫礦車')}
  World.set(drug?'_D藥車到':'_D礦車到',1);UI.toast((drug?'藥車':'礦車')+'送到了，回公告牆交差','gold');Ex.dirty()});
@@ -862,7 +862,7 @@ W({id:'P1W08',name:'「屠戶」鄭大刀',rank:'下八品',crime:'洪坤城民�
  battle:{id:'bounty_P1W08',title:'通緝犯：鄭大刀',enemies:['鄭大刀','w_bandit'],flee:true,lethal:false},meet:'鄭大刀坐在楊家正堂的太師椅上，慢慢抽出那把剁骨刀。',
  give:{鐵衣司:'sys 鄭大刀在鐵衣司大牢裡把洗劫楊家的經過全招了，連同夥分贓的去處也一併吐了出來。洪坤城楊家的滅門案，卷宗上總算蓋了「結」字。'},
  giveDead:{鐵衣司:'sys 鄭大刀的首級驗明了正身。洪坤城楊家的滅門案主犯伏法，卷宗上蓋了「結」字。'}});
-W({id:'P1W09',name:'「鬼手」孫瘸子',list:'府衙海捕',rank:'不入品',crime:'收贓，替吳缺把火晶岩賣給戎族',where:'青山城貧民區・孫瘸子當鋪',money:50000,enemy:['孫瘸子'],city:'青山城',cond:'node:P1E01-e,!flag:孫瘸子落網',
+W({id:'P1W09',name:'「鬼手」孫瘸子',list:'府衙海捕',rank:'不入品',crime:'收贓，替吳缺把火晶岩賣給戎族',where:'青山城貧民區・孫瘸子收購行',money:50000,enemy:['孫瘸子'],city:'青山城',cond:'node:P1E01-e,!flag:孫瘸子落網',
  meet:'孫瘸子的拐杖往地上一頓，杖頭彈出一截刀刃：「官爺，咱們有話好說……」'});
 W({id:'P1W10',name:'「斷刀」秦五',list:'府衙海捕',rank:'不入品',crime:'礦賊，五哥同夥的漏網之魚',where:'火晶岩礦 1 號礦洞深處',money:20000,enemy:['秦五'],city:'青山城',cond:'flag:五哥死,!flag:秦五落網',
  meet:'秦五縮在礦洞角落，手裡的斷刀抖個不停。',
@@ -879,7 +879,7 @@ DB.hook('dCatch',async id=>{const o=DB.T.bounty[id],n=WANT[id];if(!o)return;
  if(id=='P1W04a'||id=='P1W04b'){if(s=='已擒')World.set('抓到黑水雙煞',1)}
  if(id=='P1W05'){const c=await UI.ask('《百毒譜》殘卷','<p>從苗三娘身上搜出一本薄薄的殘卷，封皮上寫著「百毒譜」。照規矩，犯人身上的武學要上繳。</p>',[['私藏起來','hide'],['交人時一起上繳','give']]);
   if(c=='hide'){Inv.give('百毒譜殘卷',1,true);World.set('私藏百毒譜',1);Pl.karma(-10)}}
- if(id=='P1W09'&&!F('史信大搜捕')){Inv.give('孫瘸子帳簿',1,true);await UI.ask('孫瘸子的帳簿','<p>當鋪櫃檯底下的暗格裡，有一本帳簿：吳缺的火晶岩什麼時候進地窖、什麼時候從暗道運走、交給哪幾個戎族人，記得清清楚楚。</p>',[['收好',1]])}
+ if(id=='P1W09'&&!F('史信大搜捕')){Inv.give('孫瘸子帳簿',1,true);await UI.ask('孫瘸子的帳簿','<p>收購行櫃檯底下的暗格裡，有一本帳簿：吳缺的火晶岩什麼時候進地窖、什麼時候從暗道運走、交給哪幾個戎族人，記得清清楚楚。</p>',[['收好',1]])}
  if(id=='P1W10'&&s=='已擒'){World.set('秦五供出埋屍處',1);await UI.ask('秦五招了','<p>秦五哆哆嗦嗦地招了：五哥這兩年在 1 號礦洞殺了四個人，屍體都埋在第三個岔口往左的廢坑裡。</p><p class="mut">交人的時候，這份口供會一起交上去。</p>',[['記下了',1]])}
  Ex.dirty()});
 /* 秦五交人（P1W10，只有活捉才有口供）：衙役照口供起出屍骨 */

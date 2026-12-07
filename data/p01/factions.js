@@ -86,6 +86,8 @@ DB.faction({id:'礦幫',name:'礦幫',job:'礦師',cname:'礦幫貢獻',master:'
   {name:'會館執事',cond:'flag:第2期開放',need:'本期不開放',shares:3}],
  skill:{id:'勘脈',name:'勘脈',desc:'每天一次：標出 20 格內的礦點（30 秒）。',uses:[1],act:'call kanmai'},
  gear:['kbpai'],
+ /* 鐵牛鐵匠鋪的鎬子、兵器、護具（原本會館街鐵器行的貨）礦幫成員九折（使用者 2026-12-07：鐵器行併進鐵牛鐵匠鋪，礦幫九折跟著過去） */
+ disc:(s,shop,item,mem)=>mem&&shop=='zfsmith'?.9:1,
  arts:[{art:'開山掌',r:0,c:10},{art:'鐵皮功',r:1,c:30}],
  duty:{name:'交礦登記',desc:'每天到秤房或會館登記交礦',c:2,menu:1},
  rules:[['把礦賣給外族','處死'],['搶別家的礦（先看到先挖）','罰股'],['一般違規','罰股、逐出、交給鐵衣司']],

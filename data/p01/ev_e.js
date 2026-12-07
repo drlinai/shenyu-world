@@ -52,14 +52,14 @@ if(!DB.T.item['精鋼鶴嘴鋤'])DB.item({id:'精鋼鶴嘴鋤',name:'精鋼鶴�
 if(!DB.T.item['戎文帳本'])DB.item({id:'戎文帳本',name:'戎文帳本',price:0,desc:'寫滿戎族文字的帳本，從何秋白的書房找到。'});
 if(!DB.T.item['莊頭帳本'])DB.item({id:'莊頭帳本',name:'莊頭的帳本',price:0,desc:'苦竹村寺田莊頭的私帳，剋扣的糧一筆一筆記得很清楚。'});
 DB.battle({id:'F_張三',title:'第一案：張三拒捕',enemies:['張三'],lethal:false,flee:false,loseText:'張三撞開你，翻牆跑了。'});
-DB.battle({id:'F_大搜捕',title:'大搜捕：當鋪地窖',enemies:['巨靈門外圍武者','蛇幫打手','蛇幫打手'],lethal:false,flee:true,loseText:'你被逼退到地窖口，外面的捕快衝了進來。'});
+DB.battle({id:'F_大搜捕',title:'大搜捕：收購行地窖',enemies:['巨靈門外圍武者','蛇幫打手','蛇幫打手'],lethal:false,flee:true,loseText:'你被逼退到地窖口，外面的捕快衝了進來。'});
 DB.battle({id:'F_覺癡',title:'後山：惡僧覺癡',enemies:['覺癡'],lethal:false,flee:true,loseText:'覺癡一拳把你打進泥裡，轉身鑽進了林子。'});
 DB.battle({id:'F_夜賊',title:'藏經閣：夜行人',enemies:['藏經閣夜賊'],lethal:false,flee:false,loseText:'夜行人從窗口翻了出去。'});
 DB.battle({id:'F_家丁',title:'莊頭的家丁',enemies:['莊頭家丁','莊頭家丁'],lethal:false,flee:false});
 DB.battle({id:'F_山魈',title:'金剛竹試煉：山魈',enemies:['山魈','山魈'],lethal:false,flee:true,loseText:'山魈搶走了你身邊的竹子，吱吱叫著跑了。'});
 DB.battle({id:'F_書房',title:'何秋白書房：撞見護院',enemies:['外門弟子','外門弟子'],lethal:false,flee:true});
 DB.battle({id:'F_三號洞',title:'石家坳三號洞：礦蟲',enemies:['scorp','scorp'],lethal:false,flee:true});
-DB.battle({id:'F_地窖',title:'走私查帳：當鋪地窖',enemies:['巨靈門外圍武者','蛇幫打手'],lethal:false,flee:true});
+DB.battle({id:'F_地窖',title:'走私查帳：收購行地窖',enemies:['巨靈門外圍武者','蛇幫打手'],lethal:false,flee:true});
 DB.battle({id:'F_押藥',title:'押藥：西郊官道劫道',enemies:['西郊盜匪','西郊盜匪'],lethal:false,flee:false,loseText:'盜匪搶走了兩車藥材。'});
 DB.battle({id:'F_護院',title:'夜護錢掌櫃：楚家護院',enemies:['楚家護院','楚家護院'],lethal:false,flee:false,loseText:'你被打暈在巷口，醒來時錢掌櫃已經不見了。'});
 DB.battle({id:'F_蛇幫',title:'白之行的私仇：蛇幫刀手',enemies:['蛇幫刀手','蛇幫打手'],lethal:false,flee:true});
@@ -247,9 +247,9 @@ DB.dialog('d_P1F鐵衣03',`
 const P1E06b_GAP=()=>{if(!G)return 10;const w=World.flag('吳缺生死');if(w=='獄')return 3;if(w=='活')return 20;
  if(World.flag('P1E01')=='殺吳缺'&&(World.flag('吳缺帳冊')=='報官'||World.flag('吳缺失蹤案')=='追查'))return 2;if(World.flag('P1E05處置')=='私刑')return 13;return 10};
 E5.N({id:'P1E06-b',fac:'鐵衣司',name:'史信大搜捕',pre:'P1E01-e',get gap(){return P1E06b_GAP()},wait:1,waitFor:'P1E06-a+1',by:'P1E06-e',
- steps:[{map:'青山城鐵衣司',area:'青山城・鐵衣司衙門大堂'},{map:'當鋪地窖',area:'青山城・孫瘸子當鋪地窖'}],
+ steps:[{map:'青山城鐵衣司',area:'青山城・鐵衣司衙門大堂'},{map:'當鋪地窖',area:'青山城・孫瘸子收購行地窖'}],
  join:'鐵衣司成員可協辦',stances:['協辦搜捕'],start:'d_P1E06b',def:'flag P1E06b=預設; flag 孫瘸子落網; flag 史信大搜捕',
- defText:'史信帶人在青山城順藤摸瓜，一夜抓了近百人，孫瘸子的當鋪也被抄了。'});
+ defText:'史信帶人在青山城順藤摸瓜，一夜抓了近百人，孫瘸子的收購行也被抄了。'});
 DB.dialog('d_P1E06b',`
 # start
 ! call e5chk
@@ -269,17 +269,17 @@ DB.dialog('d_P1E06b',`
 # s_alive2
 史信：牛管事和徐青聯手把吳缺的底掀了。剩下的人，今晚收網。
 # s_go
-林捕頭：{姓}捕快，你跟緝盜處走西南那一路。孫瘸子的當鋪，後院有個地窖。
+林捕頭：{姓}捕快，你跟緝盜處走西南那一路。孫瘸子的收購行，後院有個地窖。
 ? 領命 {call e5next P1E06-b 1} -> end
 ? 我先準備一下 {call e5next P1E06-b 1} -> end
 # cellar
 @if flag:孫瘸子落網 -> c_empty
-旁白：當鋪的門被一腳踹開。孫瘸子拄著拐想從後門溜，被捕快按在地上。
+旁白：收購行的門被一腳踹開。孫瘸子拄著拐想從後門溜，被捕快按在地上。
 孫瘸子：官爺饒命！貨是吳監事的，我只管收，只管收啊！
 ! flag 孫瘸子落網
 -> c_down
 # c_empty
-旁白：孫瘸子早就落網了，當鋪貼著封條。你撕開封條，直奔後院。
+旁白：孫瘸子早就落網了，收購行貼著封條。你撕開封條，直奔後院。
 # c_down
 旁白：地窖裡堆滿了火晶岩，筐上用炭畫著看不懂的彎曲文字。暗處有人拔刀。
 ! battle F_大搜捕
@@ -1098,7 +1098,7 @@ DB.dialog('d_P1F礦幫02',`
 /* 主線 4 走私查帳（P1E01-e 之後開放，最晚 P1E06-c 之前）：線索指向吳缺、孫瘸子
    旗標：走私查帳=會館|鐵衣司|勒索|預設 */
 E5.N({id:'P1F礦幫04',fac:'礦幫',name:'走私查帳',pre:'P1E01-e',gap:1,by:'P1E06-c',
- steps:[{map:'會館執事院',npc:'會館執事',area:'會館街・執事院'},{map:'當鋪地窖',area:'青山城・孫瘸子當鋪地窖',when:'hour:20-5',whenText:'夜裡'}],
+ steps:[{map:'會館執事院',npc:'會館執事',area:'會館街・執事院'},{map:'當鋪地窖',area:'青山城・孫瘸子收購行地窖',when:'hour:20-5',whenText:'夜裡'}],
  join:'礦幫成員',stances:['報給會館','報給鐵衣司','拿去勒索'],start:'d_P1F礦幫04',def:'flag 走私查帳=預設'});
 DB.dialog('d_P1F礦幫04',`
 # start
@@ -1109,10 +1109,10 @@ DB.dialog('d_P1F礦幫04',`
 -> end
 # cellar
 @if flag:孫瘸子落網 -> c2
-旁白：夜裡，你翻進孫瘸子當鋪的後院，地窖的門虛掩著。
+旁白：夜裡，你翻進孫瘸子收購行的後院，地窖的門虛掩著。
 -> c3
 # c2
-旁白：孫瘸子已經落網，當鋪貼了封條。你從後院的狗洞鑽了進去。
+旁白：孫瘸子已經落網，收購行貼了封條。你從後院的狗洞鑽了進去。
 # c3
 旁白：地窖裡的火晶岩堆到了頂。筐上畫著彎彎曲曲的字，底下壓著一疊運單，寫著「北」。
 ! battle F_地窖

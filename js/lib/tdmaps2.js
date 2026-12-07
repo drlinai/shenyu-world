@@ -159,6 +159,9 @@ const newMap=(k,n,o)=>MAP[k]=Object.assign({n,bg:'forest',th:'day',deco:'forest'
 const enter=c=>()=>DOOR[c+'.in']||null,back=k=>()=>DOOR[k]||null;
 /* 一張圖只能有一間的房子類型（民宅 house、hut、帳篷，和攤子 stall 不算） */
 const UNIQ=new Set(['forge','inn','hall','mansion','daogong','temple','yamen','yao','iron']);
+/* 裝飾用的房子（進不去的）只畫民宅（使用者 2026-12-07：同一個城村同一種店只要一間；裝飾房子不能畫成店）。
+   攤子 stall、寺廟 temple、道宮 daogong 不是店、也不是房子的「店面」，照舊可以當裝飾；鐵匠鋪、藥鋪、客棧、會館、衙門、鐵衣司、茶棚一律改畫民宅 */
+const DECO=new Set(['house','hut','mansion','tent','yurt','stall','temple','daogong']);
 /* 後來才加的門（addDoor）跟原本的裝飾房子同類型：裝飾那間改成民宅 */
 function dedupe(objs,p,t){if(!UNIQ.has(p))return;const d=objs.find(b=>b[0]==p&&!b[4]);if(d)d[0]=/村|營/.test(t||'')?'hut':'house'}
 function enterAt(q,x,y,objs,doors){const[c,,kind,o]=q,p=bprop(c,kind,o),n=nm(c);objs.push([p,x,y,p=='mouth'?.86:.96,n]);doors.push([x,y+.45,c,p=='mouth'?'進 '+n:n,enter(c),into(q)]);DOOR[c]=[x,y+1.5]}
@@ -182,7 +185,7 @@ function outdoor(n,i,j,cell,g0){const[k,name,t,mb,bs,o={}]=cell,T=TR[t],g=g0||ga
   if(ty==1)objs.push([/村|營|帳/.test(t)?'well':'incense',20.5,12.9,1.1]);const FL=o.fill||T.fill;
   /* 同一張圖同類型的房子只留一間（使用者 2026-12-07：不要有兩間鐵匠鋪）：裝飾房子跟真的鋪子、或彼此同類型的，改擺民宅 */
   const have=new Set(objs.map(b=>b[0]).concat((M.prop||[]).map(p=>p[0]))),home=/村|營/.test(t)?'hut':/帳/.test(t)?'tent':'house';
-  S.forEach((s,f)=>{if(f<4||H(k+f)%3){let b=FL[(H(k)+f)%FL.length];if(UNIQ.has(b)&&have.has(b))b=home;have.add(b);objs.push([b,s[0],s[1],.94])}});
+  S.forEach((s,f)=>{if(f<4||H(k+f)%3){let b=FL[(H(k)+f)%FL.length];if(!DECO.has(b)||UNIQ.has(b)&&have.has(b))b=home;have.add(b);objs.push([b,s[0],s[1],.94])}});
   if(!M.crowd||!M.crowd.length){const F=o.folk||T.folk||NPC,c=o.folk||T.folk?4:6;M.crowd=[];for(let q=0;q<c;q++)M.crowd.push([260+q*(2000/c)+H(k+q)%160,F[(H(k)+q*3)%F.length],'idle'])}
  }else{
   [P,Q]=pick(k,g);for(const l of link(P,g))roads.push(l);const Rr=Q.slice().sort((a,b)=>b[2]*b[3]-a[2]*a[3]);
@@ -231,7 +234,7 @@ function yardMap(q){const[k,par,kind,o={}]=q,grove=kind=='林',M=MAP[k]||newMap(
  const paint=ship?[['fill',3],['rect',0,2,3,30,17]]:only?[]:(kind=='茶攤'||grove)?[['noise',1,5,2.4],['border',4,1,{s:[15,19]}],['rect',4,0,0,W,2]]:[['noise',1,4,2],['rect',4,0,0,W,2],['rect',4,0,0,1,Hh],['rect',4,W-1,0,1,Hh],['rect',4,0,Hh-1,15,1],['rect',4,20,Hh-1,W-20,1]],line=sh?[[4,16],[30,16]]:[[30,16.5],[4,16.5],[4,10],[30,10]];
  kids.forEach((c,i)=>{const s=S[i],p=bprop(c[0],c[2],c[3]);if(ship||p=='mouth'||c[2]=='庫'){objs.push(['dug',s[0],s[1],1.6]);doors.push([s[0],s[1],c[0],ship?'下船艙':'往下：'+nm(c[0]),enter(c[0]),into(c)])}else{objs.push([p,s[0],s[1],.92,nm(c[0])]);doors.push([s[0],s[1]+.45,c[0],nm(c[0]),enter(c[0]),into(c)])}DOOR[c[0]]=[s[0],s[1]+1.5]});
  let n0=kids.length;(M.prop||[]).forEach((p,i)=>{if(p[0]=='bed'||p[0]=='none'){p[0]=p[0]=='bed'?'house':'rack';pos[i]=S[Math.min(3,n0++)]}else pos[i]=[6+i*5,7]});
- if(!ship&&!only){const F=kind=='店面'?['yao','house','stall']:kind=='街'?['house','mansion','stall']:grove?[]:(kind=='茶攤'||grove)?['tea','stall','hay']:o.b=='temple'?['temple']:['mansion','house','house'];for(let i=n0;i<3;i++)if(F[i-n0]){let b=F[i-n0];if(UNIQ.has(b)&&objs.some(x=>x[0]==b))b='house';/* 同類型只留一間（使用者 2026-12-07） */objs.push([b,S[i][0],S[i][1],.92])}}
+ if(!ship&&!only){const F=kind=='店面'?['house','house','stall']:kind=='街'?['house','mansion','stall']:grove?[]:(kind=='茶攤'||grove)?['tea','stall','hay']:o.b=='temple'?['temple']:['mansion','house','house'];for(let i=n0;i<3;i++)if(F[i-n0]){let b=F[i-n0];if(!DECO.has(b)&&kind!='茶攤'||UNIQ.has(b)&&objs.some(x=>x[0]==b))b='house';/* 同類型只留一間；裝飾只畫民宅（茶攤的茶棚就是它自己）（使用者 2026-12-07） */objs.push([b,S[i][0],S[i][1],.92])}}
  doors.push([17,ship?18.6:21.2,par,ship?'下船':'離開',only?null:back(k)]);DOOR[k+'.in']=[17,ship?17:19.4];
  M.td={W,H:Hh,tex:ship?{base:'wood',water:'water',road:'wood',alt:'wood'}:only?{base:'snow',alt:'stone',road:'snow'}:(kind=='茶攤'||grove)?{base:'grass',alt:'dirt',road:'road'}:{base:'stone',alt:'grass',road:'road',wall:'wall'},lineT:(kind=='茶攤'||grove)?2:0,paint,line,objs,doors,pos,in0:Math.round(M.w*.5),roads:ship||only?[]:[[[17,16.5],[17,21.5]]],scatter:ship?[['barrel',4,[0],.8,1],['crate',5,[0],.8,1]]:kind=='異界'?[['ice',10,[0,1],.6,1],['crystal',8,[0,1],.6,1]]:only?[]:grove?[['tree',22,[0,1],.85,1.2],['pine',8,[0,1],.85,1.15],['bush',10,[0,1],.7,1]]:(kind=='茶攤'||grove)?[['tree',8,[0,1],.8,1],['bush',8,[0,1],.7,1]]:[['tree',4,[1,0],.75,.95],['bush',6,[0,1],.7,.95],['lamp',4,[0,1],.85,.95],['barrel',2,[0],.8,1]],mobs:mobs(o.m),boss:boss(o.boss),auto:{c:o.c||0,v:0,d:0,ct:['good','rare']}}}
 /* ── 產生 ── */
