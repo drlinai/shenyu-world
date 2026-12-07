@@ -57,7 +57,7 @@ DB.item({id:'熊膽',name:'冰霜熊膽',unit:'個',price:20000,desc:'冰霜力�
 DB.item({id:'熊骨熊筋',name:'熊骨熊筋',unit:'副',price:50000,desc:'成年冰霜力熊的骨與筋，強弩的材料。'});
 DB.item({id:'泥鰍肉',name:'泥鰍肉',unit:'塊',price:500,desc:'巨型泥鰍的肉。生命 +200。',use:{hp:200}});
 DB.item({id:'修羅蛙毒腺',name:'修羅蛙毒腺',unit:'個',price:100000,desc:'死人谷高價收購。'});
-DB.item({id:'魚肉',name:'魚肉',unit:'塊',price:10,desc:'河鬼魚的肉。體力 +10。',use:{stam:10}});
+DB.item({id:'魚肉',name:'魚肉',unit:'塊',price:10,desc:'河鬼魚的肉，烤熟了能填肚子。吃一頓體力 +10（低等食物）。一天最多吃三頓。',use:{stam:10,meal:1}});
 const EM=[];const EN2=o=>{EM.push(o);return DB.enemy(o)};
 EN2({id:'雪原食肉蟲',name:'雪原食肉蟲',look:'雪原食肉蟲',kind:'beast',lv:25,str:22,agi:25,spi:2,hp:250,skills:['e_bite','e_ice'],drop:[['寒蟲甲殼',1,.6],['寒毒囊',1,.15]]});
 EN2({id:'冰霜力熊幼體',name:'冰霜力熊（幼體）',look:'冰霜力熊',kind:'beast',lv:38,str:80,agi:47,spi:6,hp:1500,elite:1,skills:['e_claw','e_charge'],drop:[['熊皮',1,.5],['熊膽',1,.4]]});
