@@ -96,8 +96,8 @@ DB.dialog('d_join_苦覺寺',`
 ! call p1Check
 慧遠：阿彌陀佛。施主想入我苦覺寺？
 @if flag:三關報名 -> progress
-? 報名入寺三關 [?day=1｜day=15｜day=31｜day=45] -> sign
-? 什麼時候開山門？ [?!day=1,!day=15,!day=31,!day=45] -> when
+? 報名入寺三關 [?mday=1｜mday=15] -> sign
+? 什麼時候開山門？ [?!mday=1,!mday=15] -> when
 ? 遞上寺裡長輩寫的推薦信 [?has:tuijian] -> direct
 ? 捐一百兩香油錢，做俗家弟子 [money>=100000] {money -100000; flag 三關挑水=30; flag 三關報名=99} -> rich
 ? 告辭 -> end
@@ -280,7 +280,7 @@ DB.faction({id:'鐵衣司',enroll:['林言'],guide:{line:'想吃鐵衣司的飯�
   {t:'我抓到一名通緝犯，人已經交到衙門了',hide:'flag:抓到通緝犯',at:'direct'},{t:'楊捕頭要我去找林捕頭報到',hide:'node:P1E06-d宴,fav:楊凌>=30',at:'yang'}]}});
 DB.faction({id:'苦覺寺',enroll:['慧遠'],guide:{line:'想入寺，得找客堂的慧遠師兄。每月初一、十五開山門。',
  cond:'找苦覺山客堂的慧遠。每月初一、十五開山門報名，三天內過三關（挑水 30 擔、背《苦覺心經》序文、木人巷）。寺裡長輩的推薦信免考；捐 100 兩做俗家，免挑水。',
- paths:()=>World.flag('三關報名')?[{t:'我報名了入寺三關，想去客堂看看進度',at:'progress'}]:[{t:'我要報名入寺三關（初一、十五開山門那天才能報）',cond:'day=1｜day=15｜day=31｜day=45',at:'sign'},
+ paths:()=>World.flag('三關報名')?[{t:'我報名了入寺三關，想去客堂看看進度',at:'progress'}]:[{t:'我要報名入寺三關（初一、十五開山門那天才能報）',cond:'mday=1｜mday=15',at:'sign'},
   {t:'我有寺裡長輩寫的推薦信',hide:'has:tuijian',at:'direct'},{t:'我想捐一百兩香油錢，做俗家弟子',cond:'money>=100000',at:'pay100'}]}});
 DB.faction({id:'山河宗',enroll:['李執事','梁嶽'],enrollDlg:{梁嶽:'d_山河見宗主'},guide:{line:'入門的事歸執事堂的李執事管，最後要宗主點頭。',
  cond:'三條路：礦上立大功＋徐青或王敬好感 20 推薦；3000 兩；10 級且任一屬性底子 15。不管哪條路，都要上宗主殿見梁宗主，再到演武場考拔刀試（撐過五招），沒過隔天再考。',

@@ -62,10 +62,10 @@ const Cond=(()=>{
   if(t=='huji')return()=>G.p.id&&G.p.id!='流民';
   if(m=t.match(/^skill:(.+)$/)){const k=m[1];return()=>typeof Fac!='undefined'&&Fac.hasSkill(k)}
   if(t=='ride')return()=>typeof Travel!='undefined'&&Travel.mounted();
-  if(m=t.match(/^(str|agi|spi|lv|money|stam|karma|wday|day|hp|qi|pts)(>=|<=|!=|=|>|<)(-?\d+)$/)){const k=m[1],op=m[2],v=+m[3];return()=>cmp(Cond.val(k),op,v)}
+  if(m=t.match(/^(str|agi|spi|lv|money|stam|karma|wday|mday|day|hp|qi|pts)(>=|<=|!=|=|>|<)(-?\d+)$/)){const k=m[1],op=m[2],v=+m[3];return()=>cmp(Cond.val(k),op,v)}
   for(const[rx,fn]of EXT){const mm=t.match(rx);if(mm)return()=>fn(mm,G)}
   console.warn('看不懂的條件：'+t);return()=>false}
- function val(k){const p=G.p;switch(k){case'str':return Pl.st('str');case'agi':return Pl.st('agi');case'spi':return Pl.st('spi');case'lv':return p.lv;case'money':return p.money;case'stam':return p.stam;case'karma':return p.karma;case'day':return G.cal.day;case'wday':return Ev.wday();case'hp':return p.hp;case'qi':return p.qi;case'pts':return p.pts}return 0}
+ function val(k){const p=G.p;switch(k){case'str':return Pl.st('str');case'agi':return Pl.st('agi');case'spi':return Pl.st('spi');case'lv':return p.lv;case'money':return p.money;case'stam':return p.stam;case'karma':return p.karma;case'day':return G.cal.day;case'mday':return Clock.md(G.cal.day).d;/* 每月第幾日（初一＝1、十五＝15）：照日曆重複的事用這個（使用者 2026-12-07：苦覺寺每月初一、十五開山門，原本只寫了第 1、15、31、45 天） */case'wday':return Ev.wday();case'hp':return p.hp;case'qi':return p.qi;case'pts':return p.pts}return 0}
  function compile(c){if(c==null||c==='')return()=>true;if(typeof c=='function')return()=>c(G);if(Array.isArray(c)){const L=c.map(compile);return()=>L.every(f=>f())}
   if(typeof c=='object'){if(c.all)return compile(c.all);if(c.any){const L=c.any.map(compile);return()=>L.some(f=>f())}return()=>true}
   if(cache[c])return cache[c];const ors=String(c).split('｜').map(o=>o.split(/[,，]/).map(one));return cache[c]=()=>ors.some(a=>a.every(f=>f()))}
