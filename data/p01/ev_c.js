@@ -1420,7 +1420,7 @@ DB.hook('cGift',async id=>{const D=G.daily.gift||(G.daily.gift={});if(D[id]){UI.
  const L=Object.keys(G.inv).filter(k=>C(k)>0&&DB.T.item[k]&&(DB.T.item[k].price||0)>0).map(k=>[DB.T.item[k].name+' ×'+C(k),k]);
  if(!L.length){UI.toast('身上沒有能送的東西');return}const k=await UI.choose('送給'+World.npcName(id)+'什麼？',L);if(!k)return;
  Inv.take(k,1);D[id]=1;const R=ROM[id]||{},it=DB.T.item[k];const n=(R.like||[]).includes(k)?6:(it.price||0)>=1000?4:2;
- const cap=P1C.favCap(id),v=World.fav(id);World.addFav(id,Math.max(0,Math.min(n,cap-v)));if(v>=100)UI.toast(World.npcName(id)+'收下了（好感已滿）');else if(v>=cap)UI.toast(World.npcName(id)+'收下了，可你們之間好像還差了點什麼')});
+ const cap=P1C.favCap(id),v=World.fav(id);World.addFav(id,Math.max(0,Math.min(n,cap-v)));if(v>=100)UI.toast(World.npcName(id)+'收下了（好感已滿）');else if(v>=cap)UI.toast(World.npcName(id)+'收下了。'+(id=='吳萌'&&!P1C.F('吳萌分手')?'她還跟林國梁在一起，你們只能當朋友（好感最多 39）':P1C.monk()?'你已經出家，感情線鎖住（好感最多 39）':'好感已經到這段關係的上限'))});
 /* 錢掌櫃當帳房：每七天替你理一次帳，省下身上錢的 2%（最多 20 兩） */
 DB.hook('cAccount',async()=>{const d=+P1C.F('c理帳日')||-99;if(G.cal.day-d<7){await Dlg.line('錢掌櫃','帳我前兩天才理過，還沒什麼好理的。過幾天再來吧。');return}
  World.set('c理帳日',G.cal.day);const n=Math.min(20000,Math.floor(G.p.money*.02));await Dlg.line('錢掌櫃','（撥了一陣算盤）你的帳亂得很。我替你把幾筆冤枉錢討回來了，往後花錢記得跟我說一聲。');if(n>0)Pl.money(n)});

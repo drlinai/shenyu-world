@@ -265,7 +265,7 @@ C2B('P2E11_伏擊弱',{title:'冰山下・南宮越的伏兵（中了假消息�
 C2B('P2E11_伏擊強',{title:'冰山下・南宮越的伏兵（循著追蹤散，人更多）',enemies:['天狼衛','天狼衛','天狼衛','天狼衛','天狼衛'],mod:1.2});
 DB.hook('c2Waves',async()=>{const f=World.flag('蕭晨'),id=f=='反用'?'P2E11_伏擊弱':f=='放'?'P2E11_伏擊強':'P2E11_伏擊';const per=C2.tdBlade()?10:5;let k=+World.flag('_C2殺敵')||0;
  for(let w=1;w<=3;w++){await DB.T.hook.c2Fight(id);if(!G)return;if(!World.flag('_勝')){await Dlg.line('旁白','你被天狼衛的刀網逼退，退回陣中喘氣。');break}k+=per;World.set('_C2殺敵',k);
-  if(w<3){const c=await UI.ask('混戰',`<p>這一波你殺了 ${per} 人（共 ${k} 人）。熊吼聲和刀光還沒停。</p>`,[['再殺進去',1],['退回四皇子身邊',0]]);if(!c)break}}});
+  if(w<3){const c=await UI.ask('混戰',`<p>這一波你殺了 ${per} 人（共 ${k} 人）。熊吼聲和刀光還沒停。</p><p class="mut">殺敵最多的人得冰霜靈芝（升 2 級）；再殺進去要再打一場，打輸就退回陣中。</p>`,[['再殺進去',1],['退回四皇子身邊（不再殺敵）',0]]);if(!c)break}}});
 /* 冰霜靈芝：殺敵比楊凌多就歸玩家（楊凌有天意神刀 30 人；沒有 15 人；已死 0） */
 DB.hook('c2Lingzhi',async()=>{const k=+World.flag('_C2殺敵')||0,y=C2.ylBlade()?30:C2.yl()?15:0;
  if(!C2.yl()){World.set('四皇子重傷',1);await Dlg.line('旁白','混戰中一支冷箭射穿了四皇子的肩甲。他咬著牙沒倒下，臉色卻白得嚇人。')}
@@ -551,6 +551,7 @@ DB.dialog('c2_X2',`
 ! call c2Defect
 -> end
 # fight
+四皇子：（弩口指著冰室）今天殺天狼衛最多的人，冰室裡那株冰霜靈芝就賞誰。
 旁白：熊吼聲裡，雪原成了屠場。
 ! call c2Waves
 旁白：南宮越見勢不妙，帶著十幾個人退進了暴風雪。
@@ -1487,7 +1488,7 @@ DB.hook('c2Exam',async()=>{const F=k=>World.flag(k);const rows=[];
  const tot=rows.reduce((a,r)=>a+r[1],0),ok=tot>=60;World.set('七品考核',ok?'通過':'未過');
  await UI.ask('七品鐵衣考核',`<table>${rows.map(r=>`<tr><td class="mut">${r[0]}</td><td>${r[1]>0?'+':''}${r[1]}</td></tr>`).join('')}</table><p>合計 <b>${tot}</b> 分：${ok?'通過。第 3 期初授七品鐵衣。':'未通過（60 分及格）。'}</p>`,[['知道了',1]])});
 /* 死人谷估價 */
-DB.hook('c2Herbs',async k=>{const n=Inv.count('奇花異草');if(!n)return;
+DB.hook('c2Herbs',async k=>{const n=Inv.count('奇花異草');if(!n)return;if(DB.T.hook.d2HerbBreach&&!(await DB.T.hook.d2HerbBreach()))return;
  if(k=='丹'){if(n<15)return;Inv.take('奇花異草',15);Inv.give('yunling',60,true);World.addFav('秦長老',10);return}
  /* 搭過收貨棚、套出秦長老底價的，多賣一成（ev2_f 收貨棚） */const up=World.flag('收貨棚')?1.1:1;Inv.take('奇花異草',n);Pl.money(Math.round(n*2000000*up));World.addFav('秦長老',10*Math.ceil(n/15));UI.toast(`賣了 ${n} 株奇花異草${up>1?'（知道底價，多賣一成）':''}`,'gold')});
 DB.dialog('c2_P2E13D1',`
@@ -1596,7 +1597,7 @@ DB.dialog('c2_P2E13D2',`
 -> d2end
 # herb2
 秦長老：（拈起一株湊到鼻子底下）洞裡出來的，品相比外面同年份的好上幾成。一袋十五、六株，三萬兩上下；要換蘊靈丹，一袋六十顆。
-? 全部換成銀兩 {call c2Herbs 錢} -> d2end
+? 全部換成銀兩（一株 2000 兩；搭過收貨棚、知道他底價的多一成） {call c2Herbs 錢} -> d2end
 ? 一袋換六十顆蘊靈丹 [has:奇花異草>=15] {call c2Herbs 丹} -> herb
 ? 先不賣 -> d2end
 # d2end
