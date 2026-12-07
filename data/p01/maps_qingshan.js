@@ -117,7 +117,7 @@ DB.map({id:'as1',name:'北郊獵場',danger:.12});DB.map({id:'城外破廟',name
 DB.map({id:'柳樹鎮',name:'柳樹鎮'});DB.map({id:'馬車內',name:'馬車內',noRide:1});
 DB.map({id:'青山車馬行',name:'車馬行',points:[{x:500,label:'車馬行櫃台',prop:'counter',act:'call travel 青山車馬行'},{x:900,label:'買馬（5 兩）',prop:'hay',act:'call buyHorse 5000'},{x:1150,label:'租馬（每天 100 文）',prop:'hay',act:'call rentHorse 100'}]});
 DB.map({id:'柳樹鎮驛站',name:'柳樹鎮驛站',points:[{x:500,label:'驛站馬車',prop:'cart',act:'call travel 柳樹鎮驛站'},{x:900,label:'租馬（每天 80 文）',prop:'hay',act:'call rentHorse 80'}]});
-DB.map({id:'青山鐵匠鋪',name:'鐵匠鋪',points:[{x:500,label:'拉風箱',prop:'anvil',act:'call work 拉風箱'}]});
+DB.map({id:'青山鐵匠鋪',name:'鐵匠鋪',points:[{x:500,label:'拉風箱',prop:'anvil',act:'call work 青山拉風箱'}]});
 DB.map({id:'青山衙門練功房',name:'衙門練功房',points:[{x:700,label:'練武技',prop:'rack',act:'call train 練功房 fac:鐵衣司'}]});
 DB.map({id:'青山破屋',name:'貧民破屋',points:[{x:500,label:'草堆（睡覺）',prop:'hay',act:'sleep'}]});
 DB.map({id:'青山客棧客房',name:'客棧客房',points:[{x:300,label:'床（睡一晚 20 文）',prop:'bed',act:'call inn 20'}]});

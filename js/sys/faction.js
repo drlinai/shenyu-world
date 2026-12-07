@@ -97,15 +97,22 @@ const Fac=(()=>{
  function battleSkills(){const o=[];for(const k of jobbed())for(const b of D(k).battle||[])o.push(b);return o}
  /* ── 勢力選單（上司 NPC 對話裡 call facMenu 勢力）── */
  /* 入門（使用者 2026-12-06）：只有負責收人的人（enroll）能當面辦；其他門人說明條件，再把你瞬移到負責人面前（不花時間），這樣也記得宗門在哪 */
- async function goMeet(id,E,dlg){const d=D(id),w=World.where(E),u=(typeof Track!='undefined'&&Track.npcAt(E))||{};const map=(w&&w.map)||u.map||d.hall;if(!map||!MAP[map])return;
+ async function goMeet(id,E,dlg,at){const d=D(id),w=World.where(E),u=(typeof Track!='undefined'&&Track.npcAt(E))||{};const map=(w&&w.map)||u.map||d.hall;if(!map||!MAP[map])return;
   if(G.map!=map){await Ex.fadeOut();Ex.enter(map,(w&&w.x)||u.x||500,true);await Ex.reveal()}
   if(!w||w.map!=map){const n=(DB.T.npc[E]||{}).name||E;await Dlg.line('旁白',`${n}這個時辰不在。`+(u.h?`平常 ${Clock.at(u.h[0])}～${Clock.at(u.h[1])}在這裡。`:''));return}
-  await Dlg.run(dlg||(d.enrollDlg&&d.enrollDlg[E])||d.joinDialog,E)}
+  await Dlg.run(dlg||(d.enrollDlg&&d.enrollDlg[E])||d.joinDialog,E,at?{at}:{})}
+ /* 負責人這個時辰在不在：在就回 null，不在回一句說明（使用者 2026-12-07：不在就灰掉，不要先傳過去才說不在、錢也先扣了） */
+ function away(E){const w=World.where(E);if(w&&w.map)return null;const u=(typeof Track!='undefined'&&Track.npcAt(E))||{},n=(DB.T.npc[E]||{}).name||E;return`${n}這個時辰不在`+(u.h?`，平常 ${Clock.at(u.h[0])}～${Clock.at(u.h[1])}才在。`:'。')}
  async function guide(id,who){const d=D(id),g=d.guide||{},E=d.enroll[0],en=(DB.T.npc[E]||{}).name||E,me=(DB.T.npc[who]||{}).name||who;
   await Dlg.line(me,g.line||`入門的事，得找${en}，別人說了不算。`);
-  const B=(g.opts?g.opts(who):[]).map(o=>[o[0],o[1],o[2]]);if(!g.noGo)B.push([`帶我去見${en}（瞬移過去，不花時間）`,'go']);/* noGo：只能照條件選路，不能白白傳送（使用者 2026-12-07：徐青變成免費傳送師） */B.push(['我再想想',0]);
-  const c=await UI.ask('想入'+d.name,`<p>${UI.esc(g.cond||'')}</p>`,B);
-  if(c=='go')await goMeet(id,E);else if(typeof c=='function')await c()}
+  /* 不再有不看條件的「帶我去見」（使用者 2026-12-07：門人變成免費傳送師）：
+     paths：每條入門路一個選項 {t:文字, cond:條件（不成立就灰）, hide:條件（不成立就不顯示）, at:負責人對話從哪一段接}；選了才瞬移到負責人面前，直接接上那條路的下一步。
+     opts(who)：自己組選項（山河宗）。meet：實際要見的人（預設 enroll 第一位），不在就全部灰掉 */
+  if(DB.T.hook.p1Check)DB.T.hook.p1Check();const M=g.meet||E,mn=(DB.T.npc[M]||{}).name||M,off=away(M),go=`，帶我去見${mn}（瞬移過去，不花時間）`;
+  const P=typeof g.paths=='function'?g.paths(who):g.paths||[];
+  const B=(g.opts?g.opts(who):[]).map(o=>[o[0],o[1],o[2]||!!off]).concat(P.filter(p=>!p.hide||Cond.ok(p.hide)).map(p=>[p.t+go,async()=>goMeet(id,M,null,p.at),!!off||!!(p.cond&&!Cond.ok(p.cond))]));B.push(['我再想想',0]);
+  const c=await UI.ask('想入'+d.name,`<p>${UI.esc(g.cond||'')}</p>`+(off?`<p>${UI.esc(off)}</p>`:''),B);
+  if(typeof c=='function')await c()}
  async function menu(id,ctx){const d=D(id);if(!d)return;if(!member(id)){const c=canJoin(id);if(st(id)&&(st(id).left||st(id).enemy)){await Dlg.line((DB.T.npc[d.master]||{}).name||d.name,st(id).enemy?'叛徒還敢回來？滾！':'你已經不是我們的人了。');return}
   if(!c.ok){UI.toast(c.why||'不能加入');return}const who=ctx&&ctx.npc;
   if(d.enroll&&who&&!d.enroll.includes(who))return guide(id,who);

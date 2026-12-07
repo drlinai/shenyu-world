@@ -34,7 +34,7 @@ const Dlg=(()=>{
      效果照常執行（例如開頭的劇情檢查 call cScene），台詞（開場白）略過，直接出選項。
      中間另外跳走（->，例如閒聊說完一句再回 start）、或走到別組選項，照原本一句一句演。 */
   const shown=new Set();let quiet=false;const back=t=>{let k=t,n=0;while(k>=0&&k<L.length&&n++<60){const c=L[k];if(c.k=='say'||c.k=='fx'){k++;continue}if(c.k=='if'){k=Cond.ok(c.cond)?jump(c.to):k+1;continue}break}quiet=k>=0&&k<L.length&&L[k].k=='opt'&&shown.has(k);return t};
-  let i=labels.start!=null?labels.start:0;depth++;Clock.pause('dialog');
+  let i=ctx.at&&labels[ctx.at]!=null?labels[ctx.at]:labels.start!=null?labels.start:0;/* ctx.at：從指定段落開始（門人帶路後直接接上那條路的下一步） */depth++;Clock.pause('dialog');
   try{while(i>=0&&i<L.length){const c=L[i];
    if(c.k=='say'){if(!quiet)await line(c.n,c.t,npc);i++}
    else if(c.k=='fx'){const r=await Fx.run(c.fx,ctx);if(r==='end')break;if(r&&r.goto){i=jump(r.goto);continue}i++}

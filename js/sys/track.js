@@ -66,7 +66,7 @@ const Track=(()=>{
    if(s.back){if(from&&MAP[from]){const bp=(DB.T.map[from]&&DB.T.map[from].points||[]).find(p=>/^call board|^dialog d_公告牆$/.test(p.act||''));o.push({map:from,bk:1,pt:bp?(bp.id||bp.label):null,w:bp?{x:bp.x,at:bp.at}:null,label:s.label||'回去交差'})/* pt：直接標在公告牆上，不要照座標貼到旁邊站著的人（使用者 2026-12-07：林國梁頭上有？卻沒任務） */}if(from&&typeof Bounty!='undefined'&&Bounty.linkedBoards)for(const q of Bounty.linkedBoards(from))if(q.map!=from)o.push({map:q.map,bk:1,pt:q.pt,w:{x:q.x},label:(s.label||'回去交差')+'（'+q.label+'）'});return}
    if(s.npc){const w=npcAt(s.npc);if(w)o.push({map:w.map,w:{x:w.x,at:w.at},npc:s.npc,label:(s.label||((DB.T.npc[s.npc]||{}).name||s.npc))+(w.off?`（${Clock.at(w.off[0])}～${Clock.at(w.off[1])}在這裡）`:'')});return}
    if(s.mob){o.push(...mobMaps(s.mob,from).map(q=>Object.assign(q,{label:s.label||'怪物出沒'})));return}
-   if(s.map&&MAP[s.map])o.push({map:s.map,w:s.x!=null||s.at?{x:s.x,at:s.at}:null,pt:s.pt,label:s.label||nm(s.map)})}
+   if(s.map&&MAP[s.map])o.push({map:s.map,w:s.x!=null||s.at?{x:s.x,at:s.at}:null,pt:s.pt,todo:s.todo,label:s.label||nm(s.map)})}
  /* 一個任務現在的目標規格 */
  function specOf(id,s){const t=T[id],B=DB.T.bounty&&DB.T.bounty[id];const tv=(...a)=>t?(typeof t=='function'?t(...a):t):null;
   if(B&&typeof Bounty!='undefined'){const b=(G.bounty&&G.bounty.b[id])||{};
@@ -96,7 +96,8 @@ const Track=(()=>{
  /* 灰色？：任務做到一半、現在回去也交不了的人——發任務的人（giver）、下一階段要回報的人、（告示板不算） */
  function grayOf(id,s,tg){const o=[],q=DB.T.quest[id]||{},has=n=>tg.some(t=>t.npc==n&&!t.wait);
   const add=n=>{if(!n||!DB.T.npc[n]||has(n)||o.some(t=>t.npc==n))return;const w=npcAt(n);if(w&&w.map)o.push({map:w.map,w:{x:w.x,at:w.at},npc:n})};
-  for(const n of String(q.giver||'').split(/[、，,]/))add(n.trim());
+  /* 公告牆的委託在公告牆交，發委託的人不掛灰？（使用者 2026-12-07：王鐵匠頭上有問號，應該是風箱上面有藍！） */
+  if(!(DB.T.bounty&&DB.T.bounty[id]))for(const n of String(q.giver||'').split(/[、，,]/))add(n.trim());
   const t=T[id];if(Array.isArray(t))for(let i=(s.stage||0)+1;i<t.length;i++){const a=[].concat(t[i]||[]);if(a.length==1&&a[0]&&a[0].npc)add(a[0].npc);break}
   /* 告示板不掛灰？，只在可以交付時掛藍？（使用者 2026-12-07） */
   return o}
@@ -119,7 +120,7 @@ const Track=(()=>{
  /* 小地圖：[格x,格y,字,顏色]。整張圖的目標不畫在正中間（使用者 2026-12-06：沒東西沒人卻有藍問號），改由區域地圖把那一格框起來 */
  function marks(map){const o=[],M=MAP[map];if(!M||!M.td)return o;const away=t=>t.npc&&(World.where(t.npc)||{}).map!=map/* 人這個時辰不在（下班、睡覺）：不標（使用者 2026-12-07） */;
   const put=(t,v)=>{if(away(t))return;const p=posT(t,map);if(!p)return;const k=mkStyle(v);o.push([p[0],p[1],k[0],k[2],v])};
-  for(const t of on(map))if(!t.chance&&(t.npc||t.pt||t.bk))put(t,t.wait?2:t.main?7:6);for(const t of grayOn(map))put(t,2);for(const t of offers(map))put(t,t.main?5:4);return o}
+  for(const t of on(map))if(!t.chance&&(t.npc||t.pt||t.bk))put(t,t.todo?4:t.wait?2:t.main?7:6);for(const t of grayOn(map))put(t,2);for(const t of offers(map))put(t,t.main?5:4);return o}
  /* 這張圖有沒有「整張圖」的目標 */
  function whole(map){const M=MAP[map];if(!M||!M.td)return false;return on(map).some(t=>!posT(t,map))}
  const fresh=()=>{cA=null;cR=null};

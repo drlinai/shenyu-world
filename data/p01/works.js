@@ -2,7 +2,9 @@
 /* ═══ 第 1 期練級點（出力打工）、住宿、念經、釣魚、交赤金、公告牆 ═══
    DB.work 欄位見 js/sys/faction.js 的 Work。倍率＝經驗倍率（1.0＝火晶岩表層挖一個時辰）。 */
 DB.work({id:'礦區修屋',name:'礦工村：幫人修屋、搬貨',rate:.4,pay:3,cap:4});
-DB.work({id:'拉風箱',name:'鐵匠鋪：拉風箱、打鐵',rate:.5,pay:3,cap:6,fav:['王鐵匠',1]});
+DB.work({id:'拉風箱',name:'王鐵匠的鐵匠鋪：拉風箱、打鐵',rate:.5,pay:3,cap:6,fav:['王鐵匠',1]});
+/* 青山城的鐵匠鋪是馮鐵匠的（使用者 2026-12-07 巡任務邏輯）：不加王鐵匠好感、不算王鐵匠的幫工委託 */
+DB.work({id:'青山拉風箱',name:'青山城鐵匠鋪：拉風箱、打鐵',rate:.5,pay:3,cap:6});
 DB.work({id:'巡街',name:'巡街',rate:.5,pay:0,cap:6,fac:'鐵衣司',c:.5,req:'fac:鐵衣司',reqMsg:'只有捕快能巡街。',fx:'call patrolCase'});
 /* 蛇幫抄掉以後（使用者 2026-12-07）：碼頭歸力工自己管（韓烈當話事人），不再抽成 */
 DB.work({id:'青山扛包',name:'青山城碼頭：扛包',rate:.6,pay:20,cut:()=>World.flag('蛇幫')=='覆滅'?0:.5,cutWhy:'碼頭是蛇幫的地盤，工錢五五分',cap:4,first:'call qsDockFirst'});

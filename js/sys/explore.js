@@ -43,7 +43,7 @@ function build(){if(!m)return;dirtyF=0;const keep={};for(const s of sp)if(s.id)k
    打工點、打怪區、只寫座標的地方不掛。 */
 let mkT=0;
 function applyMarks(){mkT=performance.now();for(const s of sp)s.mk=s.mk0||0;if(typeof Track=='undefined')return;Track.fresh();
- for(const t of Track.on(G.map)){if(t.chance)continue;const s=t.npc?sp.find(o=>o.npc==t.npc):t.pt?sp.find(o=>o.id=='p_'+t.pt):null;if(s)setMk(s,t.wait?2:t.main?7:6)}
+ for(const t of Track.on(G.map)){if(t.chance)continue;const s=t.npc?sp.find(o=>o.npc==t.npc):t.pt?sp.find(o=>o.id=='p_'+t.pt):null;if(s)setMk(s,t.todo?4:t.wait?2:t.main?7:6)}/* todo：委託要去做的打工點掛藍！（使用者 2026-12-07：風箱上面要有藍！，做完規定時辰公告牆才有藍？） */
  /* 灰色？（做到一半的發任務人、要回報的人、接了委託的公告牆）、新任務！ */
  for(const t of Track.grayOn(G.map)){const s=t.npc?sp.find(o=>o.npc==t.npc):t.pt?sp.find(o=>o.id=='p_'+t.pt):null;if(s)setMk(s,2)}
  for(const t of Track.offers(G.map)){const s=sp.find(o=>o.npc==t.npc);if(s)setMk(s,t.main?5:4)}}
@@ -129,7 +129,7 @@ function idlePose(c){const k=c.kind;if(k=='mine'||k=='chant'||k=='read')return k
  if(k=='work'){const n=(c.title||'')+(c.work||'');if(/禪定/.test(n))return'sit';if(/扛|搬|貨|包|修屋/.test(n))return'carry';if(/挑|擔|夜香|田/.test(n))return'pole';if(/鐵|鍛|風箱/.test(n))return'ham';if(/砍|柴|竹/.test(n))return'axe';if(/礦|石|鑿/.test(n))return'mine';if(/搗|藥|晒|揀|網/.test(n))return'pound'}return'guard'}
 function yangPose(t,mvg){if(Idle.on){const c=Idle.cur,pz=idlePose(c),k=Look.key();if(pz!='mine'&&pz!='punch'&&pz!='guard'&&!Spr.has(k+'_'+pz)&&!Spr.has(k+'_'+pz+'1'))return['guard',1];return[pz,pz=='punch'?((t*.001)%1):1]}let yp=mvg?'walk':'idle',yk=1;if(ypose&&!mvg){yk=POS[ypose.n]&&!ypose.d?1:Math.min(1,(t-ypose.t0)/(ypose.d||420));if(yk>=1&&ypose.n!='down')ypose=null;else yp=ypose.n}return[yp,yk]}
 function sparksDraw(x,dt){for(const q of sparks){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=.0012*dt;x.globalAlpha=Math.max(0,1-q.t/620);x.fillStyle=q.c;x.fillRect(q.x,q.y,q.r,q.r)}x.globalAlpha=1;sparks=sparks.filter(q=>q.t<620)}
-function update(dt,t){if(!m)return;T=t;if(dirtyF&&!busy)build();else if(!busy&&performance.now()-mkT>1000)applyMarks();const mv=!busy&&!UI.modal()&&!Idle.on&&performance.now()>=swLock&&!digging;
+function update(dt,t){if(!m)return;T=t;if(dirtyF&&!busy)build();else if(performance.now()-mkT>(busy?300:1000))applyMarks();/* 對話中也重算（使用者 2026-12-07：任務解完問號要馬上消失，不是離開選單才消失） */const mv=!busy&&!UI.modal()&&!Idle.on&&performance.now()>=swLock&&!digging;
  TD.update(dt,t,keys,mv);if(!m)return;
  if(manual){const s=sp.find(q=>q.vein==manual);if(!s||Math.hypot(s.X-G.px,s.Y-G.py)>130){manual=null;UI.toast('結束手動採礦')}}
  near=mv?TD.nearest():null;const b=$('bubble');
