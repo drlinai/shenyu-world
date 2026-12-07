@@ -86,7 +86,7 @@ const I=[
 ['sqa','sq6','水洞',{n:'水麒麟洞一層',m:'修羅蛙x3',c:2,f:156}],['sqb','sqa','水洞',{n:'水麒麟洞二層',m:'巨型泥鰍x2',c:2,st:1}],['sqc','sqb','水洞',{n:'水麒麟洞三層',m:'鐵刺蜘蛛x3',v:4,c:2,ore:'ore4'}],['sqd','sqc','水洞',{n:'水麒麟洞底',boss:'水麒麟殘影',c:3,small:1}],['麒麟鐵礦洞','sq3','洞',{m:'礦鼠x3',v:5,c:1,ore:'ore4'}],['sqe','sq9','洞',{n:'荒丘隱洞',m:'岩蛛x2',c:2,small:1}],
 ['冰山洞窟','bt2','冰洞',{m:'食肉蟲x4',c:2}],['btx','冰山洞窟','冰洞',{n:'冰窟底',m:'冰霜力熊x1',boss:'冰殼蟲后',c:2}],
 ['冰霧山洞窟','bw2','冰洞',{m:'冰霜力熊x1 洞蝠x2',c:1}],['冰霧山寒潭','bw5','冰洞',{m:'修羅蛙x1',c:1}],['冰霧山寒潭隧道','冰霧山寒潭','冰洞',{m:'修羅蛙x3',c:1}],['冰霧山冰室','冰霧山寒潭隧道','冰洞',{boss:'寒潭冰蛟',c:3}],['湛藍空間','bw2','異界'],
-['象峰民宅','象峰流民區','屋',{b:'hut'}],['象峰州府鐵衣司','xf5','大堂',{b:'iron'}],['象峰府衙後院','xf5','院',{b:'yamen'}],['象峰治安處二處院子','xf5','院'],['象峰審訊室','象峰治安處二處院子','牢'],['周正宅院','xf6','院'],['周正秘密鍛造房','周正宅院','鋪'],['周正的秘密鍛造房','周正宅院','鋪'],['象峰州府牢獄','xf8','牢',{b:'iron'}],['xfx','xf1','洞',{n:'象峰石洞',m:'岩蛛x3',c:2}],
+['象峰民宅','象峰流民區','屋',{b:'hut'}],['象峰州府鐵衣司','xf5','大堂',{b:'iron'}],['象峰府衙後院','xf5','院',{b:'yamen'}],['象峰治安處二處院子','xf5','院'],['象峰審訊室','象峰治安處二處院子','牢'],['周正宅院','xf6','院'],['周正秘密鍛造房','周正宅院','鋪'],['周正的秘密鍛造房','周正宅院','鋪',{hidden:1/* 跟「周正秘密鍛造房」重複，院子裡只留一間（使用者 2026-12-07：同類型的房子只要一間） */}],['象峰州府牢獄','xf8','牢',{b:'iron'}],['xfx','xf1','洞',{n:'象峰石洞',m:'岩蛛x3',c:2}],
 ['烈金礦鍛造房','烈金礦礦工村','鋪',{b:'forge'}],['烈金礦洞','烈金礦入口','洞',{m:'礦鼠x2 赤金螳x2',v:5,c:1,ore:'ore3'}],['烈金礦礦洞','烈金礦洞','洞',{m:'赤血娃娃魚x3',v:5,c:2,ore:'ore3'}],['火脈岩漿池','lj8','焰洞',{m:'火狐x3',boss:'岩漿巨鱷',c:3}],
 ['白骨洞','bg8','骨洞',{m:'骷髏x4',c:1}],['白骨洞溶洞','白骨洞','骨洞',{m:'骷髏x3 白骨道人x1',c:2}],['bgx','白骨洞溶洞','骨洞',{n:'白骨洞底',boss:'白骨殘王',c:3,small:1}],
 ['大衍劍宗拍賣院','sy2','院',{b:'daogong'}],['syx','sy1','洞',{n:'劍塚',m:'劍傀x3',c:2,sword:1}],['蘇洋州府茶樓雅室','蘇洋州府街','酒樓'],['蘇洋茶樓雅室','蘇洋州府街','酒樓'],
@@ -157,6 +157,10 @@ const TR={
 const BGS={雪:'snow',雪湖:'snow',焰:'volcano',礦:'vein',水:'river',島:'river',水岸:'river',城:'city',城門N:'city',城門S:'city',村:'village',遺跡:'ruin'},THS={雪:'snow',雪湖:'snow',焰:'fire',礦:'dusk',遺跡:'dusk',枯林:'dusk'};
 const newMap=(k,n,o)=>MAP[k]=Object.assign({n,bg:'forest',th:'day',deco:'forest',bgm:'calm',w:2400,pos:[0,0],noworld:1,prop:[],exit:[]},o);
 const enter=c=>()=>DOOR[c+'.in']||null,back=k=>()=>DOOR[k]||null;
+/* 一張圖只能有一間的房子類型（民宅 house、hut、帳篷，和攤子 stall 不算） */
+const UNIQ=new Set(['forge','inn','hall','mansion','daogong','temple','yamen','yao','iron']);
+/* 後來才加的門（addDoor）跟原本的裝飾房子同類型：裝飾那間改成民宅 */
+function dedupe(objs,p,t){if(!UNIQ.has(p))return;const d=objs.find(b=>b[0]==p&&!b[4]);if(d)d[0]=/村|營/.test(t||'')?'hut':'house'}
 function enterAt(q,x,y,objs,doors){const[c,,kind,o]=q,p=bprop(c,kind,o),n=nm(c);objs.push([p,x,y,p=='mouth'?.86:.96,n]);doors.push([x,y+.45,c,p=='mouth'?'進 '+n:n,enter(c),into(q)]);DOOR[c]=[x,y+1.5]}
 function outdoor(n,i,j,cell,g0){const[k,name,t,mb,bs,o={}]=cell,T=TR[t],g=g0||gapsOf(n,i,j);
  const M=MAP[k]||newMap(k,name,{bg:BGS[t]||'forest',th:THS[t]||'day',bgm:T.town?'town':'calm'});if(mb)M.mob=[];
@@ -175,7 +179,10 @@ function outdoor(n,i,j,cell,g0){const[k,name,t,mb,bs,o={}]=cell,T=TR[t],g=g0||ga
   const top=T.cg=='n'?8.7:8.3,S=[[[8.4,top],[14.6,top],[27,top],[33,top],[8.8,19.2],[15,19.2],[26.4,19.2],[32.2,19.2]],[[10,7.7],[15.8,7.7],[25.6,7.7],[31.4,7.7],[15,19.2],[25.4,19.2],[4.6,12.3],[35.6,12.3],[4.6,21.6],[35.6,21.6]],[[6.4,12.7],[12.6,12.7],[28,12.7],[34.2,12.7],[7.4,22.2],[14,22.2],[25.6,22.2],[31,22.2]]][ty].map(([x,y])=>[fx(x),y]).sort((a,b)=>a[1]-b[1]||Math.abs(a[0]-20)-Math.abs(b[0]-20));
   (M.prop||[]).forEach((p,pi)=>{if(p[0]=='none'&&S.length){const b=/藥/.test(p[3])?'yao':/兵|鐵/.test(p[3])?'forge':'stall';p[0]=b;pos[pi]=S.shift()}});
   let ex=0;for(const q of kids){const s=S.shift()||[6+(ex++)*7,26.4];enterAt(q,s[0],s[1],objs,doors)}
-  if(ty==1)objs.push([/村|營|帳/.test(t)?'well':'incense',20.5,12.9,1.1]);const FL=o.fill||T.fill;S.forEach((s,f)=>{if(f<4||H(k+f)%3)objs.push([FL[(H(k)+f)%FL.length],s[0],s[1],.94])});
+  if(ty==1)objs.push([/村|營|帳/.test(t)?'well':'incense',20.5,12.9,1.1]);const FL=o.fill||T.fill;
+  /* 同一張圖同類型的房子只留一間（使用者 2026-12-07：不要有兩間鐵匠鋪）：裝飾房子跟真的鋪子、或彼此同類型的，改擺民宅 */
+  const have=new Set(objs.map(b=>b[0]).concat((M.prop||[]).map(p=>p[0]))),home=/村|營/.test(t)?'hut':/帳/.test(t)?'tent':'house';
+  S.forEach((s,f)=>{if(f<4||H(k+f)%3){let b=FL[(H(k)+f)%FL.length];if(UNIQ.has(b)&&have.has(b))b=home;have.add(b);objs.push([b,s[0],s[1],.94])}});
   if(!M.crowd||!M.crowd.length){const F=o.folk||T.folk||NPC,c=o.folk||T.folk?4:6;M.crowd=[];for(let q=0;q<c;q++)M.crowd.push([260+q*(2000/c)+H(k+q)%160,F[(H(k)+q*3)%F.length],'idle'])}
  }else{
   [P,Q]=pick(k,g);for(const l of link(P,g))roads.push(l);const Rr=Q.slice().sort((a,b)=>b[2]*b[3]-a[2]*a[3]);
@@ -224,7 +231,7 @@ function yardMap(q){const[k,par,kind,o={}]=q,grove=kind=='林',M=MAP[k]||newMap(
  const paint=ship?[['fill',3],['rect',0,2,3,30,17]]:only?[]:(kind=='茶攤'||grove)?[['noise',1,5,2.4],['border',4,1,{s:[15,19]}],['rect',4,0,0,W,2]]:[['noise',1,4,2],['rect',4,0,0,W,2],['rect',4,0,0,1,Hh],['rect',4,W-1,0,1,Hh],['rect',4,0,Hh-1,15,1],['rect',4,20,Hh-1,W-20,1]],line=sh?[[4,16],[30,16]]:[[30,16.5],[4,16.5],[4,10],[30,10]];
  kids.forEach((c,i)=>{const s=S[i],p=bprop(c[0],c[2],c[3]);if(ship||p=='mouth'||c[2]=='庫'){objs.push(['dug',s[0],s[1],1.6]);doors.push([s[0],s[1],c[0],ship?'下船艙':'往下：'+nm(c[0]),enter(c[0]),into(c)])}else{objs.push([p,s[0],s[1],.92,nm(c[0])]);doors.push([s[0],s[1]+.45,c[0],nm(c[0]),enter(c[0]),into(c)])}DOOR[c[0]]=[s[0],s[1]+1.5]});
  let n0=kids.length;(M.prop||[]).forEach((p,i)=>{if(p[0]=='bed'||p[0]=='none'){p[0]=p[0]=='bed'?'house':'rack';pos[i]=S[Math.min(3,n0++)]}else pos[i]=[6+i*5,7]});
- if(!ship&&!only){const F=kind=='店面'?['yao','house','stall']:kind=='街'?['house','mansion','stall']:grove?[]:(kind=='茶攤'||grove)?['tea','stall','hay']:o.b=='temple'?['temple']:['mansion','house','house'];for(let i=n0;i<3;i++)if(F[i-n0])objs.push([F[i-n0],S[i][0],S[i][1],.92])}
+ if(!ship&&!only){const F=kind=='店面'?['yao','house','stall']:kind=='街'?['house','mansion','stall']:grove?[]:(kind=='茶攤'||grove)?['tea','stall','hay']:o.b=='temple'?['temple']:['mansion','house','house'];for(let i=n0;i<3;i++)if(F[i-n0]){let b=F[i-n0];if(UNIQ.has(b)&&objs.some(x=>x[0]==b))b='house';/* 同類型只留一間（使用者 2026-12-07） */objs.push([b,S[i][0],S[i][1],.92])}}
  doors.push([17,ship?18.6:21.2,par,ship?'下船':'離開',only?null:back(k)]);DOOR[k+'.in']=[17,ship?17:19.4];
  M.td={W,H:Hh,tex:ship?{base:'wood',water:'water',road:'wood',alt:'wood'}:only?{base:'snow',alt:'stone',road:'snow'}:(kind=='茶攤'||grove)?{base:'grass',alt:'dirt',road:'road'}:{base:'stone',alt:'grass',road:'road',wall:'wall'},lineT:(kind=='茶攤'||grove)?2:0,paint,line,objs,doors,pos,in0:Math.round(M.w*.5),roads:ship||only?[]:[[[17,16.5],[17,21.5]]],scatter:ship?[['barrel',4,[0],.8,1],['crate',5,[0],.8,1]]:kind=='異界'?[['ice',10,[0,1],.6,1],['crystal',8,[0,1],.6,1]]:only?[]:grove?[['tree',22,[0,1],.85,1.2],['pine',8,[0,1],.85,1.15],['bush',10,[0,1],.7,1]]:(kind=='茶攤'||grove)?[['tree',8,[0,1],.8,1],['bush',8,[0,1],.7,1]]:[['tree',4,[1,0],.75,.95],['bush',6,[0,1],.7,.95],['lamp',4,[0,1],.85,.95],['barrel',2,[0],.8,1]],mobs:mobs(o.m),boss:boss(o.boss),auto:{c:o.c||0,v:0,d:0,ct:['good','rare']}}}
 /* ── 產生 ── */
@@ -257,7 +264,7 @@ const TDGEN={
   for(const q of TG.I){I.push(q);if(!ONLY[q[2]]&&!(q[3]&&q[3].hidden))(KID[q[1]]=KID[q[1]]||[]).push(q)}
   for(const n of TG.RO){const rows=TG.R[n],grid=rows.map(r=>r.map(c=>c&&c[0]));REG[n]={n,grid,own:1};rows.forEach((r,j)=>r.forEach((c,i)=>{if(!c)return;try{outdoor(n,i,j,c,tgGaps(grid,i,j,c[0]));MAP[c[0]].td._tg=1;MAP[c[0]].n=c[1];MAP[c[0]].rg=n;if(c[5]&&c[5].u)MAP[c[0]].u=c[5].u}catch(e){console.error('地圖 '+c[0]+' 產生失敗',e)}}))}
   for(const q of TG.I){const o=q[3]||{};try{(OUT[q[2]]||roomMap)(q);if(o.u)MAP[q[0]].u=o.u;if(o.n)MAP[q[0]].n=o.n;MAP[q[0]].par=q[1]}catch(e){console.error('小地圖 '+q[0]+' 產生失敗',e)}}
-  for(const[k,at,c]of TG.D){const t=MAP[k]&&MAP[k].td,q=TG.I.find(v=>v[0]==c);if(!t||!q){console.warn('addDoor 失敗 '+k+'→'+c);continue}t.objs=t.objs||[];t.doors=t.doors||[];enterAt(q,at[0],at[1],t.objs,t.doors);delete t._sc}
+  for(const[k,at,c]of TG.D){const t=MAP[k]&&MAP[k].td,q=TG.I.find(v=>v[0]==c);if(!t||!q){console.warn('addDoor 失敗 '+k+'→'+c);continue}t.objs=t.objs||[];t.doors=t.doors||[];enterAt(q,at[0],at[1],t.objs,t.doors);dedupe(t.objs,bprop(c,q[2],q[3]),MAP[k].th);delete t._sc}
   for(const f of TG.A)try{f()}catch(e){console.error('TDGEN.after 失敗',e)}
   for(const key in TG.L){const i=key.lastIndexOf(':'),k=key.slice(0,i),e=key.slice(i+1),M=MAP[k];if(!M||!M.td){console.warn('連結的地圖不存在 '+k);continue}if(!M.td._tg)openEdge(k,e)}}};
 window.TDGEN=TDGEN;

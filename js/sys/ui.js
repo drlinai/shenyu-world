@@ -290,6 +290,23 @@ function creation(){const c=$('create');c.hidden=false;$('title').hidden=true;co
 function card(lines){return new Promise(r=>{const c=$('chap');c.hidden=false;c.innerHTML='';const d=el('div','');for(const l of lines)d.append(el('b','',esc(l)));d.append(el('small','','點擊繼續'));c.append(d);Snd.play('gong');const go=()=>{removeEventListener('keydown',kd,true);c.onclick=null;c.hidden=true;r()};const kd=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();e.stopPropagation();go()}};addEventListener('keydown',kd,true);c.onclick=go})}
 function bind(){if(!$('hcol')){const c=document.createElement('div');c.id='hcol';$('hstat').before(c);c.append($('hstat'),$('clock'))}$('hmenu').onclick=()=>open('角色');$('mmap').onclick=()=>open('地圖');$('hface').onclick=()=>open('角色');$('hobj').onclick=e=>{const mn=$('hobj').classList.contains('min'),hx=e.target.closest&&e.target.closest('.hx');if((mn||hx)&&getComputedStyle($('hobj').querySelector('.hx')||$('hobj')).display!='none'){if(G){G.set.hobjMin=!mn;hud()}return}open('任務')};$('pclose').onclick=close;$('panel').onclick=e=>{if(e.target==$('panel'))close()};$('say').onclick=()=>{Snd.init();if(sayRes)sayRes()};
  $('sayskip').onclick=e=>{e.stopPropagation();skip=!skip;$('sayskip').classList.toggle('on',skip);if(skip&&sayRes){sayRes();sayRes&&sayRes()}};
+ /* 鍵盤選項（使用者 2026-12-07）：對話選項、彈出視窗、標題畫面、Tab 選單都能用 WASD＋Space 操作。
+    跳出來時沒有焦點；S／D＝下一個（沒焦點時到第一個），W／A＝上一個（沒焦點時到最後一個），到頭就停；Space／Enter＝選有焦點的那個；灰色的跳過。
+    只操作最上面那一層；視窗開著時 WASD、Space 不會傳給走路和互動。滑鼠、手機、數字鍵、ESC 照舊。 */
+ let kf=null,kS=null;
+ const kShow=x=>!!x&&x.isConnected&&!x.hidden&&x.getClientRects().length>0;
+ function kScope(){for(const id of['logov','cfm','pickbox','create'])if(kShow($(id)))return $(id);
+  if(kShow($('panel')))return $('panel');if(kShow($('say'))&&$('sayopt').children.length)return $('sayopt');
+  if(App.mode!='game'&&kShow($('title')))return $('title');return null}
+ addEventListener('keydown',e=>{const t=e.target;if(t&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA'||t.isContentEditable))return;if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.length==1?e.key.toLowerCase():e.key,nav=k=='w'||k=='a'||k=='s'||k=='d',ok=k==' '||k=='Enter';if(!nav&&!ok)return;
+  const S=kScope();if(S!==kS){if(kf)kf.classList.remove('kf');kf=null;kS=S}/* 換了一層（關掉選單、開了新視窗）就從沒有焦點開始 */if(!S)return;
+  const L=[...S.querySelectorAll('button')].filter(b=>!b.disabled&&!b.classList.contains('dis')&&kShow(b));if(kf&&!L.includes(kf)){kf.classList.remove('kf');kf=null}
+  if(nav){e.preventDefault();e.stopImmediatePropagation();if(!L.length)return;const i=kf?L.indexOf(kf):-1,dn=k=='s'||k=='d';
+   const j=i<0?(dn?0:L.length-1):Math.max(0,Math.min(L.length-1,i+(dn?1:-1)));if(kf)kf.classList.remove('kf');kf=L[j];kf.classList.add('kf');kf.scrollIntoView({block:'nearest'});Snd.play('click');return}
+  if(kf){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;const b=kf;b.classList.remove('kf');kf=null;b.click();return}
+  /* 沒有焦點：對話台詞照舊翻頁；有選項或視窗時什麼都不做，也不傳給走路互動 */
+  if(S!==$('title')){e.preventDefault();e.stopImmediatePropagation()}},true);
  addEventListener('keydown',e=>{Snd.init();
   if(e.key=='Tab'&&App.mode=='game'&&$('pickbox').hidden){e.preventDefault();if(e.repeat||BV.active)return;if(!$('panel').hidden)close();else if(!Ex.busy&&!modal())open();return}
   if(!$('say').hidden&&(e.key==' '||e.key=='Enter')&&sayRes){e.preventDefault();sayRes();return}

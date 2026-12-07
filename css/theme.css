@@ -81,6 +81,9 @@ tr:hover td{background:#fffaf055}
 #sayopt button:hover:not(.dis){transform:translateX(3px);border-color:var(--gold);border-left-color:var(--cin);box-shadow:inset 0 1px 0 #fff,0 4px 10px #5a422026;background:#fffaf0}
 #say.sys #sayopt button{background:#24303ef0;color:#eaf8ff;border-color:#6fb6c866;border-left-color:#6fb6c8}
 #say.sys #sayopt button:hover:not(.dis){background:#2c3a4c}
+/* 鍵盤焦點（使用者 2026-12-07）：沿用滑鼠移上去的樣子＋按鈕原本的焦點框 */
+button.kf{outline:2px solid var(--gold);outline-offset:2px}button.card.kf,.opt.kf{transform:translateY(-1px);border-color:var(--gold);box-shadow:inset 0 1px 0 #fff,0 6px 14px #5a42202e;background:linear-gradient(#fffaf0,#f7eedb)}.btn.kf:not(:disabled){filter:brightness(1.22)}#title .btn.kf{padding-left:30px;border-left-color:#e2b340;filter:brightness(1.15)}
+#sayopt button.kf:not(.dis){transform:translateX(3px);border-color:var(--gold);border-left-color:var(--cin);box-shadow:inset 0 1px 0 #fff,0 4px 10px #5a422026;background:#fffaf0}#say.sys #sayopt button.kf:not(.dis){background:#2c3a4c}
 
 /* ── 地圖上的 HUD ── */
 #hface{border:2px solid #e9cf8a;box-shadow:0 0 0 2px #2a1d12,0 0 0 3px #c9a24a88,0 3px 14px #000a}
