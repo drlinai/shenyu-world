@@ -9,10 +9,11 @@
      2 打工 todo　打工類委託（出力）的追蹤點沒寫 todo:1；追蹤點指到打工點（call work）卻沒寫 todo:1
      3 灰色？　　發委託的 NPC 會掛灰色「？」
      4 寫死天數　對話、傳聞、委託文字裡的「明天」「後天」「N 天後」……（白名單 DAY_OK）
+     8 開服天數　所有文字寫死開服第幾天、日期（「第 17 天」「開服第 30 天」「三月初五」）：等級制不看開服天數（使用者 2026-12-07；白名單 DATE_OK）
      5 重複的店　同一個城村同一種店兩間以上；裝飾房子（進不去的）畫成店
      6 門與地點　門的目的地不存在、門沒畫房子或被別的房子蓋住、門畫在圖外；互動點、NPC 站位指到不存在的地圖；TD.audit（目前這張圖）
      7 跳轉　　　對話跳到不存在的標籤（-> xxx、@if … -> xxx、goto xxx）、入門路的 at（ctx.at）、dialog／shop 指到不存在的對話或商店
-   第 8 項（用到但沒定義的 hook、物品、只寫不讀的旗標）先略過。
+   用到但沒定義的 hook、物品、只寫不讀的旗標，先略過。
    載入順序：index.html 裡放在 track.js 之後、data 之前，才記得到每筆資料是哪一期登記的。 */
 const Audit=(()=>{
  const DEV=/[?&]dev=1/.test(location.search);
@@ -37,6 +38,9 @@ const Audit=(()=>{
   {t:'錢掌櫃已經三天沒回家',why:'錢掌櫃失蹤傳聞 P1Q12-報案：對帳那晚後 3 天（ev_c.js；保留天數清單 四）'},
   {t:'錢掌櫃三天沒回家',why:'同上：P1Q12 任務名、楚家案略過時的說明（ev_c.js、ev_e.js）'},
   {t:'三天後來拿',why:'鐵牛打刀 P1Q14：工期三天（ev_d.js；保留天數清單 六）'}];
+ /* 開服第幾天、日期（使用者 2026-12-07）。要保留的寫進 DATE_OK：{t:'原文一段', why:'理由'} */
+ const DATE_OK=[];
+ const DATE_RE=/第\s*[0-9０-９一二三四五六七八九十百兩]+\s*[天日]|開服|[正一二三四五六七八九十臘冬]+月(?:初|十|廿|二十|三十)[一二三四五六七八九十]?|[0-9]+\s*月\s*[0-9]+\s*日/;
  const DAY_RE=/大後天|後天|明天|明晚|明早|明兒|過幾天|過兩天|過些天|[一二三四五六七八九十兩\d]+\s*[天日]後|再過\s*[一二三四五六七八九十兩\d]+\s*[天日]/;
 
  /* ── 店的種類（照店名，認不出來再看用途的第一段）；同一個城村同一種只能一間 ── */
@@ -96,7 +100,7 @@ const Audit=(()=>{
 
   /* 4 寫死天數 */
   const seen=new Set();
-  const scan=(p,id,where,txt)=>{if(!txt)return;for(const line of String(txt).split(/\n|\\n/)){const m=line.match(DAY_RE);if(!m)continue;if(DAY_OK.some(w=>line.includes(w.t)))continue;const i=line.indexOf(m[0]),sn=line.slice(Math.max(0,i-24),i+24).trim(),key=id+'|'+sn;if(seen.has(key))continue;seen.add(key);add('4 寫死天數',p,id,where,`「${m[0]}」：${sn}`)}};
+  const scan=(p,id,where,txt)=>{if(!txt)return;for(const line of String(txt).split(/\n|\\n/)){for(const[k,RE,OK]of[['4 寫死天數',DAY_RE,DAY_OK],['8 開服天數',DATE_RE,DATE_OK]]){const m=line.match(RE);if(!m)continue;if(OK.some(w=>line.includes(w.t)))continue;const i=line.indexOf(m[0]),sn=line.slice(Math.max(0,i-24),i+24).trim(),key=k+id+'|'+sn;if(seen.has(key))continue;seen.add(key);add(k,p,id,where,`「${m[0]}」：${sn}`)}}};
   const walk=(p,id,where,o,d=0)=>{if(!o||d>4)return;if(typeof o=='string'){scan(p,id,where,o);return}if(typeof o=='function'){scan(p,id,where,strip(o.toString()).match(/'[^'\n]*'|`[^`]*`|"[^"\n]*"/g)?.join('\n'));return}if(typeof o!='object')return;
    for(const k of Object.getOwnPropertyNames(o)){if(k[0]=='_')continue;const ds=Object.getOwnPropertyDescriptor(o,k);if(ds.get)walk(p,id,where,ds.get,d+1);else walk(p,id,where,ds.value,d+1)}};
   for(const id in DB.T.dialog)scan(pOf('dialog',id),id,'對話',strip(DB.T.dialog[id].text||''));
@@ -105,6 +109,8 @@ const Audit=(()=>{
   for(const id in B)walk(pOf('bounty',id),id,'委託',{desc:B[id].desc,meet:B[id].meet,where:B[id].where,need:B[id].need&&B[id].need.text});
   for(const id in DB.T.hook)walk(pOf('hook',id),id,'掛勾',DB.T.hook[id]);
   for(const id in DB.T.npc){const n=DB.T.npc[id];walk(pOf('npc',id),id,'NPC',{line:n.line,chat:n.chat,lines:n.lines})}
+  /* 其他資料（物品說明、商店、打工、地圖互動點、勢力……）也掃一遍 */
+  for(const cat in DB.T){if(/^(dialog|event|quest|bounty|hook|npc)$/.test(cat))continue;const T=DB.T[cat];if(!T||typeof T!='object')continue;for(const id in T)walk(pOf(cat,id),id,cat,T[id])}
 
   /* 5 重複的店、裝飾房子畫成店 */
   const C={};const put=(city,type,place,p)=>{if(!city||!type)return;const k=city+'|'+type;(C[k]=C[k]||{city,type,L:[],p:new Set()});if(!C[k].L.includes(place))C[k].L.push(place);if(p)C[k].p.add(p)};
@@ -148,9 +154,9 @@ const Audit=(()=>{
    for(const q of P||[])if(q&&q.at&&!labels.some(l=>l[q.at]!=null))add('7 跳轉',pOf('faction',id),id,'',`入門路「${q.t}」的 at:'${q.at}'（ctx.at）在 ${[f.joinDialog].concat(Object.values(f.enrollDlg||{})).join('／')} 找不到`)}
 
   /* 輸出 */
-  const K=['1 追蹤點','2 打工 todo','3 灰色？','4 寫死天數','5 重複的店','6 門與地點','7 跳轉'];
+  const K=['1 追蹤點','2 打工 todo','3 灰色？','4 寫死天數','5 重複的店','6 門與地點','7 跳轉','8 開服天數'];
   console.log(`%c自動檢查 Audit（${W?[...W].join('、'):'全部已載入'}）：共 ${out.length} 筆`,'font-weight:bold');
   for(const k of K){const a=out.filter(x=>x.k==k);console.log(`${k}：${a.length} 筆`+(a.length?'\n'+a.slice(0,10).map(x=>`　${x.id}${x.where?'（'+x.where+'）':''}：${x.msg}`).join('\n')+(a.length>10?`\n　……還有 ${a.length-10} 筆`:''):''))}
   if(out.length)console.table(out);
   return out}
- return{run,SRC,DAY_OK,CITY,shopType}})();
+ return{run,SRC,DAY_OK,DATE_OK,CITY,shopType}})();
