@@ -13,7 +13,7 @@ function toastPos(){const t=$('toasts'),say=$('say'),bx=$('saybox');if(!t)return
  if(say&&!say.hidden&&bx&&bx.offsetHeight){const r=bx.getBoundingClientRect();S('top','auto');S('bottom',Math.round(innerHeight-r.top+50)+'px')}
  else if(document.body.classList.contains('inbattle')){S('top',null);S('bottom',null)}
  else{S('top','auto');S('bottom','max(130px,22vh)')}}
-function toast(s,c){const d=el('div','toast '+(c||''));d.textContent=s;$('toasts').append(d);while($('toasts').children.length>5)$('toasts').firstChild.remove();setTimeout(()=>d.remove(),3200);toastPos();if(!toastT)toastT=setInterval(toastPos,150)}
+function toast(s,c){logGot(s);const d=el('div','toast '+(c||''));d.textContent=s;$('toasts').append(d);while($('toasts').children.length>5)$('toasts').firstChild.remove();setTimeout(()=>d.remove(),3200);toastPos();if(!toastT)toastT=setInterval(toastPos,150)}
 function banner(a,b){const q=$('qban');q.innerHTML=`<small>${esc(a)}</small><b>${esc(b)}</b>`;q.className='';void q.offsetWidth;q.className='show';Snd.play('page')}
 /* ── HUD ── */
 let hudT=0;
@@ -137,15 +137,17 @@ const Dot=(()=>{
  setInterval(()=>paint(),1500);
  return{calc,see,paint}})();
 /* ═══ 對話回看（使用者 2026-12-07：要能看過去的對話內容，參考其他遊戲；放選單「回看」，右下角放小快捷鍵）═══
-   記：NPC 台詞（名字＋內容）、旁白、系統台詞、你選的選項。不記「獲得…」「好感 +2」這類提示。
+   記：NPC 台詞（名字＋內容）、旁白、系統台詞、你選的選項；對話、事件進行中的「獲得…」「好感 +2」這類提示也記（使用者 2026-12-07），平常打怪、買賣的提示不記，免得洗掉對話。
    G.log 存進存檔，最多 300 句；照「第 N 天・時辰」分段，最新的在最下面，打開時捲到底。
    右下角「回看」：平常打開選單的回看頁；對話進行到一半按，疊一層視窗在對話上面，關掉回到原本的對話。 */
 function logLine(k,n,t){if(!G||!t)return;const L=G.log||(G.log=[]);L.push({m:Math.floor(G.t||0),k:k||'say',n:n||'',t});if(L.length>300)L.splice(0,L.length-300)}
-function logFill(b){const L=(G&&G.log)||[];if(!L.length){b.append(el('p','mut','還沒有對話紀錄。'));return}
- b.append(el('p','mut',`最近 ${L.length} 句對話（最多留 300 句）・最新的在最下面`));let card=null,key=null;
+const GOT_RE=/好感|獲得|失去|花掉|聲望|上限|礦股|屬性點|掉落|採到|買下|秘笈|任務：|升到|收下|還了|欠款/;
+function logGot(s){if(!G||!s||/^提醒/.test(s)||!GOT_RE.test(s))return;const say=$('say');if((say&&!say.hidden)||(typeof Ex!='undefined'&&Ex.busy)||(typeof Ev!='undefined'&&Ev.running))logLine('got','',String(s))}
+function logFill(b){const L=(G&&G.log)||[];if(!L.length){b.append(el('p','mut','還沒有紀錄。'));return}
+ b.append(el('p','mut',`最近 ${L.length} 筆紀錄（最多留 300 筆）・最新的在最下面`));let card=null,key=null;
  for(const e of L){const d=Math.floor(e.m/1440)+1,h=Math.floor(e.m%1440/60),k=d+':'+h;
   if(k!==key){key=k;card=el('div','card',`<small class="mut">第 ${d} 天・${Clock.tm(e.m)}</small>`);b.append(card)}
-  card.append(el('div','logl',e.k=='opt'?`<span style="color:var(--cin)">▶ 你選了：${esc(e.t)}</span>`:e.k=='nar'||!e.n?`<span style="color:#6b5a45">${esc(e.t)}</span>`:`<b style="color:var(--deep)">${esc(e.n)}</b>：${esc(e.t)}`))}}
+  card.append(el('div','logl',e.k=='got'?`<span class="logg">◆ ${esc(e.t)}</span>`:e.k=='opt'?`<span style="color:var(--cin)">▶ 你選了：${esc(e.t)}</span>`:e.k=='nar'||!e.n?`<span style="color:#6b5a45">${esc(e.t)}</span>`:`<b style="color:var(--deep)">${esc(e.n)}</b>：${esc(e.t)}`))}}
 function tLog(b){logFill(b);queueMicrotask(()=>{b.scrollTop=b.scrollHeight})}
 /* 對話中：疊在對話上面的回看視窗（ESC、✕、點外面都會關） */
 function logBox(){if($('logov'))return;const o=el('div','');o.id='logov';const b=el('div','pbox','<h2>回看</h2>');const x=el('button','pbx','✕');x.setAttribute('aria-label','關閉');b.prepend(x);logFill(b);o.append(b);document.body.append(o);
@@ -153,13 +155,15 @@ function logBox(){if($('logov'))return;const o=el('div','');o.id='logov';const b
  const done=()=>{o.remove();removeEventListener('keydown',kd,true);Snd.play('click')};addEventListener('keydown',kd,true);
  x.onclick=e=>{e.stopPropagation();done()};o.onclick=e=>{e.stopPropagation();if(e.target===o)done()};queueMicrotask(()=>{b.scrollTop=b.scrollHeight})}
 /* 右下角的「回看」小按鈕；順便讓畫面上所有文字的時辰都補上 AM/PM 時:分（對話框的字在 say() 先補好） */
+/* 回看圖示（使用者 2026-12-07：按鈕改成簡單圖示）：時鐘加逆時針箭頭 */
+const LOG_ICO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>';
 let lbtn=null;
 function tagNode(n){if(n.nodeType==3){const p=n.parentNode;if(!p||p.closest&&p.closest('#saytx,script,style,textarea'))return;const v=n.nodeValue;if(!/[子丑寅卯辰巳午未申酉戌亥]時/.test(v))return;const w=Clock.tag(v);if(w!==v)n.nodeValue=w;return}
  if(n.nodeType!=1||/^(SCRIPT|STYLE|TEXTAREA|INPUT|CANVAS|IMG)$/.test(n.tagName)||n.id=='saytx')return;const W=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),A=[];let t;while(t=W.nextNode())A.push(t);for(const q of A)tagNode(q)}
-function logBtn(){if(!lbtn){lbtn=el('button','','回看');lbtn.id='logbtn';lbtn.title='回看過去的對話';document.body.append(lbtn);
+function logBtn(){if(!lbtn){lbtn=el('button','',LOG_ICO);lbtn.id='logbtn';lbtn.title='回看過去的對話';lbtn.setAttribute('aria-label','回看');document.body.append(lbtn);
   lbtn.onclick=e=>{e.stopPropagation();Snd.play('click');if(!$('say').hidden||Ex.busy||!$('pickbox').hidden)return logBox();if(tab=='回看'&&!$('panel').hidden)return close();open('回看')};
   tagNode(document.body);new MutationObserver(M=>{for(const m of M){if(m.type=='characterData')tagNode(m.target);else for(const a of m.addedNodes)tagNode(a)}}).observe(document.body,{childList:true,subtree:true,characterData:true})}
- lbtn.hidden=!(G&&App.mode=='game'&&!BV.active);/* 對話中右下角是對話框（▾ 在那裡）：移到「快轉」左邊 */const sk=$('sayskip'),st=lbtn.style;if(!lbtn.hidden&&!$('say').hidden&&sk&&sk.offsetParent){const r=sk.getBoundingClientRect();st.top=Math.round(r.top+(r.height-28)/2)+'px';st.right=Math.round(innerWidth-r.left+8)+'px';st.bottom='auto'}else{st.top='';st.right='';st.bottom=''}}
+ lbtn.hidden=!(G&&App.mode=='game'&&!BV.active);/* 對話中右下角是對話框（▾ 在那裡）：移到「快轉」左邊 */const sk=$('sayskip'),st=lbtn.style;if(!lbtn.hidden&&!$('say').hidden&&sk&&sk.offsetParent){const r=sk.getBoundingClientRect();st.top=Math.round(r.top+(r.height-(lbtn.offsetHeight||32))/2)+'px';st.right=Math.round(innerWidth-r.left+8)+'px';st.bottom='auto'}else{st.top='';st.right='';st.bottom=''}}
 const TABS={角色:tChar,武學:tArt,行囊:tInv,任務:tQuest,傳聞:tNews,好感:tFav,地圖:tMap,回看:tLog,系統:tSys};
 /* 其他模組加分頁：UI.addTab(名稱,繪製函式,插在哪個分頁前面)；繪製函式掛 .show＝()=>布林，false 時不顯示這個分頁（不劇透） */
 function addTab(n,f,before){const E=Object.entries(TABS);for(const k in TABS)delete TABS[k];let put=0;for(const[k,v]of E){if(k==before&&!put){TABS[n]=f;put=1}TABS[k]=v}if(!put)TABS[n]=f}

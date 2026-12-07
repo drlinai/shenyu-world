@@ -350,8 +350,9 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
 .wmap .rn{position:absolute;left:2px;top:1px;font-size:10px;background:#f6e6c2dd;color:#6a3a14;padding:0 3px;border-radius:2px;z-index:2}
 .wother{display:flex;flex-wrap:wrap;gap:10px}
 .wblk h4{margin:4px 0;font-size:13px;color:#4a2f18}
-/* 對話回看（使用者 2026-12-07）：右下角小按鈕照「快轉」的樣子；對話中的回看視窗照確認框疊在上面 */
-#logbtn{position:fixed;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:35;background:#14110fcc;color:#fff;border:1px solid #c9a24a55;border-radius:16px;padding:3px 12px;font-size:13px;min-height:28px;backdrop-filter:blur(2px);opacity:.85}
+/* 對話回看（使用者 2026-12-07）：右下角小按鈕照「快轉」的顏色，改成圓形圖示；對話中的回看視窗照確認框疊在上面 */
+#logbtn{position:fixed;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:35;background:#14110fcc;color:#e8dcc0;border:1px solid #c9a24a55;border-radius:50%;width:32px;height:32px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px);opacity:.85}
+.logg{color:#8a6414;font-size:.92em}
 #logbtn:hover{opacity:1;filter:brightness(1.2)}#logbtn[hidden]{display:none}
 #logov{position:fixed;inset:0;z-index:45;background:#0c0a0999;display:flex;align-items:center;justify-content:center;padding:14px}
 .logl{margin:3px 0;line-height:1.65}
