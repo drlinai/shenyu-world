@@ -14,7 +14,7 @@ function toastPos(){const t=$('toasts'),say=$('say'),bx=$('saybox');if(!t)return
  else if(document.body.classList.contains('inbattle')){S('top',null);S('bottom',null)}
  else{S('top','auto');S('bottom','max(130px,22vh)')}}
 function toast(s,c){logGot(s);const d=el('div','toast '+(c||''));d.textContent=s;$('toasts').append(d);while($('toasts').children.length>5)$('toasts').firstChild.remove();setTimeout(()=>d.remove(),3200);toastPos();if(!toastT)toastT=setInterval(toastPos,150)}
-function banner(a,b){const q=$('qban');q.innerHTML=`<small>${esc(a)}</small><b>${esc(b)}</b>`;q.className='';void q.offsetWidth;q.className='show';Snd.play('page')}
+function banner(a,b){logGot(a+(b?'　'+b:''));const q=$('qban');q.innerHTML=`<small>${esc(a)}</small><b>${esc(b)}</b>`;q.className='';void q.offsetWidth;q.className='show';Snd.play('page')}
 /* ── HUD ── */
 let hudT=0;
 function hud(){if(!G||App.mode!='game'){$('hud').hidden=true;$('clock').hidden=true;return}$('hud').hidden=false;$('clock').hidden=false;const p=G.p,mx=Pl.hpMax(),nd=Pl.need(p.lv);
@@ -137,14 +137,13 @@ const Dot=(()=>{
  setInterval(()=>paint(),1500);
  return{calc,see,paint}})();
 /* ═══ 對話回看（使用者 2026-12-07：要能看過去的對話內容，參考其他遊戲；放選單「回看」，右下角放小快捷鍵）═══
-   記：NPC 台詞（名字＋內容）、旁白、系統台詞、你選的選項；對話、事件進行中的「獲得…」「好感 +2」這類提示也記（使用者 2026-12-07），平常打怪、買賣的提示不記，免得洗掉對話。
-   G.log 存進存檔，最多 300 句；照「第 N 天・時辰」分段，最新的在最下面，打開時捲到底。
+   記：NPC 台詞（名字＋內容）、旁白、系統台詞、你選的選項，以及所有跳出來的通知（提示、公頻／傳聞、橫幅：獲得、好感、排行榜易主……；使用者 2026-12-07：只要有跳出通知都要記）。同一則通知接連重複只記一次。
+   G.log 存進存檔，最多 500 筆；照「第 N 天・時辰」分段，最新的在最下面，打開時捲到底。
    右下角「回看」：平常打開選單的回看頁；對話進行到一半按，疊一層視窗在對話上面，關掉回到原本的對話。 */
-function logLine(k,n,t){if(!G||!t)return;const L=G.log||(G.log=[]);L.push({m:Math.floor(G.t||0),k:k||'say',n:n||'',t});if(L.length>300)L.splice(0,L.length-300)}
-const GOT_RE=/好感|獲得|失去|花掉|聲望|上限|礦股|屬性點|掉落|採到|買下|秘笈|任務：|升到|收下|還了|欠款/;
-function logGot(s){if(!G||!s||/^提醒/.test(s)||!GOT_RE.test(s))return;const say=$('say');if((say&&!say.hidden)||(typeof Ex!='undefined'&&Ex.busy)||(typeof Ev!='undefined'&&Ev.running))logLine('got','',String(s))}
+function logLine(k,n,t){if(!G||!t)return;const L=G.log||(G.log=[]);L.push({m:Math.floor(G.t||0),k:k||'say',n:n||'',t});if(L.length>500)L.splice(0,L.length-500)}
+function logGot(s){if(!G||!s||typeof App=='undefined'||App.mode!='game')return;s=String(s);const L=G.log||[],z=L[L.length-1];if(z&&z.k=='got'&&z.t==s)return;logLine('got','',s)}
 function logFill(b){const L=(G&&G.log)||[];if(!L.length){b.append(el('p','mut','還沒有紀錄。'));return}
- b.append(el('p','mut',`最近 ${L.length} 筆紀錄（最多留 300 筆）・最新的在最下面`));let card=null,key=null;
+ b.append(el('p','mut',`最近 ${L.length} 筆紀錄（最多留 500 筆）・最新的在最下面`));let card=null,key=null;
  for(const e of L){const d=Math.floor(e.m/1440)+1,h=Math.floor(e.m%1440/60),k=d+':'+h;
   if(k!==key){key=k;card=el('div','card',`<small class="mut">第 ${d} 天・${Clock.tm(e.m)}</small>`);b.append(card)}
   card.append(el('div','logl',e.k=='got'?`<span class="logg">◆ ${esc(e.t)}</span>`:e.k=='opt'?`<span style="color:var(--cin)">▶ 你選了：${esc(e.t)}</span>`:e.k=='nar'||!e.n?`<span style="color:#6b5a45">${esc(e.t)}</span>`:`<b style="color:var(--deep)">${esc(e.n)}</b>：${esc(e.t)}`))}}

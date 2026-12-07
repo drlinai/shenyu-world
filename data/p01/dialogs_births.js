@@ -1,12 +1,13 @@
 'use strict';
 /* ═══ 第 1 期出生地開場（設計書 1.4.2～1.4.4）：貧民巷、漁村、苦竹村 ═══
    礦區的開場在 dialogs.js / events.js。這裡用一個小小的「開場節拍」：每個節拍只跑一次，
-   條件成立（整點或進地圖時檢查）就跑對應的對話。旗標「開場:節拍id」。台詞全部原創。 */
+   條件成立（整點或進地圖時檢查）就跑對應的對話。旗標「開場:節拍id」。台詞全部原創。
+   rep:1 的節拍可以重複，一天最多一次（旗標記最後那天的日子）。 */
 const P1B=[];const P1beat=(id,birth,when,dlg,o={})=>P1B.push(Object.assign({id,birth,when,dlg},o));
 let p1bRun=false;
 async function p1Beats(){if(p1bRun||!G||App.mode!='game'||Ex.busy||UI.modal()||(typeof BV!='undefined'&&BV.active))return;
- for(const b of P1B){if(G.p.birth!=b.birth||G.flags['開場:'+b.id])continue;let ok=false;try{ok=b.when()}catch(e){}if(!ok)continue;if(Idle.on){if(!b.force)continue;Idle.stop('有人找上門')}
-  G.flags['開場:'+b.id]=1;p1bRun=true;try{await Dlg.run(b.dlg)}finally{p1bRun=false}Ex.build();UI.hud();break}}
+ for(const b of P1B){if(G.p.birth!=b.birth)continue;const done=G.flags['開場:'+b.id];if(b.rep?done===G.cal.day:done)continue;let ok=false;try{ok=b.when()}catch(e){}if(!ok)continue;if(Idle.on){if(!b.force)continue;Idle.stop('有人找上門')}
+  G.flags['開場:'+b.id]=b.rep?G.cal.day:1;p1bRun=true;try{await Dlg.run(b.dlg)}finally{p1bRun=false}Ex.build();UI.hud();break}}
 DB.on('hour',()=>setTimeout(p1Beats,400));DB.on('enter',()=>setTimeout(p1Beats,1600));DB.on('fish',()=>setTimeout(p1Beats,600));
 setInterval(()=>{if(G&&App.mode=='game')p1Beats()},5000);
 const P1h=()=>Clock.hour(),P1map=(...m)=>m.includes(G.map),P1did=k=>!!G.flags['做過:'+k];
@@ -91,7 +92,7 @@ DB.dialog('d_掃蕩消息',`
 旁白：夜裡，巷子裡有人壓低了聲音說話。
 流民：聽說了沒？治安處又要掃蕩了。十天一次，沒戶籍的全抓去礦場。
 流民：要嘛存五兩銀子辦戶籍，要嘛找個保人……錢掌櫃、獨眼劉都能保，就看人家肯不肯。
-系統：目標：十天內存 5 兩辦戶籍，或找保人。（第 10 天治安處掃蕩）
+系統：目標：存 5 兩辦戶籍，或找保人。（治安處每逢初十、二十、三十的早上掃蕩爛泥巷）
 `);
 DB.dialog('d_掃蕩',`
 旁白：天剛亮，爛泥巷兩頭就被治安處的捕快堵住了。
@@ -120,7 +121,9 @@ DB.dialog('d_掃蕩',`
 P1beat('獨眼劉','貧民巷',()=>(P1did('州府扛包')||P1did('楚家藥倉')||P1did('倒夜香')||G.cal.day>1||P1h()>=19)&&P1map('爛泥巷','爛泥巷口','爛泥巷草棚'),'d_獨眼劉收錢');
 P1beat('世子幫','貧民巷',()=>G.flags['開場:獨眼劉']&&P1map('爛泥巷口','長河州府街','武市街','州府南門碼頭'),'d_世子幫撞攤');
 P1beat('掃蕩消息','貧民巷',()=>G.flags['開場:獨眼劉']&&(P1h()>=21||P1h()<4),'d_掃蕩消息');
-P1beat('掃蕩','貧民巷',()=>G.cal.day>=10&&P1h()>=6&&!Cond.ok('huji')&&!G.flags.有保人,'d_掃蕩',{force:1});
+/* 治安處掃蕩（使用者 2026-12-07：真的做成十天一次）：每逢初十、二十、三十的早上（卯時到午時前）人在爛泥巷才會碰上；
+   有戶籍、有保人、入了勢力（有人作保）就不再被查。塞錢、躲藥倉只躲過那一次。 */
+P1beat('掃蕩','貧民巷',()=>Clock.md(G.cal.day).d%10==0&&P1h()>=6&&P1h()<12&&P1map('爛泥巷','爛泥巷口','爛泥巷草棚')&&!Cond.ok('huji')&&!G.flags.有保人&&!G.p.faction,'d_掃蕩',{force:1,rep:1});
 
 /* ───────── 亭江城漁村（蘆花灣）───────── */
 DB.dialog('d_open_漁村',`
