@@ -31,7 +31,7 @@ DB.item({id:'野山參',name:'野山參',price:300,cat:'材料',desc:'長在深�
 DB.shop({id:'smith',name:'王鐵匠的鐵匠鋪',items:['pick1','pick2','knife','精鐵棍','布頭巾','皮帽','皮甲','布護腕','皮護腕','草鞋','皮靴','銅指環'],/* 九品凡品（使用者 2026-12-06：鐵匠鋪分級賣裝備，見 gear.js） */open:'hour:7-19',closed:'鐵匠鋪打烊了（辰時 AM 07:00 到戌時 PM 07:00 營業）'});
 DB.shop({id:'yao',name:'藥房',items:['jcy','jdw'],buy:['herb','moss','金銀花','當歸','野山參'],rate:.6,open:'hour:6-20',closed:'藥房打烊了'});
 DB.shop({id:'bing',name:'乾糧鋪・麵攤',items:['bing','noodle'],open:'hour:5-22',closed:'麵攤收了'});
-DB.shop({id:'inn',name:'客棧・茶樓',items:['caifan','noodle','bing'],open:'hour:6-23',closed:'灶上熄火了（卯時 AM 06:00 到子時 PM 11:00 有飯）'});
+DB.shop({id:'inn',name:'客棧・茶樓',items:['caifan','noodle','bing'],open:'hour:6-23',closed:'灶上熄火了（卯時正 AM 06:00 到子時 PM 11:00 有飯）'});
 DB.shop({id:'jiulou',name:'醉仙樓',items:['haocai','caifan'],open:'hour:9-23',closed:'醉仙樓打烊了（巳時 AM 09:00 到子時 PM 11:00）'});
 DB.shop({id:'huofang',name:'礦上伙房',items:['bing'],open:'hour:5-20',closed:'伙房收了'});
 /* 吃飯的互動點 */

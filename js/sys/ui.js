@@ -4,7 +4,7 @@ const UI=(()=>{
 const $=id=>document.getElementById(id);const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 let tab='角色',qtab='主線',sayRes=null,typing=null,skip=false;
-function modal(){return!$('panel').hidden||!$('pickbox').hidden||!$('say').hidden||!$('chap').hidden||!$('create').hidden||App.mode!='game'}
+/* 睡覺過場（淡出到按下「起床」）也算有視窗開著：這段時間到點的劇情等起床後才跳（測試總表 146） */function modal(){return!!App.sleeping||!$('panel').hidden||!$('pickbox').hidden||!$('say').hidden||!$('chap').hidden||!$('create').hidden||App.mode!='game'}
 /* 提示的位置（使用者 2026-12-06：「獲得…」「好感 +2」在螢幕最上方很難察覺）：
    對話中 → 貼在對話框正上方（框會隨選項長高，提示在的時候每 0.15 秒跟著調）；平常 → 畫面下方；戰鬥中 → 維持原本的位置。 */
 let toastT=0;
@@ -233,17 +233,18 @@ function tQuest(b){const n=el('div','who'),DC=Dot.calc();for(const k of Quest.TA
   if(q.btns.length){const r=el('div','qbt');for(const[t,f]of q.btns){const x=el('button','btn sm red',t);x.onclick=()=>{f();setTimeout(render,50)};r.append(x)}c.append(r)}b.append(c)};
  for(const q of LIVE)card(q,false);if(E.length&&!LIVE.length)b.append(el('p','mut','目前沒有進行中的。'));if(FIN.length){b.append(el('h3','',`${FIN.some(q=>/失敗|錯過|沒機會|放棄/.test(q.state))?'已結束':'已完成'}（${FIN.length}）`));for(const q of FIN)card(q,true)}}
 function tNews(b){b.append(el('p','mut','公告、公頻與傳聞（最新的在上面）'));for(const n of G.news)b.append(el('div','card',`<small class="mut">第 ${n.day} 天・${esc(n.ch)}</small>${esc(n.t)}`));if(!G.news.length)b.append(el('p','mut','沒有'))}
-function tFav(b){b.append(el('p','mut','好感五階：相識 0～19　熟絡 20～39　曖昧 40～59　心動 60～79　戀人 80～100（只有感情線角色會到曖昧以上）'));const ids=new Set([...Object.keys(G.fav),...Object.keys(G.mem)]);const g=el('div','grid');for(const id of ids){const d=DB.T.npc[id];if(!d)continue;g.append(el('div','card',`<b>${esc(d.name)}</b>　${World.fav(id)}　<span class="mut">${World.favStage(id)}${!d.romance&&World.fav(id)>=40?'（不談感情，停在熟絡）':''}</span>${meter(World.fav(id),100,'r')}<small class="mut">${(G.mem[id]||[]).map(esc).join('、')}</small>`))}if(!ids.size)g.append(el('p','mut','還不認識誰。'));b.append(g)}
+function tFav(b){b.append(el('p','mut','好感五階：相識 0～19　熟絡 20～39　曖昧 40～59　心動 60～79　戀人 80～100（只有感情線角色會到曖昧以上）'));/* 只列真的打過交道的人（說過話、好感有變動）；「見過」本身不列成記憶（測試總表 121） */const ids=new Set([...Object.keys(G.fav),...Object.keys(G.mem)].filter(id=>(G.mem[id]||[]).includes('見過')||(G.fav[id]||0)!=0));const g=el('div','grid');for(const id of ids){const d=DB.T.npc[id];if(!d)continue;g.append(el('div','card',`<b>${esc(d.name)}</b>　${World.fav(id)}　<span class="mut">${World.favStage(id)}${!d.romance&&World.fav(id)>=40?'（不談感情，停在熟絡）':''}</span>${meter(World.fav(id),100,'r')}<small class="mut">${(G.mem[id]||[]).filter(x=>x!='見過').map(esc).join('、')}</small>`))}if(!ids.size)g.append(el('p','mut','還不認識誰。'));b.append(g)}
 /* 地圖頁：九宮格（目前這區）／全圖（使用者 2026-12-06） */let mtab='九宮格';
 function tMap(b){const n=el('div','who');for(const c of['九宮格','全圖']){const x=el('button',c==mtab?'on':'',c);x.onclick=()=>{mtab=c;render()};n.append(x)}b.append(n);if(mtab=='全圖'){TD.worldGrid(b);return}TD.regionMap(b);b.append(el('p','mut','走到地圖邊緣就到隔壁的地塊或官道。城與城之間：步行、騎馬自己走；馬車、商隊（每個城村的驛車，或車馬行櫃檯）、坐船（碼頭）付錢瞬間到達。'));if(typeof Travel!='undefined')Travel.worldMap(b)}
 /* 自動存檔：簡短說明（第幾天、時辰、地點）與死亡畫面的按鈕 */
-function autoTxt(d){if(!d)return'空';const t=d.t||0,h=Math.floor((t%1440)/60);const m=(DB.T.map[d.map]||{}).name||(typeof MAP!='undefined'&&MAP[d.map]?MAP[d.map].n:d.map);return`第 ${d.cal.day} 天 ${Clock.sc(h)}時　${m}　Lv${d.p.lv}`}
+/* 存檔清單寫實際的幾點幾分（只寫時辰會被補成那個時辰開頭的整點，差一小時；測試總表 135） */function sInfo(d){const t=Save.info(d);return d?t.replace(/(天 )[子丑寅卯辰巳午未申酉戌亥]時/,(_,a)=>a+Clock.tm(d.t||0)):t}
+function autoTxt(d){if(!d)return'空';const t=d.t||0,h=Math.floor((t%1440)/60);const m=(DB.T.map[d.map]||{}).name||(typeof MAP!='undefined'&&MAP[d.map]?MAP[d.map].n:d.map);return`第 ${d.cal.day} 天 ${Clock.tm(t)}　${m}　Lv${d.p.lv}`}
 function autoBtns(){return Save.AUTOS.map((s,i)=>{const d=Save.peek(s);return['讀取自動存檔・'+Save.AUTO_NAME[i]+(d?'（'+autoTxt(d)+'）':'（空）'),s,!d]})}
 function tSys(b){const hc=G.mode=='硬核';const g=el('div','grid');
  if(hc)g.append(el('div','card','<b>硬核模式</b><small>只有一個自動存檔（睡覺、換地圖、事件開始時存）。死亡會刪除存檔。</small>'));
- else{b.append(el('h3','','自動存檔（3 份）'));const ga=el('div','grid');Save.AUTOS.forEach((s,i)=>{const d=Save.peek(s);const c=el('div','card',`<b>自動・${Save.AUTO_NAME[i]}</b><small>${Save.info(d)}</small>`);const r=el('div','row');const ld=el('button','btn sm ln','讀檔');ld.disabled=!d;ld.onclick=()=>confirm('讀取自動存檔（'+Save.AUTO_NAME[i]+'）？目前沒存的進度會不見。',()=>{close();App.cont(s)});r.append(ld);c.append(r);ga.append(c)});b.append(ga);
+ else{b.append(el('h3','','自動存檔（3 份）'));const ga=el('div','grid');Save.AUTOS.forEach((s,i)=>{const d=Save.peek(s);const c=el('div','card',`<b>自動・${Save.AUTO_NAME[i]}</b><small>${sInfo(d)}</small>`);const r=el('div','row');const ld=el('button','btn sm ln','讀檔');ld.disabled=!d;ld.onclick=()=>confirm('讀取自動存檔（'+Save.AUTO_NAME[i]+'）？目前沒存的進度會不見。',()=>{close();App.cont(s)});r.append(ld);c.append(r);ga.append(c)});b.append(ga);
   b.append(el('p','mut','自動存檔平常只更新「最新」；距離上一份滿 2 個遊戲小時、或開始任何事件時，才把舊的往後推一份。'));b.append(el('h3','','手動存檔（6 格）'))}
- if(!hc)for(const s of Save.SLOTS){const d=Save.peek(s);const c=el('div','card',`<b>存檔 ${s}</b><small>${Save.info(d)}</small>`);const r=el('div','row');const sv=el('button','btn sm red','存檔');sv.onclick=()=>{Save.write(s)?toast('已存檔','gold'):toast('瀏覽器不允許存檔，請改用匯出');render()};const ld=el('button','btn sm ln','讀檔');ld.disabled=!d;ld.onclick=()=>confirm('讀取存檔 '+s+'？目前沒存的進度會不見。',()=>{close();App.cont(s)});const dl=el('button','btn sm ln','刪除');dl.disabled=!d;dl.onclick=()=>confirm(`刪除存檔 ${s}？刪了就救不回來。`,()=>{Save.del(s);render()});r.append(sv,ld,dl);c.append(r);g.append(c)}
+ if(!hc)for(const s of Save.SLOTS){const d=Save.peek(s);const c=el('div','card',`<b>存檔 ${s}</b><small>${sInfo(d)}</small>`);const r=el('div','row');const sv=el('button','btn sm red','存檔');sv.onclick=()=>{Save.write(s)?toast('已存檔','gold'):toast('瀏覽器不允許存檔，請改用匯出');render()};const ld=el('button','btn sm ln','讀檔');ld.disabled=!d;ld.onclick=()=>confirm('讀取存檔 '+s+'？目前沒存的進度會不見。',()=>{close();App.cont(s)});const dl=el('button','btn sm ln','刪除');dl.disabled=!d;dl.onclick=()=>confirm(`刪除存檔 ${s}？刪了就救不回來。`,()=>{Save.del(s);render()});r.append(sv,ld,dl);c.append(r);g.append(c)}
  b.append(g);
  b.append(el('h3','','換裝置：匯出／匯入存檔'));const ta=el('textarea');ta.style.cssText='width:100%;height:70px;font:13px monospace;user-select:text;-webkit-user-select:text';ta.setAttribute('aria-label','存檔碼');b.append(ta);const r=el('div','row');const ex=el('button','btn sm','匯出到文字框');ex.onclick=()=>{ta.value=Save.exportStr();ta.select()};const im=el('button','btn sm red','由文字框匯入');im.onclick=()=>{if(!ta.value.trim())return toast('請先貼上存檔碼');if(Save.importStr(ta.value)){close();App.resume();toast('匯入成功','gold')}else toast('存檔碼無效')};r.append(ex,im);b.append(r);
  b.append(el('h3','','設定'));for(const[k,n]of[['bgm','音樂'],['sfx','音效']]){const d=el('div','row',`<span style="width:60px">${n}</span>`);const i=el('input');i.type='range';i.min=0;i.max=1;i.step=.05;i.value=G.set[k];i.setAttribute('aria-label',n);i.style.touchAction='none';i.oninput=()=>{G.set[k]=+i.value;Snd.vol()};d.append(i);b.append(d)}
@@ -264,18 +265,18 @@ function pauseMenu(){const hc=G.mode=='硬核',fight=BV.active;
  add('退出遊戲',()=>confirm('退出遊戲？（會先自動存檔）',quitGame),fight,why);
  d.append(el('p','mut','這個視窗打開時，遊戲時間是暫停的。再按一次 Esc 或點空白處繼續。'));
  $('pickbox').onclick=e=>{if(e.target==$('pickbox'))shut()}}
-function saveMenu(){const d=box('存檔');for(const s of Save.SLOTS){const v=Save.peek(s);const c=el('button','card',`<b>存檔 ${s}</b><small>${Save.info(v)}</small>`);
+function saveMenu(){const d=box('存檔');for(const s of Save.SLOTS){const v=Save.peek(s);const c=el('button','card',`<b>存檔 ${s}</b><small>${sInfo(v)}</small>`);
   c.onclick=()=>{const go=()=>{shut();Save.write(s)?toast('已存到存檔 '+s,'gold'):toast('瀏覽器不允許存檔，請改用匯出')};v?confirm(`存檔 ${s} 已經有資料，要覆蓋嗎？`,go):go()};d.append(c)}
  const x=el('button','btn ln','返回');x.onclick=pauseMenu;d.append(x);$('pickbox').onclick=e=>{if(e.target==$('pickbox'))shut()}}
 function loadMenu(){const d=box('讀取');const L=[...Save.AUTOS,...Save.SLOTS].filter(s=>Save.peek(s));
- for(const s of L){const i=Save.AUTOS.indexOf(s);const c=el('button','card',`<b>${i>=0?'自動・'+Save.AUTO_NAME[i]:'存檔 '+s}</b><small>${Save.info(Save.peek(s))}</small>`);c.onclick=()=>confirm('讀取這個存檔？目前沒存的進度會不見。',()=>App.cont(s));d.append(c)}
+ for(const s of L){const i=Save.AUTOS.indexOf(s);const c=el('button','card',`<b>${i>=0?'自動・'+Save.AUTO_NAME[i]:'存檔 '+s}</b><small>${sInfo(Save.peek(s))}</small>`);c.onclick=()=>confirm('讀取這個存檔？目前沒存的進度會不見。',()=>App.cont(s));d.append(c)}
  if(!L.length)d.append(el('p','mut','還沒有存檔。'));
  const x=el('button','btn ln','返回');x.onclick=pauseMenu;d.append(x);$('pickbox').onclick=e=>{if(e.target==$('pickbox'))shut()}}
 /* ── 標題 ── */
 function title(){const t=$('title');t.hidden=false;hud();$('bubble').hidden=true;Snd.bgm('calm');t.innerHTML='<h1>神域<em>開放世界</em></h1><p>你用自己的名字，進入「神域」</p>';const b=el('div','tb');const add=(n,f,c)=>{const x=el('button','btn '+(c||''),n);x.onclick=()=>{Snd.init();Snd.play('click');f()};b.append(x)};
  const au=Save.peek('auto'),hc=Save.peek('hc');const last=[au,hc].filter(Boolean).sort((a,c)=>(c.savedAt||0)-(a.savedAt||0))[0];
  if(last)add('繼續',()=>App.cont(last===au?'auto':'hc'),'red');add('新的開始',()=>creation(),last?'':'red');
- const sv=[...Save.AUTOS,...Save.SLOTS].filter(s=>Save.peek(s));if(sv.length)add('讀取存檔',()=>pick('讀取存檔',sv.map(s=>{const i=Save.AUTOS.indexOf(s);return[i>=0?'自動・'+Save.AUTO_NAME[i]:'存檔 '+s,Save.info(Save.peek(s)),()=>App.cont(s)]})));
+ const sv=[...Save.AUTOS,...Save.SLOTS].filter(s=>Save.peek(s));if(sv.length)add('讀取存檔',()=>pick('讀取存檔',sv.map(s=>{const i=Save.AUTOS.indexOf(s);return[i>=0?'自動・'+Save.AUTO_NAME[i]:'存檔 '+s,sInfo(Save.peek(s)),()=>App.cont(s)]})));
  if(typeof Ending!='undefined'&&Ending.count())add('結局圖鑑',()=>Ending.album());
  add('匯入存檔碼',()=>{const d=box('匯入存檔');const ta=el('textarea');ta.style.cssText='width:100%;height:120px;user-select:text;-webkit-user-select:text';const y=el('button','btn red','匯入');y.onclick=()=>{if(Save.importStr(ta.value)){shut();App.resume()}else toast('存檔碼無效')};const n=el('button','btn ln','返回');n.onclick=shut;d.append(ta,y,n)});t.append(b)}
 function hideTitle(){$('title').hidden=true}

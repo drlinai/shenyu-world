@@ -52,10 +52,10 @@ const Bounty=(()=>{
  /* 委託完成了沒：{ok, txt} */
  function progress(id){const o=D(id),b=st(id),n=o.need||{};
   if(n.kill){const[k,c,at]=[].concat(n.kill);const got=killN(k,at)-(b.base||0);const nm=(DB.T.enemy[k]||{}).name||(typeof EN!='undefined'&&EN[k]?EN[k].n:k);return{ok:got>=c,txt:`${nm} ${Math.min(got,c)}／${c}`}}
-  if(n.item){const[k,c]=[].concat(n.item);const h=Inv.count(k),it=DB.T.item[k]||{};return{ok:h>=(c||1),txt:`${it.name||k} ${h}／${c||1}${it.unit||''}`}}
-  if(n.cond)return{ok:Cond.ok(n.cond),txt:n.text||''};return{ok:false,txt:'要照劇情完成'}}
+  if(n.item){const[k,c]=[].concat(n.item);const h=Inv.count(k),it=DB.T.item[k]||{},u=it.unit||'';return{ok:h>=(c||1),txt:`${it.name||k}：要交 ${c||1}${u}，身上有 ${h}${u}`}}
+  if(n.cond){let t=n.text||'';if(typeof n.prog=='function')try{t=n.prog()||t}catch(e){}return{ok:Cond.ok(n.cond),txt:t}}return{ok:false,txt:'要照劇情完成'}}
  async function finish(id){const o=D(id),r=o.reward||{};const n=o.need||{};if(n.item){const[k,c]=[].concat(n.item);Inv.take(k,c||1)}
-  const b=set(id,'完成');b.n=(b.n||0)+1;Quest.act(id,'done');if(r.money)Pl.money(r.money);if(r.exp)Pl.gainExp(/h$/i.test(String(r.exp))?Pl.hourExp(Pl.questH(parseFloat(r.exp))):+r.exp,'委託');if(r.fame)Pl.fame(r.fame[0],r.fame[1],r.fame[2]||'');
+  const b=set(id,'完成');b.n=(b.n||0)+1;Quest.act(id,'done');if(r.money)Pl.money(r.money);if(r.exp){const v=/h$/i.test(String(r.exp))?Pl.hourExp(Pl.questH(parseFloat(r.exp))):+r.exp;Pl.gainExp(v,'委託');UI.toast(`委託完成：經驗 +${Math.round(v)}`,'gold')}if(r.fame)Pl.fame(r.fame[0],r.fame[1],r.fame[2]||'');
   if(r.fac&&typeof Fac!='undefined'&&Fac.member(r.fac[0]))Fac.addC(r.fac[0],r.fac[1],o.name);if(r.fx)await Fx.run(r.fx);Snd.play('coin')}
  /* ── 通緝犯：在地圖上遇到 ── */
  DB.hook('bountyMeet',async id=>{const o=D(id);if(!o||!st(id)||st(id).s!='追緝')return;
@@ -131,4 +131,4 @@ const Bounty=(()=>{
  /* bountyok:委託id：完成條件已經達成（還沒交差）——打怪地點用它讓目標打完就消失（使用者 2026-12-06） */
  Cond.add(/^bountyok:(.+)$/,m=>!!(G.bounty&&G.bounty.b[m[1]]&&D(m[1])&&progress(m[1]).ok));
  Cond.add(/^wanted$/,()=>!!(G.bounty&&G.bounty.me&&G.bounty.me.on));
- return{post,take,give,crime,clear,board,progress,rewardText,backTxt,link,linkedBoards,state:id=>(st(id)||{}).s||'',region,RULE}})();
+ return{post,take,give,crime,clear,board,finish,progress,rewardText,backTxt,link,linkedBoards,state:id=>(st(id)||{}).s||'',region,RULE}})();

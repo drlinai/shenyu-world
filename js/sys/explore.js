@@ -100,7 +100,7 @@ function chisel(o,tut){const k=o.vein,ore=o.ore||oreOf(),cave=inCave();return sw
   if(G.p.priv.mineExp)Pl.gainExp(e,'挖礦');Clock.advance(120/per,'挖礦');Pl.stamina(-20/per);G.stats.mine++;
   const v=G.vein[k];v.hits=(v.hits||0)+1;if(v.hits%per==0){G.daily.vein[k]=(G.daily.vein[k]||0)+1}
   const n=G.daily.vein[k]||0,f=n<4?1:Math.pow(.75,n-3);G.p.oreAcc=(G.p.oreAcc||0)+1.5/70*f*(cave?1.5:1);if(G.p.oreAcc>=1){const w=Math.floor(G.p.oreAcc);G.p.oreAcc-=w;Inv.give(ore,w,true);setTimeout(()=>Snd.play('coin'),200)}
-  if(tut){G.flags.挖礦教學=(G.flags.挖礦教學||0)+1;const t=G.flags.挖礦教學;if(t==1)UI.toast('按一下鑿一下。每鑿一下就有一絲冰涼的氣息入體（經驗）');if(t==20){UI.sysPop('挖礦熟悉了','之後可以選擇手動鑿，或掛機挖礦（一輪＝一個時辰）');}}
+  if(tut){G.flags.挖礦教學=(G.flags.挖礦教學||0)+1;const t=G.flags.挖礦教學;if(t==1)UI.toast('按一下鑿一下。每鑿一下就有一絲冰涼的氣息入體（經驗）');if(t==20){UI.sysPop('挖礦熟悉了','之後可以選擇手動鑿，或掛機挖礦（一輪＝一個時辰）');if(typeof privTip=='function')privTip('每鑿一下')}}
   v.hp=100-((v.hits%per)/per)*100;UI.hud()},false)}
 /* 挖掘點、練功的一下一下（舊介面，留給事件用）：回傳鑿了幾下 */
 function dig(title,btn,mode){return new Promise(r=>{const need=mode?9:Math.max(6,Math.round(13-(Pl.st('str')-5)*.5));digging={title,btn,mode,need,n:0,r};UI.hideSay(1)})}

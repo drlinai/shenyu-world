@@ -1,4 +1,6 @@
 'use strict';
+/* 「你和別人不一樣」的說明：打工、挖礦，哪個先做就在哪個跳一次（測試總表 144：礦區出生只挖礦的人原本看不到） */
+function privTip(lead){if(!G||G.flags.出力教學)return;G.flags.出力教學=1;UI.sysQueue('冰涼的氣息',lead+`，就有一絲冰涼的氣息鑽進身體——做工一樣會累，但這絲氣息會讓你一點一點變強。\n你發現自己和別人不一樣：\n一、還沒成為武者，就看得到自己的面板（別的玩家要成為武者才看得到，土著誰的都看不到）；\n二、精神比對方高，就能看見別人的面板；\n三、每升一級多一點屬性，可以自己決定加在哪裡（別的玩家是照平常做的事自己長）。`)}
 /* ═══ 勢力 Fac ═══（設計書 1.5、第 10、13、14 章）
    資料寫在 data/pNN/factions.js：
    DB.faction({id,name,job（轉職後的職業）,kind,cname（貢獻的叫法：功勞／功德／貢獻／礦股貢獻／份例）,
@@ -75,8 +77,8 @@ const Fac=(()=>{
   World.set('職位:'+id,R.name);sync();Snd.play('level');UI.sysPop(`${d.name}：升任「${R.name}」`,R.perk||'');DB.emit('promote',id,r);UI.hud()}
  /* ── 門內功課：每天一次；連續三天沒做扣貢獻（13.3、13.4）── */
  function duty(id){if(!member(id)){UI.toast('你不是'+D(id).name+'的人');return}const d=D(id),u=d.duty;if(!u)return;if(G.daily['duty_'+id]){UI.toast('今天的「'+u.name+'」已經做過了');return}
-  G.daily['duty_'+id]=1;const s=st(id);s.duty=G.cal.day;s.miss=0;addC(id,u.c||1,u.name);if(u.fav&&d.master)World.addFav(d.master,u.fav);if(u.time)Clock.advance(u.time,'功課');if(u.fx)Fx.run(u.fx)}
- DB.on('day',day=>{if(!G||!G.fac)return;/* 出公差（大事件、勢力節點進行中，或人在秘境）那幾天不算缺勤 */const busy=Object.values(G.ev||{}).some(e=>e&&e.s=='進行中')||World.flag('_C2隨隊')||World.flag('_出差');for(const id of list()){const s=st(id),d=D(id);if(!d.duty)continue;if(busy){s.duty=Math.max(s.duty,day-1);continue}if(s.duty<day-1){s.miss=(s.miss||0)+1;if(s.miss>=3){s.miss=0;addC(id,-5,'連續三天沒做'+d.duty.name);UI.sysQueue(d.name,`你已經連續三天沒有${d.duty.name}，${d.cname||'貢獻'} −5。`)}}}
+  G.daily['duty_'+id]=1;const s=st(id);s.duty=G.cal.day;s.miss=0;/* 累計做了幾天（藥童點貨滿十天才推薦；測試總表 152） */s.dutyN=(s.dutyN||0)+1;addC(id,u.c||1,u.name);if(u.fav&&d.master)World.addFav(d.master,u.fav);if(u.time)Clock.advance(u.time,'功課');if(u.fx)Fx.run(u.fx)}
+ DB.on('day',day=>{if(!G||!G.fac)return;/* 出公差（大事件、勢力節點進行中，或人在秘境）那幾天不算缺勤 */const busy=Object.values(G.ev||{}).some(e=>e&&e.s=='進行中')||World.flag('_C2隨隊')||World.flag('_出差');for(const id of list()){const s=st(id),d=D(id);if(!d.duty)continue;if(busy){s.duty=Math.max(s.duty,day-1);continue}if(s.duty<day-1){s.miss=(s.miss||0)+1;if(s.miss>=3){s.miss=0;/* 貢獻不夠扣，照實際扣掉的寫（測試總表 161） */const lose=Math.min(5,s.c||0);addC(id,-5,'連續三天沒做'+d.duty.name);UI.sysQueue(d.name,`你已經連續三天沒有${d.duty.name}，`+(lose?`${d.cname||'貢獻'} −${lose}。`:`${d.cname||'貢獻'}已經是 0，沒得扣了。`))}}}
   /* 叛門的追捕隊：每 10 天一支，越來越強 */
   for(const id in S()){const s=st(id);if(s.enemy&&s.betrayDay&&(day-s.betrayDay)%10==0&&day>s.betrayDay){s.hunt=(s.hunt||0)+1;G.flags._追捕=id}}
   setTimeout(checkJob,1500)});
@@ -153,9 +155,9 @@ const Fac=(()=>{
  /* ── 面板分頁「勢力」── */
  function tab(b){const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
   b.append(el('p','',`職業：<b>${UI.esc(jobTxt())}</b>　身份：${UI.esc(G.p.id||'流民')}`));
-  const L=list();if(!L.length)b.append(el('p','mut','還沒有加入任何勢力。10 級時要有勢力給的轉職機會才能轉職。可加入：鐵衣司（青山城林捕頭）、苦覺寺（初一、十五開山門）、山河宗（立功、錢財或天賦）、礦幫（州府礦幫會館）、藥幫（楚家藥行、白馬藥行）。'));
+  const L=list();if(!L.length)b.append(el('p','mut','還沒有加入任何勢力。10 級時要有勢力給的轉職機會才能轉職。可加入：鐵衣司（青山城林捕頭）、苦覺寺（初一、十五開山門）、山河宗（立功、錢財或天賦）、礦幫（州府礦幫會館）、藥幫（楚家藥行、白馬藥行）'+/* 第 2 期的門派也列出來（測試總表 116） */(typeof Phase!='undefined'&&Phase.cur()>=2?'；第 2 期起還有：大衍劍宗（大衍山，要有戶籍）、觀星書院雲紋分院（雲紋省府東門出去的書院）、羅漢寺（羅漢城，門檻很高）':'')+'。'));
   for(const id of L){const d=D(id),s=st(id),q=nextNeed(id);const c=el('div','card',`<b>${UI.esc(d.name)}</b>　${s.keqing?'客卿':UI.esc(fullName(id))}${s.monk?'（'+s.monk+'）':''}　<span class="mut">${UI.esc(d.cname||'貢獻')} ${s.c}${s.fen?'　份例 '+s.fen:''}　${s.job?'已轉職'+UI.esc(d.job):'未轉職'}</span><small>${UI.esc(q.txt)}${q.miss&&q.miss.length?'　還差：'+UI.esc(q.miss.join('、')):''}</small>${d.duty?`<small class="mut">功課：${UI.esc(d.duty.name)}　今天${G.daily['duty_'+id]?'✔ 做過了':'還沒做'}</small>`:''}<small class="mut">上司：${UI.esc((DB.T.npc[d.master]||{}).name||'—')}</small>`);b.append(c)}
-  const K=skills();if(K.length){b.append(el('h3','','專屬技能'));for(const k of K){const c=el('div','card',`<b>${UI.esc(k.name)}</b>　<span class="mut">今天剩 ${Math.max(0,uses(k.name)-(G.daily['sk_'+k.name]||0))}/${uses(k.name)} 次</span><small>${UI.esc(k.desc||'')}</small>`);if(k.act){const x=el('button','btn sm red','使用');x.onclick=()=>{UI.close();Fx.run(k.act)};c.append(x)}b.append(c)}}
+  const K=skills();if(K.length){b.append(el('h3','','專屬技能'));for(const k of K){const c=el('div','card',`<b>${UI.esc(k.name)}</b>　<span class="mut">${/* 被動技能、戰鬥招式不寫每天次數（測試總表 158） */uses(k.name)>=99?'被動，一直有效':/戰鬥中/.test(k.desc||'')?'戰鬥招式（照冷卻回合）':`今天剩 ${Math.max(0,uses(k.name)-(G.daily['sk_'+k.name]||0))}/${uses(k.name)} 次`}</span><small>${UI.esc(k.desc||'')}</small>`);if(k.act){const x=el('button','btn sm red','使用');x.onclick=()=>{UI.close();Fx.run(k.act)};c.append(x)}b.append(c)}}
   const gone=Object.keys(S()).filter(k=>!member(k)&&!st(k).wanted);if(gone.length)b.append(el('p','mut','曾經待過：'+gone.map(k=>D(k).name+(st(k).enemy?'（叛門）':'（已辭別）')).join('、')));
   const wl=Object.keys(S()).filter(k=>st(k).wanted);if(wl.length)b.append(el('p','mut','通緝你的勢力：'+wl.map(k=>D(k).name).join('、')))}
  /* ── 掛勾 ── */
@@ -171,6 +173,7 @@ const Fac=(()=>{
  DB.hook('facLeave',id=>{leave(id)});
  DB.hook('facBetray',(id,...w)=>{betray(id,w.filter(x=>typeof x=='string').join(' '))});
  /* 洞察（捕快）：看 NPC 近三天做過的壞事（DB.npc 的 crime 欄，或旗標「洞察:NPC=文字」） */
+ /* 條件 sku:技能＝會這個技能、今天還有次數；效果 call skUse 技能＝扣一次（對話裡「用洞察」的選項；測試總表 161） */Cond.add(/^sku:(.+)$/,m=>hasSkill(m[1])&&(G.daily['sk_'+m[1]]||0)<uses(m[1]));DB.hook('skUse',n=>{useSkill(n)});
  DB.hook('insight',async id=>{if(!hasSkill('洞察')){UI.toast('你不會洞察');return}if(!useSkill('洞察'))return;const n=DB.T.npc[id]||{};const t=World.flag('洞察:'+id)||(typeof n.crime=='function'?n.crime(G):n.crime);Snd.play('buff');
   await UI.ask('洞察：'+(n.name||id),`<p class="systx">${UI.esc(t?Txt.fill(t):'近三日：沒有作奸犯科的事。')}</p>`,[['收回目光',1]]);World.mem(id,'被洞察過');DB.emit('insight',id)});/* 劇情可以接「洞察了誰」（例如洞察王二＝盯上王二） */
  /* 禪定（武僧）：靜坐一個時辰，當天內功上限 +20% */
@@ -189,18 +192,18 @@ const Work=(()=>{
  /* 抽成比例：數字，或函式（依旗標、天數變動） */const cutOf=w=>{try{return+(typeof w.cut=='function'?w.cut():w.cut)||0}catch(e){return 0}};
  async function begin(id){const w=W(id);if(!w){console.warn('沒有工作 '+id);return}if(Idle.on)return;if(w.req&&!Cond.ok(w.req)){UI.toast(Txt.fill(w.reqMsg||'你不能做這個工作'));return}
   const used=(G.daily.work||{})[id]||0,cap=w.cap||6,left=cap-used;if(left<=0.05){UI.toast(`「${w.name}」今天已經做滿 ${cap} 個時辰了`);return}
-  const H=[1,2,4,6].filter(h=>h<=left+1e-6);if(!H.length)H.push(left);const per=Pl.hourExp(w.rate>0?.5:0);/* 顯示實際會拿到的（使用者 2026-12-07） */
+  /* 加 3 個時辰（測試總表 113：挑水委託要 3 擔） */const H=[1,2,3,4,6].filter(h=>h<=left+1e-6);if(!H.length)H.push(left);const per=Pl.hourExp(w.rate>0?.5:0);/* 顯示實際會拿到的（使用者 2026-12-07） */
   const L=H.map(h=>[`${h} 個時辰（現實約 ${Math.round(h*4)} 分鐘）`,h]);
   const h=await UI.choose(`${w.name}　每時辰經驗約 ${per}${w.pay?'、工錢 '+Pl.fmtMoney(w.pay):''}${cutOf(w)?'（被抽 '+Math.round(cutOf(w)*100)+'%）':''}${w.c&&w.fac&&Fac.member(w.fac)?'、'+((DB.T.faction[w.fac]||{}).cname||'貢獻')+' +'+w.c:''}　今天還能做 ${left.toFixed(1)} 個時辰`,L);if(!h)return;
   Idle.start({kind:'work',work:id,min:h*Idle.SH,title:w.name})}
  /* 每一輪（一個時辰）；fr＝中途停下的比例 */
  function round(s,fr=1){const w=W(s.work);if(!w){return}const g=s.g;G.daily.work=G.daily.work||{};G.daily.work[s.work]=(G.daily.work[s.work]||0)+fr;
-  /* 打工經驗（設計書 6.2）：每時辰 0.5 個時辰當量（挖礦的一半）；輕活也一樣（使用者 2026-12-07：原本 rate 低於 0.6 照比例少）。rate 0（禪定）沒有 */const exp=Math.round(Pl.hourExp(((w.rate||0)>0?.5:0)*fr));if(exp){if(G.p.priv.mineExp)Pl.gainExp(exp,'出力');g.exp+=exp;if(!G.flags.出力教學){G.flags.出力教學=1;UI.sysQueue('冰涼的氣息',`每出一次力，就有一絲冰涼的氣息鑽進身體——做工一樣會累，但這絲氣息會讓你一點一點變強。\n你發現自己和別人不一樣：\n一、還沒成為武者，就看得到自己的面板（別的玩家要成為武者才看得到，土著誰的都看不到）；\n二、精神比對方高，就能看見別人的面板；\n三、每升一級多一點屬性，可以自己決定加在哪裡（別的玩家是照平常做的事自己長）。`)}}
+  /* 打工經驗（設計書 6.2）：每時辰 0.5 個時辰當量（挖礦的一半）；輕活也一樣（使用者 2026-12-07：原本 rate 低於 0.6 照比例少）。rate 0（禪定）沒有 */const exp=Math.round(Pl.hourExp(((w.rate||0)>0?.5:0)*fr));if(exp){if(G.p.priv.mineExp)Pl.gainExp(exp,'出力');g.exp+=exp;privTip('每出一次力')}
   if(w.pay){const k=cutOf(w);let p=Math.round(w.pay*fr),c=Math.round(p*k);/* 抽成是動態的（例如一擔一文抽半文）：零頭記著，湊滿一文才算 */if(typeof w.cut=='function'&&k){G.workOdd=G.workOdd||{};const x=w.pay*fr*(1-k)+(G.workOdd[s.work]||0),net=Math.floor(x+1e-9);G.workOdd[s.work]=x-net;c=Math.max(0,p-net)}G.p.money+=p-c;g.pay=(g.pay||0)+p-c;if(c)g.cut=(g.cut||0)+c}
   if(w.c&&w.fac&&Fac.member(w.fac)){const n=Math.round(w.c*fr*10)/10;const s2=Fac.st(w.fac);s2.c=Math.round((s2.c+n)*10)/10;g.con=Math.round(((g.con||0)+n)*10)/10;g.conName=(DB.T.faction[w.fac]||{}).cname}
   if(w.fav&&fr>=1)World.addFav(w.fav[0],w.fav[1]);
   if(w.hp)Pl.heal(-Math.round(Pl.hpMax()*w.hp*fr));
-  if(w.fx&&fr>=1)Fx.run(w.fx);
+  if(w.fx&&fr>=1){Fx.run(w.fx);/* 打工拿到的東西也列進結算（測試總表 162：砍苦竹沒列苦竹） */for(const m of String(w.fx).matchAll(/item\s+(\S+)\s+\+?(\d+)/g)){g.items=g.items||{};g.items[m[1]]=(g.items[m[1]]||0)+(+m[2])}}
   const cap=w.cap||6;if(G.daily.work[s.work]>=cap-1e-6&&G.idle&&fr>=1){setTimeout(()=>Idle.stop(`今天的「${w.name}」做滿了（每天 ${cap} 個時辰）`),0)}UI.hud()}
  function end(s){const w=W(s.work);if(!w)return;if(w.first&&!G.flags['做過:'+s.work]){G.flags['做過:'+s.work]=1;setTimeout(()=>Fx.run(w.first),600)}G.flags['做過:'+s.work]=1}
  DB.hook('work',id=>begin(id));

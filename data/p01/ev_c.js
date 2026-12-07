@@ -117,7 +117,7 @@ DB.ending({id:'D-追捕',kind:'死亡',name:'追捕',text:'公告牆上，你的
 DB.quest({id:'P1Q12',name:'錢掌櫃三天沒回家',tab:'支線',giver:'錢家娘子',
  stages:['錢家娘子說，錢掌櫃最後一晚還在楚家帳房對帳。去帳房看看。','帳桌上那張燒了一半的紙條寫著「西郊槐樹」。去州府西郊的槐樹林。','大槐樹下挖出了錢掌櫃。把消息交給治安處的雲若，或交給楚華天。','已經交代清楚了。'],reward:'楚家案線索；錢家好感'});
 DB.quest({id:'P1E09查案',name:'楚家藥行冤案',tab:'主線',giver:'楚華天',
- stages:['楚華天求你幫忙。','去州府西郊的槐樹林，挖開大槐樹下的新土。','夜裡（戌時 PM 07:00～卯時 AM 05:00）潛進楚家帳房，找出真假兩本帳。','隔天起的白天（辰時 AM 07:00～戌時 PM 08:00）到楚家正堂，和治安處一起對質。','結案了。'],reward:'十顆培元丹、功勞、破案經驗'});
+ stages:['楚華天求你幫忙。','去州府西郊的槐樹林，挖開大槐樹下的新土。','夜裡（戌時 PM 07:00～卯時 AM 05:00）潛進楚家帳房，找出真假兩本帳。','隔天起的白天（辰時 AM 07:00～戌時正 PM 08:00）到楚家正堂，和治安處一起對質。','結案了。'],reward:'十顆培元丹、功勞、破案經驗'});
 
 /* ─────────────── NPC：新角色、作息覆寫、可戀愛的角色 ─────────────── */
 /* 錢掌櫃：原作息寫死 day<50，改照節點（失蹤＝P1E06-c 完成後第 2 天夜裡）；救下來的話，白天都在楚家帳房當你的帳房 */
@@ -252,7 +252,7 @@ DB.hook('cGradeSet',()=>{const g=P1C.F('造冊品級')||'';G.p.regRank=g;if(/八
 DB.event({id:'V錢掌櫃求助',kind:'visit',pre:'P1E06-c',gap:1,hour:10,req:'fav:錢掌櫃>=30,!flag:錢掌櫃死',start:'c_錢掌櫃求助'});
 /* 信上寫「明晚」：收信（第 1 天）的隔天才開始，只開那一天（exact）；沒收到信的人看不到，時間過了照樣出事（巡查 2026-12-08） */
 DB.event({id:'P1Q12-前夜',kind:'chance',name:'錢掌櫃對帳的那晚',pre:'P1E06-c',days:[2,2],wait:2,exact:1,req:'flag:錢掌櫃來信',tries:[{}],when:'hour:7-21',lost:'錢掌櫃會被人帶走',
- where:{map:'楚家帳房',npc:'錢掌櫃',x:760,label:'錢掌櫃的帳房',area:'長河州府・楚家帳房'},need:'當天亥時 PM 09:00 以前到帳房守著錢掌櫃（他酉時 PM 06:00 以後回帳房對帳，來早了可以等）',
+ where:{map:'楚家帳房',npc:'錢掌櫃',x:760,label:'錢掌櫃的帳房',area:'長河州府・楚家帳房'},need:'當天亥時 PM 09:00 以前到帳房守著錢掌櫃（他酉時正 PM 06:00 以後回帳房對帳，來早了可以等）',
  start:'c_P1Q12前夜',onMiss:['call cQianGone']});
 DB.hook('cQianGone',()=>{if(P1C.F('錢掌櫃獲救'))return;World.set('錢掌櫃失蹤',1);World.set('錢掌櫃死',1);Ev.news('楚家帳房出事了：錢掌櫃對完帳就沒回家，帳房裡一片狼藉。','傳聞')});
 DB.event({id:'P1Q12-報案',kind:'notice',pre:'P1E06-c',gap:5,wait:1,waitFor:()=>{const c=G&&G.chance&&G.chance['P1Q12-前夜'];return c&&c.from!=null?c.from+3:null},req:'flag:錢掌櫃死',ch:'傳聞',popup:false,
@@ -653,7 +653,7 @@ DB.dialog('c_P1E10',`
 陳國慶：（在人群裡朝你搖頭）別動刀。能談就談。
 ? 把帶頭的人清出去（打一場；羅宇會記恨你） -> clear
 ? 秘笈不給，捕快名額用考核選五個（善惡 +20，陳國慶好感 +20） -> talk
-? 全答應：交出秘笈，名額也給（要會一門武技；山河宗貢獻 −50、林言好感 −10） [flag:_c有武技] -> share
+? 全答應：交出秘笈，名額也給（要會一門武技；山河宗的宗門貢獻 −50、林言好感 −10） [flag:_c有武技] -> share
 ? 交給徐青處理（徐青派人清場；羅宇記恨你） -> delegate
 # clear
 旁白：你提起鶴嘴鋤走到礦車前。帶頭的三個人互看一眼，抄起傢伙衝了上來。
@@ -1427,7 +1427,12 @@ P1C.favCap=id=>{if(id=='吳萌'&&!P1C.F('吳萌分手'))return 39;const n=DB.T.n
 /* 下一段感情劇情 */
 P1C.romNext=id=>{const R=ROM[id];if(!R||P1C.monk())return 0;const n=DB.T.npc[id];if(!n||!n.romance)return 0;const v=World.fav(id),k=+(P1C.F('戀:'+id)||0),s=k+1;
  if(s>4||v<s*20)return 0;if(R.gate[s]&&!Cond.ok(R.gate[s]))return 0;return DB.T.dialog[`c_戀_${id}_${s}`]?s:0};
+/* 寫的是晚上的段落，晚上（酉時後到寅時）才播；剛交完任務那次先不播（測試總表 126） */
+P1C.ROM_NIGHT=new Set(['雲若_2','雲若_4','陳國慶_4','楚華天_4','阿禾_4','江小魚_4','方芸_4','沈青梧_1','何書硯_2','何書硯_4','段小蠻_4','吉賽兒_2','吉賽兒_4','金娜娜_1','張妍_4','池清瑤_4']);
 DB.hook('cRom',async id=>{const s=P1C.romNext(id);if(!s)return false;
+ if(typeof Quest!='undefined'&&Quest._doneT!=null&&G.t-Quest._doneT<=60)return false;
+ /* 巨靈門案進行中，雲若的冷淡初見先不播（跟案子裡她說「你是我這邊的人」矛盾；測試總表 129） */if(id=='雲若'&&s==1&&(G.quests['P2E04查案']||{}).s=='進行中')return false;
+ if(P1C.ROM_NIGHT.has(id+'_'+s)){const h=Clock.hour();if(h>=5&&h<18){UI.toast(World.npcName(id)+'欲言又止，像是有話想說（晚上再來）');return false}}
  await Dlg.run(`c_戀_${id}_${s}`,id);World.set('戀:'+id,s);if(s==4){World.set('戀人:'+id,G.cal.day);World.mem(id,'和你在一起了');UI.toast(World.npcName(id)+'：戀人','gold')}return true});
 /* 送禮 */
 DB.hook('cGift',async id=>{const D=G.daily.gift||(G.daily.gift={});if(D[id]){UI.toast('今天已經送過了');return}

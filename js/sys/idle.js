@@ -67,7 +67,7 @@ const Idle=(()=>{
   if(reason=='cap_inner'){Pl.stamina(100);G.daily.slept=1}
   const g=s.g,L=[];L.push(`${s.title}，共 ${(s.done/SH).toFixed(1)} 個時辰`);
   if(g.hits)L.push(`鑿擊 ${g.hits} 下`);if(g.exp)L.push(`經驗 +${Math.round(g.exp)}`);if(g.ore)L.push(`${(DB.T.item[s.ore]||{}).name||'礦石'} +${g.ore} ${(DB.T.item[s.ore]||{}).unit||''}`);
-  if(g.xp)L.push(`${(DB.T.art[g.xpId||s.art]||{}).name||'功法'} +${g.xp.toFixed(1)}`);if(g.stam)L.push(`體力 ${g.stam>0?'+':''}${Math.round(g.stam)}`);if(g.karma)L.push(`善惡 +${g.karma}`);if(g.pay)L.push(`工錢 ${Pl.fmtMoney(g.pay)}`);if(g.cut){/* 抽成的原因（使用者 2026-12-06：被抽要講為什麼） */const w=(DB.T.work||{})[s.work]||{},y=w.cutWhy;L.push(`被抽走 ${Pl.fmtMoney(g.cut)}`+(y?`（${y}）`:''))}if(g.con)L.push(`${g.conName||'貢獻'} +${g.con}`);for(const t of g.notes||[])L.push(t);
+  if(g.xp)L.push(`${(DB.T.art[g.xpId||s.art]||{}).name||'功法'} +${g.xp.toFixed(1)}`);if(g.stam)L.push(`體力 ${g.stam>0?'+':''}${Math.round(g.stam)}`);if(g.karma)L.push(`善惡 +${g.karma}`);if(g.pay)L.push(`工錢 ${Pl.fmtMoney(g.pay)}`);if(g.items)for(const k in g.items)L.push(`${(DB.T.item[k]||{}).name||k} ×${g.items[k]}`);if(g.cut){/* 抽成的原因（使用者 2026-12-06：被抽要講為什麼） */const w=(DB.T.work||{})[s.work]||{},y=w.cutWhy;L.push(`被抽走 ${Pl.fmtMoney(g.cut)}`+(y?`（${y}）`:''))}if(g.con)L.push(`${g.conName||'貢獻'} +${g.con}`);for(const t of g.notes||[])L.push(t);
   const why=WHY[reason]||reason;UI.hud();
   if(reason!='encounter')UI.idleResult(why,L,ext?'掛機中斷原因':'掛機結束原因');else UI.toast(why);Save.auto()}
  /* 培元丹：選內功 → 服下 → 掛機 36 個時辰（不能停） */
@@ -98,6 +98,6 @@ const Mine={
   let o=0;if(fr>=.5){o=Math.max(1,Math.round(hits/70*1.5*f*(cave?1.5:1)));G.daily.vein[spot]=n+1}if(o)Inv.give(ore,o);G.stats.mine+=hits;return{hits,exp,ore:o,short:fr<.5}},
  round(spot,ore,cave){const hits=this.hitsPer(),n=(G.daily.vein[spot]||0);const f=n<4?1:Math.pow(.75,n-3);G.daily.vein[spot]=n+1;
   const exp=Math.round(hits*this.expPer(ore,cave));/* 使用者 2026-12-06：產量四捨五入（不擲骰、不無條件進位），挖滿一輪至少 1 兩 */const o=Math.max(1,Math.round(hits/70*1.5*f*(cave?1.5:1)));
-  if(G.p.priv.mineExp)Pl.gainExp(exp,'挖礦');if(o)Inv.give(ore,o);G.stats.mine+=hits;
+  if(G.p.priv.mineExp)Pl.gainExp(exp,'挖礦');if(o)Inv.give(ore,o);G.stats.mine+=hits;if(typeof privTip=='function')privTip('每鑿一下');
   if(n>=3&&!G.seenTip.vein){G.seenTip.vein=1;UI.toast('這個礦點今天挖太多了，產量會越來越少（換個礦點，或明天再來，隔天全部恢復）')}
   return{hits,exp,ore:o}}};

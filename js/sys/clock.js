@@ -37,7 +37,7 @@ const Clock=(()=>{
  function hm(){const m=Math.floor(G.t%1440),h=Math.floor(m/60),mm=m%60,ap=h<12?'AM':'PM',h12=h%12==0?12:h%12;return ap+' '+String(h12).padStart(2,'0')+':'+String(mm).padStart(2,'0')}
  function display(){if(!G)return'';const d=G.cal.day;return`神域・開服第 ${d} 天（${md(d).txt}）　${sc(hour())}時　${hm()}`}
  /* 某個整點寫成「卯時 AM 06:00」（使用者 2026-12-06：有時段不要只寫時辰，後面都要加 AM/PM 時:分） */
- const at=h=>{h=((h%24)+24)%24;const ap=h<12?'AM':'PM',h12=h%12==0?12:h%12;return sc(h)+'時 '+ap+' '+String(h12).padStart(2,'0')+':00'};
+ /* 時辰後半的整點（偶數點）寫「X時正」，跟文字裡自動補時間的規則一致（酉時＝PM 05:00、酉時正＝PM 06:00；測試總表 135） */const at=h=>{h=((h%24)+24)%24;const ap=h<12?'AM':'PM',h12=h%12==0?12:h%12;return sc(h)+(h%2==0?'時正 ':'時 ')+ap+' '+String(h12).padStart(2,'0')+':00'};
  /* 條件字串裡的時段（hour:a-b、night、day_time）→「卯時 AM 06:00～酉時 PM 06:00」；沒有時段就回傳空字串 */
  function span(c){if(!c||typeof c!='string')return'';for(const t of c.split(/[,，]/).map(x=>x.trim())){let m;if(m=t.match(/^hour:(\d+)-(\d+)$/))return at(+m[1])+'～'+at(+m[2]);if(t=='night')return at(19)+'～'+at(5);if(t=='day_time')return at(5)+'～'+at(19)}return''}
  /* 「X 個時辰」→ 分鐘 */

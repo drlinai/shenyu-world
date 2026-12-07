@@ -56,6 +56,7 @@ Rank.first({id:'首位30級',name:'全服首位 30 級',lv:30,job:1,desc:'金箱
  text:'全服公告：恭喜玩家「{who}」成為全服首位 30 級，獲得金色寶箱一個。',
  npc:[{who:'楊凌',pre:['P1E09','P1E10'],gap:1,lv:30,req:'!flag:楊凌=死'},{who:'林彩衣',pre:'P1E06-e',gap:3,lv:30,req:'flag:楊凌=死'}],me:'call chestCondense 金箱'});
 /* NPC 拿到首位時：玩家已經 10 級卻還沒轉職＝卡著不轉職（潛伏）；助慧悟、阻慧悟是劇情寫的，不蓋掉 */
+/* 劇情寫「天亮時」：時鐘跟著推到天亮（卯時正 AM 06:00；已經是白天就不動；測試總表 140） */DB.hook('toDawn',()=>{const h=Clock.hour();if(h<6)Clock.skipTo(G.cal.day,6);else if(h>=19)Clock.skipTo(G.cal.day+1,6)});
 DB.hook('p1e03npc',()=>{const f=World.flag('P1E03');if(f=='助慧悟'||f=='阻慧悟'||f=='首位')return;if(G.p.lv>=10&&!G.p.job)World.set('P1E03','潛伏')});
 DB.hook('p1e03top30',()=>{Inv.give('白箱',1,true);UI.sysPop('前三十位 10 級','獲得白色寶箱一個（只有你看得見）');if(!World.flag('P1E03'))World.set('P1E03','前三十')});
 /* 排行榜相關的公告（1.2.1、1.8.4） */
@@ -81,7 +82,7 @@ DB.item({id:'赤金礦精',name:'赤金礦精',price:50000,desc:'赤金凝成的
 DB.item({id:'百鍊赤金',name:'百鍊赤金',unit:'兩',price:8000,desc:'十斤赤金反覆鍛打，才煉得出一兩。打造好兵器、好礦具的材料。'});
 DB.item({id:'赤金鶴嘴鋤',name:'赤金鶴嘴鋤',price:60000,desc:'赤金打的鶴嘴鋤，白色品質，原本是赤金礦監事專用。力量 +10、攻擊 +40，鑿擊 ×1.5。',eq:{slot:'wield',str:10,atk:40,mine:1.5,look:'pick'}});
 DB.item({id:'百鍊赤金鶴嘴鋤',name:'百鍊赤金鶴嘴鋤',price:2000000,desc:'鐵牛訂製的百鍊赤金鶴嘴鋤。力量 +20、攻擊 +60。',eq:{slot:'wield',str:20,atk:60,mine:1.75,look:'pick'}});
-DB.smithy({id:'鐵牛',name:'鐵牛鐵匠鋪',npc:'鐵牛',open:'hour:7-20',closed:'鐵牛鐵匠鋪打烊了（辰時 AM 07:00 到戌時 PM 08:00）'});
+DB.smithy({id:'鐵牛',name:'鐵牛鐵匠鋪',npc:'鐵牛',open:'hour:7-20',closed:'鐵牛鐵匠鋪打烊了（辰時 AM 07:00 到戌時正 PM 08:00）'});
 DB.smithy({id:'赤金礦鐵匠鋪',name:'赤金礦鐵匠鋪',open:'hour:6-20',closed:'鐵匠鋪打烊了'});
 DB.recipe({id:'百鍊赤金',name:'百鍊赤金（請鐵牛煉）',at:['鐵牛'],need:{ore2:100},money:3000,out:{百鍊赤金:1},time:120,desc:'十斤赤金煉一兩百鍊赤金。鐵牛手藝穩，不會失手；工錢三兩，要一個時辰。'});
 DB.recipe({id:'百鍊術',name:'百鍊赤金（自己煉・百鍊術）',at:['赤金礦鐵匠鋪'],need:{ore2:100},out:{百鍊赤金:1},time:120,cond:'facr:礦幫>=2',condText:'礦幫堂口管事才能學百鍊術。',show:1,

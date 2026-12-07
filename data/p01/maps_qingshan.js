@@ -99,7 +99,7 @@ TDGEN.addDoor('礦工村外',[16,15.6],'礦場護衛哨');
 /* ── 規則（DB.map）── */
 const P1_CAVE_LOCK={cond:'has:map5',msg:'礦洞裡岔路多，沒有地圖會迷路。（向礦工村的趙侯買礦洞地圖，200 文）'};
 DB.map({id:'qs1',name:'吳監事院子',danger:0});DB.map({id:'qs2',name:'礦脈北段'});DB.map({id:'qs3',name:'礦脈東段',danger:.08});DB.map({id:'qs6',name:'礦脈深處'});
-DB.map({id:'qs7',name:'礦工村南',danger:0,points:[{x:1500,label:'麵攤',prop:'stall',act:'call work 礦區修屋'}]});
+DB.map({id:'qs7',name:'礦工村南',danger:0,points:[{x:1500,label:'幫人修屋、搬貨（打工）',prop:'stall',act:'call work 礦區修屋'}]});
 DB.map({id:'礦工村外',name:'礦場大門',danger:0,points:[{at:[24,15.6],label:'車馬站（往青山城）',prop:'coach1',act:'call travel 礦場驛車'}]});
 DB.map({id:'qs9',name:'亂葬崗',danger:.15,ambush:['野狗']});
 DB.map({id:'village',name:'礦工村',points:[{at:[16,21.4],label:'幫人修屋、搬貨',prop:'crate',act:'call work 礦區修屋'}]});

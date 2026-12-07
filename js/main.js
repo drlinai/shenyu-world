@@ -16,7 +16,7 @@ input(){const c=this.cv;const P=new Map();let st=null,mv=0,pd=0,joy=0;const poke
  {const fix=()=>{if(window.scrollX||window.scrollY)window.scrollTo(0,0)};addEventListener('resize',fix);addEventListener('pageshow',fix);if(window.visualViewport)visualViewport.addEventListener('scroll',fix)}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)Clock.pause('hidden');else{Clock.resume('hidden');if(window.scrollX||window.scrollY)window.scrollTo(0,0)}})},
 /* 新遊戲：開場字卡 → 出生地開場 */
-async newGame(o){State.fresh(o);const b=DB.T.birth[o.birth];G.map=b.map;await UI.card(b.cards||['歡迎進入神域','身份判定：流民']);
+async newGame(o){State.fresh(o);const b=DB.T.birth[o.birth];G.map=b.map;/* 出生帶的衣服、帽子這類防具直接穿上（測試總表 143） */for(const k in G.inv){const t=DB.T.item[k];const sl=t&&t.eq&&t.eq.slot;if(sl&&sl!='wield'&&sl!='acc'&&!G.p[sl])G.p[sl]=k}Pl.syncHp(true);await UI.card(b.cards||['歡迎進入神域','身份判定：流民']);
  await this.begin(()=>Ex.enter(b.map,b.x||300,false,b.pos?[b.pos[0]*TD.TS,b.pos[1]*TD.TS]:null));
  Ev.check(true);if(b.open){Ex.busy=true;try{await(DB.T.dialog[b.open]?Dlg.run(b.open):Fx.run(b.open))}finally{Ex.busy=false}}Save.auto();UI.hud()},
 /* 拿掉的地圖：舊存檔剛好站在裡面，就放回外面那張圖 */
@@ -26,9 +26,9 @@ cont(s){if(!Save.load(s))return UI.toast('讀檔失敗');UI.hideSay();this.resum
 toTitle(){if(G&&!Ex.busy&&!BV.active)Save.auto();if(G&&G.idle)G.idle=null;UI.idleHide();UI.hideSay();this.mode='title';Ex.stop();Ex.busy=false;UI.title()},
 /* 睡覺（4.1.1）：使用者 2026-12-06「睡覺改成睡8小時，不要睡到固定時間」：從現在起睡 8 小時；體力、生命、氣血回滿；結算上次起床到現在的經驗；自動存檔
    （閉關的每日課表 Idle 另外照課表睡到卯時，不在這裡） */
-async sleep(){if(Idle.on)return;const H=8,tot=Object.values(G.p.expSrc).reduce((a,b)=>a+b,0),exp=G.p.expWake==null?(G.p.expDay[G.cal.day]||0):tot-G.p.expWake;G.p.expWake=tot;
+async sleep(){if(Idle.on||this.sleeping)return;this.sleeping=true;try{const H=8,tot=Object.values(G.p.expSrc).reduce((a,b)=>a+b,0),exp=G.p.expWake==null?(G.p.expDay[G.cal.day]||0):tot-G.p.expWake;G.p.expWake=tot;
  await Ex.fadeOut();Clock.advance(H*60,'跳過');G.p.wakeDay=G.cal.day;Pl.stamina(100);Pl.heal(9999);G.p.qi=Pl.qiMax();Ex.build();await Ex.reveal();
- await UI.ask('睡醒了',`<p>睡了 ${H} 個小時。上次起床到現在的收穫：經驗 +${exp}</p><p class="mut">現在是開服第 ${G.cal.day} 天 ${Clock.sc(Clock.hour())}時 ${Clock.hm()}。體力、生命回滿。</p>`,[['起床',1]]);Save.auto();UI.hud()},
+ await UI.ask('睡醒了',`<p>睡了 ${H} 個小時。上次起床到現在的收穫：經驗 +${exp}</p><p class="mut">現在是開服第 ${G.cal.day} 天 ${Clock.sc(Clock.hour())}時 ${Clock.hm()}。體力、生命回滿。</p>`,[['起床',1]]);Save.auto();UI.hud()}finally{this.sleeping=false}},
 async bedMenu(){const c=await UI.choose('床',[['睡 8 小時','sleep'],['練功（住處，不會被打斷）','train']]);if(c=='sleep')this.sleep();else if(c=='train')UI.trainMenu('住處')},
 /* 死亡（25.1）：普通模式讀檔；硬核模式刪檔 */
 async death(why){UI.hideSay();if(G.mode=='硬核'){Save.del('hc');await UI.ask('死亡',`<p>你死在「${UI.esc(why)}」。</p><p>硬核模式：存檔已刪除。</p>`,[['回標題',1]]);G=null;this.mode='title';Ex.stop();UI.title();return}

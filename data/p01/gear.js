@@ -80,7 +80,7 @@ window.GearDrop={POOL,X,kill,roll,give,tierOf};
 
 /* ── 鐵匠鋪分級 ── */
 /* 會館街的鐵器行併進武市的鐵牛鐵匠鋪（使用者 2026-12-07：同一個城村同一種店只要一間）；礦幫成員九折寫在 factions.js 礦幫的 disc */
-DB.shop({id:'zfsmith',name:'鐵牛鐵匠鋪',items:['pick3','精鋼鶴嘴鋤','鐵脊刀','精鋼劍','熟銅棍','鐵盔','鐵甲背心','鐵護腕','鐵靴','銀指環'],open:'hour:7-20',closed:'鐵牛鐵匠鋪打烊了（辰時 AM 07:00 到戌時 PM 08:00 營業）'});
+DB.shop({id:'zfsmith',name:'鐵牛鐵匠鋪',items:['pick3','精鋼鶴嘴鋤','鐵脊刀','精鋼劍','熟銅棍','鐵盔','鐵甲背心','鐵護腕','鐵靴','銀指環'],open:'hour:7-20',closed:'鐵牛鐵匠鋪打烊了（辰時 AM 07:00 到戌時正 PM 08:00 營業）'});
 DB.map({id:'武市鐵匠鋪',points:[{id:'鐵牛賣貨櫃檯',x:900,label:'看鎬子、兵器、護具（礦幫九折）',prop:'rack',act:'shop zfsmith'}]});
 /* 寶箱的獎勵池加裝備 */
 const LT=DB.T.loot;if(LT.good)LT.good.items.push(['gear:9',1,.35]);if(LT.rare)LT.rare.items.push(['gear:8',1,.5]);

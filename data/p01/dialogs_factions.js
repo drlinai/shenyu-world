@@ -279,7 +279,7 @@ DB.hook('shanheTest',async()=>{if(Fac.member('山河宗')||!World.flag('山河�
  await Dlg.line('值守弟子','宗主交代過了。拔刀試：跟我過五招，撐得住就算你過。');
  const r=await Fight.start('拔刀試',{});if(r.win){World.set('拔刀試敗日',undefined);await Dlg.line('值守弟子','五招撐下來了。去執事堂登記名冊，領弟子服吧——李執事那裡我替你報上去了。');World.set('山河引見',undefined);await Dlg.line('李執事','好。登記名冊，領弟子服。往後在宗門礦場挖礦，記得報山河宗的名號。');await Fx.run('call facJoin 山河宗')}
  else{World.set('拔刀試敗日',G.cal.day);await Dlg.line('值守弟子','五招都撐不住？回去練一練，明天再來。')}});
-DB.map({id:'山河宗演武場',points:[{id:'拔刀試',x:1000,label:'拔刀試（找值守弟子）',prop:'rack',act:'call shanheTest',cond:'flag:山河引見,!fac:山河宗'}]});
+DB.map({id:'山河宗演武場',points:[{id:'拔刀試',x:1000,label:'拔刀試（兵器架，值守弟子在這裡等人過招）',prop:'rack',act:'call shanheTest',cond:'flag:山河引見,!fac:山河宗'}]});
 
 /* ── 各勢力：誰能當面收人（enroll）、其他門人怎麼說明（guide）── */
 /* 推薦：山河立功＋徐青或王敬好感 20；或王敬在 P1E02 收經書時許的外門名額（山河宗外門資格），找王敬就能帶上山 */
@@ -309,7 +309,7 @@ DB.faction({id:'礦幫',enroll:['會館執事'],guide:{line:'入會要到會館�
  cond:'找會館執事院的會館執事。要戶籍、累計交礦（五百兩火晶岩或一百兩赤金）、牛管事或石紅姑好感 10 推薦。考核：到石家坳挖一個時辰（力量 8）。',
  paths:[{t:'戶籍、交礦、推薦人都齊了（交過五百兩火晶岩或一百兩赤金，牛管事或石紅姑好感 10）',cond:'huji,flag:_交礦夠=1,fav:牛管事>=10｜huji,flag:_交礦夠=1,fav:石紅姑>=10',at:'exam'}]}});
 DB.faction({id:'藥幫',enroll:['黃四海'],guide:{line:'藥行收人歸白馬藥行，黃東家那裡辦。',
- cond:'找白馬藥行的黃四海。藥童不用戶籍，做滿 10 天推薦考試；有戶籍、錢掌櫃／黃四海／陳老爺子好感 10，可以直接考藥徒（識藥 10 種認 8 種）。',
+ cond:'找白馬藥行的黃四海。藥童不用戶籍，點貨滿 10 天推薦考試；有戶籍、錢掌櫃／黃四海／陳老爺子好感 10，可以直接考藥徒（識藥 10 種認 8 種）。',
  paths:[{t:'我想進藥行做事，從藥童做起',at:'tong'},{t:'我有戶籍，想直接考藥徒（錢掌櫃、黃四海或陳老爺子好感 10 推薦）',cond:'huji,fav:錢掌櫃>=10｜huji,fav:黃四海>=10｜huji,fav:陳老爺子>=10',at:'exam0'}]}});
 
 /* ── 礦幫：會館執事 ── */
@@ -358,12 +358,12 @@ DB.dialog('d_join_藥幫',`
 ? 進藥行有什麼好處、要守什麼規矩？ -> perk
 ? 走了 -> end
 # perk
-管事：藥童發一件藥行長衫，做滿十天推薦去考識藥；考過、有戶籍就是藥徒，能轉職、學猿攀步和百草拳。轉職後看藥材丹藥一眼就知道真假好壞（辨藥）。
+管事：藥童發一件藥行長衫，每天到藥倉或藥行點貨，點滿十天推薦去考識藥；考過、有戶籍就是藥徒，能轉職、學猿攀步和百草拳。轉職後看藥材丹藥一眼就知道真假好壞（辨藥）。
 管事：每天到藥倉或藥行點一次貨。連三天沒來，藥行貢獻扣 5。
 管事：規矩：賣假藥（殘次品沒標明），扣份例、逐出；管制的丹藥私下賣到城裡，送官；通敵，逐出、送官。
 -> start
 # tong
-管事：缺個跑腿搬藥的。藥童沒有工錢，要錢就去楚家藥倉打工，照時辰算。做滿十天，我替你寫推薦去考識藥。
+管事：缺個跑腿搬藥的。藥童沒有工錢，要錢就去楚家藥倉打工，照時辰算。每天來點一次貨，點滿十天，我替你寫推薦去考識藥。
 ! call facJoin 藥幫
 -> end
 # exam0
@@ -377,14 +377,15 @@ DB.dialog('d_join_藥幫',`
 const P1_HERBS=[['黃連','味道苦得舌頭發麻，根是黃的'],['當歸','根粗、香氣濃，婦人常用'],['甘草','嚼起來甜絲絲的根'],['人參','根像小人，有鬚'],['金銀花','一根藤上開黃白兩色的花'],['薄荷','葉子一搓就有涼氣'],['枸杞','紅色小果子，曬乾了皺皺的'],['蒼耳','果子帶刺，會黏在衣服上'],['艾草','端午掛在門上的那種葉子'],['石斛','長在石頭縫裡，莖一節一節的'],['紅花','曬乾的紅色細花瓣，活血用'],['半夏','小小的白色塊莖，生的有毒']];
 DB.hook('herbExam',async()=>{const L=P1_HERBS.slice().sort(()=>Math.random()-.5).slice(0,10);let ok=0;const hint=Pl.st('spi')>=6;
  for(let i=0;i<L.length;i++){const[a,d]=L[i];const opts=[a,...P1_HERBS.filter(h=>h[0]!=a).sort(()=>Math.random()-.5).slice(0,2).map(h=>h[0])].sort(()=>Math.random()-.5);
-  const c=await UI.choose(`識藥考試 第 ${i+1}／10 題：${d}${hint?'':'（看不太出來）'}`,opts.map(o=>[o+(hint&&o==a?' <small>（你隱約覺得是這個）</small>':''),o]));if(c==a)ok++}
+  const c=await UI.choose(`識藥考試 第 ${i+1}／10 題：${d}${hint?'':'（看不太出來）'}`,opts.map(o=>[o+(hint&&o==a?' <small>（你隱約覺得是這個）</small>':''),o]));/* 按「取消」＝不考了，不算答錯（測試總表 161） */if(c==null){await Dlg.line('管事','不考了？行，想考再來。');return}if(c==a)ok++}
  if(ok>=8){World.set('識藥考過',1);if(!Cond.ok('huji'))await Dlg.line('管事',`${ok} 種都認對了，考過了。藥徒要有戶籍，等你辦好戶籍再來，就讓你當藥徒。`);else{await Dlg.line('管事',`${ok} 種都認對了。行，你就是藥徒了。`);if(Fac.member('藥幫')&&Fac.rank('藥幫')<1)Fac.promote('藥幫')}}
  else await Dlg.line('管事',`才認對 ${ok} 種。回去多看看藥材，下次再考。`)});
-/* 藥童做滿 10 天自動推薦 */
-DB.on('day',()=>{if(!G||!Fac.member('藥幫')||Fac.rank('藥幫')>0||World.flag('藥童推薦'))return;const s=Fac.st('藥幫');if(G.cal.day-s.day>=10){World.set('藥童推薦',1);if(!World.flag('識藥考過'))UI.sysQueue('藥幫','你做滿十天藥童，管事替你寫了推薦。找藥行（黃四海、錢掌櫃、陳老爺子）的「門內事務」考識藥試，過了就是藥徒。')}});
+/* 藥童點貨滿 10 天自動推薦（只看日子的話一次貨都沒點也拿得到；測試總表 152。舊存檔沒有累計天數的，照入門天數算） */
+window.P1C_yaoN=()=>{const s=Fac.st('藥幫');return!s?0:s.dutyN!=null?s.dutyN:Math.min(10,G.cal.day-s.day)};
+DB.on('day',()=>{if(!G||!Fac.member('藥幫')||Fac.rank('藥幫')>0||World.flag('藥童推薦'))return;if(P1C_yaoN()>=10){World.set('藥童推薦',1);if(!World.flag('識藥考過'))UI.sysQueue('藥幫','你點貨滿十天，管事替你寫了推薦。找藥行的黃四海、錢掌櫃或陳老爺子說話，選「識藥考試」，過了就是藥徒。')}});
 DB.dialog('d_藥幫考試',`
 # start
 管事：要考識藥嗎？
-? 考（要戶籍，或藥童做滿十天） [fac:藥幫,!flag:識藥考過,huji｜fac:藥幫,!flag:識藥考過,flag:藥童推薦] {call herbExam} -> end
+? 考（要戶籍，或藥童點貨滿十天） [fac:藥幫,!flag:識藥考過,huji｜fac:藥幫,!flag:識藥考過,flag:藥童推薦] {call herbExam} -> end
 ? 不了 -> end
 `);

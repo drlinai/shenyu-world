@@ -77,7 +77,7 @@ DB.faction({id:'山河宗',name:'山河宗',job:'刀衛',cname:'宗門貢獻',ma
   {name:'內門弟子',c:200,need:'宗門貢獻 200（或金剛竹試煉）',perk:'可學山河十二拳、山河心法；靜室'},
   {name:'管事',cond:'flag:山河管事',need:'宗門任命（赤金礦爭產、立功）',pay:8000,perk:'產業職：月俸 8 兩'},
   {name:'監事',cond:'flag:山河監事',need:'宗門任命（劇情）',pay:100000,perk:'月俸 100 兩',cap:1}],
- skill:{id:'拔刀斬',name:'拔刀斬',desc:'刀在鞘中時第一擊傷害 ×2；收刀一回合後可以再用。戰鬥中出現在招式列。',uses:[3]},battle:['k_bdz'],
+ skill:{id:'拔刀斬',name:'拔刀斬',desc:'刀在鞘中時第一擊傷害 ×2；收刀一回合後可以再用。戰鬥中出現在招式列。'},battle:['k_bdz'],
  gear:['shfu'],
  arts:[{art:'鐵皮功',r:0,out:1},{art:'黑虎拳',r:0,out:1},{art:'山河十二拳',r:1},{art:'山河心法',r:1},{art:'山河拔刀術',r:0,cond:'job=刀衛',need:'刀衛'}],
  duty:{name:'點名',desc:'每天到演武場或執事堂點名',c:1,menu:1},
@@ -97,7 +97,7 @@ DB.faction({id:'礦幫',name:'礦幫',job:'礦師',cname:'礦幫貢獻',master:'
  rules:[['把礦賣給外族','處死'],['搶別家的礦（先看到先挖）','罰股'],['一般違規','罰股、逐出、交給鐵衣司']],
  betray:{do:['私賣礦給戎族'],hunt:'礦幫打手',txt:'礦幫下處死令，每 10 天派打手來；鐵衣司也會把你當叛徒追捕。'}});
 DB.faction({id:'藥幫',name:'藥幫',job:'藥徒',cname:'藥行貢獻',master:'黃四海',hall:'白馬藥行',joinDialog:'d_join_藥幫',jobRank:1,
- ranks:[{name:'藥童',give:['yhcs'],perk:'跑腿、搬藥；做滿 10 天自動推薦考試'},
+ ranks:[{name:'藥童',give:['yhcs'],perk:'跑腿、搬藥；每天點貨，點滿 10 天自動推薦考試'},
   {name:'藥徒',cond:'huji,flag:識藥考過',need:'戶籍＋識藥考試',condNeed:()=>[!Cond.ok('huji')&&'戶籍',!World.flag('識藥考過')&&'識藥考試'].filter(Boolean).join('＋'),perk:'可以轉職藥徒；學猿攀步、百草拳'},
   {name:'坐堂',c:120,need:'藥行貢獻 120',fen:10,perk:'在藥行買蘊靈丹九折'},
   {name:'掌櫃',cond:'flag:楚家案結｜flag:白馬支線結',need:'做完楚家案或白馬藥行支線',fen:50,perk:'在藥行買蘊靈丹八折',cap:1}],
@@ -117,7 +117,7 @@ DB.enemy({id:'礦幫打手',name:'礦幫打手',look:'m2',str:20,agi:12,hp:260,e
 
 /* ── 每天的雜項檢查：轉職、藥童滿 10 天、勢力要用的臨時旗標 ── */
 DB.hook('p1Check',()=>{const p=G.p,f=G.flags;f._交礦夠=(p.oreTotal||0)>=500||(p.ore2Total||0)>=100?1:0;f._交火=p.oreTotal||0;f._交赤=p.ore2Total||0;f._天賦=['str','agi','spi'].some(k=>Pl.base(k)>=14)?1:0;
- const s=Fac.st('藥幫');f._藥童滿十天=s&&Fac.member('藥幫')&&G.cal.day-s.day>=10?1:0;f._屬性夠=(p.str||0)>=8?1:0});
+ const s=Fac.st('藥幫');f._藥童滿十天=s&&Fac.member('藥幫')&&typeof P1C_yaoN=='function'&&P1C_yaoN()>=10?1:0;f._屬性夠=(p.str||0)>=8?1:0});
 /* 戶籍：玉簡＋入籍（畫像一個月內，見設計書 1.4 共通流程） */
 DB.hook('huji',async(where)=>{if(G.p.id&&G.p.id!='流民'){await Dlg.line('書吏','你已經有戶籍了。');return}
  if(G.p.money<5000){await Dlg.line('書吏','五兩銀子，一文都不能少。');return}G.p.money-=5000;Inv.give('yujian',1,true);G.p.id=(typeof where=='string'?where:'青山城')+'戶籍';World.set('戶籍',1);World.set('戶籍日',G.cal.day);

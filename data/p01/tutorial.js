@@ -8,7 +8,7 @@ const TUT={
  礦區:{work:'鑿礦',food:'礦工村的乾糧鋪',bed:'礦工木屋的床',
   W:[{map:'vein',label:'礦脈（走到礦脈旁邊點一下鑿礦）'}],F:[{map:'village',x:1780,label:'乾糧鋪（買餅子）'}],B:[{map:'hut',x:360,label:'礦工木屋的床'}]},
  貧民巷:{work:'倒夜香、扛包或搬藥',food:'礦工客棧',bed:'爛泥巷草棚',
-  W:[{map:'爛泥巷',x:900,label:'倒夜香'},{map:'州府南門碼頭',x:700,label:'扛包'},{map:'楚家藥倉一',x:600,label:'搬藥、搗藥'}],F:[{map:'礦工客棧',x:500,label:'礦工客棧（叫飯菜）'}],B:[{map:'爛泥巷草棚',x:500,label:'草棚裡的草堆'}]},
+  W:[{map:'爛泥巷',x:900,label:'倒夜香',wid:'倒夜香'},{map:'州府南門碼頭',x:700,label:'扛包',wid:'州府扛包'},{map:'楚家藥倉一',x:600,label:'搬藥、搗藥',wid:'楚家藥倉'}],F:[{map:'礦工客棧',x:500,label:'礦工客棧（叫飯菜）'}],B:[{map:'爛泥巷草棚',x:500,label:'草棚裡的草堆'}]},
  漁村:{work:'補網',food:'漁村雜貨攤',bed:'漁家的草蓆',/* 釣魚不扣體力，做不到「體力用完」，引導只帶去補網（巡查 2026-12-07） */
   W:[{map:'蘆花灣',x:700,label:'補網'}],F:[{map:'蘆花灣',x:1100,label:'漁村雜貨攤（買餅子）'}],B:[{map:'蘆花灣漁家',x:400,label:'漁家的草蓆'}]},
  苦竹村:{work:'挑水上山或幫佃農插秧',food:'香客客棧',bed:'土地廟的草蓆',
@@ -25,7 +25,10 @@ DB.quest({id:'P1T引導',name:'第一天：先撐過今天',tab:'主線（開局
   `吃飽了，回去再${t.work}，做到體力又用完。`,
   `今天夠累了。回${t.bed}，走到床邊點一下就能睡，睡 8 小時，體力、生命全滿。`,
   '第一天撐過去了。']}});
-Track.def('P1T引導',s=>{const t=T();return[t.W,t.F,null,t.W,t.B,null][Math.min(s.stage||0,5)]});
+/* 今天做滿的打工點不再當目標（測試總表 99：倒夜香做滿了，目標還一直指它）；全滿了就照舊全列 */
+const full=w=>{const d=w.wid&&DB.T.work[w.wid];return!!d&&((G.daily.work||{})[w.wid]||0)>=(d.cap||6)-0.05};
+const openW=L=>{const o=L.filter(w=>!full(w));return o.length?o:L};
+Track.def('P1T引導',s=>{const t=T();return[openW(t.W),t.F,null,openW(t.W),t.B,null][Math.min(s.stage||0,5)]});
 /* 漁村附近沒有賣吃的：補一個雜貨攤 */
 DB.map({id:'蘆花灣',points:[{id:'t漁村攤',x:1100,label:'漁村雜貨攤（乾糧）',look:'小販',act:'shop bing'}]});
 const live=()=>{const s=G&&G.quests&&G.quests['P1T引導'];return s&&s.s=='進行中'};

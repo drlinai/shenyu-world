@@ -560,7 +560,7 @@ DB.dialog('a2_04',`
 /* 藥幫好感（成員加份例，其他人記陣營） */
 DB.hook('a2Yao',n=>{n=+n||0;if(typeof Fac!='undefined'&&Fac.member('藥幫'))DB.T.hook.facContrib('藥幫',n,'保住戴懷瑾');else Pl.camp('藥幫',n)});
 DB.hook('a2Gong',(h,...w)=>{gong(+h,w.filter(x=>typeof x=='string').join(' '))});
-DB.quest({id:'P2E04查案',name:'巨靈門案',tab:'主線',giver:'溫遊、溫空懸',stages:['降龍幫綁人、西郊伏擊……長河州府不太平。案發隔天晚上（酉時 PM 06:00 以後）溫府設宴。','溫府宴散後，死人谷的戴懷瑾在街尾遇襲。到長河州府治安處找雲若（或孫彪），三日限期內破案。','夜探賀府。','名冊大抓捕：抓捕期三天，抓捕開始後第 5 天結案（確切日子看主線的那一則）。','巨靈門案結案了。'],reward:'看功勞排名：頭功拿《天意神刀》和培元丹 5 顆；前五拿培元丹 3 顆；有協查的拿培元丹 1 顆或一千兩。鐵衣司的人功勞夠高，還有機會拿到水麒麟洞名額'});
+DB.quest({id:'P2E04查案',name:'巨靈門案',tab:'主線',giver:'溫遊、溫空懸',/* 抓捕、結案寫實際是開服第幾天（測試總表 148） */get stages(){return['降龍幫綁人、西郊伏擊……長河州府不太平。案發隔天晚上（酉時正 PM 06:00 以後）溫府設宴。','溫府宴散後，死人谷的戴懷瑾在街尾遇襲。到長河州府治安處找雲若（或孫彪），三日限期內破案。','夜探賀府。',(()=>{const a=Ev.isDone('P2E04d')?e4a():null;return a!=null&&a>0?`名冊大抓捕：開服第 ${a}～${a+2} 天抓捕，第 ${a+4} 天結案。`:'名冊大抓捕：抓捕期三天，抓捕開始後第 5 天結案。'})(),'巨靈門案結案了。']},reward:'看功勞排名：頭功拿《天意神刀》和培元丹 5 顆；前五拿培元丹 3 顆；有協查的拿培元丹 1 顆或一千兩。鐵衣司的人功勞夠高，還有機會拿到水麒麟洞名額'});
 /* 和溫遊結交的人：P2E04a 第 1 天早上溫遊派人來接 */
 DB.event({id:'P2E04a-溫遊',kind:'visit',pre:'P1E11',gap:6,wait:1,hour:9,late:0,req:()=>!!F('溫遊結交')&&Ev.st('P2E04a').s=='待發生'&&!stg('P2E04a'),start:'a2_溫遊請'});
 DB.dialog('a2_溫遊請',`
@@ -1095,7 +1095,7 @@ DB.hook('a2E06',()=>{const r=+F('巨靈門功勞排名')||0;if(r==1)return;if(!F
 DB.event({id:'P2E06-領賞',kind:'visit',pre:'P2E04e',gap:2,wait:1,hour:9,req:G=>(+World.flag('巨靈門功勞排名')||0)>0,start:'a2_E06'});
 DB.hook('a2Book',async()=>{if(Pl.st('spi')<60){UI.toast('精神要 60 才參悟得了《天意神刀》');Inv.give('天意神刀秘笈',1);return}Arts.learnNow('天意神刀');World.set('天意神刀持有者','玩家');UI.toast('參悟了天意神刀','gold')});
 DB.hook('a2Sync06',()=>{const r=+F('巨靈門功勞排名')||0;SF('_a2第一',r==1);SF('_a2前五',r==1||r==2);SF('_a2八品',typeof Fac!='undefined'&&Fac.member('鐵衣司')&&Fac.rank('鐵衣司')>=2);
- SF('_a2舉薦',World.fav('史信')>=60||World.fav('雲若')>=60);SF('_a2可入司',typeof Fac!='undefined'&&!Fac.member('鐵衣司')&&Fac.canJoin('鐵衣司').ok)});
+ SF('_a2舉薦',World.fav('史信')>=60||World.fav('雲若')>=60);SF('_a2可入司',typeof Fac!='undefined'&&!Fac.member('鐵衣司')&&Fac.canJoin('鐵衣司').ok);SF('_a2有門派',typeof Fac!='undefined'&&Fac.list().length>0)});
 DB.dialog('a2_E06',`
 # start
 ! call a2Sync; call a2Sync06
@@ -1110,7 +1110,7 @@ DB.dialog('a2_E06',`
 ! item peiyuan +5; flag 天意神刀持有者=玩家
 @if flag:_a2天意可 -> learn
 旁白：你翻開冊子，上面的字一個個在眼前打轉——精神不夠，參悟不了。
-? 先收著《天意神刀》（二流刀法，精神 60 才學得會） {item 天意神刀秘笈} -> exam
+? 先收著《天意神刀》（二流飛刀術，精神 60 才學得會） {item 天意神刀秘笈} -> exam
 ? 放棄天意神刀，改領三流的飛刀術「流星飛刀」（現在就能學；天意神刀繳回京都，以後拿不到） {art 流星飛刀; flag 天意神刀持有者=京都} -> exam
 # learn
 旁白：你翻了幾頁，字句清清楚楚，以你現在的精神參悟得了。你把冊子收進行囊，等找個清靜的時候再學。
@@ -1151,7 +1151,9 @@ DB.dialog('a2_E06',`
 @if fac:鐵衣司 -> end
 旁白：差役又遞上一張銀票：「司裡另外謝您兩千兩。……還有，司主說了，您要是願意，可以直接進鐵衣司，任九品鐵衣。」
 ! money +2000000
-? 進鐵衣司 [?flag:_a2可入司] -> join
+? 進鐵衣司（算並列職業，原本的門派照舊；大衍劍宗的規矩：有官身算外務，月錢減半、每月回山一趟） [?flag:_a2可入司,fac:大衍劍宗] -> join
+? 進鐵衣司（算並列職業，原本的門派照舊） [?flag:_a2可入司,flag:_a2有門派,!fac:大衍劍宗] -> join
+? 進鐵衣司 [?flag:_a2可入司,!flag:_a2有門派] -> join
 ? 不必了 -> end
 # join
 ! call facJoin 鐵衣司; call facRank 鐵衣司 1; flag 舉薦九品

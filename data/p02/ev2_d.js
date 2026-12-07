@@ -230,7 +230,12 @@ DB.dialog('d2_P2Q02護場',`
 /* ── P2Q03 溫遊請你當世子幫太上長老（P2E02 結交溫遊後；P2E04a 之前）── */
 DB.dialog('d2_P2Q03',`
 # start
+@if flag:_a2榜首 -> again
 溫遊：（難得沒擺架子）我想過了。世子幫缺一個鎮得住場子的人。
+-> ask
+# again
+溫遊：（難得沒擺架子）上回在礦上說的事，你想好了沒？
+# ask
 溫遊：你來當太上長老。每個月三顆蘊靈丹，我親自送。只有一個條件——幫裡有事，你得出頭。
 ? 「行。」（先拿三顆蘊靈丹，以後每月再三顆；替世子幫出頭三次） -> yes
 ? 「我不當誰家的打手。」（溫遊好感 −5） -> no
@@ -484,7 +489,9 @@ DB.dialog('d2_P2Q09魚',`
 # eaten
 旁白：黑暗。腥臭。你被一股巨力拖著往下沉，再往下……然後被一道冰冷的暗流狠狠吐了出去。
 @if d2洞日:1-9 -> door
-旁白：你在下游的蘆葦盪裡醒來，渾身是黏液。可你記得清清楚楚：那條魚肚子後面，連著一條往深處去的水道。
+旁白：暗流把你沖回鯰魚灣的淺灘，渾身是黏液。秦末跳下船把你拖上岸，手還在抖。
+秦末：活著就好……活著就好。
+旁白：可你記得清清楚楚：那條魚肚子後面，連著一條往深處去的水道。
 ! flag P2Q09=被吞; flag 鯰魚灣後門=1; quest P2Q09 done
 -> end
 # door
@@ -737,10 +744,10 @@ C({id:'P2委-尋人',name:'尋人',giver:'各宗營地',board:RG.營地.slice(),
  desc:'有弟子在洞裡走散了，兩天內把人找回來。活要見人、死要見屍。',need:{cond:'flag:_d2尋人到',get text(){return G&&F('_d2尋人地')?'最後見到的地方：'+((MAP[F('_d2尋人地')]||{}).n||F('_d2尋人地')):''}},reward:{fx:'item yunling +1',text:'蘊靈丹 1 顆'},onTake:'call d2SeekTake'});
 bd('P2委-尋人','營地');
 C({id:'P2委-賭鬥',name:'賭鬥',giver:'擂台莊家',board:RG.雲紋.concat(RG.營地),level:'不限',cond:'flag:第1期結束',
- desc:'押注切磋：押多少，打贏就贏多少，打輸就賠多少。接下就上台。',need:{cond:'flag:_d2賭鬥完',text:'上台打一場'},reward:{text:'押注的錢'},onTake:'call d2Bet'});
+ desc:'押注切磋：押多少，打贏就贏多少，打輸就賠多少。接下就上台，打完當場結清，不用回公告牆。',need:{cond:'flag:_d2賭鬥完',text:'上台打一場'},reward:{text:'押注的錢'},onTake:'call d2Bet'});
 bd('P2委-賭鬥','雲紋','營地');
 C({id:'P2委-鑑寶',name:'鑑寶',giver:'藥行、神兵閣、黑市',board:RG.雲紋.concat(RG.蘇洋,['藥行街']),level:'不限',cond:'flag:第1期結束',
- desc:'用看面板的本事鑑定真偽與年份（精神要夠）。每件五十到五百兩；鑑錯了照同樣的數目賠給人家。',need:{cond:'flag:_d2鑑完',text:'鑑一件'},reward:{text:'照物品等級'},onTake:'call d2Jianbao'});
+ desc:'用看面板的本事鑑定真偽與年份（精神要夠）。每件五十到五百兩；鑑錯了要賠同樣的數目（例：這件值一百兩，鑑錯就賠一百兩）。鑑完當場結清，不用回公告牆。',need:{cond:'flag:_d2鑑完',text:'鑑一件'},reward:{text:'照物品等級'},onTake:'call d2Jianbao'});
 bd('P2委-鑑寶','雲紋','蘇洋');
 C({id:'P2委-押運漕幫',name:'押運・漕幫貨船',giver:'漕幫',board:RG.長河.concat(RG.亭江),cond:'flag:第1期結束',
  desc:'替漕幫押一船貨到下游，一趟一百兩，要走兩個時辰。路上可能遇到劫匪，打退另加五十兩。常替漕幫跑船的人，總舵會記得。',need:{cond:'flag:_d2押運到',text:'押到'},reward:{money:100000,fx:'call dAdd 漕幫委託數 1'},onTake:'call d2Escort 漕幫'});
@@ -771,10 +778,10 @@ DB.hook('d2Seek',async()=>{S('_d2尋人地',undefined);S('_d2尋人到',1);
 DB.hook('d2Bet',async()=>{S('_d2賭鬥完',undefined);const st=await UI.ask('押注','<p>莊家：「押多少？贏了照數拿，輸了照數賠。」</p>',[['十兩',10000],['五十兩',50000],['一百兩',100000],['不押了',0]]);
  if(!st||G.p.money<st){if(st)UI.toast('錢不夠');S('_d2賭鬥完',1);return}
  const r=await Fight.start({id:'d2賭鬥',title:'賭鬥',enemies:[G.p.lv>=40?'劉武':'巨靈門外圍武者'],lethal:false,flee:false,loseText:'你被打下擂台，押的錢歸了對方。'});
- Pl.money(r.win?st:-st);S('_d2賭鬥完',1);UI.toast(r.win?'贏了 '+fmt(st):'輸了 '+fmt(st),r.win?'gold':'')});
+ Pl.money(r.win?st:-st);S('_d2賭鬥完',1);UI.toast(r.win?'贏了 '+fmt(st):'輸了 '+fmt(st),r.win?'gold':'');/* 錢當場結清，委託直接算完成，不用再回公告牆（測試總表 163） */if(Bounty.state('P2委-賭鬥')=='接下')await Bounty.finish('P2委-賭鬥')});
 DB.hook('d2Jianbao',async()=>{S('_d2鑑完',undefined);const lv=10+Math.floor(Math.random()*80),pay=Math.round((50+lv*5.5)/10)*10*1000;Clock.advance(60,'鑑寶');
  const c=await UI.ask('鑑寶',`<p>櫃上擺著一件東西，看不出年份。鑑對了給 ${fmt(pay)}；鑑錯了要賠一樣多（${fmt(pay)}）。</p><p class="mut">你的精神 ${Pl.st('spi')}；這件東西的面板要精神約 ${lv} 才看得清。</p>`,[['鑑定',1],['推掉（不賠）',0]]);
- S('_d2鑑完',1);if(!c)return;const ok=Pl.st('spi')>=lv||Math.random()<.35;if(ok){Pl.money(pay);UI.toast('鑑定正確：'+fmt(pay),'gold')}else{Pl.money(-Math.min(G.p.money,pay));UI.toast('鑑錯了，賠 '+fmt(pay))}});
+ S('_d2鑑完',1);if(!c)return;const ok=Pl.st('spi')>=lv||Math.random()<.35;if(ok){Pl.money(pay);UI.toast('鑑定正確：'+fmt(pay),'gold')}else{Pl.money(-Math.min(G.p.money,pay));UI.toast('鑑錯了，賠 '+fmt(pay))}if(Bounty.state('P2委-鑑寶')=='接下')await Bounty.finish('P2委-鑑寶')});
 DB.hook('d2Escort',async who=>{S('_d2押運到',undefined);Clock.advance(240,'押運');
  if(Math.random()<.4){await say2('旁白','半路殺出一夥賊人！');const r=await Fight.start('d2伏路');if(r.win){Pl.money(50000);UI.toast('擊退賊人，另加 50 兩','gold')}}
  S('_d2押運到',1);UI.toast((who=='漕幫'?'貨船':'兵器車')+'押到了，'+Bounty.backTxt(who=='漕幫'?'P2委-押運漕幫':'P2委-押運神兵閣'),'gold')});
@@ -789,6 +796,7 @@ const notGone=id=>`!flag:${gotF(id)},!flag:${deadF(id)}`;
 W({id:'P2W01',name:'賀翔（黑榜第 98）',rank:'九品',crime:'巨靈門餘孽、降龍幫主賀東風之子；案發前逃走',where:'長河州府西郊→北上官道（往戎族）；巨靈門案結案後第 6 天離開本省',money:1040000,city:'長河州府',
  cond:'node:P2E04d,!d後:P2E04e+6,'+notGone('P2W01'),enemy:['賀翔'],meet:'賀翔扯下斗笠，臉上全是風霜：「我爹的事，跟我沒關係……你真要趕盡殺絕？」',
  give:{鐵衣司:'call dAdd 巨靈門功勞 30; sys 鐵衣司從賀翔嘴裡又問出兩個暗樁，當天就把人拿了。'}});
+/* 結案以後寫實際是開服第幾天離開（測試總表 148） */{const b=DB.T.bounty.P2W01,w0=b.where;Object.defineProperty(b,'where',{get(){const e=G&&G.ev&&G.ev.P2E04e;return e&&e.day!=null&&Ev.isDone('P2E04e')?w0.replace('巨靈門案結案後第 6 天','開服第 '+(e.day+6)+' 天'):w0},configurable:true})}
 W({id:'P2W02',name:'「狂刀」劉武（黑榜第 99）',rank:'九品',crime:'巨靈門武者，崔濤的結拜兄弟',where:'長河貧民巷（爛泥巷）、蛇幫舊址',money:650000,city:'長河州府',
  cond:'node:P2E04e,!flag:巨靈門=生擒,'+notGone('P2W02'),battle:{id:'bounty_P2W02',title:'通緝犯：劉武',enemies:['劉武','巨靈門外圍武者'],flee:true,lethal:false},meet:'劉武把刀往地上一插：「崔大哥的仇，正愁沒處報！」'});
 W({id:'P2W03',name:'曾權（黑榜第 91）',rank:'八品',crime:'收受崔濤私運的火油；西郊伏擊主使之一',where:'長河南郊倉庫（州府碼頭貨棧）、亭江城碼頭',money:1950000,city:'長河州府',
@@ -1176,7 +1184,7 @@ DB.dialog('d2_曹俊雄',`
 ? 押船去蘇洋 [?d後:P1E11+3,!flag:P2Q11結,qlv:P2Q11] {dialog d2_P2Q11} -> end
 ? 離開 -> end
 `);
-NPC2('張妍','張妍','張妍',[AT2('赤金礦',1100,[7,19],'flag:第1期結束'),{h:[0,24],hide:1}],'d2_張妍');
+/* 跟方青陽錯開，原本站同一點很難點到（測試總表 163） */NPC2('張妍','張妍','張妍',[AT2('赤金礦',1350,[7,19],'flag:第1期結束'),{h:[0,24],hide:1}],'d2_張妍');
 NPC2('李俊','李俊','李俊',[AT2('赤金礦',1260,[7,19],'flag:第1期結束'),{h:[0,24],hide:1}],'d2_李俊');
 NPC2('曹俊雄','曹俊雄','曹俊雄',[AT2('漕幫分舵',760,[8,20],'flag:第1期結束'),{h:[0,24],hide:1}],'d2_曹俊雄',{native:1,str:30,agi:20,spi:10});
 
@@ -1240,7 +1248,7 @@ Cond.add(/^d2今天未:(.+)$/,m=>+World.flag(m[1])!==G.cal.day);
 const INJ={};
 const opt=(id,...L)=>{(INJ[id]=INJ[id]||[]).push(...L)};
 opt('羅宇','? 互助會的事 [?node:P2E02,!flag:P2Q02,qlv:P2Q02｜d後:P1E11+3,!flag:P2Q02,qlv:P2Q02] {dialog d2_P2Q02} -> end','? 護場 [?flag:P2Q02=護場,d2今天未:_d2護場日] {dialog d2_P2Q02護場} -> end');
-opt('溫遊','? 溫遊好像有話要說 [?node:P2E02,!node:P2E04a,!flag:P2Q03,qlv:P2Q03｜d後:P1E11+3,!node:P2E04a,!flag:P2Q03,qlv:P2Q03] {dialog d2_P2Q03} -> end','? 替世子幫出頭 [?flag:P2Q03=接受,!flag:P2Q03出頭>=3,d2今天未:_d2出頭日] {dialog d2_P2Q03出頭} -> end');
+opt('溫遊','? 溫遊好像有話要說 [?flag:溫遊結交,!node:P2E04a,!flag:P2Q03,qlv:P2Q03] {dialog d2_P2Q03} -> end','? 替世子幫出頭 [?flag:P2Q03=接受,!flag:P2Q03出頭>=3,d2今天未:_d2出頭日] {dialog d2_P2Q03出頭} -> end');
 opt('賀翔','? 賀翔請你進屋談 [?flag:第1期結束,!flag:P2Q04,!node:P2E04d,!flag:賀東風落網,qlv:P2Q04] {dialog d2_P2Q04} -> end');
 opt('溫空懸','? 藥幫的收購約 [?node:P2E04a,!node:P2E11,!flag:P2Q05,qlv:P2Q05] {dialog d2_P2Q05} -> end','? 交收購約的貨 [?flag:P2Q05=簽] {contract deliver P2Q05} -> start','? 還藥幫的欠款 [?flag:欠款:藥幫] {call d2還藥幫} -> start');
 opt('黃四海','? 交收購約的貨 [?flag:P2Q05=簽] {contract deliver P2Q05} -> start','? 還藥幫的欠款 [?flag:欠款:藥幫] {call d2還藥幫} -> start');

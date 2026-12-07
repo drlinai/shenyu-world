@@ -214,7 +214,7 @@ M({id:'劍宗市集',points:[{x:900,label:'市集攤位',prop:'stall',act:'shop 
 
 /* ── 商店 ── */
 DB.shop({id:'A夜市',name:'雲紋夜市・攤販',items:['bing','noodle','caifan','haocai','jcy','jdw','huoba','yangqi','xuyuan'],open:'night',closed:'夜市還沒開張'});
-DB.shop({id:'A臨江樓',name:'臨江樓',items:['haocai','caifan','noodle'],open:'hour:10-3',closed:'臨江樓打烊了（巳時 AM 10:00 到寅時 AM 03:00）'});
+DB.shop({id:'A臨江樓',name:'臨江樓',items:['haocai','caifan','noodle'],open:'hour:10-3',closed:'臨江樓打烊了（巳時正 AM 10:00 到寅時 AM 03:00）'});
 DB.shop({id:'A死人谷',name:'死人谷藥鋪',items:['jcy','jdw','yangqi','xuyuan'],buy:['herb','moss','金銀花','當歸','野山參','狼皮','鐵刺蜘蛛毒囊','山魈皮','蟲殼'],rate:.6,open:'hour:7-21',closed:'藥鋪打烊了'});
 DB.shop({id:'A兵器',name:'雲紋兵器鋪',items:['knife','pick3','精鋼鶴嘴鋤','鐵脊刀','精鋼劍','熟銅棍','鐵盔','鐵甲背心','鐵護腕','鐵靴','銀指環'],open:'hour:8-20',closed:'兵器鋪打烊了'});
 DB.shop({id:'A神兵閣',name:'神兵閣・成品',items:['精鋼刀','精鋼鶴嘴鋤','赤金鶴嘴鋤','百鍊鋼刀','百鍊鋼劍','百鍊鋼盔','鎖子甲','百鍊鋼護腕','踏雲靴','玉扳指'],open:'hour:8-20',closed:'神兵閣打烊了'});
