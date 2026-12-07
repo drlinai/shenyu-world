@@ -184,7 +184,9 @@ DB.on('enter',(id,was)=>{if(!G)return;const f=F();
  if(id=='cave1'&&Ev.cstate('P1E01-c')=='開放')setTimeout(()=>{if(G&&G.map=='cave1'&&!Ev.running&&!Ex.busy&&!UI.modal()&&Ev.cstate('P1E01-c')=='開放')Ev.startChance('P1E01-c')},1500);
  if(id=='cave5'&&G.p.hp<34)UI.toast('警告：礦蟲一螫就是三十多點生命。你現在生命不到 34，往裡走可能會沒命。記得帶解毒丸。','gold');
  /* 府衙通緝（跳車逃走、放走張豪）：青山城進不去 */
- if(f.府衙海捕&&!Ev.running&&was&&rgOf(id)=='青山城'&&rgOf(was)!='青山城')setTimeout(async()=>{await UI.ask('通緝令','<p>城門口貼著你的畫像，守門的捕快盯著每一個進城的人。</p><p>你不敢再往前走。</p>',[['退回去',1]]);Ex.fade(()=>Ex.enter(was,300))},400)});
+ /* 撤銷（使用者 2026-12-07）：繳罰銀 50 兩給鐵衣司。被通緝時進不了城、走不到城裡的鐵衣司，所以在城門口由守門的鐵衣司捕快收 */
+ if(f.府衙海捕&&!Ev.running&&was&&rgOf(id)=='青山城'&&rgOf(was)!='青山城')setTimeout(async()=>{const c=await UI.ask('通緝令','<p>城門口貼著你的畫像，守門的捕快盯著每一個進城的人。</p><p class="mut">守門的鐵衣司捕快說：通緝可以撤銷，繳罰銀 50 兩。</p>',[['繳罰銀 50 兩，撤銷通緝'+(G.p.money<50000?'（錢不夠）':''),2,G.p.money<50000],['退回去',1]]);
+  if(c==2&&G.p.money>=50000){G.p.money-=50000;f.府衙海捕=0;f.通緝撤銷=G.cal.day;UI.hud();UI.toast('繳了 50 兩罰銀，青山城撤掉了你的通緝令','gold');return}Ex.fade(()=>Ex.enter(was,300))},400)});
 /* 吳缺同黨：每月初一 100 兩 */
 DB.on('month',()=>{if(!G)return;const f=F();if(f.P1E01=='吳缺同黨'&&f.吳缺生死=='活'&&!f.吳缺落網&&!f.吳缺北逃){Pl.money(100000);news('吳監事的人悄悄塞給你一包銀子：一百兩。','私信')}});
 
@@ -586,7 +588,7 @@ DB.dialog('d_P1E02_柴房',`
 # menu
 ? 把吃的遞給他 [?has:bing｜has:noodle] {call p1Feed} -> feed
 ? 「經書在哪？」 -> ask
-? 四下無人……解開他的鐵鍊 [?night,d後:P1E02-a+2] -> free
+? 四下無人……解開他的鐵鍊（他會教你一套腿法；你會被府衙通緝，進不了青山城，要繳 50 兩罰銀才撤銷） [?night,d後:P1E02-a+2] -> free
 ? 離開 -> end
 # feed
 張豪：……多少年沒人給我送過吃的了。
@@ -921,7 +923,7 @@ DB.dialog('d_P1E01e',`
 ? 答應 -> join
 ? 假意答應，伺機反咬他一口 -> fake
 ? 先下手為強 -> fight
-? 撞開車門，跳車 -> jump
+? 撞開車門，跳車（逃得掉，但會被府衙通緝，進不了青山城，要繳 50 兩罰銀才撤銷） -> jump
 # join
 吳缺：識時務。往後礦上有什麼風吹草動，你先來告訴我。
 旁白：馬車進了青山城。吳缺在西南角一間收購行的後門，跟一個瘸腿老頭說了半天話，回來時心情很好。
