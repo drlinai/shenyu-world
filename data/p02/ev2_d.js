@@ -11,7 +11,7 @@
    ─ 黑榜通緝（2.6.3）：P2W01～P2W09。抓人：接下後到出沒地的「通緝犯」互動點（或跟同名 NPC 說話選「亮出通緝令」）。
    ─ 機緣（2.7.2，kind:'chance'，被楊凌拿走＝taken）：P2C天意神刀、P2C行宮彩頭、P2C七寸劍、P2C冰刀、P2C冰霜靈芝、P2C麒麟靴、P2C火龍魚、P2C地圖、
      P2C麒麟鐵、P2C破甲飛刀、P2C天意真經、P2C水菩提、P2C觀星贓物。機緣本身的搶奪在各主線；這裡依主線寫的旗標判定誰拿到，並寫 2.7.3 替代發展。
-   ─ 感情線（2.10）：池清瑤、方芸、葉霜遲、沈青梧、何書硯、段小蠻、薑天愛、崔鶯（接第 1 期 ev_c 的 P1C.ROM 系統：c_戀_<id>_1～4）；
+   ─ 感情線（2.10）：池清瑤、方芸、葉霜遲、沈青梧、何書硯、段小蠻、姜天愛、崔鶯（接第 1 期 ev_c 的 P1C.ROM 系統：c_戀_<id>_1～4）；
      雲若第 2 期加開的關卡與「雲紋港邊的夜」；慧空結義、慧石陪練（夥伴線）。
    ─ 結局（2.11）：P2S01～P2S10、D-西郊 D-賀府 D-拒捕 D-行宮 D-溺水 D-泥鰍 D-冰封 D-罹難 D-觸手 D-修羅蛙 D-天狼衛 D-雙面暴露 D-私藏 D-驚醒 D-麒麟醒
      （D-慧悟併入第 1 期 D-夜襲，不登記；別人先登記過的 id 這裡不重登）。本檔自己觸發的：P2S03（降龍幫供奉、賀東風落網後）。
@@ -63,7 +63,7 @@ DB.hook('d2Warp',async(map,x)=>{if(mapOk(map)&&DB.T.hook.warp)await DB.T.hook.wa
 const IT=o=>{if(!DB.T.item[o.id])DB.item(o)};
 const ENM=o=>{if(!DB.T.enemy[o.id])DB.enemy(o)};
 const BT=o=>{if(!DB.T.battle[o.id])DB.battle(o)};
-IT({id:'百鍊赤金飛刀',name:'百鍊赤金飛刀',unit:'把',price:2000,desc:'百鍊赤金打的飛刀，薄而沉。'});
+IT({id:'百鍊赤金飛刀',name:'百鍊赤金飛刀',unit:'把',price:50000,desc:'百鍊赤金打的飛刀，薄而沉。'});
 IT({id:'飛刀',name:'飛刀',unit:'把',price:500,desc:'鐵牛打的普通飛刀，練手、救急都夠用。'});
 IT({id:'百格腰帶',name:'百格腰帶',price:5000,desc:'一百個皮格子的腰帶，飛刀一把一格，抽刀不用找。敏捷 +2。',eq:{slot:'acc',agi:2}});
 IT({id:'鯰魚血',name:'鯰魚血',unit:'份',price:0,desc:'大鯰魚的血。喝下後一段時間不累積寒冷。'});
@@ -113,17 +113,21 @@ BT({id:'d2李懷義',title:'擂台了斷：李懷義',enemies:['李懷義'],leth
 /* ═══ 任務日誌 ═══ */
 const Q=(id,name,giver,stages,reward)=>DB.quest({id,name,tab:'支線',giver,stages,reward});
 Q('P2Q01','前任來當礦工','張妍',['張妍和男友李俊想在赤金礦謀一份輕鬆差事。替她安排、勸他們挖礦，或揭穿李俊','事情了結'],'張妍好感');
-Q('P2Q02','玩家互助會','羅宇',['羅宇想在青山城成立玩家互助會。帶他去青山城鐵衣司登記民團、幫他自立幫派，或拒絕','自立幫派：護場三次（在赤金礦收礦廣場找羅宇）','互助會成立了'],'每月 30 斤赤金');
+Q('P2Q02','玩家互助會','羅宇',['羅宇想在赤金礦成立玩家互助會。帶他去青山城鐵衣司登記民團、幫他自立幫派，或拒絕','自立幫派：護場三次（在赤金礦收礦廣場找羅宇）','互助會成立了'],'每月 30 斤赤金');
 Q('P2Q03','世子幫太上長老','溫遊',['溫遊請你當世子幫的太上長老','替世子幫出頭三次（找溫遊）','了結'],'每月 3 顆蘊靈丹；溫遊好感');
 Q('P2Q04','降龍幫的供奉','賀翔',['賀翔開價十顆蘊靈丹，請你當降龍幫供奉','了結'],'蘊靈丹，或功勞');
 Q('P2Q05','奇花異草收購約','溫空懸',['簽下藥幫的收購約：預支五顆培元丹，出洞後二十天內交奇花異草五株（藥幫公所，或回來找溫空懸交貨）。少一株補兩千兩，一株都沒交賠五萬兩','了結'],'培元丹；溫空懸好感');
 Q('P2Q06','火油的味道','（自己）',['溫府宴上那股火油味……去州府碼頭貨棧一帶找曾權的倉庫（巨靈門案結案前）','拿到火油帳了。交給鐵衣司、私下轉賣火油，或拿去勒索曾權','了結'],'功勞或銀兩');
-Q('P2Q08','訂製飛刀','鐵牛',['跟州府武市的鐵牛訂一批飛刀','等鐵牛打好（到期再去取）','完成'],'飛刀組、百格腰帶');
+Q('P2Q08','訂製飛刀','鐵牛',['跟州府武市的鐵牛訂一批飛刀','等鐵牛打好（到期再去取，帶尾款）','完成'],'訂百鍊赤金飛刀：十把或二十把；訂普通飛刀：一百把，加一條百格腰帶');
+DB.T.quest.P2Q08.prog=s=>s.stage==1&&G.flags.P2Q08=='訂'?`訂的是${G.flags._d2刀種=='赤金'?'百鍊赤金飛刀 '+G.flags._d2刀數+' 把':'普通飛刀一百把（送百格腰帶）'}。第 ${G.flags.P2Q08取刀日} 天起可以取，尾款 ${Pl.fmtMoney(+G.flags._d2尾款||0)}`:'';
 Q('P2Q09','鯰魚灣的舊仇','秦末',['秦末要回天元河鯰魚灣，宰了當年吞過他的大鯰魚。到鯰魚灣的河灣邊找那條魚','了結'],'大量經驗；後門路線');
 Q('P2Q10','省府礦洞的礦蟲','雲紋省府鐵衣司',['清剿雲紋省府礦洞二、三層的礦蟲（公告牆接「礦蟲清剿」委託），擊殺三層母巢','完成'],'500 兩、蟲蛹、通行令');
 /* 擊殺進度（使用者 2026-12-06：打怪任務都要寫打了幾隻）：跟著現在接著的那張委託 */
+/* 護場、出頭三次：寫做了幾次（使用者 2026-12-06：打怪任務都要寫打了幾隻） */
+DB.T.quest.P2Q02.prog=s=>G.flags.P2Q02=='護場'?`護場 ${Math.min(3,+G.flags.P2Q02護場||0)}／3`:'';
+DB.T.quest.P2Q03.prog=s=>G.flags.P2Q03=='接受'?`出頭 ${Math.min(3,+G.flags.P2Q03出頭||0)}／3`:'';
 DB.T.quest.P2Q10.prog=s=>{const id=s.stage?'P2委-礦蟲三層':'P2委-礦蟲二層';return Bounty.state(id)=='接下'?Bounty.progress(id).txt:''};
-Q('P2Q11','押船到蘇洋','曹俊雄',['替漕幫押一船貨，從長河州府碼頭經亭江城到蘇洋渡口（兩天水路）','了結'],'300 兩；漕幫好感');
+Q('P2Q11','押船到蘇洋','曹俊雄',['替漕幫押一船貨，從雲紋港口順天元河南下，經亭江城到蘇洋渡口（兩天水路）','了結'],'300 兩；漕幫好感');
 Q('P2Q12','天星門的何洋','何洋',['何洋被觀星書院打斷雙腿，求你帶他出洞並作證','了結'],'天星門好感；天星門客卿');
 Q('P2Q13','老礦洞的麒麟鐵','綿正東',['老礦洞第三層有麒麟鐵，還有一頭海獅守著。同挖分成、獨吞，或留下斷後','了結'],'麒麟鐵；綿正東好感');
 Q('P2Q14','崔鶯','崔鶯',['崔鶯求你帶她出洞，她不想回崔家當工具','了結'],'崔鶯好感');
@@ -183,9 +187,9 @@ DB.dialog('d2_李俊',`
 DB.dialog('d2_P2Q02',`
 # start
 羅宇：上回罷工的事，我想通了。跟人硬碰，不如自己抱團。
-羅宇：我想在青山城弄個玩家互助會：新來的玩家有人帶、受了欺負有人出頭。你肯不肯幫一把？
+羅宇：我想在這赤金礦弄個玩家互助會——礦上的玩家最多：新來的玩家有人帶、受了欺負有人出頭。你肯不肯幫一把？
 羅宇：不管走哪條路，往後兄弟們挖的赤金，每個月分你三十斤。
-羅宇：登記民團，跑一趟鐵衣司就成；自己立幫，得先陪我護三天場子，一天一趟，護完了城裡才認這塊招牌。
+羅宇：登記民團，跑一趟鐵衣司就成；自己立幫，得先陪我護三天場子，一天一趟，護完了這一帶才認這塊招牌。
 ? 「去鐵衣司登記成民團，名正言順。」（跑一趟鐵衣司，羅宇好感 +15；每月三十斤赤金） {time +120} -> militia
 ? 「登記什麼？自己立幫，誰不服打到服。」（要護場三次；護完羅宇好感 +20、青山城名聲 +5；每月三十斤赤金） -> gang
 ? 「這事我不摻和。」 -> no
@@ -207,7 +211,7 @@ DB.dialog('d2_P2Q02',`
 `);
 DB.dialog('d2_P2Q02護場',`
 # start
-旁白：互助會的招牌剛掛上，巷口就湧進來一群拿棍子的人。
+旁白：互助會的招牌剛在赤金礦掛上，礦道口就湧進來一群拿棍子的人。
 ! battle d2護場
 @if flag:_勝=0 -> lose
 旁白：砸場子的人被你一個個扔了出去。羅宇在後頭帶著玩家們叫好。
@@ -326,14 +330,13 @@ DB.dialog('d2_P2Q05',`
 溫空懸：好。貨交到藥幫公所或交給我都行。
 ! call d2P2Q05簽; fav 溫空懸 +5; quest P2Q05 start
 `);
-if(DB.T.contract&&!DB.T.contract.P2Q05)DB.contract({id:'P2Q05',name:'奇花異草收購約（藥幫）',who:'藥幫',adv:{peiyuan:5},give:{cat:'奇花異草',items:['奇花異草'],n:5,price:2000000},
+if(DB.T.contract&&!DB.T.contract.P2Q05)DB.contract({id:'P2Q05',name:'奇花異草收購約（藥幫）',who:'藥幫',adv:{peiyuan:5},give:{cat:'奇花異草',items:['奇花異草'],n:5,price:2000000},pen:50000000,
  due:{pre:'P2E11',gap:20},black:30,ok:'flag P2Q05=履約; call d2Fac 藥幫 30; fav 溫空懸 +10; quest P2Q05 stage 1; quest P2Q05 done',
  short:'flag P2Q05=補差; quest P2Q05 stage 1; quest P2Q05 done',fail:'flag P2Q05=違約; call d2P2Q05罰; quest P2Q05 fail'});
 DB.hook('d2P2Q05簽',async()=>{S('P2Q05','簽');if(DB.T.contract&&DB.T.contract.P2Q05)await Fx.run('contract sign P2Q05');else Inv.give('peiyuan',5)});
 /* 完全不交：照 2.8.8 補預支物市價 ×2＝5 萬兩（培元丹藥幫價每顆 5000 兩）。系統已經照物品價扣過一筆，這裡補足差額；補不出來記帳，留在黑名單直到還清。 */
-DB.hook('d2P2Q05罰',async()=>{const tot=50000000,sys=((DB.T.item.peiyuan||{}).price||0)*5*2,extra=Math.max(0,tot-sys);const paid=Math.min(extra,G.p.money);G.p.money-=paid;UI.hud();
- const owe=(+F('欠款:藥幫')||0)+(extra-paid);if(owe>0)S('欠款:藥幫',owe);S('藥幫黑名單',1);
- await UI.sys(`藥幫照約追討：違約要賠預支物市價兩倍，共 ${fmt(tot)}。${owe>0?`你還欠 ${fmt(owe)}，還清之前藥幫不賣你任何東西。`:'錢賠清了，藥幫仍把你列入黑名單三十天。'}`)});
+/* 違約金（5 萬兩）由收購約本身照 pen 扣、記欠款、跳視窗；這裡只記黑名單（測試總表 86：原本跳兩個金額不同的視窗） */
+DB.hook('d2P2Q05罰',async()=>{S('藥幫黑名單',1)});
 DB.hook('d2還藥幫',async()=>{const owe=+F('欠款:藥幫')||0;if(!owe){UI.toast('你不欠藥幫錢');return}const p=Math.min(owe,G.p.money);if(!p){UI.toast('身上沒錢');return}
  G.p.money-=p;UI.hud();const r=owe-p;S('欠款:藥幫',r||undefined);if(!r){S('藥幫黑名單',undefined);if(G.p2&&G.p2.black)G.p2.black['藥幫']=G.cal.day}UI.toast(r?`還了 ${fmt(p)}，還欠 ${fmt(r)}`:'藥幫的欠款還清了','gold')});
 
@@ -421,7 +424,7 @@ DB.hook('d2Roster',async kind=>{const n=F('_d2名冊');const used=String(F('_d2�
  S('_d2名冊結',1);S('_d2名冊地',undefined);World.set('P2Q07名冊',(+F('P2Q07名冊')||0)+1);
  if(kind=='catch'){await Fx.run('call facContrib 鐵衣司 +20 名冊抓捕; exp 1.5h; money +20000; call dAdd 巨靈門功勞 20');}
  else if(kind=='kill'){await Fx.run('call facContrib 鐵衣司 +10 名冊抓捕; exp 2.5h; money +10000; karma -5; call dAdd 巨靈門功勞 10');}
- else{Pl.money(200000);Pl.karma(-20);if(Math.random()<.3){S('P2Q07革職',1);if(member('鐵衣司')&&Fac.leave)Fac.leave('鐵衣司');await UI.sys(`收錢放人的事被查出來了。${member('鐵衣司')?'':'你被革了職。'}`)}}
+ else{Pl.money(200000);Pl.karma(-20);if(Math.random()<.3){const was=member('鐵衣司');S('P2Q07革職',1);if(was&&Fac.leave)Fac.leave('鐵衣司');if(!was)Pl.camp('朝廷',-10);await UI.sys(`收錢放人的事被查出來了。${was?'你被鐵衣司革了職。':'你不是鐵衣司的人，革不了你的職，可鐵衣司在你名下記了一筆：朝廷名聲 −10。'}`)}}
  if(used.length>=ROSTER.length)S('_d2名冊完',1)});
 
 /* ── P2Q08 鐵牛的飛刀（第 1 期結束後就有；不限期）──
@@ -442,9 +445,15 @@ DB.hook('d2KnifeGet',async()=>{const due=+F('P2Q08取刀日')||0;if(G.cal.day<du
 /* ── P2Q09 秦末與鯰魚灣的大鯰魚（P2E07 結識秦末後）── */
 DB.dialog('d2_P2Q09',`
 # start
-秦末：我跟你說過吧？剛進這遊戲那天，我在鯰魚灣讓一條鯰魚整個吞了。在牠肚子裡待了半個時辰，才被吐出來。
+@if flag:知曉後門 -> told
+秦末：你聽過天元河鯰魚灣那條大鯰魚沒有？剛進這遊戲那天，我讓牠整個吞了，在牠肚子裡待了半個時辰。
 秦末：那條魚還在。我想回去宰了牠——一個人不敢。你陪不陪？
-秦末：對了，我被吐出來的時候，是讓一股暗流沖出來的。那底下通到哪裡，我到現在都不知道。
+秦末：對了，我是讓一股暗流沖出來的。那底下通到哪裡，我到現在都說不清。
+-> ask
+# told
+秦末：鯰魚灣那條大鯰魚，上回喝酒跟你講過吧？就是牠把我吞了，害我從冰窟裡爬出來。
+秦末：那條魚還在。我想回去宰了牠——一個人不敢。你陪不陪？
+# ask
 ? 「走，替你報仇。」（去鯰魚灣打大鯰魚；打輸會被吞進去，死不了） -> yes
 ? 「一條魚而已，算了吧。」 -> no
 # yes
@@ -503,12 +512,12 @@ DB.dialog('d2_母巢',`
 /* ── P2Q11 曹俊雄：替漕幫押船到蘇洋渡口（P2E03 名額消息傳開後）。原本台詞說「辦三件事換漕幫名額」，程式沒有發名額，照使用者 2026-12-07 拿掉這個說法 ── */
 DB.dialog('d2_P2Q11',`
 # start
-曹俊雄：幫裡缺能打的押船人。押一船貨去蘇洋渡口，從這裡發船，經亭江城，水路兩天。往後委託板上有漕幫的押運單，多跑幾趟，幫裡會記得你。
+曹俊雄：幫裡缺能打的押船人。押一船貨去蘇洋渡口，從雲紋港口發船，順天元河南下，經亭江城，水路兩天。往後委託板上有漕幫的押運單，多跑幾趟，幫裡會記得你。
 曹俊雄：天元河上最近不太平，有個叫「水鬼」祁三的，專劫漕船。三百兩，你接不接？
 ? 「接。」（三百兩；路上要過兩天，可能遇到水匪） -> go
 ? 「改天吧。」 -> end
 # go
-旁白：船出了長河州府碼頭，順流而下。第二天傍晚，過了亭江城，河面上的蘆葦盪裡忽然撐出三條快船。
+旁白：船出了雲紋港口，順流而下。第二天傍晚，過了亭江城，河面上的蘆葦盪裡忽然撐出三條快船。
 祁三：（站在船頭，濕淋淋的頭髮貼在臉上）留下貨，人可以游回去。
 ? 拔刀（打一場；打輸貨被劫，只拿一百兩） -> fight
 ? 「貨分你一半，大家都好交代。」（不用打，照拿三百兩；善惡 −50） -> split
@@ -536,7 +545,8 @@ DB.dialog('d2_P2Q11',`
 ! flag P2Q11=擊退; money +100000; call d2Arrive
 `);
 DB.hook('d2Arrive',async()=>{World.set('漕幫委託數',(+F('漕幫委託數')||0)+1);S('P2Q11結',1);Quest.act('P2Q11','done');Clock.skipTo(G.cal.day+2,9);
- await UI.sys('貨交到了蘇洋渡口。你搭回程的船回到出發的碼頭，已經是兩天後的早上。')});
+ /* 押到就停在蘇洋（巡查 2026-12-08：原本寫搭船回出發的碼頭，人卻還站在原地，天數也對不上） */
+ await UI.sys('貨交到了蘇洋渡口，已經是兩天後的早上。你人在蘇洋州府，要回雲紋可以坐驛車或船。');if(MAP['蘇洋主街'])await Fx.run('call e5go 蘇洋主街 900')});
 
 /* ── P2Q12 何洋（主線 C 的 X9 直接演；這裡只接出洞後的客卿獎勵，見檔尾 sync）── */
 
@@ -727,10 +737,10 @@ C({id:'P2委-尋人',name:'尋人',giver:'各宗營地',board:RG.營地.slice(),
  desc:'有弟子在洞裡走散了，兩天內把人找回來。活要見人、死要見屍。',need:{cond:'flag:_d2尋人到',get text(){return G&&F('_d2尋人地')?'最後見到的地方：'+((MAP[F('_d2尋人地')]||{}).n||F('_d2尋人地')):''}},reward:{fx:'item yunling +1',text:'蘊靈丹 1 顆'},onTake:'call d2SeekTake'});
 bd('P2委-尋人','營地');
 C({id:'P2委-賭鬥',name:'賭鬥',giver:'擂台莊家',board:RG.雲紋.concat(RG.營地),level:'不限',cond:'flag:第1期結束',
- desc:'押注切磋，押什麼贏什麼。接下就上台。',need:{cond:'flag:_d2賭鬥完',text:'上台打一場'},reward:{text:'押注的錢'},onTake:'call d2Bet'});
+ desc:'押注切磋：押多少，打贏就贏多少，打輸就賠多少。接下就上台。',need:{cond:'flag:_d2賭鬥完',text:'上台打一場'},reward:{text:'押注的錢'},onTake:'call d2Bet'});
 bd('P2委-賭鬥','雲紋','營地');
 C({id:'P2委-鑑寶',name:'鑑寶',giver:'藥行、神兵閣、黑市',board:RG.雲紋.concat(RG.蘇洋,['藥行街']),level:'不限',cond:'flag:第1期結束',
- desc:'用看面板的本事鑑定真偽與年份（精神要夠）。每件五十到五百兩；鑑錯賠一倍。',need:{cond:'flag:_d2鑑完',text:'鑑一件'},reward:{text:'照物品等級'},onTake:'call d2Jianbao'});
+ desc:'用看面板的本事鑑定真偽與年份（精神要夠）。每件五十到五百兩；鑑錯了照同樣的數目賠給人家。',need:{cond:'flag:_d2鑑完',text:'鑑一件'},reward:{text:'照物品等級'},onTake:'call d2Jianbao'});
 bd('P2委-鑑寶','雲紋','蘇洋');
 C({id:'P2委-押運漕幫',name:'押運・漕幫貨船',giver:'漕幫',board:RG.長河.concat(RG.亭江),cond:'flag:第1期結束',
  desc:'替漕幫押一船貨到下游，一趟一百兩，要走兩個時辰。路上可能遇到劫匪，打退另加五十兩。常替漕幫跑船的人，總舵會記得。',need:{cond:'flag:_d2押運到',text:'押到'},reward:{money:100000,fx:'call dAdd 漕幫委託數 1'},onTake:'call d2Escort 漕幫'});
@@ -746,7 +756,7 @@ C({id:'P2委-礦蟲三層',name:'礦蟲清剿・省府礦洞三層與母巢',giv
  reward:{money:350000,exp:'2h',fx:'call facContrib 鐵衣司 +60 礦蟲全清; item 蟲蛹 +10; item 省府通行令; flag P2Q10=全清; call d2WhiteChest; quest P2Q10 done'},onTake:'call d2BugBase'});
 bd('P2委-礦蟲二層','雲紋');bd('P2委-礦蟲三層','雲紋');
 C({id:'P2委-礦幫清剿',name:'礦蟲清剿・礦幫',giver:'礦幫會館',board:['會館街','赤金礦'],level:'九品',cond:'flag:第1期結束',
- desc:'礦洞裡的礦蠍又多了，殺三十隻，在哪裡殺都算。',need:{kill:['scorp',30]},reward:{money:250000,exp:'1.5h',fac:['礦幫',5]}});
+ desc:'礦洞裡的礦蟲又多了，殺三十隻，在哪裡殺都算。',need:{kill:['scorp',30]},reward:{money:250000,exp:'1.5h',fac:['礦幫',5]}});
 
 DB.hook('d2WhiteChest',async()=>{if(Math.random()<.3&&DB.T.chest&&DB.T.chest['白箱']&&DB.T.hook.openChest)await DB.T.hook.openChest('白箱')});
 DB.hook('d2MsgTake',()=>{S('_d2傳訊到',undefined);S('_d2傳訊起',G.t);Inv.give('密信',1,true)});
@@ -763,11 +773,11 @@ DB.hook('d2Bet',async()=>{S('_d2賭鬥完',undefined);const st=await UI.ask('押
  const r=await Fight.start({id:'d2賭鬥',title:'賭鬥',enemies:[G.p.lv>=40?'劉武':'巨靈門外圍武者'],lethal:false,flee:false,loseText:'你被打下擂台，押的錢歸了對方。'});
  Pl.money(r.win?st:-st);S('_d2賭鬥完',1);UI.toast(r.win?'贏了 '+fmt(st):'輸了 '+fmt(st),r.win?'gold':'')});
 DB.hook('d2Jianbao',async()=>{S('_d2鑑完',undefined);const lv=10+Math.floor(Math.random()*80),pay=Math.round((50+lv*5.5)/10)*10*1000;Clock.advance(60,'鑑寶');
- const c=await UI.ask('鑑寶',`<p>櫃上擺著一件東西，看不出年份。鑑對了給 ${fmt(pay)}，鑑錯賠一倍。</p><p class="mut">你的精神 ${Pl.st('spi')}；這件東西的面板要精神約 ${lv} 才看得清。</p>`,[['鑑定',1],['推掉（不賠）',0]]);
+ const c=await UI.ask('鑑寶',`<p>櫃上擺著一件東西，看不出年份。鑑對了給 ${fmt(pay)}；鑑錯了要賠一樣多（${fmt(pay)}）。</p><p class="mut">你的精神 ${Pl.st('spi')}；這件東西的面板要精神約 ${lv} 才看得清。</p>`,[['鑑定',1],['推掉（不賠）',0]]);
  S('_d2鑑完',1);if(!c)return;const ok=Pl.st('spi')>=lv||Math.random()<.35;if(ok){Pl.money(pay);UI.toast('鑑定正確：'+fmt(pay),'gold')}else{Pl.money(-Math.min(G.p.money,pay));UI.toast('鑑錯了，賠 '+fmt(pay))}});
 DB.hook('d2Escort',async who=>{S('_d2押運到',undefined);Clock.advance(240,'押運');
  if(Math.random()<.4){await say2('旁白','半路殺出一夥賊人！');const r=await Fight.start('d2伏路');if(r.win){Pl.money(50000);UI.toast('擊退賊人，另加 50 兩','gold')}}
- S('_d2押運到',1);UI.toast((who=='漕幫'?'貨船':'兵器車')+'押到了，回公告牆交差','gold')});
+ S('_d2押運到',1);UI.toast((who=='漕幫'?'貨船':'兵器車')+'押到了，'+Bounty.backTxt(who=='漕幫'?'P2委-押運漕幫':'P2委-押運神兵閣'),'gold')});
 
 /* ═══════════════ 黑榜通緝（2.6.3）═══════════════
    接下後到出沒地的「通緝犯」互動點（地圖產生後登記；地圖不存在就換候選地圖）。賞金鐵衣司發，交活人加三成（bounty.js：交鐵衣司全額＋功勞，交府衙多兩成）。 */
@@ -822,37 +832,39 @@ const flagsHas=(rx,v)=>Object.keys(G.flags).some(k=>rx.test(k)&&G.flags[k]==v);
 const yl=()=>yangDead()?'雲若':'楊凌';
 const CH=[
  {id:'P2C天意神刀',key:'天意神刀',name:'天意神刀（二流飛刀術）',area:'長河州府鐵衣司（巨靈門案頭功）',need:'巨靈門案功勞第一',
-  open:()=>done('P2E04a')||done('P2E04d'),mine:()=>!!G.p.arts['天意神刀']||isMe(F('天意神刀持有者'))||isMe(F('巨靈門功勞第一')),
+  until:'巨靈門案結案的隔天',open:()=>done('P2E04e'),mine:()=>!!G.p.arts['天意神刀']||isMe(F('天意神刀持有者')),
   lost:()=>done('P2E06')||(dday('P2E04e')!=null&&G.cal.day>=dday('P2E04e')+1),alt:()=>{S('楊凌飛刀','流星飛刀');return`${yl()}沒拿到天意神刀，改領了三流飛刀術「流星飛刀」。`}},
  {id:'P2C行宮彩頭',key:'行宮彩頭',name:'行宮彩頭（金剛菩提、神魂大還丹、蘊靈丹與培元丹、極焰窟名額）',area:'雲紋省府・行宮',need:'行宮比武擊敗對應宗門',
-  open:()=>done('P2E04e'),mine:()=>flagsHas(/^行宮彩頭:/,'玩家'),lost:()=>done('P2E08'),alt:()=>`${yl()}在行宮少拿了幾樣彩頭，精神卡在六、七十之間。`},
+  until:'行宮比武結束',open:()=>done('P2E04e'),mine:()=>flagsHas(/^行宮彩頭:/,'玩家'),lost:()=>done('P2E08'),alt:()=>`${yl()}在行宮少拿了幾樣彩頭，精神卡在六、七十之間。`},
  {id:'P2C七寸劍',key:'七寸劍',name:'七寸劍',area:'雲紋省府・行宮',need:'行宮挑戰鐵衣司席，或替鐵衣司拿下',
-  open:()=>done('P2E04e'),mine:()=>isMe(F('七寸劍持有者'))||Inv.count('七寸劍')>0,lost:()=>done('P2E08')},
+  until:'行宮比武結束',open:()=>done('P2E04e'),mine:()=>isMe(F('七寸劍持有者'))||Inv.count('七寸劍')>0,lost:()=>done('P2E08')},
  {id:'P2C冰刀',key:'冰刀',name:'冰刀（天意神刀「冰」層）',area:'水麒麟洞・冰天雪原',need:'先有天意神刀，在洞內冰原修到融會貫通',
-  open:()=>done('P2E10'),mine:()=>isMe(F('冰刀'))||(!!G.p.arts['天意神刀']&&Arts.realm('天意神刀')>=2&&cday()>=1&&inCave()),lost:()=>cday()>=2||done('P2E11'),
+  cave:1,until:'進洞第 2 天開始',open:()=>done('P2E10'),mine:()=>isMe(F('冰刀'))||(!!G.p.arts['天意神刀']&&Arts.realm('天意神刀')>=2&&cday()>=1&&inCave()),lost:()=>cday()>=2||done('P2E11'),
   alt:()=>`${yl()}在冰原沒能把飛刀練出冰意，洞日 2 改用手弩和鶴嘴鋤迎敵。`},
- {id:'P2C冰霜靈芝',key:'冰霜靈芝',name:'冰霜靈芝（299 年）',area:'水麒麟洞・冰山冰室',need:'洞日 2 殺敵數超過楊凌',
-  open:()=>done('P2E10'),mine:()=>isMe(F('冰霜靈芝')),lost:()=>(!!F('冰霜靈芝')&&!isMe(F('冰霜靈芝')))||cday()>=3||done('P2E11'),alt:()=>`${yl()}沒吃到冰霜靈芝，等級停在三十八。`},
+ {id:'P2C冰霜靈芝',key:'冰霜靈芝',name:'冰霜靈芝（299 年）',area:'水麒麟洞・冰山冰室',need:'進洞第 2 天，殺敵數超過楊凌',
+  cave:1,until:'進洞第 3 天開始（只有進洞第 2 天這一天）',open:()=>done('P2E10'),mine:()=>isMe(F('冰霜靈芝')),lost:()=>(!!F('冰霜靈芝')&&!isMe(F('冰霜靈芝')))||cday()>=3||done('P2E11'),alt:()=>`${yl()}沒吃到冰霜靈芝，等級停在三十八。`},
  {id:'P2C麒麟靴',key:'麒麟靴',name:'七品麒麟靴（首位 40 級金箱）',area:'全服',need:'先到 40 級',
-  open:()=>done('P2E10'),mine:()=>isMe(F('麒麟靴'))||isMe(F('首位40')),lost:()=>(!!F('首位40')&&!isMe(F('首位40')))||done('P2E11'),alt:()=>`首位四十級的金箱不是${yl()}開的。他少了二十點敏捷，也沒有震懾。`},
+  until:'有人先開出首位 40 級金箱、或出洞',open:()=>done('P2E10'),mine:()=>isMe(F('麒麟靴')),lost:()=>(!!F('首位40')&&!isMe(F('首位40')))||done('P2E11'),alt:()=>`首位四十級的金箱不是${yl()}開的。他沒拿到那雙加二十點敏捷的麒麟靴。`},
  {id:'P2C火龍魚',key:'火龍魚',name:'火龍魚 30 條',area:'水麒麟洞・雪谷暗河',need:'先到雪谷，或和何洋分',
-  open:()=>done('P2E10'),mine:()=>/分|吞/.test(String(F('火龍魚')||'')),lost:()=>cday()>=4||done('P2E11'),alt:()=>`${yl()}沒吃到火龍魚，內功的進度慢了一截。`},
+  cave:1,until:'進洞第 4 天開始',open:()=>done('P2E10'),mine:()=>/分|吞/.test(String(F('火龍魚')||'')),lost:()=>cday()>=4||done('P2E11'),alt:()=>`${yl()}沒吃到火龍魚，內功的進度慢了一截。`},
  {id:'P2C地圖',key:'地圖',name:'水麒麟洞地圖 1/3',area:'水麒麟洞・雪谷暗河',need:'先找到持圖的人',
-  open:()=>done('P2E10'),mine:()=>(!!F('地圖')&&!/楊凌|無|雲若/.test(F('地圖')))||Inv.count('水麒麟洞地圖')>0,lost:()=>cday()>=4||done('P2E11'),alt:()=>'冰霧山改由池清瑤帶路，大隊晚到了半個時辰。'},
+  cave:1,until:'進洞第 4 天開始',open:()=>done('P2E10'),mine:()=>(!!F('地圖')&&!/楊凌|無|雲若/.test(F('地圖')))||Inv.count('水麒麟洞地圖')>0,lost:()=>cday()>=4||done('P2E11'),alt:()=>'冰霧山改由池清瑤帶路，大隊晚到了半個時辰。'},
  {id:'P2C麒麟鐵',key:'麒麟鐵',name:'麒麟鐵約 5 斤',area:'水麒麟洞・老礦洞三層',need:'先到老礦洞第 3 層',
-  open:()=>done('P2E10'),mine:()=>/玩家|分/.test(String(F('麒麟鐵')||'')),lost:()=>(!!F('麒麟鐵')&&!/玩家|分/.test(F('麒麟鐵')))||cday()>=4||done('P2E11'),alt:()=>`${yl()}沒挖到麒麟鐵，第 3 期他想打麒麟鶴嘴鋤，得來找你買。`},
+  cave:1,until:'進洞第 4 天開始',open:()=>done('P2E10'),mine:()=>/玩家|分/.test(String(F('麒麟鐵')||'')),lost:()=>(!!F('麒麟鐵')&&!/玩家|分/.test(F('麒麟鐵')))||cday()>=4||done('P2E11'),alt:()=>`${yl()}沒挖到麒麟鐵，第 3 期他想打麒麟鶴嘴鋤，得來找你買。`},
  {id:'P2C破甲飛刀',key:'破甲飛刀',name:'淬金破甲飛刀 ×10',area:'水麒麟洞・罹難谷口營地',need:'先和南宮越賭手弩並贏',
-  open:()=>done('P2E10'),mine:()=>Inv.count('淬金破甲飛刀')>0||isMe(F('破甲飛刀')),lost:()=>cday()>=8||done('P2E11')},
+  cave:1,until:'進洞第 8 天開始',open:()=>done('P2E10'),mine:()=>Inv.count('淬金破甲飛刀')>0||isMe(F('破甲飛刀')),lost:()=>cday()>=8||done('P2E11')},
  {id:'P2C天意真經',key:'天意真經',name:'天意真經（一流精神內功）',area:'水麒麟洞・罹難谷',need:'罹難谷開谷後，搶先找到它',
-  open:()=>done('P2E10'),mine:()=>isMe(F('天意真經'))||!!G.p.arts['天意真經']||Inv.count('天意真經秘笈')>0,lost:()=>cday()>=9||done('P2E11'),
+  cave:1,until:'進洞第 9 天開始',open:()=>done('P2E10'),mine:()=>isMe(F('天意真經'))||!!G.p.arts['天意真經']||Inv.count('天意真經秘笈')>0,lost:()=>cday()>=9||done('P2E11'),
   alt:()=>{S('天意門追查',1);return`${yl()}的精神卡在一百二左右。經書的事，總算沒再傳開。`}},
  {id:'P2C水菩提',key:'水菩提',name:'水菩提',area:'水麒麟洞・水菩提寒潭',need:'隱身符、硬搶，或趁寒潭結冰先一步取走',
-  open:()=>done('P2E10'),mine:()=>/玩家|上交|硬搶/.test(String(F('水菩提')||'')),lost:()=>done('P2E11'),alt:()=>`${yl()}沒吃到水菩提，精神沒能破一百六。`},
+  cave:1,until:'出洞',open:()=>done('P2E10'),mine:()=>/玩家|上交|硬搶/.test(String(F('水菩提')||'')),lost:()=>done('P2E11'),alt:()=>`${yl()}沒吃到水菩提，精神沒能破一百六。`},
  {id:'P2C觀星贓物',key:'觀星贓物',name:'觀星書院三袋贓物',area:'返程巨艦',need:'在船上撐過一場風波，事後去舉報',
-  open:()=>done('P2E11'),mine:()=>Inv.count('觀星贓物')>0||!!F('揭發觀星'),lost:()=>dday('P2E11')!=null&&G.cal.day>=dday('P2E11')+2}];
-for(const o of CH)DB.event({id:o.id,kind:'chance',name:o.name,pre:NOPRE,days:[0,0],tries:[{}],where:{area:o.area},need:o.need,get takenBy(){return G?yl():'楊凌'}});
+  until:'出洞後第 2 天',open:()=>done('P2E11'),mine:()=>Inv.count('觀星贓物')>0||!!F('揭發觀星'),lost:()=>dday('P2E11')!=null&&G.cal.day>=dday('P2E11')+2}];
+for(const o of CH)DB.event({id:o.id,kind:'chance',name:o.name,pre:NOPRE,days:[0,0],tries:[{}],where:{area:o.area},need:o.need,untilText:o.until,get takenBy(){return G?yl():'楊凌'}});
 function chanceSync(){if(!G||!G.chance||!F('第1期結束'))return;
  for(const o of CH){const c=Ev.cs(o.id);if(c.s=='完成'||c.s=='沒機會')continue;let mine=false,lost=false;try{mine=o.mine();lost=!mine&&o.lost()}catch(e){continue}
+  /* 洞裡的機緣：沒進洞的人不出現，也不會在出洞時一口氣跳一串失敗（測試總表 82） */
+  if(c.s=='未開'&&o.cave&&!F('_入洞'))continue;
   if(c.s=='未開'&&(mine||lost||o.open())){c.s='開放';c.from=G.cal.day;c.to=G.cal.day+9999;c.seen=1}
   if(c.s!='開放'&&c.s!='進行中')continue;
   if(mine){Ev.cact(o.id,'done');if(!F(o.key+'持有者'))S(o.key+'持有者','玩家');if(!yangDead()){S('楊凌缺:'+o.key,1);const t=o.alt&&o.alt();if(t)Ev.news(t,'傳聞')}}
@@ -863,7 +875,7 @@ function chanceSync(){if(!G||!G.chance||!F('第1期結束'))return;
 
 /* ═══════════════ 感情線（2.10）═══════════════
    接第 1 期 ev_c 的系統：P1C.ROM[角色]={like 喜歡的禮物, gate 第 n 段的條件}；劇情 c_戀_<角色>_1～4（好感 20／40／60／80）。
-   設計書寫「本期最多到 N」的，用 gate 擋（池清瑤 79、薑天愛 59、崔鶯 79；段小蠻遇到剃度的玩家 39）。全部點到為止，過夜一律 fade。 */
+   設計書寫「本期最多到 N」的，用 gate 擋（池清瑤 79、姜天愛 59、崔鶯 79；段小蠻遇到剃度的玩家 39）。全部點到為止，過夜一律 fade。 */
 const ROM2={
  池清瑤:{like:['xuyuan','yangqi'],gate:{1:'d2洞日:4-10｜node:P2E11',2:'d2洞日:4-10｜node:P2E11',3:'node:P2E11',4:()=>false}},
  方芸:{like:['ore2','yunling'],gate:{2:'d2洞日:1-10｜node:P2E11',4:'node:P2E13'}},
@@ -1029,16 +1041,16 @@ RS('段小蠻',4,`
 段小蠻：今晚，別走了。
 ! fade 茶香還沒散，窗外的鐘聲響了一下，又一下。
 `);
-/* 薑天愛（本期最多到 59） */
+/* 姜天愛（本期最多到 59） */
 RS('薑天愛',1,`
-薑天愛：（拎著一把嶄新的鎬子）說好了，今天比誰挖得多！輸的人請吃飯！
+姜天愛：（拎著一把嶄新的鎬子）說好了，今天比誰挖得多！輸的人請吃飯！
 旁白：一個時辰後，她看著你身後那堆礦石，鎬子差點掉在地上。
-薑天愛：……再比一次！這次不算！
+姜天愛：……再比一次！這次不算！
 `);
 RS('薑天愛',2,`
-旁白：黑暗水段那次之後，薑天愛一直沒提你救她的事。
+旁白：黑暗水段那次之後，姜天愛一直沒提你救她的事。
 旁白：可今天礦洞裡最好的那個礦點，她早早就站在旁邊，看見你來，扭頭就走。
-薑天愛：（頭也不回）我、我挖累了！那裡讓給你，別想多！
+姜天愛：（頭也不回）我、我挖累了！那裡讓給你，別想多！
 `);
 /* 崔鶯（要先帶她出洞；本期最多到 79） */
 RS('崔鶯',1,`
@@ -1138,13 +1150,17 @@ DB.dialog('d2_張妍',`
 # start
 @if flag:P2Q01 -> after
 張妍：……你也在這裡？
-? 「好久不見。」 {dialog d2_P2Q01} -> end
+? 「好久不見。」 [?!flag:P2Q01,qlv:P2Q01] {dialog d2_P2Q01} -> end
 ? 洞察 [?skill:洞察] {call insight 張妍} -> start
 ? 偷看面板 {call view 張妍} -> start
 ? 離開 -> end
 # after
 @if flag:P2Q01=輕活 -> easy
+@if flag:P2Q01=揭穿 -> exposed
 張妍：今天又挖了十斤，手都麻了。可是升了一級！
+-> menu
+# exposed
+張妍：李俊走了。我一個人挖礦，反倒踏實些。……那天，謝謝你。
 -> menu
 # easy
 張妍：帳房的活不累，就是太悶了。
@@ -1157,7 +1173,7 @@ DB.dialog('d2_張妍',`
 DB.dialog('d2_曹俊雄',`
 # start
 曹俊雄：漕幫的船，天元河上跑了三十年。有事？
-? 押船去蘇洋 [?d後:P1E11+3,!node:P2E11,!flag:P2Q11結,qlv:P2Q11] {dialog d2_P2Q11} -> end
+? 押船去蘇洋 [?d後:P1E11+3,!flag:P2Q11結,qlv:P2Q11] {dialog d2_P2Q11} -> end
 ? 離開 -> end
 `);
 NPC2('張妍','張妍','張妍',[AT2('赤金礦',1100,[7,19],'flag:第1期結束'),{h:[0,24],hide:1}],'d2_張妍');
@@ -1230,7 +1246,7 @@ opt('溫空懸','? 藥幫的收購約 [?node:P2E04a,!node:P2E11,!flag:P2Q05,qlv:
 opt('黃四海','? 交收購約的貨 [?flag:P2Q05=簽] {contract deliver P2Q05} -> start','? 還藥幫的欠款 [?flag:欠款:藥幫] {call d2還藥幫} -> start');
 opt('鐵牛','? 訂製飛刀 [?flag:第1期結束,!flag:P2Q08=訂] {call d2Knife} -> start','? 取飛刀 [?flag:P2Q08=訂] {call d2KnifeGet} -> start');
 opt('秦末','? 秦末說起鯰魚灣 [?!flag:P2Q09,qlv:P2Q09] {dialog d2_P2Q09} -> end');
-opt('曹俊雄','? 押船去蘇洋 [?d後:P1E11+3,!node:P2E11,!flag:P2Q11結,qlv:P2Q11] {dialog d2_P2Q11} -> end');
+opt('曹俊雄','? 押船去蘇洋 [?d後:P1E11+3,!flag:P2Q11結,qlv:P2Q11] {dialog d2_P2Q11} -> end');
 opt('綿正東','? 老礦洞的麒麟鐵 [?d2洞日:3-4,!flag:麒麟鐵,!flag:P2Q13] {dialog d2_P2Q13} -> end');
 opt('秦長老','? 收藥、鑑寶的事 [?d後:P2E11+1,qlv:P2Q16] {dialog d2_P2Q16} -> end','? 交收購約的貨（死人谷） [?contract:P2委約-死人谷=簽約] {contract deliver P2委約-死人谷} -> start');
 opt('了因','? 了因欲言又止 [?d2掛單,!flag:P2Q20,qlv:P2Q20] {dialog d2_P2Q20} -> end');

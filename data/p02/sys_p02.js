@@ -222,7 +222,7 @@ const Sys2=(()=>{
   /* ── 面板 ── */
   function panel(b){if(!G.p2||!G.p2.cave)return;const c=C(),n=day(),z=here();if(!z&&n<0&&!c.cold&&!c.frags.length)return;
    b.append(Object.assign(document.createElement('h3'),{textContent:'秘境・水麒麟洞'}));const d=document.createElement('div');d.className='card';
-   const L=[];if(n>=0)L.push(`洞日 ${n}${n==0?'（出航、競價）':''}　${breath()?'水麒麟'+breath():''}${n>=0&&n<=10?`　第 10 日午時冰封`:''}`);
+   const L=[];if(n>=0)L.push(`洞日 ${n}${n==0?'（出航、競價那兩天）':'（進洞第 '+n+' 天）'}　${breath()?'水麒麟'+breath():''}${n>=0&&n<=10?`　第 10 日午時冰封`:''}`);
    L.push(`寒冷值 ${Math.round(c.cold)}／100<div class="p2bar"><u style="width:${c.cold}%"></u></div><small class="mut">30 敏捷 −10%　60 力敏 −25%、每時辰生命 −5%　90 昏迷　100 凍死</small>`);
    if(z)L.push(`這裡：${esc(z.name)}，每時辰寒冷 ${Math.round(rate(z))}${z.snow&&storm(G.map)?'（暴風雪）':''}`);
    L.push(`避水丹 ${Inv.count('避水丹')} 顆${c.pill>0?`，藥力還剩 ${Math.ceil(c.pill)} 分鐘`:''}　<small class="mut">每顆 60 分鐘；水下每回合戰鬥扣 1 分鐘</small>`);
@@ -269,7 +269,7 @@ const Sys2=(()=>{
   Cond.add(/^favor:(.+)$/,m=>((P().favor||{})[m[1]]||0)>0);
   DB.on('day',()=>{if(!G||!G.p2||!G.p2.merit)return;for(const k in G.p2.merit){const e=G.p2.merit[k];if(e.s=='待發'&&e.due!=null&&G.cal.day>=e.due)pay(k,1)}});
   function panel(b){const E=Object.entries(P().merit||{});const F=P().favor||{};if(!E.length&&!Object.keys(F).length)return;b.append(Object.assign(document.createElement('h3'),{textContent:'功勞簿'}));
-   for(const[k,e]of E){const c=document.createElement('div');c.className='card';c.innerHTML=`<b>${esc(k)}</b>　<span class="mut">${e.s=='待發'?(e.due!=null?`約第 ${e.due} 天結案發放`:'等結案或上報覆核'):e.s=='讓出'?'讓給 '+esc(World.npcName(e.to)):'已發放'}</span><small>功勞約 ${e.h} 個時辰的經驗${e.fx.length?'，另有賞賜':''}${e.why.length?'　'+e.why.map(esc).join('、'):''}</small>`;b.append(c)}
+   for(const[k,e]of E){const c=document.createElement('div');c.className='card';c.innerHTML=`<b>${esc(k)}</b>　<span class="mut">${e.s=='待發'?(e.due!=null?`約第 ${e.due} 天結案發放`:'等結案或上報覆核'):e.s=='讓出'?'讓給 '+esc(World.npcName(e.to)):'已發放'}</span><small>功勞約 ${Math.round(e.h/3*10)/10} 個時辰的經驗${e.fx.length?'，另有賞賜':''}${e.why.length?'　'+e.why.map(esc).join('、'):''}</small>`;b.append(c)}
    const fk=Object.keys(F).filter(k=>F[k]>0);if(fk.length)b.append(Object.assign(document.createElement('p'),{className:'mut',textContent:'人情：'+fk.map(k=>World.npcName(k)+(F[k]>1?' ×'+F[k]:'')).join('、')}))}
   return{pay,panel}})();
 
@@ -319,8 +319,9 @@ const Sys2=(()=>{
   async function settle(id,auto){const d=DB.T.contract[id],s=K()[id];if(!d||!s||s.s!='簽約')return;
    if(s.got>=need(d)){s.s='履約';UI.sysQueue('收購約',`「${d.name||id}」履約完成。`);if(d.ok)await Fx.run(d.ok);return}
    if(s.got>0){const owe=byValue(d)?left(d,s):left(d,s)*unitPrice(d);s.s='補差';s.owe=owe;const paid=Math.min(owe,G.p.money);G.p.money-=paid;UI.hud();UI.sysQueue('收購約',`「${d.name||id}」交付不足，照市價補差額 ${Pl.fmtMoney(owe)}${paid<owe?`（身上只夠付 ${Pl.fmtMoney(paid)}，其餘記帳）`:''}。`);if(paid<owe)World.set('欠款:'+(d.who||id),owe-paid);if(d.short)await Fx.run(d.short);return}
-   const pen=advPrice(d)*2;s.s='違約';const paid=Math.min(pen,G.p.money);G.p.money-=paid;UI.hud();const days=d.black!=null?d.black:30;if(d.who&&days)B()[d.who]=G.cal.day+days;
-   UI.sysQueue('收購約',`「${d.name||id}」${auto?'期限到了，':''}你一件都沒交：照預支物市價兩倍賠 ${Pl.fmtMoney(pen)}${paid<pen?`（只賠得出 ${Pl.fmtMoney(paid)}）`:''}${d.who&&days?`，${d.who}把你列入黑名單 ${days} 天`:''}。`);if(paid<pen)World.set('欠款:'+(d.who||id),pen-paid);if(d.fail)await Fx.run(d.fail)}
+   /* pen：約上寫明的違約金（沒寫就是預支物市價兩倍）；只跳一個視窗（測試總表 86） */
+   const pen=d.pen!=null?d.pen:advPrice(d)*2;s.s='違約';const paid=Math.min(pen,G.p.money);G.p.money-=paid;UI.hud();const days=d.black!=null?d.black:30;if(d.who&&days)B()[d.who]=G.cal.day+days;
+   UI.sysQueue('收購約',`「${d.name||id}」${auto?'期限到了，':''}你一件都沒交：照約賠 ${Pl.fmtMoney(pen)}${paid<pen?`（只賠得出 ${Pl.fmtMoney(paid)}）`:''}${d.who&&days?`，${d.who}把你列入黑名單 ${days} 天`:''}。`);if(paid<pen)World.set('欠款:'+(d.who||id),pen-paid);if(d.fail)await Fx.run(d.fail)}
   async function deliver(id){const d=DB.T.contract[id],s=K()[id];if(!d||!s){UI.toast('沒有這份收購約');return}if(s.s!='簽約'){UI.toast(`這份收購約已經${s.s}了`);return}
    for(;;){const L=elig(d);const have=L.reduce((a,k)=>a+(byValue(d)?((DB.T.item[k]||{}).price||0)*Inv.count(k):Inv.count(k)),0);
     const c=await UI.ask(esc(d.name||id),`<p>交付物：${esc((d.give||{}).cat||((d.give||{}).items||[]).map(nm).join('、'))}，要 ${fmt(d,need(d))}；已交 ${fmt(d,s.got)}</p><p>期限：開服第 ${s.due} 天（${s.due-G.cal.day>=0?'還剩 '+(s.due-G.cal.day)+' 天':'已過期'}）</p><p class="mut">身上符合的：${L.map(k=>nm(k)+' ×'+Inv.count(k)).join('、')||'沒有'}</p>`,
@@ -411,7 +412,10 @@ const Sys2=(()=>{
    if(s){const p=prog(s.m);box.append(el('div','',`<b>${COL[s.t]}箱</b><small class="mut">鎖住</small>`),el('div','mid',`<b>${Math.floor(p)}%</b><div class="p2bar"><u style="width:${p}%"></u></div><small class="mut">成功率 ${Math.round(s.rate*100)}%　100% 才揭曉成敗</small>`),el('div','',`<b>${COL[s.t]}箱</b><small class="mut">鎖住</small>`))}
    else box.append(el('div','','<small class="mut">左格</small>'),el('div','mid','<small class="mut">高一級的寶箱</small>'),el('div','','<small class="mut">右格</small>'));
    b.append(box);
-   b.append(el('p','mut',`左右各放一個同色寶箱，中間產出高一級的寶箱（白→藍→銀→金→紫，沒有綠色；本期最高融到紫箱）。下一次成功率 ${Math.round(f.rate*100)}%（失敗後 20%、再失敗 40%，成功後回到 10%）。約 12 小時到 45%、3 天到 99%，100% 才揭曉；這段時間兩個寶箱鎖住。失敗兩個寶箱都消失。`));
+   b.append(el('p','mut','左右各放一個同色寶箱，中間產出高一級的寶箱（白→藍→銀→金→紫，沒有綠色；本期最高融到紫箱）。'));
+   /* 使用者 2026-12-08：成功率和融合進度兩種百分比分兩行寫 */
+   b.append(el('p','mut',`成功率：下一次 ${Math.round(f.rate*100)}%（失敗後 20%、再失敗 40%，成功後回到 10%）。`));
+   b.append(el('p','mut','融合進度：約 12 個遊戲小時到 45%、3 個遊戲天到 99%，到 100% 才揭曉成敗；這段時間兩個寶箱鎖住。失敗的話兩個寶箱都消失。'));
    if(!s){const x=el('button','btn red','放入寶箱');x.onclick=async()=>{await put();UI.render()};b.append(x)}
    const L=Object.keys(G.inv).filter(k=>tierOf(k)!=null);b.append(el('p','',L.length?'身上的寶箱：'+L.map(k=>`${esc(nm(k))} ×${Inv.count(k)}`).join('、'):'<span class="mut">身上沒有寶箱。</span>'))}
   tab.show=()=>!!(World.flag('融合槽開放')||(G.rank&&G.rank.first&&G.rank.first.首位40&&G.rank.first.首位40.who));/* 使用者定案：全服首位 40 級出現（公告）後才出現「融合」分頁，之前不劇透 */
@@ -423,14 +427,14 @@ const Sys2=(()=>{
  /* ════════ 9. 角色分頁：戰力評估、名額、功勞簿、暗線、收購約、秘境 ════════ */
  setTimeout(()=>{if(!UI.addChar)return;UI.addChar(b=>{if(!G||!G.p)return;
   if(Phase.cur()>=2||sixth()){const d=document.createElement('div');d.className='card';const six=sixth();const bad=six&&!Ev.isDone('P2E11');
-   d.innerHTML=`<b>目前戰力評估：${esc(evalTxt())}</b>${Phase.cur()==2&&!Ev.isDone('P2E11')?`<small class="${bad?'':'mut'}" ${bad?'style="color:#c0402a"':''}>${bad?'已達新晉六品：水麒麟洞品級檢測會取消你的資格。':'水麒麟洞只收七品以下：基礎力 100 且敏 70，或同時運轉兩門內功，就算六品氣息。'}</small>`:''}<small class="mut">基礎力 ${G.p.str}　基礎敏 ${G.p.agi}（裝備、精神不計）　自由點不加不會消失</small>`;b.append(d)}
+   d.innerHTML=`<b>目前戰力評估：${esc(evalTxt())}</b>${Phase.cur()==2&&!Ev.isDone('P2E11')?`<small class="${bad?'':'mut'}" ${bad?'style="color:#c0402a"':''}>${bad?'已達新晉六品：水麒麟洞品級檢測會取消你的資格。':'進水麒麟洞前，別讓基礎力到 100、同時基礎敏到 70，也別同時運轉兩門內功，否則會被當成六品擋在洞外。'}</small>`:''}<small class="mut">基礎力 ${G.p.str}　基礎敏 ${G.p.agi}（裝備、精神不計）　自由點可以先留著不加，不會消失</small>`;b.append(d)}
   Quota.panel(b);Merit.panel(b);Contract.panel(b);Spy.panel(b);Cave.panel(b)})},0);
 
  /* ════════ 10. 期數切換：第 1 期結束 → 第 2 期 ════════ */
  async function phaseIn(){World.set('_第2期開場',1);
-  const t='全服公告：神域開服的第一個階段結束了。趙國南方的雲紋省府、蘇洋州府、天元河一帶陸續有玩家抵達；大衍劍宗、觀星書院雲紋分院、羅漢寺開始接納玩家。';
+  const t='全服公告：神域開服的第一個階段結束了。趙國南方的雲紋省府、蘇洋州府、天元河一帶陸續有玩家抵達；大衍劍宗、觀星書院雲紋分院、羅漢寺開始接納從長河州府南下的玩家。';
   Ev.news(t,'公告');Snd.play('gong');await UI.ask('全服公告',`<p class="systx">${esc(t)}</p>`,[['知道了',1]]);
-  await UI.ask('第 2 期開放',`<p><b>新地區</b>：雲紋省府（行宮）、蘇洋州府、天元河（水麒麟洞八十年開一次）</p><p><b>新勢力</b>：大衍劍宗（劍客）、觀星書院雲紋分院（童生）、羅漢寺（狂僧，門檻很高）</p><p><b>擂台比武</b>：擊倒、認輸、出界判負，禁止殺人；場與場之間可以加點</p><p><b>秘境</b>：水麒麟洞要名額、避水丹，洞裡有寒冷值；十天後冰封，死了就是真死</p><p><b>功勞簿</b>：辦案的功勞結案後才一次發經驗（角色分頁）</p><p><b>收購約</b>：預支丹藥、到期交貨的合約（角色分頁）</p><p><b>戰力評估</b>：角色分頁顯示「上七品／新晉六品」；跨入六品會失去水麒麟洞資格，加點前會提醒</p><p class="mut">本期還沒有公頻，消息多半從酒樓傳聞、告示牆和熟人口中聽到。</p>`,[['開始第 2 期',1]]);
+  await UI.ask('第 2 期開放',`<p><b>新地區</b>：雲紋省府（行宮）、蘇洋州府、天元河（水麒麟洞八十年開一次）</p><p><b>新勢力</b>：大衍劍宗（劍客）、觀星書院雲紋分院（童生）、羅漢寺（狂僧，門檻很高）</p><p><b>接下來</b>：主線在長河州府展開，時間、地點寫在任務日誌的主線分頁；想加入新勢力，到雲紋省府一帶打聽</p><p><b>擂台比武</b>：擊倒、認輸、出界判負，禁止殺人；場與場之間可以加點</p><p><b>秘境</b>：水麒麟洞要名額、避水丹，洞裡有寒冷值；十天後冰封，死了就是真死</p><p><b>功勞簿</b>：辦案的功勞結案後才一次發經驗（角色分頁）</p><p><b>收購約</b>：預支丹藥、到期交貨的合約（角色分頁）</p><p><b>戰力評估</b>：角色分頁顯示「上七品／新晉六品」；跨入六品會失去水麒麟洞資格，加點前會提醒</p><p class="mut">本期還沒有公頻，消息多半從酒樓傳聞、告示牆和熟人口中聽到。</p>`,[['開始第 2 期',1]]);
   UI.hud();Save.auto()}
  let pin=0,calm=0;setInterval(()=>{try{if(pin||!G||!G.flags||!G.flags.第1期結束||G.flags._第2期開場)return;if(!idle()){calm=0;return}if(++calm<3)return;calm=0;pin=1;Ex.busy=true;phaseIn().catch(e=>console.error('第2期開場',e)).finally(()=>{pin=0;Ex.busy=false})}catch(e){console.error(e)}},1500);
 

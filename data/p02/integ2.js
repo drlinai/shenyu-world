@@ -36,7 +36,7 @@ if(DB.T.first.首位40)DB.T.first.首位40.req='flag:第1期結束';
 /* 張妍、李俊是玩家（非原住民）：有等級。李俊是神仙教少教主，藏了實力（第 3 期 Lv18、25／20／6） */
 if(DB.T.npc.張妍)DB.npc({id:'張妍',panel:{native:0,lv:9,job:'無',str:10,agi:8,spi:5}});
 if(DB.T.npc.李俊)DB.npc({id:'李俊',panel:{native:0,lv:14,job:'無',str:20,agi:16,spi:6}});
-/* 有素質但漏了等級的玩家：秦末（第 1 期末 20 級，P2Q09 會連升數級）、薑天愛（本期 28→32）；池清瑤是九仙道宮原住民（七品第一人），改回原住民 */
+/* 有素質但漏了等級的玩家：秦末（第 1 期末 20 級，P2Q09 會連升數級）、姜天愛（本期 28→32）；池清瑤是九仙道宮原住民（七品第一人），改回原住民 */
 if(DB.T.npc.秦末)DB.npc({id:'秦末',panel:{lv:24}});
 if(DB.T.npc.薑天愛)DB.npc({id:'薑天愛',panel:{lv:30}});
 if(DB.T.npc.池清瑤)DB.npc({id:'池清瑤',panel:{native:1}});
