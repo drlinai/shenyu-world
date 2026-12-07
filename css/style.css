@@ -143,3 +143,4 @@ body{-webkit-text-stroke:.4px currentColor}b,h1,h2,h3,#sayname,.btn{-webkit-text
 .bar.qi.off{opacity:.55}.bar s.dmg{position:absolute;top:0;bottom:0;background:#fff;text-decoration:none;animation:dmgb .6s infinite alternate}@keyframes dmgb{from{opacity:.85}to{opacity:.2}}
 #bme .lv,#binfo .lv{font-size:13px;margin-left:8px;color:#e8d9b5;font-weight:400;white-space:nowrap}
 @media(max-width:700px){#bme .stl{flex-wrap:wrap;white-space:normal;gap:0 7px}}
+.sv{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px}.sv b{font-size:19px;line-height:1.3}.sv b.bo{color:#b98a2e;margin-left:10px}.sv i{font-style:normal;font-size:12.5px;opacity:.65}small.sv2{display:block;line-height:1.5;font-size:12.5px}
