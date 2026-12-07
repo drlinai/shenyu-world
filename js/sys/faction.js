@@ -22,19 +22,22 @@ const Fac=(()=>{
  const rank=id=>member(id)?st(id).r:-1;
  const contrib=id=>member(id)?st(id).c:0;
  const rankName=id=>{const s=st(id),d=D(id);return s&&d&&d.ranks[s.r]?d.ranks[s.r].name:''};
+ /* 職缺（捕頭、主事……）：跟職位等級分開（使用者 2026-12-08），條件成立就掛著 */
+ const post=id=>{const d=D(id);if(!member(id)||!d||!d.posts)return null;return d.posts.find(p=>typeof p.cond=='function'?p.cond():Cond.ok(p.cond))||null};
+ /* 職位名本身有括號時用「・」接職缺（測試總表 142：「武僧（外院）（俗家）」） */const fullName=id=>{const p=post(id),r=rankName(id);return r+(p?(/）$/.test(r)?'・'+p.name:'（'+p.name+'）'):'')};
  const list=()=>Object.keys(S()).filter(member);
  const jobbed=()=>Object.keys(S()).filter(k=>st(k).job);
  function mainId(){for(const k of jobbed()){const d=D(k);if(d&&d.job==G.p.job)return k}return list()[0]||null}
  function jobTxt(){const p=G.p;if(p.job)return p.job+(p.job2?'（'+p.job2+'）':'');return Object.keys(p.arts||{}).length?'武者':'無'}
  /* 面板「勢力」欄、稱呼 */
- function sync(){const p=G.p,L=list();const m=mainId();p.faction=L.length?[m,...L.filter(k=>k!=m)].filter(Boolean).map(k=>D(k).name+'・'+rankName(k)).join('、'):''}
- function title(){const p=G.p,f=p.sex=='女';const m=mainId();if(!m)return'';const s=st(m),d=D(m);const r=d.ranks[s.r]||{};/* 只代換姓名：用 Txt.fill 會算 {稱呼}，又回頭呼叫這裡，造成無限遞迴 */if(r.title)return r.title.replace(/\{姓\}/g,G.p.sur).replace(/\{名\}/g,G.p.name);return''}
+ function sync(){const p=G.p,L=list();const m=mainId();p.faction=L.length?[m,...L.filter(k=>k!=m)].filter(Boolean).map(k=>D(k).name+'・'+fullName(k)).join('、'):''}
+ function title(){const p=G.p,f=p.sex=='女';const m=mainId();if(!m)return'';const s=st(m),d=D(m);const r=Object.assign({},d.ranks[s.r]||{},(post(m)||{}).title?{title:post(m).title}:{});/* 只代換姓名：用 Txt.fill 會算 {稱呼}，又回頭呼叫這裡，造成無限遞迴 */if(r.title)return r.title.replace(/\{姓\}/g,G.p.sur).replace(/\{名\}/g,G.p.name);return''}
  /* ── 並列職業（1.5.6）── 主職 → 想並列的勢力：1 可以、0 不行、'俗家' 只能俗家、'客卿' 只能當客卿、'起疑' 可以但師長好感 −10 */
  const PAR={捕快:{苦覺寺:'俗家',山河宗:'客卿',礦幫:1,藥幫:1},武僧出家:{鐵衣司:1,山河宗:0,礦幫:1,藥幫:1},武僧俗家:{鐵衣司:1,山河宗:1,礦幫:1,藥幫:1},
   刀衛:{鐵衣司:'起疑',苦覺寺:0,礦幫:1,藥幫:1},礦師:{鐵衣司:1,苦覺寺:'俗家',山河宗:1,藥幫:1},藥徒:{鐵衣司:1,苦覺寺:'俗家',山河宗:1,礦幫:1}};
  const keyOf=k=>{const d=D(k),s=st(k);return d.job=='武僧'?'武僧'+(s.monk||'俗家'):d.job};
  /* 能不能加入：回傳 {ok, note, why} */
- function canJoin(id){const s=st(id);if(s&&s.enemy)return{ok:0,why:'你是'+D(id).name+'的叛徒'};if(s&&s.left)return{ok:0,why:'你已經辭別過'+D(id).name+'，這一期回不去了'};if(member(id))return{ok:0,why:'已經是成員'};
+ function canJoin(id){const s=st(id);if(s&&s.wanted)return{ok:0,why:D(id).name+'正在通緝你'};if(s&&s.enemy)return{ok:0,why:'你是'+D(id).name+'的叛徒'};if(s&&s.left)return{ok:0,why:'你已經辭別過'+D(id).name+'，這一期回不去了'};if(member(id))return{ok:0,why:'已經是成員'};
   const L=list();if(L.length>=2)return{ok:0,why:'本期最多一個主職業加一個並列職業（已經有兩個勢力）'};
   let note='';for(const k of L){const r=PAR[keyOf(k)];const v=r?r[id]:1;if(v===0)return{ok:0,why:`${D(k).name}的人不能加入${D(id).name}`+(keyOf(k)=='武僧出家'?'（佛門不入他宗）':'')};if(typeof v=='string')note=v}
   /* 鐵衣司官身不能拜入山河宗（只能當客卿），不論先後 */
@@ -61,10 +64,14 @@ const Fac=(()=>{
  /* ── 貢獻、晉升 ── */
  function addC(id,n,why){if(!member(id))return;const s=st(id);s.c=Math.max(0,s.c+n);if(n)UI.toast(`${D(id).cname||'貢獻'} ${n>0?'+':''}${n}${why?'（'+why+'）':''}`,n>0?'gold':'')}
  function nextNeed(id){const d=D(id),s=st(id),n=d.ranks[s.r+1];if(!n)return{none:1,txt:'已經是最高職位'};if(d.ranks[s.r].cap)return{none:1,txt:'本期的上限就是「'+d.ranks[s.r].name+'」'};
-  const miss=[];if(n.c&&s.c<n.c)miss.push(`${d.cname||'貢獻'} ${s.c}/${n.c}`);if(n.cond&&!Cond.ok(n.cond))miss.push(n.need||'還有條件沒達成');if(n.job&&!s.job)miss.push('要先轉職'+d.job);if(s.keqing)miss.push('客卿不能晉升');return{n,miss,txt:`下一階「${n.name}」：${n.need||((d.cname||'貢獻')+' '+n.c)}`}}
+  const miss=[];if(n.c&&s.c<n.c)miss.push(`${d.cname||'貢獻'} ${s.c}/${n.c}`);/* 還差只列沒做到的（測試總表 69）：condNeed 可以是字或函式；沒寫的話，need 開頭的貢獻那段已經另外列了，拿掉 */
+  if(n.cond&&!Cond.ok(n.cond)){let t=typeof n.condNeed=='function'?n.condNeed(G):n.condNeed;if(!t){t=n.need||'還有條件沒達成';if(n.c&&t.includes('＋'))t=t.split('＋').slice(1).join('＋')}miss.push(t)}
+  /* 轉職才升的那一階（苦覺寺武僧）：沒轉職不能靠「申請晉升」升上去（測試總表 39） */
+  if(n.onJob&&!s.job)miss.push('要先轉職'+(d.job||''));if(n.job&&!s.job)miss.push('要先轉職'+d.job);if(s.keqing)miss.push('客卿不能晉升');return{n,miss,txt:`下一階「${n.name}」：${n.need||((d.cname||'貢獻')+' '+n.c)}`}}
  function promote(id,quiet){if(!member(id))return false;const q=nextNeed(id);if(q.none){if(!quiet)UI.toast(q.txt);return false}if(q.miss.length){if(!quiet)UI.ask('晉升',`<p>${UI.esc(q.txt)}</p><p class="mut">還差：${UI.esc(q.miss.join('、'))}</p>`,[['知道了',1]]);return false}
   setRank(id,st(id).r+1);return true}
- function setRank(id,r){const d=D(id),s=st(id);if(!s||!d.ranks[r])return;s.r=r;const R=d.ranks[r];for(const it of R.give||[])if(!Inv.has(it))Inv.give(it,1,true);for(const a of R.arts||[])if(!G.p.arts[a]&&!Inv.has(Arts.bookOf(a)))Arts.learn(a);
+ /* 跳級（劇情直接升好幾階）時，中間每一階配發的東西也補給（巡查 2026-12-08） */
+ function setRank(id,r){const d=D(id),s=st(id);if(!s||!d.ranks[r])return;const r0=s.r;s.r=r;const R=d.ranks[r];for(let i=Math.min(r0+1,r);i<=r;i++){const Q=d.ranks[i];for(const it of Q.give||[])if(!Inv.has(it))Inv.give(it,1,true);for(const a of Q.arts||[])if(!G.p.arts[a]&&!Inv.has(Arts.bookOf(a)))Arts.learn(a)}
   World.set('職位:'+id,R.name);sync();Snd.play('level');UI.sysPop(`${d.name}：升任「${R.name}」`,R.perk||'');DB.emit('promote',id,r);UI.hud()}
  /* ── 門內功課：每天一次；連續三天沒做扣貢獻（13.3、13.4）── */
  function duty(id){if(!member(id)){UI.toast('你不是'+D(id).name+'的人');return}const d=D(id),u=d.duty;if(!u)return;if(G.daily['duty_'+id]){UI.toast('今天的「'+u.name+'」已經做過了');return}
@@ -74,7 +81,8 @@ const Fac=(()=>{
   for(const id in S()){const s=st(id);if(s.enemy&&s.betrayDay&&(day-s.betrayDay)%10==0&&day>s.betrayDay){s.hunt=(s.hunt||0)+1;G.flags._追捕=id}}
   setTimeout(checkJob,1500)});
  /* ── 俸祿、礦股分紅、份例：每月初一 ── */
- DB.on('month',()=>{if(!G||!G.fac)return;const L=[];for(const id of list()){const d=D(id),s=st(id),r=d.ranks[s.r]||{};let m=0;
+ DB.on('month',()=>{if(!G||!G.fac)return;const L=[];for(const id of list()){const d=D(id),s=st(id),r0=d.ranks[s.r]||{},P=post(id);let m=0;
+   /* 有職缺的：月俸、灰色收入取職位和職缺裡較高的 */const r=P?Object.assign({},r0,{pay:Math.max(r0.pay||0,P.pay||0)},P.grey&&(!r0.grey||P.grey[1]>r0.grey[1])?{grey:P.grey}:{}):r0;
    if(r.pay){m+=r.pay;L.push(`${d.name}月俸 ${Pl.fmtMoney(r.pay)}`)}if(r.grey){const g=r.grey[0]+Math.floor(Math.random()*(r.grey[1]-r.grey[0]+1));m+=g;L.push(`灰色收入 ${Pl.fmtMoney(g)}`)}
    if(r.shares){const v=r.shares*(d.share||20000);m+=v;L.push(`礦股 ${r.shares} 股分紅 ${Pl.fmtMoney(v)}`)}if(r.fen){s.fen=(s.fen||0)+r.fen;L.push(`份例 +${r.fen}`)}
    if(s.fine){L.push(`${d.name}罰俸，這個月的俸祿沒了`);m=0;s.fine=0}if(m)G.p.money+=m}
@@ -84,9 +92,11 @@ const Fac=(()=>{
   setTimeout(async()=>{if(Ex.busy)return;await Dlg.line('旁白',`${d.name}的追捕隊找上你了！（第 ${s.hunt} 支）`);await Fight.start({id:'hunt_'+h,title:d.name+'追捕隊',enemies:Array(n).fill(en),flee:true,lethal:false})},1200)});
  /* ── 辭別（和平離開）、叛門（1.5.6）── */
  function leave(id){const d=D(id),s=st(id);if(!member(id))return;s.left=1;for(const it of d.gear||[]){Gear.drop(it);if(Inv.count(it))Inv.give(it,-Inv.count(it),true)}
-  if(d.master)G.fav[d.master]=Math.floor(World.fav(d.master)/2);World.set('離開:'+id,1);World.set('職位:'+id,undefined);sync();UI.sysPop('辭別'+d.name,'已學的武學保留；配發的東西交還；'+(d.skill?'專屬技能「'+d.skill.name+'」保留但不再成長':''));DB.emit('leave',id);UI.hud()}
+  if(d.master)G.fav[d.master]=Math.floor(World.fav(d.master)/2);World.set('離開:'+id,1);World.set('職位:'+id,undefined);sync();UI.sysPop((World.flag('逐出:'+id)?'被逐出':'辭別')+d.name,'已學的武學保留；配發的東西交還；'+(d.skill?'專屬技能「'+d.skill.name+'」保留但不再成長':''));DB.emit('leave',id);UI.hud()}
  function betray(id,why){const d=D(id),s=st(id)||(S()[id]={r:0,c:0,day:G.cal.day});s.enemy=1;s.left=1;s.betrayDay=G.cal.day;s.hunt=0;World.set('叛門:'+id,why||1);World.set('職位:'+id,undefined);
   for(const it of d.gear||[])if(Inv.count(it))Inv.give(it,-Inv.count(it));if(d.master)G.fav[d.master]=0;if(d.betray&&d.betray.fx)Fx.run(d.betray.fx);sync();UI.sysPop('叛出'+d.name,(d.betray&&d.betray.txt)||'');DB.emit('betray',id)}
+ /* 沒加入過、卻被這個勢力通緝（例：叛出礦幫，鐵衣司連坐）：只派追捕隊，不算叛門、不扣叛門的名聲（測試總表 43） */
+ function wanted(id){const s=st(id);if(s&&(s.enemy||member(id)))return;S()[id]={r:0,c:0,day:G.cal.day,enemy:1,wanted:1,left:1,betrayDay:G.cal.day,hunt:0}}
  /* ── 折扣（藥幫份例、叛門藥價翻倍）── */
  function disc(shop,item){let k=1;for(const id in S()){const d=D(id);if(!d||!d.disc)continue;const v=d.disc(st(id),shop,item,member(id));if(v)k*=v}return k}
  /* ── 專屬技能 ── */
@@ -127,24 +137,27 @@ const Fac=(()=>{
    const c=await UI.choose(d.name+'・'+rankName(id)+'　'+(d.cname||'貢獻')+' '+s.c,L);if(c==null)return;
    if(c=='info')await UI.ask(d.name,infoHtml(id),[['好',1]]);
    if(c=='job'){doJob(id);return}
-   if(c=='up')promote(id);
+   /* 條件不夠：提示要停在畫面上等玩家按掉，不然馬上被下一輪選單蓋掉（測試總表 49） */
+   if(c=='up'){const q2=nextNeed(id);if(!q2.none&&q2.miss.length)await UI.ask('晉升',`<p>${UI.esc(q2.txt)}</p><p class="mut">還差：${UI.esc(q2.miss.join('、'))}</p>`,[['知道了',1]]);else promote(id)}
    if(c=='duty')duty(id);
    if(c=='arts')await artsMenu(id);
    if(c=='gear'){for(const it of lack)Inv.give(it,1,true)}
    if(c=='leave'){const ok=await UI.ask('辭別',`<p>確定要離開${d.name}？</p><p class="mut">已學的武學保留；配發的東西要交還；${(DB.T.npc[d.master]||{}).name||'上司'}的好感減半；這一期不能再回來。</p>`,[['確定辭別',1],['再想想',0]]);if(ok){leave(id);return}}}}
  function infoHtml(id){const d=D(id),s=st(id);const rows=d.ranks.map((r,i)=>`<tr${i==s.r?' style="color:#c0392b;font-weight:700"':''}><td>${i==s.r?'▶ ':''}${UI.esc(r.name)}</td><td class="mut">${UI.esc(r.need||(r.c?(d.cname||'貢獻')+' '+r.c:'入門'))}</td><td class="mut">${UI.esc(r.perk||'')}</td></tr>`).join('');
-  return`<p>${UI.esc(d.name)}　${s.keqing?'客卿':UI.esc(rankName(id))}${s.monk?'（'+s.monk+'）':''}　${UI.esc(d.cname||'貢獻')} <b>${s.c}</b>${s.fen?'　份例 '+s.fen:''}</p><table>${rows}</table>`+
+  const P=post(id);
+  return`<p>${UI.esc(d.name)}　${s.keqing?'客卿':UI.esc(rankName(id))}${s.monk?'（'+s.monk+'）':''}${P?'　職缺：'+UI.esc(P.name)+'（'+UI.esc(P.perk||'')+'）':''}　${UI.esc(d.cname||'貢獻')} <b>${s.c}</b>${s.fen?'　份例 '+s.fen:''}</p><table>${rows}</table>`+
    (d.duty?`<p class="mut">門內功課：${UI.esc(d.duty.name)}（${UI.esc(d.duty.desc||'')}）　今天${G.daily['duty_'+id]?'做過了':'還沒做'}</p>`:'')+(d.rules?`<p class="mut">門規：${d.rules.map(r=>UI.esc(r[0]+'→'+r[1])).join('；')}</p>`:'')}
  async function artsMenu(id){const d=D(id),s=st(id);const L=(d.arts||[]).map(a=>{const A=DB.T.art[a.art];const have=!!G.p.arts[a.art]||Inv.has(Arts.bookOf(a.art));const ok=!have&&s.r>=(a.r||0)&&s.c>=(a.c||0)&&(!a.cond||Cond.ok(a.cond))&&!(s.keqing&&!a.out);
-   return[`${A?A.name:a.art}　<small>${A?A.tier+'・'+A.type:''}　${have?'已學會':`要「${d.ranks[a.r||0].name}」以上`+(a.c?`、${d.cname||'貢獻'} ${a.c}`:'')+(a.need?'、'+a.need:'')+(s.keqing&&!a.out?'（客卿不能學）':'')}</small>`,a.art,!ok]});
+   return[`${A?A.name:a.art}　<small>${A?A.tier+'・'+A.type:''}　${have?(G.p.arts[a.art]?'已學會':'秘笈已經在身上（還沒學）'):`要「${d.ranks[a.r||0].name}」以上`+(a.c?`、${d.cname||'貢獻'} ${a.c}`:'')+(a.need?'、'+a.need:'')+(s.keqing&&!a.out?'（客卿不能學）':'')}</small>`,a.art,!ok]});
   const k=await UI.choose('兌換功法',L);if(!k)return;const a=d.arts.find(x=>x.art==k);if(a.c)addC(id,-a.c,'兌換'+((DB.T.art[k]||{}).name||k));Arts.learn(k)}
  /* ── 面板分頁「勢力」── */
  function tab(b){const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
   b.append(el('p','',`職業：<b>${UI.esc(jobTxt())}</b>　身份：${UI.esc(G.p.id||'流民')}`));
   const L=list();if(!L.length)b.append(el('p','mut','還沒有加入任何勢力。10 級時要有勢力給的轉職機會才能轉職。可加入：鐵衣司（青山城林捕頭）、苦覺寺（初一、十五開山門）、山河宗（立功、錢財或天賦）、礦幫（州府礦幫會館）、藥幫（楚家藥行、白馬藥行）。'));
-  for(const id of L){const d=D(id),s=st(id),q=nextNeed(id);const c=el('div','card',`<b>${UI.esc(d.name)}</b>　${s.keqing?'客卿':UI.esc(rankName(id))}${s.monk?'（'+s.monk+'）':''}　<span class="mut">${UI.esc(d.cname||'貢獻')} ${s.c}${s.fen?'　份例 '+s.fen:''}　${s.job?'已轉職'+UI.esc(d.job):'未轉職'}</span><small>${UI.esc(q.txt)}${q.miss&&q.miss.length?'　還差：'+UI.esc(q.miss.join('、')):''}</small>${d.duty?`<small class="mut">功課：${UI.esc(d.duty.name)}　今天${G.daily['duty_'+id]?'✔ 做過了':'還沒做'}</small>`:''}<small class="mut">上司：${UI.esc((DB.T.npc[d.master]||{}).name||'—')}</small>`);b.append(c)}
+  for(const id of L){const d=D(id),s=st(id),q=nextNeed(id);const c=el('div','card',`<b>${UI.esc(d.name)}</b>　${s.keqing?'客卿':UI.esc(fullName(id))}${s.monk?'（'+s.monk+'）':''}　<span class="mut">${UI.esc(d.cname||'貢獻')} ${s.c}${s.fen?'　份例 '+s.fen:''}　${s.job?'已轉職'+UI.esc(d.job):'未轉職'}</span><small>${UI.esc(q.txt)}${q.miss&&q.miss.length?'　還差：'+UI.esc(q.miss.join('、')):''}</small>${d.duty?`<small class="mut">功課：${UI.esc(d.duty.name)}　今天${G.daily['duty_'+id]?'✔ 做過了':'還沒做'}</small>`:''}<small class="mut">上司：${UI.esc((DB.T.npc[d.master]||{}).name||'—')}</small>`);b.append(c)}
   const K=skills();if(K.length){b.append(el('h3','','專屬技能'));for(const k of K){const c=el('div','card',`<b>${UI.esc(k.name)}</b>　<span class="mut">今天剩 ${Math.max(0,uses(k.name)-(G.daily['sk_'+k.name]||0))}/${uses(k.name)} 次</span><small>${UI.esc(k.desc||'')}</small>`);if(k.act){const x=el('button','btn sm red','使用');x.onclick=()=>{UI.close();Fx.run(k.act)};c.append(x)}b.append(c)}}
-  const gone=Object.keys(S()).filter(k=>!member(k));if(gone.length)b.append(el('p','mut','曾經待過：'+gone.map(k=>D(k).name+(st(k).enemy?'（叛門）':'（已辭別）')).join('、')))}
+  const gone=Object.keys(S()).filter(k=>!member(k)&&!st(k).wanted);if(gone.length)b.append(el('p','mut','曾經待過：'+gone.map(k=>D(k).name+(st(k).enemy?'（叛門）':'（已辭別）')).join('、')));
+  const wl=Object.keys(S()).filter(k=>st(k).wanted);if(wl.length)b.append(el('p','mut','通緝你的勢力：'+wl.map(k=>D(k).name).join('、')))}
  /* ── 掛勾 ── */
  DB.hook('facJoin',(id,opt)=>{join(id,opt)});
  DB.hook('facMenu',async(id,ctx)=>{await menu(id,ctx)});
@@ -152,6 +165,8 @@ const Fac=(()=>{
  DB.hook('facContrib',(id,n,...w)=>{const c=w.filter(x=>typeof x=='string');addC(id,+n,c.join(' '))});
  DB.hook('facPromote',id=>{promote(id)});
  DB.hook('facRank',(id,r)=>{if(member(id))setRank(id,+r)});
+ /* 任職（劇情用）：call facPost 勢力 職缺名。職缺本身看 posts 的條件，這裡只跳提示 */
+ DB.hook('facPost',(id,name)=>{const d=D(id);if(!member(id)||!d||!d.posts)return;const P=d.posts.find(p=>p.name==name);if(!P)return;sync();Snd.play('level');UI.sysPop(`${d.name}：任職「${P.name}」`,P.perk||'');UI.hud()});
  DB.hook('facDuty',id=>{duty(id)});
  DB.hook('facLeave',id=>{leave(id)});
  DB.hook('facBetray',(id,...w)=>{betray(id,w.filter(x=>typeof x=='string').join(' '))});
@@ -163,7 +178,7 @@ const Fac=(()=>{
  /* 勘脈（礦師）：標出 20 格內的礦脈 */
  DB.hook('kanmai',()=>{if(!hasSkill('勘脈')){UI.toast('你不會勘脈');return}if(!useSkill('勘脈'))return;const V=Ex.sp.filter(s=>s.vein&&Math.hypot(s.X-G.px,s.Y-G.py)<20*TD.TS);for(const v of V)v.q=1;setTimeout(()=>{for(const v of V)v.q=0},30000);UI.toast(V.length?`勘脈：附近 20 格內有 ${V.length} 處礦脈（標上金色記號 30 秒）`:'勘脈：附近沒有礦脈','gold')});
  setTimeout(()=>{if(typeof UI!='undefined'&&UI.addTab)UI.addTab('勢力',tab,'任務')},0);
- return{member,rank,contrib,rankName,list,mainId,jobTxt,sync,title,canJoin,join,checkJob,doJob,addC,nextNeed,promote,setRank,duty,leave,betray,disc,skills,hasSkill,uses,useSkill,battleSkills,menu,goMeet,guide,tab,st,PAR}})();
+ return{member,rank,contrib,rankName,post,fullName,list,mainId,jobTxt,sync,title,canJoin,join,checkJob,doJob,addC,nextNeed,promote,setRank,duty,leave,betray,wanted,disc,skills,hasSkill,uses,useSkill,battleSkills,menu,goMeet,guide,tab,st,PAR}})();
 
 /* ═══ 出力打工 Work ═══（設計書各地「練級點」：扛包、拉風箱、挑水、砍竹、補網、採石、搬藥……）
    DB.work({id,name,rate（經驗倍率：1.0＝在火晶岩礦表層挖一個時辰）,pay（每時辰工錢，文）,cut（被抽走的比例）,cap（每天最多幾個時辰）,
@@ -176,7 +191,7 @@ const Work=(()=>{
   const used=(G.daily.work||{})[id]||0,cap=w.cap||6,left=cap-used;if(left<=0.05){UI.toast(`「${w.name}」今天已經做滿 ${cap} 個時辰了`);return}
   const H=[1,2,4,6].filter(h=>h<=left+1e-6);if(!H.length)H.push(left);const per=Pl.hourExp(w.rate>0?.5:0);/* 顯示實際會拿到的（使用者 2026-12-07） */
   const L=H.map(h=>[`${h} 個時辰（現實約 ${Math.round(h*4)} 分鐘）`,h]);
-  const h=await UI.choose(`${w.name}　每時辰經驗約 ${per}${w.pay?'、工錢 '+Pl.fmtMoney(w.pay):''}${cutOf(w)?'（被抽 '+Math.round(cutOf(w)*100)+'%）':''}${w.c?'、'+((DB.T.faction[w.fac]||{}).cname||'貢獻')+' +'+w.c:''}　今天還能做 ${left.toFixed(1)} 個時辰`,L);if(!h)return;
+  const h=await UI.choose(`${w.name}　每時辰經驗約 ${per}${w.pay?'、工錢 '+Pl.fmtMoney(w.pay):''}${cutOf(w)?'（被抽 '+Math.round(cutOf(w)*100)+'%）':''}${w.c&&w.fac&&Fac.member(w.fac)?'、'+((DB.T.faction[w.fac]||{}).cname||'貢獻')+' +'+w.c:''}　今天還能做 ${left.toFixed(1)} 個時辰`,L);if(!h)return;
   Idle.start({kind:'work',work:id,min:h*Idle.SH,title:w.name})}
  /* 每一輪（一個時辰）；fr＝中途停下的比例 */
  function round(s,fr=1){const w=W(s.work);if(!w){return}const g=s.g;G.daily.work=G.daily.work||{};G.daily.work[s.work]=(G.daily.work[s.work]||0)+fr;

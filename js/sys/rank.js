@@ -66,9 +66,13 @@ const Rank=(()=>{
  /* ── 寶箱 ── */
  DB.hook('openChest',async id=>{const c=DB.T.chest[id];if(!c){console.warn('沒有寶箱 '+id);return}const it=DB.T.item[id]||{};
   const q=c.fixed||c.pool[Math.floor(Math.random()*c.pool.length)];Snd.play('level');await UI.ask(esc(it.name||id),`<p>寶箱打開，光芒散去……</p><p class="systx">恭喜你獲得：${esc(q[0])}</p>`,[['收下',1]]);await Fx.run(q[1]);World.set('首達寶箱數',(+World.flag('首達寶箱數')||0)+1)});
- DB.hook('chestCondense',id=>{const S=R();S.cond={item:id,map:G.map,left:30,lastT:G.t,warn:0};UI.sysPop(`${(DB.T.item[id]||{}).name||id}正在地上凝聚`,'約半個時辰，要守在這張地圖')});
- setInterval(()=>{if(!G||App.mode!='game'||!G.rank||!G.rank.cond)return;const c=G.rank.cond,dt=G.t-c.lastT;c.lastT=G.t;if(G.map==c.map){c.left-=dt;c.warn=0}else if(!c.warn){c.warn=1;UI.toast('寶箱還在原地凝聚，回去守著才會繼續')}
-  if(c.left<=0){G.rank.cond=null;Inv.give(c.item,1,true);UI.sysPop(`${(DB.T.item[c.item]||{}).name||c.item}凝聚完成`,'只有你看得見，不能轉讓')}},1000);
+ /* 凝聚中的寶箱可以同時有好幾個，各守各的地圖（測試總表 63：第二個金箱把第一個蓋掉） */
+ const mapN=id=>(MAP[id]&&MAP[id].n)||(DB.T.map[id]&&DB.T.map[id].name)||id;
+ const conds=()=>{const S=R();if(!S.conds)S.conds=[];if(S.cond){S.conds.push(S.cond);S.cond=null}return S.conds};
+ DB.hook('chestCondense',id=>{conds().push({item:id,map:G.map,left:30,lastT:G.t,warn:0});UI.sysPop(`${(DB.T.item[id]||{}).name||id}正在地上凝聚`,`約 30 分鐘（遊戲時間）。要守在「${mapN(G.map)}」這張地圖，離開就暫停，回來會接著凝聚。`)});
+ setInterval(()=>{if(!G||App.mode!='game'||!G.rank||!(G.rank.cond||(G.rank.conds&&G.rank.conds.length)))return;const L=conds();
+  for(const c of L.slice()){const dt=G.t-c.lastT;c.lastT=G.t;if(G.map==c.map){c.left-=dt;c.warn=0}else if(!c.warn){c.warn=1;UI.toast(`寶箱還在「${mapN(c.map)}」凝聚，回去守著才會繼續`)}
+   if(c.left<=0){L.splice(L.indexOf(c),1);Inv.give(c.item,1,true);UI.sysPop(`${(DB.T.item[c.item]||{}).name||c.item}凝聚完成`,'只有你看得見，不能轉讓')}}},1000);
  /* ── 時間掛勾 ── */
  DB.on('level',L=>{if(G)R().lvAt[L]=now();setTimeout(check,50)});
  DB.on('jobchange',()=>setTimeout(check,50));
@@ -80,8 +84,7 @@ const Rank=(()=>{
   else{const B=board();let h='<table>';for(let i=0;i<10;i++){const e=B[i];const no=String(i+1).padStart(3,'0');h+=e?`<tr${e.me?' style="color:var(--cin);font-weight:700"':''}><td class="mut">${no}</td><td>${esc(e.fac)}，${esc(e.name)}，${e.lv} 級，${esc(e.job)}</td></tr>`:`<tr><td class="mut">${no}</td><td class="mut">？？？</td></tr>`}b.append(el('div','',h+'</table>'));
    const r=myRank();b.append(el('p','mut',r?(r<=10?`你目前第 ${r} 名。`:`你目前第 ${r} 名，還沒進前十。`):G.p.lv>=10?'你還沒轉職，排行榜上看不到你（只有轉職過的人能上榜）。':'只有轉職過的人能上榜；同等級時先到的排前面；死亡會從榜上消失。'))}
   const S=R();
-  if(S.cond)b.append(el('p','',`寶箱凝聚中：${esc((DB.T.item[S.cond.item]||{}).name||S.cond.item)}，還要約 ${Math.max(1,Math.ceil(S.cond.left))} 分鐘（${G.map==S.cond.map?'守著':'要回原地圖'}）`));
-  const x=el('button','btn sm ln','結局圖鑑');x.style.marginTop='10px';x.onclick=()=>{if(typeof Ending!='undefined')Ending.album()};b.append(x)}
+  for(const c of conds())b.append(el('p','',`寶箱凝聚中：${esc((DB.T.item[c.item]||{}).name||c.item)}，還要約 ${Math.max(1,Math.ceil(c.left))} 分鐘遊戲時間（${G.map==c.map?'你正守著':'要回「'+esc(mapN(c.map))+'」守著'}）`))}
  tab.show=()=>open();/* 使用者定案：排行榜開放（全服公告）後才出現「排行」分頁；首位達成清單不顯示（不劇透） */
  setTimeout(()=>{if(typeof UI!='undefined'&&UI.addTab)UI.addTab('排行',tab,'傳聞')},0);
  return{npc,first,chest,lv,reach,board,myRank,check,visible,open,dueOf}})();

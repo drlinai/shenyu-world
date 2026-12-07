@@ -10,9 +10,11 @@
    台詞裡可以用 {稱呼}{姓}{名}{全名}{師兄姐} 等變數。 */
 const Dlg=(()=>{
  const RX_OPT=/^\?\s*(.*?)\s*(?:\[(\??)([^\]]*)\])?\s*(?:\{([^}]*)\})?\s*(?:->\s*(\S+))?\s*$/;
- function parse(src){const L=[],labels={};for(const raw of String(src).split('\n')){const t=raw.trim();if(!t||t.startsWith('//'))continue;let m;
-  if(t[0]=='#'){labels[t.slice(1).trim()]=L.length;continue}
-  if(t[0]=='?'&&(m=t.match(RX_OPT))){L.push({k:'opt',t:m[1],hide:m[2]=='?',cond:m[3]||'',fx:m[4]||'',go:m[5]||''});continue}
+ function parse(src){const L=[],labels={};let brk=0;for(const raw of String(src).split('\n')){const t=raw.trim();if(!t||t.startsWith('//'))continue;let m;
+  if(t[0]=='#'){labels[t.slice(1).trim()]=L.length;brk=1;continue}
+  /* 標籤會把選項分成兩組（測試總表 75：兩組依身分分開的選項中間只隔一個標籤，被接成一組） */
+  if(t[0]=='?'&&(m=t.match(RX_OPT))){L.push({k:'opt',t:m[1],hide:m[2]=='?',cond:m[3]||'',fx:m[4]||'',go:m[5]||'',brk});brk=0;continue}
+  brk=0;
   if(t.startsWith('->')){L.push({k:'go',to:t.slice(2).trim()});continue}
   if(m=t.match(/^@if\s+(.+?)\s*->\s*(\S+)$/)){L.push({k:'if',cond:m[1],to:m[2]});continue}
   if(t[0]=='!'){L.push({k:'fx',fx:t.slice(1).trim()});continue}
@@ -40,7 +42,7 @@ const Dlg=(()=>{
    else if(c.k=='fx'){const r=await Fx.run(c.fx,ctx);if(r==='end')break;if(r&&r.goto){i=jump(r.goto);continue}i++}
    else if(c.k=='go')i=back(jump(c.to));
    else if(c.k=='if')i=Cond.ok(c.cond)?jump(c.to):i+1;
-   else if(c.k=='opt'){quiet=false;shown.add(i);let j=i;const O=[];while(j<L.length&&L[j].k=='opt'){O.push(L[j]);j++}
+   else if(c.k=='opt'){quiet=false;shown.add(i);let j=i;const O=[];while(j<L.length&&L[j].k=='opt'&&(j==i||!L[j].brk)){O.push(L[j]);j++}
     const show=O.filter(o=>!(o.hide&&o.cond&&!Cond.ok(o.cond)));
     const pick=await UI.options(show.map(o=>{const ok=!o.cond||Cond.ok(o.cond);const lb=Cond.label(o.cond);return{t:Txt.fill(o.t)+(lb?`〔${lb}〕`:''),dis:!ok}}));
     const o=show[pick];let r=null;if(o.fx)r=await Fx.run(o.fx,ctx);if(r==='end')break;if(r&&r.goto){i=back(jump(r.goto));continue}i=o.go?back(jump(o.go)):j}

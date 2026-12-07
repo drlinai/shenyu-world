@@ -42,13 +42,15 @@ const threat=(e,me)=>{const r=e/Math.max(1,me);return r<.1?0:Math.min(2,r)};
   const u=r.b&&r.b.units.find(q=>q.cid=='me');if(u)G.p.hp=Math.max(0,Math.round(u.hp));if(u&&u.qi)G.p.qi=Math.round(u.mp);
   const out={win:r.win,flee:r.flee,turns,dead:false};
   /* 經驗與掉落 */
-  if(r.win){G.stats.win++;const L=[];let tot=0;for(const e of(r.b.units||[]).filter(q=>q.side==1&&q.dead&&q.eid)){/* 擊殺經驗（設計書 6.2，使用者 2026-12-06 調高）＝時辰當量（普通 0.3、精英 0.8、首領 1.5（使用者 2026-12-07 從 3 改 1.5）；敵人資料的 xh 照舊值換算：未滿 1 乘 8/3、最少 0.3，1 以上乘 0.75）× 威脅係數 */const b0=Pl.hourExp(e.xh==null?.3:e.xh<1?Math.max(.3,e.xh*8/3):e.xh*.75),k=threat(e.pow,myPow),x=Math.round(b0*k);tot+=x;G.stats.kills[e.eid]=(G.stats.kills[e.eid]||0)+1;L.push(`${e.n}　經驗 ${b0} × 威脅 ${k.toFixed(k<.1?3:2)} ＝ ${x}`);if(e.drop)for(const[it,n,p]of e.drop)if(Math.random()<(p==null?1:p)){if(it=='money'){G.p.money+=n;L.push(`掉落：${Pl.fmtMoney(n)}`)}else{Inv.give(it,n);L.push(`掉落：${(DB.T.item[it]||{}).name||it} ×${n}`)}}}
+  if(r.win){G.stats.win++;const L=[];let tot=0;for(const e of(r.b.units||[]).filter(q=>q.side==1&&q.dead&&q.eid)){/* 擊殺經驗（設計書 6.2，使用者 2026-12-06 調高）＝時辰當量（普通 0.3、精英 0.8、首領 1.5（使用者 2026-12-07 從 3 改 1.5）；敵人資料的 xh 照舊值換算：未滿 1 乘 8/3、最少 0.3，1 以上乘 0.75）× 威脅係數 */const b0=Pl.hourExp(e.xh==null?.3:e.xh<1?Math.max(.3,e.xh*8/3):e.xh*.75),k=threat(e.pow,myPow),x=Math.round(b0*k);tot+=x;G.stats.kills[e.eid]=(G.stats.kills[e.eid]||0)+1;{const KA=G.stats.killsAt||(G.stats.killsAt={}),ka=KA[G.map]||(KA[G.map]={});ka[e.eid]=(ka[e.eid]||0)+1}L.push(`${e.n}　經驗 ${b0} × 威脅 ${k.toFixed(k<.1?3:2)} ＝ ${x}`);if(e.drop)for(const[it,n,p]of e.drop)if(Math.random()<(p==null?1:p)){if(it=='money'){G.p.money+=n;L.push(`掉落：${Pl.fmtMoney(n)}`)}else{Inv.give(it,n);L.push(`掉落：${(DB.T.item[it]||{}).name||it} ×${n}`)}}}
    if(typeof GearDrop!='undefined')GearDrop.kill((r.b.units||[]).filter(q=>q.side==1&&q.dead&&q.eid),L);/* 掉裝備（使用者 2026-12-06） */
    if(quick)for(const l of L)if(/掉落/.test(l))UI.toast(l.replace(/<[^>]+>/g,''),'gold');/* 快速結算沒有結算畫面：掉到的東西用提示顯示 */
    if(tot)Pl.gainExp(tot,'戰鬥');if(cfg.win)await Fx.run(cfg.win);if(!quick)await UI.ask('戰鬥結束',`<p>${L.join('<br>')||'勝利'}</p><p class="mut">經過 ${turns} 次行動，遊戲時間 ${Math.round(Math.max(15,Math.min(45,15+turns*1.5)))} 分鐘</p>`,[['好',1]])}
   else if(r.flee){UI.toast('你撤退了');if(cfg.fleeFx)await Fx.run(cfg.fleeFx)}
   else{if(lethal){out.dead=true;await App.death(cfg.title||'戰鬥');return out}
    /* 不致命：昏迷（5.2：生命 10 點以下昏迷）。醒來已過 2 個時辰，生命剩一成 */
-   G.p.hp=Math.max(1,Math.round(Pl.hpMax()*.1));Clock.advance(240,'昏迷');if(cfg.lose)await Fx.run(cfg.lose);else{const m=Math.floor(G.p.money*.1);if(m)Pl.money(-m)}await UI.ask('昏迷',`<p>${cfg.loseText||'你被打倒，昏了過去。醒來時已過了兩個時辰。'}</p>`,[['起身',1]])}
+   G.p.hp=Math.max(1,Math.round(Pl.hpMax()*.1));Clock.advance(240,'昏迷');let lost=0;if(cfg.lose)await Fx.run(cfg.lose);else{lost=Math.floor(G.p.money*.1);if(lost){G.p.money-=lost;UI.hud()}}
+   /* 被搜走的錢寫清楚（測試總表 114：原本只跳「花掉」，玩家以為是自己花的） */
+   await UI.ask('昏迷',`<p>${cfg.loseText||'你被打倒，昏了過去。醒來時已過了兩個時辰。'}</p>${lost?`<p class="mut">昏迷的時候，身上的錢被搜走了 ${Pl.fmtMoney(lost)}（身上的一成）。</p>`:''}`,[['起身',1]])}
   UI.hud();Save.auto();return out}
  return{start,threat}})();

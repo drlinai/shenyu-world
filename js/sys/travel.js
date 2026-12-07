@@ -21,9 +21,10 @@ const Travel=(()=>{
  /* ── 車馬行／碼頭選單 ── */
  async function menu(id){const a=S(id);if(!a){console.warn('沒有車站 '+id);return}
   const K=(a.kinds||[]).filter(k=>k!='馬');let k=K[0];
-  if(K.length>1){k=await UI.choose(a.name,K.map(q=>[KN[q]+(q=='商'?'<small>'+Clock.at(6)+'～'+Clock.at(12)+'出發，比馬車便宜'+(a.caravan?'；'+a.caravan+'的人免費':'')+'</small>':q=='車'?'<small>一里一文半，最快最貴</small>':''),q]));if(!k)return}
+  /* 使用者 2026-12-08：馬車、商隊一樣快，寫實際差別；商隊時段外灰掉 */const off=q=>q=='商'&&(Clock.hour()<6||Clock.hour()>=12);
+  if(K.length>1){k=await UI.choose(a.name,K.map(q=>[KN[q]+(q=='商'?'<small>只在'+Clock.at(6)+'～'+Clock.at(12)+'發車，比馬車便宜'+(a.caravan?'；'+a.caravan+'的人免費':'')+(off(q)?'　現在沒有車':'')+'</small>':q=='車'?'<small>一里一文半，隨時發車</small>':''),q,off(q)]));if(!k)return}
   if(k=='商'){const h=Clock.hour();if(h<6||h>=12){UI.toast(`商隊每天${Clock.at(6)}～${Clock.at(12)}出發，現在沒有車`);return}}
-  const L=dests(a,k).map(b=>{const p=price(k,a,b),d=dist(a,b);return[`${b.name}<small>約 ${d} 里　${p?Pl.fmtMoney(p):'免費（自家商隊）'}${G.p.money<p?'　錢不夠':''}</small>`,b.id,G.p.money<p]});
+  /* 照遠近排；同一座城裡的寫「同城」 */const L=dests(a,k).map(b=>({b,d:dist(a,b)})).sort((x,y)=>x.d-y.d).map(({b,d})=>{const p=price(k,a,b);return[`${b.name}<small>${d<1?'同城':'約 '+d+' 里'}　${p?Pl.fmtMoney(p):'免費（自家商隊）'}${G.p.money<p?'　錢不夠':''}</small>`,b.id,G.p.money<p]});
   if(!L.length){UI.toast('這裡沒有車到別處');return}
   const t=await UI.choose(`${a.name}・${KN[k]}　身上 ${Pl.fmtMoney(G.p.money)}`,L);if(!t)return;go(k,a,S(t))}
  async function go(k,a,b){const p=price(k,a,b);if(G.p.money<p){UI.toast('錢不夠');return}G.p.money-=p;G.p.mount=0;G.stats.travel=(G.stats.travel||0)+1;

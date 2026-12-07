@@ -61,13 +61,14 @@ function choose(title,list,note){return new Promise(r=>{const b=box(esc(title),n
 const sys=t=>ask('系統',`<p class="systx">${esc(t)}</p>`,[['確定',1]]);
 function sysPop(a,b){banner(a,b);toast(a+(b?'　'+b:''),'gold')}
 /* 排隊的系統視窗：等沒有對話、戰鬥時才跳 */
-const Q=[];function sysQueue(title,t){Q.push([title,t])}
+/* 每則記下是哪一局（G）；讀檔、開新局、回標題後，上一局排著的不再跳。ok＝跳之前再確認一次還有效（測試總表 64） */
+const Q=[];function sysQueue(title,t,ok){const o=[title,t];o.g=G;if(ok)o.ok=ok;Q.push(o)}
 /* 掛機中升級：跳一個要按「知道了」的視窗，時間和掛機都停著等你（使用者 2026-12-07：掛機升級不會跳視窗暫停）。
    排在佇列最前面；還沒按掉之前又升級，併成同一則（顯示最新等級、累計點數）。 */
-function lvQueue(lv,k){let o=Q.find(x=>x.lv);if(!o){o=['升級',''];o.lv=lv;o.k=0;Q.unshift(o)}o.lv=lv;o.k+=k;
+function lvQueue(lv,k){let o=Q.find(x=>x.lv&&x.g===G);if(!o){o=['升級',''];o.lv=lv;o.k=0;o.g=G;Q.unshift(o)}o.lv=lv;o.k+=k;
  o[1]=`恭喜，你升到 ${o.lv} 級，獲得 ${o.k} 點自由屬性點。
 掛機暫停中，按「知道了」繼續。`}
-setInterval(async()=>{if(!Q.length||!G||App.mode!='game'||BV.active||modal()||Ex.busy||Ev.running)return;const[t,x]=Q.shift();Snd.play('gong');await ask(esc(t),`<p class="systx">${esc(x)}</p>`,[['知道了',1]]);hud()},600);
+setInterval(async()=>{while(Q.length&&(Q[0].g!==G||(Q[0].ok&&!(()=>{try{return Q[0].ok()}catch(e){return true}})())))Q.shift();if(!Q.length||!G||App.mode!='game'||BV.active||modal()||Ex.busy||Ev.running)return;const[t,x0]=Q.shift();const x=typeof x0=='function'?x0():x0;if(!x)return;Snd.play('gong');await ask(esc(t),`<p class="systx">${esc(x)}</p>`,[['知道了',1]]);hud()},600);
 /* ── 商店：DB.shop({id,name,items:[物品id 或 [物品id,價格]],buy:[收購的物品id],open:條件}) ── */
 /* 營業時間（使用者 2026-12-06 定案）：白天開的店至少 5～21 點營業，本來開更久的照舊；夜裡才開的不改 */
 /* 商店卡片排版（使用者 2026-12-06：名稱、價格、敘述、持有要分得出來）：第一行名稱＋價格（靠右、朱紅），第二行敘述，第三行持有 */
@@ -216,7 +217,7 @@ function tInv(b){const n=el('div','who');for(const c of ICAT){const k=c=='全部
 function tQuest(b){const n=el('div','who'),DC=Dot.calc();for(const k of Quest.TABS){const x=el('button',(k==qtab?'on':'')+(k!=qtab&&DC.q[k]?' dot':''),k);x.onclick=()=>{qtab=k;render()};n.append(x)}b.append(n);const E=Quest.entries(qtab);if(!E.length)b.append(el('p','mut',qtab=='主線'?'目前沒有可以做的主線。能做的時候會出現在這裡。':qtab=='機緣'?'目前沒有機緣。開始前 3 天會出現在這裡。':'沒有'));
  /* 排序（使用者 2026-12-06：新的、沒完成的在最上面，舊的、完成的在最下面，完成的淡一點）：
     進行中的照時間新到舊；完成、放棄、失敗、錯過的收到最下面「已完成」，卡片變淡 */
- const DONE=/^(完成|放棄|自動|失敗|支線失敗|錯過|沒機會|放走)$/,ord=L=>L.sort((a,b)=>(b[0].t||0)-(a[0].t||0)||b[1]-a[1]).map(x=>x[0]);
+ const DONE=/^(完成|放棄|自動|失敗|支線失敗|錯過|沒機會|放走|沒發生)$/,ord=L=>L.sort((a,b)=>(b[0].t||0)-(a[0].t||0)||b[1]-a[1]).map(x=>x[0]);
  const IX=E.map((q,i)=>[q,i]),LIVE=ord(IX.filter(([q])=>!DONE.test(q.state))),FIN=ord(IX.filter(([q])=>DONE.test(q.state)));
  /* 卡片排版（使用者 2026-12-06：顏色、字大小都一樣，不易讀；參考其他遊戲）：
     標題列＝分類標籤（顏色分類）＋標題＋右上狀態徽章；內容＝左欄小標籤、右欄內容（換行對齊右欄）；補充說明小灰字；已結束的縮成一行，點了才展開 */

@@ -21,7 +21,11 @@ const Bounty=(()=>{
  const D=id=>DB.T.bounty[id];
  const esc=s=>UI.esc(s==null?'':s);
  const fm=w=>Pl.fmtMoney(w||0);
- function rewardText(o){if(o.kind=='通緝')return`賞金 ${fm(o.money)}（交鐵衣司全額＋功勞；交府衙多兩成、名聲＋5，沒有功勞）`;const r=o.reward||{},L=[];if(r.money)L.push(fm(r.money));if(r.exp)L.push('經驗 '+(/h$/i.test(String(r.exp))?'約 '+Pl.questH(parseFloat(r.exp))+' 個時辰的挖礦量'/* 顯示換算後的（使用者 2026-12-07 任務換算 ÷3） */:r.exp));if(r.fame)L.push(r.fame[0]+'名聲 +'+r.fame[1]);if(r.fac)L.push(r.fac[0]+(r.fac[2]||'貢獻')+' +'+r.fac[1]);if(r.text)L.push(r.text);return L.join('、')||'—'}
+ /* 擊殺數：at＝只算地圖代號含這幾個字的（'!赤金'＝不算赤金礦的）；沒寫就是哪裡打的都算（測試總表 58） */
+ function killN(k,at){if(!at)return(G.stats.kills||{})[k]||0;const neg=at[0]=='!',w=neg?at.slice(1):at,KA=G.stats.killsAt||{};let n=0;for(const m in KA)if(m.includes(w)!=neg)n+=KA[m][k]||0;
+  if(neg){let all=(G.stats.kills||{})[k]||0,inW=0;for(const m in KA)if(m.includes(w))inW+=KA[m][k]||0;return all-inW}return n}
+ function rewardText(o){if(o.kind=='通緝')return`賞金 ${fm(o.money)}（交鐵衣司全額＋功勞；交府衙多兩成、沒有功勞，活捉的另加名聲＋5）`;const r=o.reward||{},L=[];if(r.money)L.push(fm(r.money));if(r.exp)L.push('經驗 '+(/h$/i.test(String(r.exp))?'約 '+Pl.questH(parseFloat(r.exp))+' 個時辰的挖礦量'/* 顯示換算後的（使用者 2026-12-07 任務換算 ÷3） */:r.exp));if(r.fame)L.push(r.fame[0]+'名聲 +'+r.fame[1]);/* 門派貢獻：名稱照門派自己的叫法（藥行貢獻、宗門貢獻、功德、功勞）；不是成員拿不到，標出來（測試總表 50、162） */
+  if(r.fac){const cn=r.fac[2]||(DB.T.faction[r.fac[0]]||{}).cname||'貢獻',lab=/貢獻$/.test(cn)&&cn!='貢獻'?cn:r.fac[0]+cn;L.push(lab+' +'+r.fac[1]+(typeof Fac=='undefined'||typeof G=='undefined'||!G||Fac.member(r.fac[0])?'':'（'+r.fac[0]+'的人才有）'))}if(r.text)L.push(r.text);return L.join('、')||'—'}
  /* 這個委託要給哪個區的公告牆看 */
  const LINK={};const regs=rg=>[rg,...(LINK[rg]||[])];
  const onBoard=(o,rg)=>!o.board||!rg||regs(rg).some(r=>[].concat(o.board).includes(r));
@@ -30,6 +34,8 @@ const Bounty=(()=>{
  function linkedBoards(map){const M=typeof MAP!='undefined'&&MAP[map];const rg=(M&&M.rg)||map,o=[];
   for(const r of LINK[rg]||[])for(const k in DB.T.map)for(const p of DB.T.map[k].points||[]){const a=p.act||'';const m=a.match(/^call board\s+(\S+)/);
    if(m?m[1]==r:(/^call board$|^dialog d_公告牆$/.test(a)&&(MAP[k]||{}).rg==r))o.push({map:k,x:p.x,pt:p.id||p.label,label:p.label||'公告牆'})}return o}
+ /* 「回哪裡的公告牆交差」（使用者 2026-12-08：只寫「回公告牆」不知道是哪一面） */
+ function backTxt(id){const o=D(id),L=o&&o.board?[...new Set([].concat(o.board))]:[];return L.length?`回${L.length>3?L.slice(0,3).join('、')+'等地':L.join('、')}的公告牆交差`:'回公告牆交差'}
  function region(){const m=typeof MAP!='undefined'&&MAP[G.map];return(m&&m.rg)||G.map}
  function set(id,s){const b=S().b[id]||(S().b[id]={n:0});b.s=s;b.day=G.cal.day;Ex.dirty();return b}
  /* ── 自動貼出（auto:1）── */
@@ -38,14 +44,14 @@ const Bounty=(()=>{
   for(const id in S().b){const b=S().b[id],o=D(id);if(o&&o.repeat&&(b.s=='完成'||b.s=='失敗')&&G.cal.day>b.day)b.s='貼出';if(o&&o.days&&b.s=='接下'&&G.cal.day>b.took+o.days){b.s='失敗';b.day=G.cal.day;Quest.act(id,'fail')}}}
  /* ── 貼出 ── */
  function post(id){const o=D(id);if(!o){console.warn('沒有委託 '+id);return}const b=st(id);if(b&&b.s!='完成'&&b.s!='失敗'&&b.s!='放走')return;set(id,'貼出');
-  if(o.kind=='通緝')Ev.news(`鐵衣司${o.list||'黑榜'}新增：${o.name}，${o.crime||''}，賞金 ${fm(o.money)}。`,'公告');else UI.toast(`公告牆貼出新委託：「${o.name}」`,'gold')}
+  if(o.kind=='通緝')Ev.news(`${/^鐵衣司/.test(o.list||'')?o.list:'鐵衣司'+(o.list||'黑榜')}新增：${o.name}，${o.crime||''}，賞金 ${fm(o.money)}。`,'公告');else UI.toast(`公告牆貼出新委託：「${o.name}」`,'gold')}
  /* ── 接下 ── */
  function take(id){const o=D(id);if(!o)return;const b=set(id,o.kind=='通緝'?'追緝':'接下');b.took=G.cal.day;
-  if(o.need&&o.need.kill){const k=[].concat(o.need.kill);b.base=(G.stats.kills||{})[k[0]]||0}
+  if(o.need&&o.need.kill){const k=[].concat(o.need.kill);b.base=killN(k[0],k[2])}
   if(G.quests[id])delete G.quests[id];Quest.act(id,'start');if(o.onTake)Fx.run(o.onTake)}
  /* 委託完成了沒：{ok, txt} */
  function progress(id){const o=D(id),b=st(id),n=o.need||{};
-  if(n.kill){const[k,c]=[].concat(n.kill);const got=((G.stats.kills||{})[k]||0)-(b.base||0);const nm=(DB.T.enemy[k]||{}).name||(typeof EN!='undefined'&&EN[k]?EN[k].n:k);return{ok:got>=c,txt:`${nm} ${Math.min(got,c)}／${c}`}}
+  if(n.kill){const[k,c,at]=[].concat(n.kill);const got=killN(k,at)-(b.base||0);const nm=(DB.T.enemy[k]||{}).name||(typeof EN!='undefined'&&EN[k]?EN[k].n:k);return{ok:got>=c,txt:`${nm} ${Math.min(got,c)}／${c}`}}
   if(n.item){const[k,c]=[].concat(n.item);const h=Inv.count(k),it=DB.T.item[k]||{};return{ok:h>=(c||1),txt:`${it.name||k} ${h}／${c||1}${it.unit||''}`}}
   if(n.cond)return{ok:Cond.ok(n.cond),txt:n.text||''};return{ok:false,txt:'要照劇情完成'}}
  async function finish(id){const o=D(id),r=o.reward||{};const n=o.need||{};if(n.item){const[k,c]=[].concat(n.item);Inv.take(k,c||1)}
@@ -55,7 +61,7 @@ const Bounty=(()=>{
  DB.hook('bountyMeet',async id=>{const o=D(id);if(!o||!st(id)||st(id).s!='追緝')return;
   const c=await UI.ask('通緝犯：'+esc(o.name),`<p>${esc(o.meet||`畫像上的人就在眼前。${o.crime||''}`)}</p><p class="mut">${esc(o.rank||'')}　賞金 ${fm(o.money)}</p>`,[['動手',1],['先不要',0]]);if(!c)return;
   const r=await Fight.start(o.battle||{id:'bounty_'+id,title:'通緝犯：'+o.name,enemies:[].concat(o.enemy||'zei'),flee:true,lethal:false});
-  if(!r.win)return;const k=await UI.ask('拿下了',`<p>${esc(o.name)}倒在地上，沒有還手之力。</p>`,[['押走（活捉，賞金最多）','catch'],['就地正法（首級只領一半賞金）','kill'],['放走他','free']]);
+  if(!r.win)return;const k=await UI.ask('拿下了',`<p>${esc(o.name)}倒在地上，沒有還手之力。</p>`,[['押走（活捉，賞金最多）','catch'],['就地正法（首級只領一半賞金；善惡 −5）','kill'],[`放走${o.female?'她':'他'}（任務失敗；善惡 ${(o.freeKarma!=null?o.freeKarma:-10)>=0?'+':'−'}${Math.abs(o.freeKarma!=null?o.freeKarma:-10)}）`,'free']]);
   if(k=='catch'){set(id,'已擒');Quest.act(id,'stage',1);UI.toast('押著犯人，去公告牆交給鐵衣司或府衙','gold')}
   else if(k=='kill'){set(id,'已殺');Quest.act(id,'stage',2);Pl.karma(-5)}
   else{set(id,'放走');Quest.act(id,'fail');Pl.karma(o.freeKarma!=null?o.freeKarma:-10);if(o.freeFx)await Fx.run(o.freeFx)}});
@@ -63,6 +69,7 @@ const Bounty=(()=>{
  async function give(id,to){const o=D(id),b=st(id);if(!o||!b||(b.s!='已擒'&&b.s!='已殺'))return;const live=b.s=='已擒';let m=o.money||0;if(!live)m=Math.round(m/2);
   if(to=='府衙'){m=Math.round(m*1.2);if(live)Pl.fame(o.city||region()||'青山城',5,'交通緝犯給府衙')}
   else if(live){const merit=o.merit!=null?o.merit:Math.round((o.money||0)/2000);if(typeof Fac!='undefined'&&Fac.member('鐵衣司'))Fac.addC('鐵衣司',merit,'擒獲通緝犯');const ms=(DB.T.faction['鐵衣司']||{}).master;if(ms)World.addFav(ms,5);World.set('黑榜擒獲',(+World.flag('黑榜擒獲')||0)+1)}
+  World.set('抓到通緝犯',1);/* 林捕頭「抓個通緝犯來，什麼都不用談」：交給誰、死活都算 */
   const bb=set(id,'完成');bb.to=to;bb.dead=!live;Quest.act(id,'done');Pl.money(m);Snd.play('coin');
   await UI.ask('交人',`<p>${esc(o.name)}交給了${to}。</p><p>領到賞金 ${fm(m)}${!live?'（只有首級，賞金減半）':''}${to=='鐵衣司'&&live?'；犯人身上的武學照規矩上繳。':''}${to=='府衙'&&live?'；府衙多給兩成，但沒有功勞。':''}</p>`,[['好',1]]);
   /* 活捉才有審問、招供、越獄、滅口（give）；就地正法的只交首級，改用 giveDead（使用者 2026-12-06） */
@@ -106,7 +113,7 @@ const Bounty=(()=>{
    sec('鐵衣司黑榜・府衙通緝');if(!W.length)b.append(Object.assign(document.createElement('p'),{className:'mut',textContent:'目前沒有貼出的通緝。'}));
    const wt=s=>s=='貼出'?'可接':s=='已擒'||s=='已殺'?'可交付':'追緝中';W.sort((a,c)=>rk(wt(st(a.id).s))-rk(wt(st(c.id).s)));
    for(const o of W){const s=st(o.id).s;const btn=[];if(s=='貼出')btn.push(['揭下畫像（接下）',()=>take(o.id),'take']);if(s=='已擒'||s=='已殺'){btn.push(['交給鐵衣司',()=>give(o.id,'鐵衣司'),'give']);btn.push(['交給府衙',()=>give(o.id,'府衙'),'give']);for(const x of o.extra||[])if(!x.cond||Cond.ok(x.cond))btn.push([x.t,async()=>{set(o.id,'完成');Quest.act(o.id,'done');await Fx.run(x.fx)},'give'])}
-    card(esc(o.name),wt(s),`<small class="mut">${esc(o.list||'黑榜')}・${esc(o.rank||'')}${s=='已擒'?'・已擒':s=='已殺'?'・已殺':''}</small><small>${esc(o.crime||'')}；出沒：${esc(o.where||'不明')}</small><small>賞金 ${fm(o.money)}</small>${o.warn?`<small class="mut">${esc(o.warn)}</small>`:''}`,btn)}
+    card(esc(o.name),wt(s),`<small class="mut">${esc(o.list||'黑榜')}・${esc(o.rank||'')}${s=='已擒'?'・已擒':s=='已殺'?'・已殺':''}</small><small>${esc(o.crime||'')}；出沒：${esc(o.where||'不明')}</small><small>賞金 ${fm(o.money)}</small>${o.warn&&s!='已殺'?`<small class="mut">${esc(o.warn)}</small>`:''}`,btn)}
    const C=L.filter(o=>o.kind!='通緝'&&st(o.id)&&(st(o.id).s=='貼出'||st(o.id).s=='接下')&&onBoard(o,rg));
    sec('委託');if(!C.length)b.append(Object.assign(document.createElement('p'),{className:'mut',textContent:'今天沒有新的委託。'}));
    const ct=o=>{const s=st(o.id).s;if(s=='貼出')return'可接';let ok=false;try{ok=progress(o.id).ok}catch(e){}return ok?'可交付':'進行中'};C.sort((a,c)=>rk(ct(a))-rk(ct(c)));
@@ -124,4 +131,4 @@ const Bounty=(()=>{
  /* bountyok:委託id：完成條件已經達成（還沒交差）——打怪地點用它讓目標打完就消失（使用者 2026-12-06） */
  Cond.add(/^bountyok:(.+)$/,m=>!!(G.bounty&&G.bounty.b[m[1]]&&D(m[1])&&progress(m[1]).ok));
  Cond.add(/^wanted$/,()=>!!(G.bounty&&G.bounty.me&&G.bounty.me.on));
- return{post,take,give,crime,clear,board,progress,rewardText,link,linkedBoards,state:id=>(st(id)||{}).s||'',region,RULE}})();
+ return{post,take,give,crime,clear,board,progress,rewardText,backTxt,link,linkedBoards,state:id=>(st(id)||{}).s||'',region,RULE}})();

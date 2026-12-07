@@ -50,7 +50,8 @@ const Pl=(()=>{
  function fame(place,n,why){World.addFame(place,n,why)}
  const money=n=>{G.p.money=Math.max(0,G.p.money+n);if(n)UI.toast((n>0?'獲得 ':'花掉 ')+fmtMoney(Math.abs(n)),n>0?'gold':'');UI.hud()};
  function fmtMoney(w){w=Math.round(w);const t=Math.floor(w/1000),c=w%1000;return(t?t+' 兩':'')+(c||!t?(t?' ':'')+c+' 文':'')}
- function stamina(n){const p=G.p;p.stam=Math.max(0,Math.min(100,p.stam+n));UI.hud()}
+ /* 體力扣到剩不到 1 就算用完（使用者 2026-12-08：畫面顯示 0，開局引導卻當成還沒用完） */
+ function stamina(n){const p=G.p;p.stam=Math.max(0,Math.min(100,p.stam+n));if(n<0&&p.stam<1)p.stam=0;UI.hud()}
  function heal(n){const p=G.p;p.hp=Math.max(0,Math.min(hpMax(),p.hp+n));UI.hud()}
  function addQi(n){const p=G.p;p.qi=Math.max(0,Math.min(qiMax(),(p.qi||0)+n))}
  /* 查看他人面板（5.4）：精神要高於對方 */
