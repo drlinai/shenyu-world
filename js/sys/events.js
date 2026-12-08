@@ -22,6 +22,10 @@ const Ev=(()=>{
  const st=id=>G.ev[id]||(G.ev[id]={s:'未到'});
  const DONE={完成:1,放棄:1,自動:1};
  const isDone=id=>{const s=G.ev[id];return!!(s&&DONE[s.s])};
+ /* after:P1E06-c+4、after:P1E05-c&P1E06-a+2：那些節點都結束了、最晚的那個結束後過了 N 天（測試總表 47：NPC 照劇情進度搬家，不照開服天數） */
+ /* met:人：打過交道（說過話、好感有變動、記憶裡有他）。第一次見面補自我介紹用（測試總表 163） */
+ if(typeof Cond!='undefined'&&Cond.add)Cond.add(/^met:(.+)$/,m=>(G.mem[m[1]]||[]).length>0||(G.fav[m[1]]||0)!=0);
+ if(typeof Cond!='undefined'&&Cond.add)Cond.add(/^after:([^+]+)\+(\d+)$/,m=>{const L=m[1].split('&');let d=-1;for(const id of L){const s=G.ev[id];if(!(s&&DONE[s.s]))return false;d=Math.max(d,s.day||0)}return G.cal.day>=d+(+m[2])});
  const state=id=>{const e=E()[id];if(!e)return'';if(e.kind=='chance')return cstate(id);return(G.ev[id]||{}).s||'未到'};
  /* 節點完成日（不參加的多天節點是「原本會結束的那天」，可能比今天晚） */
  const doneDay=id=>{const s=G.ev[id];return s&&DONE[s.s]?s.day:null};
@@ -44,7 +48,7 @@ const Ev=(()=>{
     waitFor：另外要等某件事（不要和事件本身的 after 效果欄位搞混），'P1E06-a+1'＝那個節點完成後隔天，或函式回傳日子（null＝還不能算）。 */
  const relG=(e,g)=>e.wait!=null?e.wait:(g||0);
  const aft=e=>{const x=e.waitFor;if(typeof x=='function')return x();const m=/^(.+)\+(\d+)$/.exec(x);const d=doneDay(m[1]);return d==null?null:d+ +m[2]};
- function apDay(e){const A=G.lvap||(G.lvap={});if(A[e.id]!=null)return A[e.id];if(base(e)==null||!lvOk(e))return null;/* 當天的時段已經過了才出現（例：晚上 8 點升到 22 級，溫遊來訪只到晚上 7 點）：改從隔天算，不然一出現就過期（測試總表 133） */const h=e.kind!='chance'&&typeof e.when=='string'?hrs(e.when):null;return A[e.id]=G.cal.day+(h&&h[1]>h[0]&&Clock.hour()>=h[1]?1:0)}
+ function apDay(e){const A=G.lvap||(G.lvap={});if(A[e.id]!=null)return A[e.id];if(base(e)==null||!lvOk(e))return null;/* 當天的時段已經過了才出現（例：晚上 8 點升到 22 級，溫遊來訪只到晚上 7 點）：改從隔天算，不然一出現就過期（測試總表 133） *//* 只看直接寫死的時段字串；用 getter 算的時段（例：名冊大抓捕）本身會回頭算出現日，讀了會無限遞迴 */const wd=Object.getOwnPropertyDescriptor(e,'when'),w0=wd&&!wd.get?wd.value:null;const h=e.kind!='chance'&&typeof w0=='string'?hrs(w0):null;return A[e.id]=G.cal.day+(h&&h[1]>h[0]&&Clock.hour()>=h[1]?1:0)}
  function due(e){if(!e.id){if(e.day!=null&&!e.pre)return e.day;const b=base(e);return b==null?null:b+(e.gap||0)}
   const b=base(e);if(b==null)return null;
   if(e.dueFn){const v=e.dueFn();if(v==null)return null;const a=apDay(e);return a==null?null:Math.max(b,a,v)}
@@ -78,7 +82,7 @@ const Ev=(()=>{
  function check(daily){if(!G||checking)return;checking=true;try{
   const day=G.cal.day;
   for(const e of Object.values(E())){
-   if(e.kind=='notice'){const s=st(e.id);const d=due(e);if(s.s=='未到'&&d!=null&&day>=d&&(!e.req||Cond.ok(e.req))){s.s='完成';s.day=day;const tx=Txt.fill(e.text||'');if(tx)news(tx,e.ch||'公告');if(e.fx)Fx.run(e.fx);if(tx&&e.popup!==false)UI.sysQueue('全服公告',tx)}continue}
+   if(e.kind=='notice'){const s=st(e.id);const d=due(e);if(s.s=='未到'&&d!=null&&day>=d&&(!e.req||Cond.ok(e.req))){s.s='完成';s.day=day;const tx=Txt.fill(e.text||'');if(tx)news(tx,e.ch||'傳聞');if(e.fx)Fx.run(e.fx);if(tx&&e.popup!==false)UI.sysQueue(e.ch=='公告'?'全服公告':'傳聞',tx);{const tp=e.tip?Txt.fill(typeof e.tip=='function'?e.tip():e.tip):'';if(tp)UI.sysQueue('提示',tp)}}continue}
    if(e.kind=='big'||e.kind=='fac'){nodeTick(e,day);continue}
    if(e.kind=='visit'){const s=st(e.id);if(s.s!='未到')continue;const N=due(e);if(N==null)continue;/* 當天要到那個時辰；被跳過的（睡過頭、閉關）隔天照樣上門，寫 late:0 的就算錯過 */if(day>N&&e.late===0){s.s='錯過';continue}if((day>N||day==N&&(!e.hour||Clock.hour()>=e.hour))&&(!e.req||Cond.ok(e.req))){/* quiet:1＝其實只是一則消息，沒人上門：直接發生，不打斷掛機 */if(e.quiet){s.s='完成';s.day=day;Promise.resolve(run(e.start,{ev:e.id})).catch(err=>console.error(err));continue}s.s='待發生';Idle.stop('有人找上門',1);visitQ.push(e.id)}continue}
    if(e.kind=='chance')cTick(e,day)}
@@ -234,8 +238,8 @@ const Ev=(()=>{
   else if(op=='fail')retry(id,why||'沒把握住');
   Ex.dirty();UI.hud()}
  async function startChance(id){const c=cs(id),v=variant(id);if(Ev.running)return;Save.auto(1);Ev.running=true;const was=c.s;c.s='進行中';c.heard=1;c.seen=1;const g0=G;try{await run(v.start,{ev:id})}finally{Ev.running=false}if(G!==g0||!G||App.mode!='game')return;if(cs(id).s=='進行中')cs(id).s=was=='進行中'?'開放':was;Ex.dirty();UI.hud();Save.auto()}
- /* ── 公頻／傳聞 ── */
- function news(t,ch='公頻'){G.news.unshift({day:G.cal.day,ch,t});G.news=G.news.slice(0,60);UI.toast(`【${ch}】${t}`)}
+ /* ── 全服公告／傳聞（使用者 2026-12-08）：公告＝系統發給全服玩家；公頻＝玩家花錢喊話（系統不用）；傳聞＝各地的消息。沒寫頻道的一律算傳聞 ── */
+ function news(t,ch='傳聞'){G.news.unshift({day:G.cal.day,ch,t});G.news=G.news.slice(0,60);UI.toast(`【${ch}】${t}`)}
  /* ── 地圖上要放的東西：節點（金色！）、小機緣（藍色？與互動點）── */
  function spots(map){const o=[];
   /* 只標「現在去就會發生」的（使用者 2026-12-06：五哥頭上有！，講話卻沒反應——那是明天才開始的預告）：
@@ -318,7 +322,7 @@ const Quest=(()=>{
  const prog=(id,s)=>{const q=DB.T.quest[id];if(s&&s.s=='進行中'&&q&&typeof q.prog=='function'){try{const t=q.prog(s);if(t)return t}catch(e){}}if(!s||s.s!='進行中'||!DB.T.bounty||!DB.T.bounty[id]||typeof Bounty=='undefined')return'';const b=(G.bounty&&G.bounty.b[id])||{};if(b.s!='接下')return'';try{return Bounty.progress(id).txt||''}catch(e){return''}};
  function qEntry(id){const q=DB.T.quest[id],s=G.quests[id];const L=[];/* 做完的任務顯示最後一段（結果），不再顯示停在中途的那一步 */if(q.stages)L.push({d:q.stages[s.s=='完成'?q.stages.length-1:Math.min(s.stage,q.stages.length-1)]});/* 欄名「交辦人」：跟「委託」分頁同名會搞混；「（新手引導）」「（自己）」這類不是人的不顯示（使用者 2026-12-08） */if(q.giver&&!/^[（(]/.test(q.giver))L.push({k:'交辦人',v:q.giver});{const pg=prog(id,s);if(pg)L.push({k:'進度',v:pg})}
   if(s.s=='進行中'&&typeof Track!='undefined')for(const t of Track.lines(id)){const m=t.match(/^目標：(.*?)(?:（([^（）]*(?:（[^（）]*）[^（）]*)*)）)?$/);L.push(m?{k:'目標',v:m[1],h:m[2]||''}:t)}
-  if(q.reward)L.push({k:'獎勵',v:q.reward});const tb=q.tab||'支線',m=tb.match(/^(.*?)（(.*)）$/);return{title:q.name,tag:m?m[1]:tb,org:m?m[2]:'',state:s.s,badge:s.s,lines:L,btns:[],t:s.day||0}}
+  if(q.reward)L.push({k:'獎勵',v:q.reward});const tb=q.tab||'支線',m=tb.match(/^(.*?)（(.*)）$/);/* 委託可以放棄（測試總表 51） */const bt=s.s=='進行中'&&typeof Bounty!='undefined'&&Bounty.canAbandon&&Bounty.canAbandon(id)?[['放棄委託',()=>Bounty.abandon(id)]]:[];return{title:q.name,tag:m?m[1]:tb,org:m?m[2]:'',state:s.s,badge:s.s,lines:L,btns:bt,t:s.day||0}}
  /* HUD 左上的目標提示：待發生的節點優先，其次等勢力、追蹤的機緣、進行中的任務，最後是下一個節點 */
  function focus(){/* 使用者 2026-12-06：第一天引導（pri:1）是主線第 1 則，左上一定先顯示它 */const qf=id=>{const s=G.quests[id],q=DB.T.quest[id],pg=prog(id,s);const tr=typeof Track!='undefined'?Track.short(id):'';return{t:q.tab||'支線',h:q.name,s:(pg?'進度 '+pg+'　':'')+(tr?tr+'　':'')+(q.stages?q.stages[Math.min(s.stage,q.stages.length-1)]:'')}};
   for(const id in G.quests)if(G.quests[id].s=='進行中'&&(DB.T.quest[id]||{}).pri==1)return qf(id);

@@ -44,11 +44,15 @@ const Bounty=(()=>{
   for(const id in S().b){const b=S().b[id],o=D(id);if(o&&o.repeat&&(b.s=='完成'||b.s=='失敗')&&G.cal.day>b.day)b.s='貼出';if(o&&o.days&&b.s=='接下'&&G.cal.day>b.took+o.days){b.s='失敗';b.day=G.cal.day;Quest.act(id,'fail')}}}
  /* ── 貼出 ── */
  function post(id){const o=D(id);if(!o){console.warn('沒有委託 '+id);return}const b=st(id);if(b&&b.s!='完成'&&b.s!='失敗'&&b.s!='放走')return;set(id,'貼出');
-  if(o.kind=='通緝')Ev.news(`${/^鐵衣司/.test(o.list||'')?o.list:'鐵衣司'+(o.list||'黑榜')}新增：${o.name}，${o.crime||''}，賞金 ${fm(o.money)}。`,'公告');else UI.toast(`公告牆貼出新委託：「${o.name}」`,'gold')}
+  if(o.kind=='通緝')Ev.news(`${/^鐵衣司/.test(o.list||'')?o.list:'鐵衣司'+(o.list||'黑榜')}新增：${o.name}，${o.crime||''}，賞金 ${fm(o.money)}。`,'傳聞');else UI.toast(`公告牆貼出新委託：「${o.name}」`,'gold')}
  /* ── 接下 ── */
  function take(id){const o=D(id);if(!o)return;const b=set(id,o.kind=='通緝'?'追緝':'接下');b.took=G.cal.day;
   if(o.need&&o.need.kill){const k=[].concat(o.need.kill);b.base=killN(k[0],k[2])}
   if(G.quests[id])delete G.quests[id];Quest.act(id,'start');if(o.onTake)Fx.run(o.onTake)}
+ /* ── 放棄（測試總表 51，使用者 2026-12-08 選甲）：委託退回公告牆，可以再接；任務日誌記「放棄」 ── */
+ function abandon(id){const o=D(id),b=st(id);if(!o||!b||(b.s!='接下'&&b.s!='追緝'))return;
+  UI.confirm(`放棄委託「${o.name}」？委託會退回公告牆，之後想接可以再接；已經做的進度不算。`,()=>{set(id,'貼出');const q=G.quests[id];if(q){q.s='放棄';q.day=G.cal.day}UI.toast(`放棄委託：「${o.name}」`);if(typeof Track!='undefined'&&Track.fresh)Track.fresh();if(UI.tab)UI.render()})}
+ const canAbandon=id=>{const b=st(id);return!!(D(id)&&b&&(b.s=='接下'||b.s=='追緝'))};
  /* 委託完成了沒：{ok, txt} */
  function progress(id){const o=D(id),b=st(id),n=o.need||{};
   if(n.kill){const[k,c,at]=[].concat(n.kill);const got=killN(k,at)-(b.base||0);const nm=(DB.T.enemy[k]||{}).name||(typeof EN!='undefined'&&EN[k]?EN[k].n:k);return{ok:got>=c,txt:`${nm} ${Math.min(got,c)}／${c}`}}
@@ -79,7 +83,7 @@ const Bounty=(()=>{
  function crime(kind,n){n=+n||1;const me=S().me;me.lives=(me.lives||0)+n;me.kinds[kind]=(me.kinds[kind]||0)+n;
   const hit=kind=='滅門'||kind=='鐵衣'||(me.kinds.平民||0)>=RULE.civ;me.amount=RULE.base+RULE.per*Math.max(0,me.lives-1);
   if(!me.on&&hit){me.on=1;me.day=G.cal.day;me.hunt=0;me.pend=0;World.set('上黑榜',1);const why=kind=='滅門'?'滅門':kind=='鐵衣'?'殺害鐵衣':'殺害手無寸鐵的平民';
-   const t=`鐵衣司黑榜新增：${G.p.sur+G.p.name}，${why}，賞金 ${fm(me.amount)}。`;Ev.news(t,'公告');UI.sysQueue('黑榜',t+'\n你的畫像貼上了各城的公告牆。鐵衣司每 10 天會派一次追捕隊，一次比一次強。')}
+   const t=`鐵衣司黑榜新增：${G.p.sur+G.p.name}，${why}，賞金 ${fm(me.amount)}。`;Ev.news(t,'傳聞');UI.sysQueue('黑榜',t+'\n你的畫像貼上了各城的公告牆。鐵衣司每 10 天會派一次追捕隊，一次比一次強。')}
   else if(me.on)UI.toast(`你的黑榜賞金漲到 ${fm(me.amount)}`)}
  function clear(){const me=S().me;me.on=0;me.pend=0;World.set('上黑榜',undefined);UI.toast('你的通緝撤銷了','gold')}
  /* 追捕隊：上榜後每 10 天一支，九品 → 八品 → 七品 */
@@ -131,4 +135,4 @@ const Bounty=(()=>{
  /* bountyok:委託id：完成條件已經達成（還沒交差）——打怪地點用它讓目標打完就消失（使用者 2026-12-06） */
  Cond.add(/^bountyok:(.+)$/,m=>!!(G.bounty&&G.bounty.b[m[1]]&&D(m[1])&&progress(m[1]).ok));
  Cond.add(/^wanted$/,()=>!!(G.bounty&&G.bounty.me&&G.bounty.me.on));
- return{post,take,give,crime,clear,board,finish,progress,rewardText,backTxt,link,linkedBoards,state:id=>(st(id)||{}).s||'',region,RULE}})();
+ return{post,take,give,crime,clear,board,finish,abandon,canAbandon,progress,rewardText,backTxt,link,linkedBoards,state:id=>(st(id)||{}).s||'',region,RULE}})();

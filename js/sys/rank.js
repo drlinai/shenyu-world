@@ -60,8 +60,8 @@ const Rank=(()=>{
   const t=Txt.fill(String(f.text||'全服公告：「{who}」達成{name}。').replace(/\{who\}/g,name).replace(/\{name\}/g,f.name||f.id));
   if(f.popup!==false)UI.sysQueue('全服公告',t);Ev.news(t,'公告');
   if(me&&f.me)Fx.run(f.me);if(!me&&f.npcFx)Fx.run(f.npcFx);if(f.fx)Fx.run(f.fx);Ex.dirty();UI.hud()}
- /* 榜首易主、玩家上榜：公頻／提示 */
- function top(){if(!open())return;const S=R(),B=board(),t=B[0];if(t&&S.top!=t.id){if(S.top)Ev.news(`等級排行榜第一易主：${t.me?'你':t.name}（${t.fac}，${t.lv} 級）`,'公頻');S.top=t.id}
+ /* 榜首易主、玩家上榜：傳聞／提示 */
+ function top(){if(!open())return;const S=R(),B=board(),t=B[0];if(t&&S.top!=t.id){if(S.top)Ev.news(`等級排行榜第一易主：${t.me?'你':t.name}（${t.fac}，${t.lv} 級）`,'傳聞');S.top=t.id}
   const i=B.findIndex(e=>e.me);if(i>=0&&i<10&&!S.in10){S.in10=1;World.set('上榜',1);UI.sysQueue('排行榜',`你的名字出現在神域等級排行榜上：第 ${i+1} 名。從今天起，全服都知道你了。`)}}
  /* ── 寶箱 ── */
  DB.hook('openChest',async id=>{const c=DB.T.chest[id];if(!c){console.warn('沒有寶箱 '+id);return}const it=DB.T.item[id]||{};
