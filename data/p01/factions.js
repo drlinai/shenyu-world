@@ -119,8 +119,9 @@ DB.enemy({id:'礦幫打手',name:'礦幫打手',look:'m2',str:20,agi:12,hp:260,e
 DB.hook('p1Check',()=>{const p=G.p,f=G.flags;f._交礦夠=(p.oreTotal||0)>=500||(p.ore2Total||0)>=100?1:0;f._交火=p.oreTotal||0;f._交赤=p.ore2Total||0;f._天賦=['str','agi','spi'].some(k=>Pl.base(k)>=14)?1:0;
  const s=Fac.st('藥幫');f._藥童滿十天=s&&Fac.member('藥幫')&&typeof P1C_yaoN=='function'&&P1C_yaoN()>=10?1:0;f._屬性夠=(p.str||0)>=8?1:0});
 /* 戶籍：玉簡＋入籍（畫像一個月內，見設計書 1.4 共通流程） */
-DB.hook('huji',async(where)=>{if(G.p.id&&G.p.id!='流民'){await Dlg.line('書吏','你已經有戶籍了。');return}
- if(G.p.money<5000){await Dlg.line('書吏','五兩銀子，一文都不能少。');return}G.p.money-=5000;Inv.give('yujian',1,true);G.p.id=(typeof where=='string'?where:'青山城')+'戶籍';World.set('戶籍',1);World.set('戶籍日',G.cal.day);
+DB.hook('huji',async(where,fee)=>{if(G.p.id&&G.p.id!='流民'){await Dlg.line('書吏','你已經有戶籍了。');return}
+ /* fee：州府請獨眼劉作保要多 1 兩（測試總表 29） */const c=typeof fee=='string'&&/^\d+$/.test(fee)?+fee:5000;
+ if(G.p.money<c){await Dlg.line('書吏',c==5000?'五兩銀子，一文都不能少。':'錢不夠，一文都不能少。');return}G.p.money-=c;Inv.give('yujian',1,true);G.p.id=(typeof where=='string'?where:'青山城')+'戶籍';World.set('戶籍',1);World.set('戶籍日',G.cal.day);
  await Dlg.line('書吏','玉簡寫好了，名冊上也記了你。記住，一個月內來畫像存檔，不然籍貫作廢。');UI.hud()});
 DB.hook('huaxiang',async()=>{if(!World.flag('戶籍')){await Dlg.line('畫師','先去戶房辦戶籍。');return}if(World.flag('畫像')){await Dlg.line('畫師','你的像早畫好了。');return}World.set('畫像',1);await Dlg.line('畫師','坐好，別動……行了。從今天起，你的籍貫算是落定了。')});
 DB.on('day',d=>{if(!G||!World.flag('戶籍')||World.flag('畫像'))return;const d0=World.flag('戶籍日')||d;if(d-d0>30){World.set('戶籍',undefined);G.p.id='流民';UI.sysQueue('戶籍作廢','你沒有在一個月內畫像存檔，籍貫失效，又變回流民了。')}});

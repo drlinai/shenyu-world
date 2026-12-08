@@ -7,5 +7,5 @@
    公告 notice：pre＋gap 或 day、req、text、fx
    訪客 visit：pre＋gap 或 day、hour、req、start
    第 1 期正式事件分在 ev_a.js～ev_e.js（分工見 DEV.md 第 16 節）；這裡只留開服公告和開場訪客。 */
-DB.event({id:'P1N00',kind:'notice',day:1,text:'神域正式開服。數十萬人同時睜開眼睛，發現自己在一個陌生的世界裡。'});
+DB.event({id:'P1N00',kind:'notice',day:1,ch:'公告',text:'神域正式開服。數十萬人同時睜開眼睛，發現自己在一個陌生的世界裡。'});
 DB.event({id:'V新人稅',kind:'visit',day:1,hour:10,req:'birth=礦區,map=vein',start:'d_新人稅'});

@@ -147,7 +147,7 @@ for(const id of['雲若','沈荷','石紅姑','阿禾','江小魚','紅英','芸
  DB.shop({id:'楚家藥櫃',name:'楚家藥行（自己人價）',items:[['peiyuan',4500],['yunling',450000],['yunling2',180000],['jcy',27],['yangqi',270]]})})();
 
 /* ─────────────── P1E08 造冊考核（臨時加開＝小機緣；常態場＝每月初一、十五） ─────────────── */
-DB.event({id:'P1E08-加開',kind:'notice',pre:'P1E06-e',gap:0,ch:'公告',fx:'chance P1E08 heard',
+DB.event({id:'P1E08-加開',kind:'notice',pre:'P1E06-e',gap:0,ch:'傳聞',fx:'chance P1E08 heard',
  get text(){const b=G&&G.p.birth;const how={礦區:'青山城坐馬車當天就到',貧民巷:'就在內城北邊',漁村:'亭江坐船到州府',苦竹村:'走半天或騎馬到州府'}[b]||'坐馬車當天就到';
   return`蛇幫抄了。史信要青山城一帶有本事的人立刻造冊：明天起長河州府治安處臨時加開造冊考核，只開兩天（${how}）。`}});
 DB.event({id:'P1E08',kind:'chance',name:'造冊考核（臨時加開）',pre:'P1E06-e',days:[1,1],tries:[{}],lost:'加開的考核就結束了（之後每月初一、十五還有常態場）',
@@ -157,7 +157,7 @@ DB.event({id:'P1E08',kind:'chance',name:'造冊考核（臨時加開）',pre:'P1
 DB.event({id:'P1E08-楊凌',kind:'notice',pre:'P1E06-e',gap:2,wait:1,waitFor:()=>{const c=G.chance&&G.chance.P1E08;return c&&c.to!=null?c.to+1:null},ch:'傳聞',popup:false,req:'!flag:楊凌死,!flag:楊凌=死',
  text:'聽說這回州府加開造冊，青山城那個楊凌用一手快刀把刀架上了孫彪的脖子，當場判了上八品。'});
 /* 常態場：初一、十五的告示 */
-DB.on('day',day=>{const d=Clock.md(day).d;if(d==1||d==15)Ev.news('今天是'+(d==1?'初一':'十五')+'，長河州府治安處和青山府衙開放造冊。練過內功的武者可以去考品級。','公告')});
+DB.on('day',day=>{const d=Clock.md(day).d;if(d==1||d==15)Ev.news('今天是'+(d==1?'初一':'十五')+'，長河州府治安處和青山府衙開放造冊。練過內功的武者可以去考品級。','傳聞')});
 /* 常態造冊：每月初一、十五。州府治安處的造冊院有報名桌（只在當天出現）；青山府衙另有常駐的報名牌，給錯過 P1E08 或想升品的人 */
 P1C.examDay=()=>{const d=Clock.md(G.cal.day).d;return d==1||d==15};
 DB.map({id:'造冊院',points:[{id:'c造冊常態',x:1150,label:'造冊報名（初一、十五）',prop:'desk',cond:G=>P1C.examDay(),act:'c_P1E08常態'}]});
@@ -1139,8 +1139,8 @@ function F_(k){return World.flag(k)}
    - 可以同時和好幾個人交往，沒有劈腿懲罰（使用者 2026-12-06）。 */
 const ROM={
  雲若:{like:['yangqi','xuyuan'],gate:{2:'node:P1E09',3:'flag:雲若:槐樹林｜flag:雲若:同查',4:'flag:派系'}},
- 陳國慶:{like:['bing','noodle'],gate:{4:'wday>=50'}},
- 沈荷:{like:['herb','moss'],gate:{3:'node:P1E06-d｜wday>=48'}},
+ 陳國慶:{like:['bing','noodle'],gate:{4:'after:P1E06-c+2'}},
+ 沈荷:{like:['herb','moss'],gate:{3:'node:P1E06-d｜node:P1E06-c'}},
  楚華天:{like:['ore2'],gate:{2:'node:P1E09',3:'flag:楚家結果=翻案,!flag:楚家不信,!flag:P1E09=兩吃'}},
  石紅姑:{like:['ore','ore2'],gate:{}},
  阿禾:{like:['bing','jcy'],gate:{}},

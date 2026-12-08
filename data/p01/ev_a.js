@@ -233,7 +233,7 @@ DB.event({id:'P1E02',kind:'big',name:'經書失竊・慧能搜礦',gap:17,len:1,
  start:'d_P1E02',def:'call p1E02Def; call p1E02收機緣',after:'call p1E02收機緣',defText:'{flag:_P1E02文}'});
 /* 慧能搜過礦，5 號礦洞那本經書就算落到楊凌手上，機緣收掉（巡查 2026-12-08：搜礦結束後還能再拿到一本） */
 DB.hook('p1E02收機緣',()=>{const s=((G.chance||{})['P1E02-b']||{}).s;if(s!='完成'&&s!='沒機會'&&s!='進行中')Ev.cact('P1E02-b','taken')});
-DB.event({id:'P1E01-d',kind:'notice',pre:'P1E02',gap:3,wait:1,popup:false,ch:'公告',text:'山河宗礦業帳房的王敬帶人到火晶岩礦，下令開挖 1 號礦洞。',fx:'call p1E01d'});
+DB.event({id:'P1E01-d',kind:'notice',pre:'P1E02',gap:3,wait:1,popup:false,ch:'傳聞',text:'山河宗礦業帳房的王敬帶人到火晶岩礦，下令開挖 1 號礦洞。',fx:'call p1E01d'});
 DB.event({id:'P1N-救援小組',kind:'notice',pre:'P1E02',gap:9,wait:1,popup:false,ch:'傳聞',text:'又一批玩家被送進火晶岩礦。其中幾個人說話做事很有條理，自稱「國家救援小組」，領頭的叫陳國慶。'});
 DB.event({id:'P1E04',kind:'big',line:'支線',name:'林國梁搶礦',pre:'P1E02',gap:11,wait:1,req:()=>inMine(),
  where:{map:'vein',npc:'林國梁',x:700,area:'火晶岩礦脈・東頭'},when:'hour:6-12',whenText:'上午（卯時到午時）',
@@ -244,7 +244,7 @@ DB.event({id:'P1E01-e',kind:'big',name:'吳缺攤牌',pre:'P1E02',gap:12,wait:1,
  where:{map:'qs1',npc:'吳缺',x:1500,area:'吳監事院子（上馬車）'},when:'hour:8-18',whenText:'辰時到酉時',
  join:'只有被吳缺選為替死鬼的人',stances:['答應當頭領','假意答應、反咬','動手殺吳缺','跳車逃走'],
  start:'d_P1E01e',def:'call p1E01eDef',defText:'{flag:_P1E01e文}'});
-DB.event({id:'P1E01-f',kind:'notice',pre:'P1E01-e',gap:2,wait:1,popup:false,ch:'公告',text:'山河宗執事堂的李執事到火晶岩礦，查吳監事的帳。',fx:'call p1E01f'});
+DB.event({id:'P1E01-f',kind:'notice',pre:'P1E01-e',gap:2,wait:1,popup:false,ch:'傳聞',text:'山河宗執事堂的李執事到火晶岩礦，查吳監事的帳。',fx:'call p1E01f'});
 DB.event({id:'P1E01-f-查問',kind:'visit',pre:'P1E01-e',gap:2,wait:1,hour:10,req:()=>F().P1E01e=='殺吳缺'&&!F().吳缺帳冊報官&&inMine(),start:'d_P1E01f'});
 
 /* ═══ 對話 ═══ */
