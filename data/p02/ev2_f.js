@@ -50,7 +50,7 @@ DB.hook('f2stay',id=>{const s=Ev.st(id);s.s='待發生';s.since=G.cal.day;Ex.dir
 DB.hook('f2merit',async(n,...w)=>{const why=w.filter(x=>typeof x=='string').join(' ');
  if(n=='clear'){const h=+World.flag('_f2功勞h')||0;World.set('巨靈門功勞',0);World.set('_f2功勞h',0);if(h&&DB.T.hook&&Fx)await Fx.run(`merit 巨靈門案 -${h}h 協查功勞作廢`);UI.toast('巨靈門案的協查功勞被取消了');return}
  n=+n;World.set('巨靈門功勞',(+World.flag('巨靈門功勞')||0)+n);const h=Math.round(n/10*10)/10;
- if(Fac.member('鐵衣司'))await Fx.run(`call facContrib 鐵衣司 ${n>=0?'+':''}${n} ${why||'巨靈門案'}`);else UI.toast(`巨靈門案協查功勞 ${n>=0?'+':''}${n}${why?'（'+why+'）':''}`,'gold');
+ if(Fac.member('鐵衣司'))await Fx.run(`call facContrib 鐵衣司 ${n>=0?'+':''}${n} ${why||JLM()}`);else UI.toast(`${JLM()}協查功勞 ${n>=0?'+':''}${n}${why?'（'+why+'）':''}`,'gold');
  if(h>0){if(Ev.isDone('P2E04e'))await Fx.run(`exp ${h}h`);else{World.set('_f2功勞h',(+World.flag('_f2功勞h')||0)+h);await Fx.run(`merit 巨靈門案 +${h}h ${why||'協查'}`)}}});
 /* 水麒麟洞名額（2.8.5）：系統的 quota give 發通行牒；另記「名額:勢力＝來源」 */
 DB.hook('f2quota',async(fac,src)=>{World.set('名額:'+fac,src||1);await Fx.run(`quota give ${fac}`);UI.sysPop('水麒麟洞名額',`${fac}的名額（${src||''}）。通行牒上登記了你的姓名、所屬和品級。`)});
@@ -423,7 +423,7 @@ DB.hook('f2kujueGong',()=>{World.set('_功德',Fac.contrib('苦覺寺'))});
 DB.dialog('d_P2F苦02',`
 # start
 ! call f2kujueGong
-旁白：練功場邊上貼了一張紅紙：朝廷分給苦覺寺水麒麟洞名額十個，巨靈門案結案後隔天比試定人選。
+旁白：練功場邊上貼了一張紅紙：朝廷分給苦覺寺水麒麟洞名額十個，州府那件大案結案後隔天比試定人選。
 @if facc:苦覺寺<50 -> poor
 覺忘：要報名？比試分三項：木人巷計時、擂台三場、功德排名。前十拿名額；拿第一的，免功德門檻學苦覺心經，還在外院的升進武僧堂。
 覺忘：方丈不管事，名額怎麼分，我和講經堂各推一批人。你要掛誰的名，現在說。
@@ -646,7 +646,7 @@ DB.dialog('d_P2F山01',`
 ! flag 山河帳本線=跟蹤; flag 曲衡露面; call facContrib 山河宗 +50 跟蹤曲衡; fav 徐青 +10; exp 5h
 -> end
 # iron
-雲若（托人捎來的信）：帳本送京都翻譯了，譯本會在巨靈門案抓捕的第一天送回來，正好和名冊對上。
+雲若（托人捎來的信）：帳本送京都翻譯了，譯本會在州府大抓捕的第一天送回來，正好和名冊對上。
 ! call f2merit +30 交出戎文帳本
 旁白：信才收好，曲衡就在宗主殿前攔住了你。
 曲衡：{師兄姐}，何師叔書房裡少了一樣東西。你那陣子常在書房附近走動，可曾看見什麼人？

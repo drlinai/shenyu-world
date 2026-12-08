@@ -252,24 +252,25 @@ const Sys2=(()=>{
  /* ════════ 4. 功勞簿與延遲經驗（2.8.6）════════ */
  const Merit=(()=>{
   const M=()=>sub('merit',()=>({}));
+  /* 顯示用的案名：巨靈門案在夜探賀府以前叫溫府風波（測試總表 128） */const NM=k=>k=='巨靈門案'&&typeof JLM=='function'?JLM():k;
   const ent=k=>M()[k]||(M()[k]={h:0,fx:[],s:'待發',due:null,why:[]});
   async function pay(k,auto){const e=M()[k];if(!e||e.s!='待發')return;e.s='已發';e.paid=G.cal.day;const hh=Math.round(e.h/3*10)/10,x=e.h>0?Pl.hourExp(hh):0;/* 使用者 2026-12-07：功勞是整個案子的加總，照任務換算 ÷3（不設上限） */
-   UI.sysQueue('功勞簿',`「${k}」${auto?'覆核完畢，':''}結案。功勞經驗入帳${x?`：${x}（約 ${hh} 個時辰）`:''}。`);if(x)Pl.gainExp(x,'功勞');for(const f of e.fx)await Fx.run(f)}
+   UI.sysQueue('功勞簿',`「${NM(k)}」${auto?'覆核完畢，':''}結案。功勞經驗入帳${x?`：${x}（約 ${hh} 個時辰）`:''}。`);if(x)Pl.gainExp(x,'功勞');for(const f of e.fx)await Fx.run(f)}
   Fx.add('merit',async(arg,A)=>{const k=A[0],op=A[1]||'';if(!k)return;const e=ent(k);
-   if(/^[+-]?[\d.]+h?$/i.test(op)){if(e.s!='待發'){e.s='待發';e.h=0;e.fx=[]}e.h+=num(op);if(A[2])e.why.push(A.slice(2).join(' '));UI.toast(`功勞簿：「${k}」記上一筆（結案後發放）`,'gold');return}
+   if(/^[+-]?[\d.]+h?$/i.test(op)){if(e.s!='待發'){e.s='待發';e.h=0;e.fx=[]}e.h+=num(op);if(A[2])e.why.push(A.slice(2).join(' '));UI.toast(`功勞簿：「${NM(k)}」記上一筆（結案後發放）`,'gold');return}
    if(op=='fx'){e.fx.push(A.slice(2).join(' '));return}
    if(op=='pay'){await pay(k);return}
-   if(op=='give'){const to=A[2];if(!to||e.s!='待發')return;e.s='讓出';e.to=to;World.addFav(to,20);const F=sub('favor',()=>({}));F[to]=(F[to]||0)+1;World.set('人情:'+to,F[to]);UI.toast(`把「${k}」的功勞讓給了${World.npcName(to)}：他欠你一次人情`,'gold');return}
+   if(op=='give'){const to=A[2];if(!to||e.s!='待發')return;e.s='讓出';e.to=to;World.addFav(to,20);const F=sub('favor',()=>({}));F[to]=(F[to]||0)+1;World.set('人情:'+to,F[to]);UI.toast(`把「${NM(k)}」的功勞讓給了${World.npcName(to)}：他欠你一次人情`,'gold');return}
    if(op=='clear'){delete M()[k];return}
    console.warn('看不懂的 merit：'+arg)});
-  Fx.add('delayexp',(arg,A)=>{const k=A[0],n=+A[1]||0;if(!k)return;const e=ent(k);if(e.s!='待發'){e.s='待發';e.h=0;e.fx=[]}if(A[2])e.h+=num(A[2]);e.due=G.cal.day+n;UI.toast(`功勞簿：「${k}」約 ${n} 天後結案發放`,'gold')});
+  Fx.add('delayexp',(arg,A)=>{const k=A[0],n=+A[1]||0;if(!k)return;const e=ent(k);if(e.s!='待發'){e.s='待發';e.h=0;e.fx=[]}if(A[2])e.h+=num(A[2]);e.due=G.cal.day+n;UI.toast(`功勞簿：「${NM(k)}」約 ${n} 天後結案發放`,'gold')});
   Fx.add('favor',(arg,A)=>{const F=sub('favor',()=>({}));if(A[0]=='use'&&F[A[1]]>0){F[A[1]]--;World.set('人情:'+A[1],F[A[1]]||undefined);UI.toast(`用掉了${World.npcName(A[1])}的一次人情`)}});
   Cond.add(/^merit:([^<>=!]+)(>=|<=|>|<)(-?[\d.]+)$/,m=>{const e=M()[m[1]];return cmp(e&&e.s=='待發'?e.h:0,m[2],+m[3])});
   Cond.add(/^merit:([^<>=!]+)=(.+)$/,m=>{const e=M()[m[1]];return(e?e.s:'')==m[2]});
   Cond.add(/^favor:(.+)$/,m=>((P().favor||{})[m[1]]||0)>0);
   DB.on('day',()=>{if(!G||!G.p2||!G.p2.merit)return;for(const k in G.p2.merit){const e=G.p2.merit[k];if(e.s=='待發'&&e.due!=null&&G.cal.day>=e.due)pay(k,1)}});
   function panel(b){const E=Object.entries(P().merit||{});const F=P().favor||{};if(!E.length&&!Object.keys(F).length)return;b.append(Object.assign(document.createElement('h3'),{textContent:'功勞簿'}));
-   for(const[k,e]of E){const c=document.createElement('div');c.className='card';c.innerHTML=`<b>${esc(k)}</b>　<span class="mut">${e.s=='待發'?(e.due!=null?`約第 ${e.due} 天結案發放`:'等結案或上報覆核'):e.s=='讓出'?'讓給 '+esc(World.npcName(e.to)):'已發放'}</span><small>功勞約 ${Math.round(e.h/3*10)/10} 個時辰的經驗${e.fx.length?'，另有賞賜':''}${e.why.length?'　'+e.why.map(esc).join('、'):''}</small>`;b.append(c)}
+   for(const[k,e]of E){const c=document.createElement('div');c.className='card';c.innerHTML=`<b>${esc(NM(k))}</b>　<span class="mut">${e.s=='待發'?(e.due!=null?`約第 ${e.due} 天結案發放`:'等結案或上報覆核'):e.s=='讓出'?'讓給 '+esc(World.npcName(e.to)):'已發放'}</span><small>功勞約 ${Math.round(e.h/3*10)/10} 個時辰的經驗${e.fx.length?'，另有賞賜':''}${e.why.length?'　'+e.why.map(esc).join('、'):''}</small>`;b.append(c)}
    const fk=Object.keys(F).filter(k=>F[k]>0);if(fk.length)b.append(Object.assign(document.createElement('p'),{className:'mut',textContent:'人情：'+fk.map(k=>World.npcName(k)+(F[k]>1?' ×'+F[k]:'')).join('、')}))}
   return{pay,panel}})();
 
@@ -434,7 +435,7 @@ const Sys2=(()=>{
  async function phaseIn(){World.set('_第2期開場',1);
   const t='全服公告：神域開服的第一個階段結束了。趙國南方的雲紋省府、蘇洋州府、天元河一帶陸續有玩家抵達；大衍劍宗、觀星書院雲紋分院、羅漢寺開始接納從長河州府南下的玩家。';
   Ev.news(t,'公告');Snd.play('gong');await UI.ask('全服公告',`<p class="systx">${esc(t)}</p>`,[['知道了',1]]);
-  await UI.ask('第 2 期開放',`<p><b>新地區</b>：雲紋省府（行宮）、蘇洋州府、天元河（水麒麟洞八十年開一次）</p><p><b>新勢力</b>：大衍劍宗（劍客）、觀星書院雲紋分院（童生）、羅漢寺（狂僧，門檻很高）</p><p><b>接下來</b>：主線在長河州府展開，時間、地點寫在任務日誌的主線分頁；想加入新勢力，到雲紋省府一帶打聽</p><p><b>擂台比武</b>：擊倒、認輸、出界判負，禁止殺人；場與場之間可以加點</p><p><b>秘境</b>：水麒麟洞要名額、避水丹，洞裡有寒冷值；十天後冰封，死了就是真死</p><p><b>功勞簿</b>：辦案的功勞結案後才一次發經驗（角色分頁）</p><p><b>收購約</b>：預支丹藥、到期交貨的合約（角色分頁）</p><p><b>戰力評估</b>：角色分頁顯示「上七品／新晉六品」；跨入六品會失去水麒麟洞資格，加點前會提醒</p><p class="mut">本期還沒有公頻，消息多半從酒樓傳聞、告示牆和熟人口中聽到。</p>`,[['開始第 2 期',1]]);
+  await UI.ask('第 2 期開放',`<p><b>新地區</b>：雲紋省府（行宮）、蘇洋州府、天元河（水麒麟洞八十年開一次）</p><p><b>新勢力</b>：大衍劍宗（劍客）、觀星書院雲紋分院（童生）、羅漢寺（狂僧，門檻很高）</p><p><b>接下來</b>：主線在長河州府展開，時間、地點寫在任務日誌的主線分頁；想加入新勢力，到雲紋省府一帶打聽</p><p><b>擂台比武</b>：擊倒、認輸、出界判負，禁止殺人；場與場之間可以加點</p><p><b>秘境</b>：水麒麟洞要名額、避水丹，洞裡有寒冷值；十天後冰封，死了就是真死</p><p><b>功勞簿</b>：辦案的功勞結案後才一次發經驗（角色分頁）</p><p><b>收購約</b>：預支丹藥、到期交貨的合約（角色分頁）</p><p><b>戰力評估</b>：角色分頁顯示「上七品／新晉六品」；跨入六品會失去水麒麟洞資格，加點前會提醒</p><p class="mut">全服的大事會跳「全服公告」；各地的消息多半從酒樓、告示牆和熟人口中聽到，都記在「傳聞」分頁。</p>`,[['開始第 2 期',1]]);
   UI.hud();Save.auto()}
  let pin=0,calm=0;setInterval(()=>{try{if(pin||!G||!G.flags||!G.flags.第1期結束||G.flags._第2期開場)return;if(!idle()){calm=0;return}if(++calm<3)return;calm=0;pin=1;Ex.busy=true;phaseIn().catch(e=>console.error('第2期開場',e)).finally(()=>{pin=0;Ex.busy=false})}catch(e){console.error(e)}},1500);
 

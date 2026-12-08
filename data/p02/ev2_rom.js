@@ -11,6 +11,8 @@
 (()=>{
 if(typeof P1C=='undefined'||!P1C.ROM){console.error('ev2_rom：找不到 P1C.ROM');return}
 const ROM=P1C.ROM,F=k=>World.flag(k);
+/* 感情線只給女角（測試總表 162，使用者 2026-12-08）：男性角色拿掉感情線，好感照常、停在熟絡；他們寫好的劇情先留著不播 */
+for(const id of['陳國慶','楚華天','韓烈','何書硯']){delete ROM[id];if(DB.T.npc[id])DB.npc({id,romance:false})}
 const RS=(id,n,t)=>DB.dialog(`c_戀_${id}_${n}`,t);
 const DATE={},NIGHT={};
 /* 約會：DT(角色, [[地點, 開場, [選項, 好感, 回應], [選項, 好感, 回應], 夜裡?], ...]) */
@@ -373,7 +375,7 @@ NT('金娜娜',[
  `金娜娜：（一邊擦頭髮一邊踢了踢濕透的地板）掌櫃的要是問起來，就說是你洗澡不小心。`]]);
 
 /* ═══ 4. 張妍、吳萌 ═══ */
-ROM.張妍={like:['caifan','haocai','cloth'],gate:{2:'flag:P2Q01=揭穿'}};/* 第 2 段台詞是「跟阿俊分開了」：只有揭穿李俊那條路線會分開（巡查 2026-12-07） */
+ROM.張妍={like:['caifan','haocai','cloth'],gate:{2:'flag:P2Q01=揭穿｜flag:張妍看清'}};/* 第 2 段台詞是「跟阿俊分開了」：揭穿李俊，或另外兩條路之後在她問起時說破（測試總表 89，使用者 2026-12-08 選甲乙都做） */
 ROM.吳萌={like:['bing','noodle','caifan'],gate:{2:'flag:吳萌分手'}};
 for(const id of['張妍','吳萌'])if(DB.T.npc[id])DB.npc({id,romance:true});
 RS('張妍',1,`

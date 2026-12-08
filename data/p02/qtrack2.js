@@ -7,7 +7,7 @@ D('P2E04查案',[()=>{const k=G.flags['_a2段:P2E04a'];return k=='04c'?{map:'溫
 D('P2Q01',[{npc:'張妍'}]);
 D('P2Q02',[{npc:'羅宇'},{npc:'羅宇',label:'羅宇（護場）'}]);
 D('P2Q03',[{npc:'溫遊'},{npc:'溫遊',label:'溫遊（出頭）'}]);
-D('P2Q04',[{npc:'賀翔'}]);
+D('P2Q04',[()=>null]);/* 內應只能等結果，不指賀翔（測試總表 85） */
 {const has=()=>Inv.count('奇花異草')>0;D('P2Q05',[[{npc:'溫空懸',label:'溫空懸（交貨）',ready:has},{npc:'黃四海',label:'黃四海（交貨）',ready:has}]])}
 D('P2Q06',[{map:'州府碼頭貨棧',pt:'d2曾記倉',x:1500,label:'曾記倉庫'}]);
 D('P2Q08',[{npc:'鐵牛'},{npc:'鐵牛',label:'鐵牛（到期取刀）',ready:()=>G.cal.day>=(+G.flags.P2Q08取刀日||0)}]);

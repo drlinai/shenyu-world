@@ -61,8 +61,10 @@ const mName=id=>(DB.T.map[id]&&DB.T.map[id].name)||(typeof MAP!='undefined'&&MAP
 async function go(id,x){if(!id||typeof MAP=='undefined'||!MAP[id])return;await Ex.fadeOut();Ex.enter(id,x||600);Ex.fadeIn()}
 /* 之後再開始某個節點（現在還在別的事件裡時） */
 function later(id,n=0){setTimeout(()=>{if(!G)return;if(Ev.st(id).s!='待發生')return;if(Ev.running||!free()){if(n<40)later(id,n+1);return}Ev.startBig(id)},1200)}
+/* 案子的叫法（測試總表 128，使用者 2026-12-08）：夜探賀府（P2E04d）以前一律叫「溫府風波」，以後才叫「巨靈門案」 */
+window.JLM=()=>typeof Ev!='undefined'&&Ev.isDone('P2E04d')?'巨靈門案':'溫府風波';
 /* 巨靈門案功勞：記進系統的功勞簿（時辰當量，結案時發放）；鐵衣司成員同時加功勞（貢獻） */
-function gong(h,why){h=+h||0;if(!h)return;World.set('巨靈門案功勞',(+F('巨靈門案功勞')||0)+h);Fx.run(`merit 巨靈門案 +${h}h ${why||'巨靈門案'}`);if(tieyi())DB.T.hook.facContrib('鐵衣司',Math.round(h*10),'巨靈門案')}
+function gong(h,why){h=+h||0;if(!h)return;World.set('巨靈門案功勞',(+F('巨靈門案功勞')||0)+h);Fx.run(`merit 巨靈門案 +${h}h ${why||JLM()}`);if(tieyi())DB.T.hook.facContrib('鐵衣司',Math.round(h*10),'巨靈門案')}
 
 /* ═══ 物品、功法、敵人、戰鬥 ═══ */
 DB.item({id:'巨靈門名冊',name:'巨靈門名冊',price:0,desc:'崔濤招供後抄出的名冊：一千多個名字，礦幫、捕頭、山河宗、商人都有。'});
@@ -153,7 +155,7 @@ DB.hook('a2E01',()=>{const p=F('P1E11'),dead=!!F('慧悟死');let v=F('慧悟');
   else if(p=='告密'||p=='同夥'){v=dead||!ylDead()?'楊凌殺':'放走';if(v=='楊凌殺'&&!dead){World.set('慧悟死',1);World.npcSet('慧悟','dead');World.npcSet('慧悟同伴','dead')}}
   else v=dead?'楊凌殺':'放走';World.set('慧悟',v)}
  if(v=='玩家殺')Pl.karma(-20);else if(v=='說服')Pl.karma(5)});
-DB.event({id:'P2E01',kind:'notice',pre:'P1E11',gap:1,popup:false,ch:'傳聞',get text(){return G&&Ev.st('P1E11').s!='自動'?hwText():''},fx:'call a2E01'});
+DB.event({id:'P2E01',kind:'notice',pre:'P1E11',gap:1,popup:false,ch:'傳聞',get text(){return G&&!['自動','放棄'].includes(Ev.st('P1E11').s)?hwText():''}/* 沒參加、錯過的，P1E11 當下已經發過一則結果傳聞，這裡不再重複（測試總表 163） */,fx:'call a2E01'});
 /* 慧悟＝勒索得逞：P2E04d 完成當晚再來勒索，可以再選一次 P1E11 的立場 */
 DB.event({id:'P2E01-再勒索',kind:'visit',pre:'P2E04d',gap:0,hour:21,req:'flag:慧悟=勒索得逞,!flag:慧悟死',start:'a2_再勒索'});
 DB.dialog('a2_再勒索',`
@@ -298,7 +300,7 @@ DB.dialog('a2_名額',`
 /* ═══ P2E04a 巨靈門案爆發（世界主線節點，2 天）═══
    段落（旗標 _a2段:P2E04a）：（空）＝第 1 天降龍幫綁人 → 04b＝第 2 天午時西郊伏擊 → 04c＝第 2 天夜溫府宴。
    第 1 段開始那天記 _a2起:P2E04a；04b、04c 照這一天算。錯過時段就照預設往下推（見最下面的自動推進）。 */
-DB.event({id:'P2E04a',kind:'big',name:'巨靈門案爆發',pre:'P1E11',gap:6,wait:1,len:2,
+DB.event({id:'P2E04a',kind:'big',/* 做完以後也要等夜探賀府才寫出巨靈門（測試總表 128） */get name(){return JLM()=='巨靈門案'?'巨靈門案爆發':'溫府宴後的風波'},pre:'P1E11',gap:6,wait:1,len:2,
  get where(){const k=stg('P2E04a');if(k=='04b')return{map:m04b(),x:900,label:'柴道上的伏擊點',area:'長河州府西郊山道'};
   if(k=='04c')return{map:m04c(),x:800,label:'溫府宴席',area:'長河州府・溫府'};
   const m=m04a();return m?{map:m,x:800,label:'降龍幫大堂',area:'長河州府・降龍幫總舵'}:{map:'武市街',npc:'溫遊',x:1300,area:'長河州府北城武市（找溫遊）'}},
@@ -560,7 +562,7 @@ DB.dialog('a2_04',`
 /* 藥幫好感（成員加份例，其他人記陣營） */
 DB.hook('a2Yao',n=>{n=+n||0;if(typeof Fac!='undefined'&&Fac.member('藥幫'))DB.T.hook.facContrib('藥幫',n,'保住戴懷瑾');else Pl.camp('藥幫',n)});
 DB.hook('a2Gong',(h,...w)=>{gong(+h,w.filter(x=>typeof x=='string').join(' '))});
-DB.quest({id:'P2E04查案',name:'巨靈門案',tab:'主線',giver:'溫遊、溫空懸',/* 抓捕、結案寫實際是開服第幾天（測試總表 148） */get stages(){return['降龍幫綁人、西郊伏擊……長河州府不太平。案發隔天晚上（酉時正 PM 06:00 以後）溫府設宴。','溫府宴散後，死人谷的戴懷瑾在街尾遇襲。到長河州府治安處找雲若（或孫彪），三日限期內破案。','夜探賀府。',(()=>{const a=Ev.isDone('P2E04d')?e4a():null;return a!=null&&a>0?`名冊大抓捕：開服第 ${a}～${a+2} 天抓捕，第 ${a+4} 天結案。`:'名冊大抓捕：抓捕期三天，抓捕開始後第 5 天結案。'})(),'巨靈門案結案了。']},reward:'看功勞排名：頭功拿《天意神刀》和培元丹 5 顆；前五拿培元丹 3 顆；有協查的拿培元丹 1 顆或一千兩。鐵衣司的人功勞夠高，還有機會拿到水麒麟洞名額'});
+DB.quest({id:'P2E04查案',get name(){return JLM()},tab:'主線',giver:'溫遊、溫空懸',/* 抓捕、結案寫實際是開服第幾天（測試總表 148） */get stages(){return['降龍幫綁人、西郊伏擊……長河州府不太平。案發隔天晚上（酉時正 PM 06:00 以後）溫府設宴。','溫府宴散後，死人谷的戴懷瑾在街尾遇襲。到長河州府治安處找雲若（或孫彪），三日限期內破案。','夜探賀府。',(()=>{const a=Ev.isDone('P2E04d')?e4a():null;return a!=null&&a>0?`名冊大抓捕：開服第 ${a}～${a+2} 天抓捕，第 ${a+4} 天結案。`:'名冊大抓捕：抓捕期三天，抓捕開始後第 5 天結案。'})(),'巨靈門案結案了。']},reward:'看功勞排名：頭功拿《天意神刀》和培元丹 5 顆；前五拿培元丹 3 顆；有協查的拿培元丹 1 顆或一千兩。鐵衣司的人功勞夠高，還有機會拿到水麒麟洞名額'});
 /* 和溫遊結交的人：P2E04a 第 1 天早上溫遊派人來接 */
 DB.event({id:'P2E04a-溫遊',kind:'visit',pre:'P1E11',gap:6,wait:1,hour:9,late:0,req:()=>!!F('溫遊結交')&&Ev.st('P2E04a').s=='待發生'&&!stg('P2E04a'),start:'a2_溫遊請'});
 DB.dialog('a2_溫遊請',`
@@ -853,7 +855,7 @@ DB.hook('a2Fallout',async()=>{if(F('_a2落網處理'))return;World.set('_a2落�
  if(F('巨靈門眼線')==1&&caught&&!F('幫賀東風逃脫')&&Math.random()<.5){World.set('眼線被供出',1);wanted('替巨靈門跑腿的眼線')}
 });
 function wanted(why){const B=G.bounty||(G.bounty={b:{},me:{lives:0,kinds:{},on:0}});const me=B.me;if(me.on)return;me.on=1;me.day=day();me.hunt=0;me.pend=0;me.amount=me.amount||100000;World.set('上黑榜',1);
- const t=`鐵衣司黑榜新增：${G.p.sur+G.p.name}，${why}，賞金 ${Pl.fmtMoney(me.amount)}。`;news(t,'公告');UI.sysQueue('黑榜',t+'\n賀東風在偵訊室裡供出了你。鐵衣司每 10 天會派一次追捕隊。')}
+ const t=`鐵衣司黑榜新增：${G.p.sur+G.p.name}，${why}，賞金 ${Pl.fmtMoney(me.amount)}。`;news(t,'傳聞');UI.sysQueue('黑榜',t+'\n賀東風在偵訊室裡供出了你。鐵衣司每 10 天會派一次追捕隊。')}
 
 /* ═══ P2E04e 名冊大抓捕、山河宗交人、結案（世界主線節點，P2E04d 完成當天開始，共 5 天）═══
    段落（_a2段:P2E04e）：（空）＝鐵衣司找上你（在哪裡都會被找到）→ shanhe（第 2～3 天上山河宗）→ close（第 5 天結案，自動）。 */
@@ -1070,7 +1072,7 @@ DB.dialog('a2_E05',`
 `);
 DB.hook('a2Jail',n=>{n=+n||3;Clock.skipTo(day()+n,8);G.p.hp=Math.max(1,Math.round(Pl.hpMax()*.5));UI.hud()});
 DB.hook('a2PayMax',n=>{Pl.money(-Math.min(G.p.money,+n||0))});
-DB.hook('a2KillJM',()=>{World.set('苦覺寺通緝',1);news('苦覺寺為武僧堂覺明辦了三天法事。寺裡的僧人說起殺他的兇手，個個咬牙切齒。','公告');if(typeof Fac!='undefined'&&Fac.member('苦覺寺'))Fac.betray('苦覺寺','殺了覺明')});
+DB.hook('a2KillJM',()=>{World.set('苦覺寺通緝',1);news('苦覺寺為武僧堂覺明辦了三天法事。寺裡的僧人說起殺他的兇手，個個咬牙切齒。','傳聞');if(typeof Fac!='undefined'&&Fac.member('苦覺寺'))Fac.betray('苦覺寺','殺了覺明')});
 /* 賠血錢的人：P2E04e 後第 4 天，三個玩家找上門勒索（其他玩家覺得你好欺負） */
 DB.event({id:'P2E05-勒索',kind:'visit',pre:'P2E04e',gap:4,wait:1,hour:15,req:'flag:覺明=賠錢',start:'a2_勒索'});
 DB.dialog('a2_勒索',`
@@ -1088,7 +1090,7 @@ DB.dialog('a2_勒索',`
 `);
 
 /* ═══ P2E06 京都獎賞與七品鐵衣考核（P2E04e 完成後第 2 天）═══ */
-DB.event({id:'P2E06',kind:'notice',pre:'P2E04e',gap:2,wait:1,ch:'公告',fx:'call a2E06',
+DB.event({id:'P2E06',kind:'notice',pre:'P2E04e',gap:2,wait:1,ch:'傳聞',fx:'call a2E06',
  text:'鐵衣司公告：巨靈門案結案，京都嘉獎有功人員，一律按最高規格。治安處一處主事孫彪下月調任京都，由司主史信暫代。七品鐵衣考核同日公布：考核任務是護衛四皇子入天元河水麒麟洞，看五件事——護衛四皇子、揪出內奸、替殿下傳訊、救援各宗、取得水菩提，六十分及格。'});
 DB.hook('a2E06',()=>{const r=+F('巨靈門功勞排名')||0;if(r==1)return;if(!F('天意神刀持有者'))World.set('天意神刀持有者',ylDead()?'京都':'楊凌');
  news(ylDead()?'天意神刀賞給了治安處的雲若。她用不了飛刀，原封不動地上繳了京都。':'聽說巨靈門案的頭功是楊凌，京都賞了他一門二流飛刀術「天意神刀」。')});
