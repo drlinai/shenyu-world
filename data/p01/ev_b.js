@@ -1093,7 +1093,7 @@ DB.hook('B報石窟',()=>{set('P1E07','報官');set('公蛛死',1);set('母蛛�
 DB.hook('B母蛛',()=>{set('P1E07b','殺');set('母蛛死',1);Arts.learn('十二路金剛腿');Inv.give('百年火人參',1,true);Ev.cact('P1E07-c','done');if(B.lingMine())DB.T.hook.B凌好感(-10);if(F('小白持有者')=='玩家'){set('赤金壁',(+F('赤金壁')||0)+300);UI.toast('小白在石壁上刨出一大片赤金牆','gold')}});
 /* 石窟情報：高琛三人組（1.8.3、P1Q09） */
 DB.event({id:'P1E07-a',kind:'chance',name:'高琛三人組的秘密',pre:['P1E05-c','P1E06-a'],days:[2,9999],wait:1,tries:[{}],
- where:{npc:'高琛',area:'赤金礦・礦洞群東（高琛三人組）'},need:'黑虎拳，或一百兩加一門武學',start:'d_B高琛'});
+ where:{npc:'高琛',area:'赤金礦・礦洞群東南（高琛三人組）'},need:'黑虎拳，或一百兩加一門武學',start:'d_B高琛'});
 DB.dialog('d_B高琛',`
 # start
 @if flag:石窟情報 -> know
