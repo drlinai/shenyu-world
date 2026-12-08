@@ -36,7 +36,7 @@
 <script type="text/plain" data-load src="data/p02/qtrack2.js?v=062030f4" data-sz="3108"></script><script type="text/plain" data-load src="data/p02/yiche.js?v=6583221a" data-sz="5141"></script>
 <script type="text/plain" data-load src="data/qtitle.js?v=d07ffe27" data-sz="2457"></script><script type="text/plain" data-load src="data/lv.js?v=e3b214d4" data-sz="6618"></script><script type="text/plain" data-load src="data/skillrange.js?v=85ef93c6" data-sz="4335"></script>
 <!-- 戰棋、俯視地圖、主程式 -->
-<script type="text/plain" data-load src="js/lib/battle.js?v=68b7d8ef" data-sz="20236"></script><script type="text/plain" data-load src="js/lib/bview.js?v=38d6f70a" data-sz="36194"></script><script type="text/plain" data-load src="js/lib/td.js?v=b05938c2" data-sz="58981"></script><script type="text/plain" data-load src="js/main.js?v=30a4afbe" data-sz="8435"></script>
+<script type="text/plain" data-load src="js/lib/battle.js?v=68b7d8ef" data-sz="20236"></script><script type="text/plain" data-load src="js/lib/bview.js?v=38d6f70a" data-sz="36194"></script><script type="text/plain" data-load src="js/lib/td.js?v=b59e3b16" data-sz="64828"></script><script type="text/plain" data-load src="js/main.js?v=30a4afbe" data-sz="8435"></script>
 <script>/* 讀取畫面：把上面標了 data-load 的檔案全部抓下來（邊抓邊算百分比），再照原本的順序一個一個執行。
    各檔案掛在 DOMContentLoaded／load 的開機程式，先記下來，全部執行完再照登記順序呼叫，跟原本直接用 <script> 載入時一樣。 */
 (()=>{const $=i=>document.getElementById(i),L=[...document.querySelectorAll('script[data-load]')].map(s=>({src:s.getAttribute('src'),sz:+s.dataset.sz||1}));
@@ -54,5 +54,5 @@
   for(const t of['DOMContentLoaded','load'])for(const[tg,f]of Q[t]){try{typeof f=='function'?f.call(tg,new Event(t)):f.handleEvent(new Event(t))}catch(e){setTimeout(()=>{throw e})}}
   const b=$('boot');b.style.opacity=0;setTimeout(()=>b.remove(),550)})()})();
 </script>
-<link rel="stylesheet" href="css/theme.css?v=84c48db6">
+<link rel="stylesheet" href="css/theme.css?v=e8210149">
 </body></html>

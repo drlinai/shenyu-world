@@ -255,34 +255,77 @@ function cell(k){prep(k);const c=Ink.cv(240,180),x=c.getContext('2d'),M=MAP[k],t
  /* 目標在這張圖、但沒有確切位置（打怪、鑿礦、採藥）：整格框藍色虛線 */
  if(typeof Track!='undefined'&&Track.whole(k)){x.save();x.setLineDash([10,6]);x.lineWidth=5;x.strokeStyle='#2f7fb5';x.strokeRect(4,4,232,172);x.restore()}
  for(const q of Ex.mapMarks(k))mk(q[0],q[1],q[2],q[3],26);if(k==G.map){mk(G.px/TS,G.py/TS,'●','#c02a1a',24);edgeLabels(x,k)}return c}
-/* ── 全圖（使用者 2026-12-06）：WORLD 大區排成一張大圖，每區 3×3；去過的格子才有縮圖和地名，沒去過的是霧。
-   在室內就標它所在的室外格子。不在 WORLD 裡的區（苦覺山、石家坳、各段官道…）另外列在「其他地方」，附上大約方位 ── */
-function worldGrid(b){const SEEN=G.seen||{};let here=G.map,n=0;while(here&&MAP[here]&&MAP[here].par&&n++<8)here=MAP[here].par;
- /* WORLD 寫的名字跟區代號不一定一樣（長河州府 → 長河州府內城） */const RK=R=>R&&(REG[R]?R:Object.keys(REG).find(k=>k.startsWith(R)));
- const inW=new Set(WORLD.flat().filter(Boolean).map(RK).filter(Boolean)),cols=Math.max(...WORLD.map(r=>r.length))*3,rows=WORLD.length*3;
- const mk=(k,cls)=>{const d=document.createElement('div');d.className='rc'+(cls||'');if(!k){d.classList.add('none');return d}
-  if(SEEN[k]){try{d.append(cell(k))}catch(e){}d.append(Object.assign(document.createElement('span'),{textContent:MAP[k].n}));d.title=MAP[k].n}else d.classList.add('fog');
-  if(k==here)d.classList.add('here');return d};
- const h=document.createElement('h3');h.textContent='神域全圖';b.append(h);
- const wrap=document.createElement('div');wrap.className='wmapw';const w=document.createElement('div');w.className='rmap wmap';w.style.gridTemplateColumns=`repeat(${cols},72px)`;let hereEl=null;
- for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){const R=RK((WORLD[Math.floor(gy/3)]||[])[Math.floor(gx/3)]),i=gx%3,j=gy%3,rg=R&&REG[R];const k=rg&&rg.grid[j]?rg.grid[j][i]:null;
-  const d=mk(k,R?(i==0?' rL':'')+(j==0?' rT':''):'');if(R&&!rg)d.classList.add('none');
-  if(R&&rg&&i==0&&j==0&&rg.grid.flat().some(c=>c&&SEEN[c]))d.append(Object.assign(document.createElement('b'),{className:'rn',textContent:rg.n||R}));
-  if(k&&k==here)hereEl=d;w.append(d)}
- wrap.append(w);b.append(wrap);
- if(hereEl)setTimeout(()=>{wrap.scrollLeft=Math.max(0,hereEl.offsetLeft-wrap.clientWidth/2+36);wrap.scrollTop=Math.max(0,hereEl.offsetTop-wrap.clientHeight/2+27)},0);
- const lg=document.createElement('p');lg.className='mut';lg.innerHTML='<b style="color:#c02a1a">紅框</b>：你所在的格子（在室內就標所在的室外格子）　斜紋：還沒去過　粗線：大區的邊界。可以左右、上下捲動。';b.append(lg);
- /* 其他地方：不在大圖上的區，去過才列出 */
- const RG={};for(const R of Object.keys(REG).sort((x,y)=>inW.has(x)-inW.has(y)))REG[R].grid.forEach(r=>r.forEach(c=>{if(c)RG[c]=R}));/* 同一格掛在兩個區時，算大圖上的那一區 */const L=TDGEN.links||{};
- /* 這一區連著哪些去過的區：照地圖出口算（座標推的方位不準，不用） */
- const nb=R=>{const o=new Set();for(const c of REG[R].grid.flat().filter(Boolean)){const t=[];for(const d of'nsew'){const q=L[c+':'+d];if(q)t.push(q[0])}for(const e of(MAP[c]&&MAP[c].exit)||[])t.push(e[1]);for(const x of t){const r=RG[x];if(r&&r!=R&&REG[r].grid.flat().some(z=>z&&SEEN[z]))o.add(REG[r].n||r)}}return[...o]};
- const O=Object.keys(REG).filter(R=>!inW.has(R)&&REG[R].grid.flat().some(c=>c&&SEEN[c]));
- if(O.length){const h2=document.createElement('h3');h2.textContent='其他地方（不在大圖上的區）';b.append(h2);const box=document.createElement('div');box.className='wother';
-  for(const R of O){const rg=REG[R],nn=nb(R),dir=nn.length?'連著：'+nn.join('、'):'';
-   const blk=document.createElement('div');blk.className='wblk';blk.append(Object.assign(document.createElement('h4'),{textContent:(rg.n||R)+(dir?'（'+dir+'）':'')}));
-   const mg=document.createElement('div');mg.className='rmap wmap';mg.style.gridTemplateColumns=`repeat(${Math.max(...rg.grid.map(r=>r.length))},72px)`;
-   for(const r of rg.grid)for(let i=0;i<Math.max(...rg.grid.map(x=>x.length));i++)mg.append(mk(r[i]));blk.append(mg);box.append(blk)}
-  b.append(box)}}
+/* ── 全圖（使用者 2026-12-08 改成拼格子版）：每一張室外地圖照真正的出口拼成一整張，看得出從一個地方走到另一個地方要經過哪幾張圖。
+   每一區當成一整塊貼在出口那一邊；位置被別區佔了，就挪到最近的空位，兩頭用路連起來（方向是對的，只是拉開）。
+   去過的格子才有縮圖和地名，沒去過的是霧；還沒開放的期數的地方不畫。羅漢城一帶沒有路相連（要坐船），放在右下角外面。
+   在室內就標它所在的室外格子。 ── */
+const WV={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]},WOPP={n:'s',s:'n',e:'w',w:'e'};let WL=null;
+/* 拼好的位置只算一次（地圖資料開局後不會變；第一次要算每張圖的出口，約一秒） */
+function wlayout(){if(WL)return WL;const E={};for(const k in MAP){if(!MAP[k].td||MAP[k].par)continue;try{E[k]=edges(k)}catch(e){E[k]={}}}
+ const regOf={},loc={};for(const R in REG)REG[R].grid.forEach((r,j)=>r.forEach((k,i)=>{if(k&&E[k]&&!regOf[k]){regOf[k]=R;loc[k]=[i,j]}}));
+ const tiles=R=>R[0]=='@'?[R.slice(1)]:REG[R].grid.flat().filter(k=>k&&regOf[k]==R),rg=k=>regOf[k]||'@'+k,lc=k=>loc[k]||[0,0];
+ const reachF=root=>{const S=new Set([root]),q=[root];while(q.length){const k=q.shift();for(const d in E[k]||{}){const b=E[k][d];if(WV[d]&&E[b]&&!S.has(b)){S.add(b);q.push(b)}}}return S};
+ const occ={},pos={};
+ function lay(root,off0){if(!E[root])return[];const S=reachF(root),placed={},q=[],got=[];
+  const place=(R,off)=>{placed[R]=1;for(const k of tiles(R)){if(!S.has(k))continue;const l=lc(k);pos[k]=[off[0]+l[0],off[1]+l[1]];occ[pos[k]]=k;got.push(k)}q.push(R)};
+  const fits=(R,off)=>tiles(R).filter(k=>S.has(k)).every(k=>{const l=lc(k);return!occ[[off[0]+l[0],off[1]+l[1]]]});
+  place(rg(root),off0);
+  while(q.length){const R=q.shift();for(const k of tiles(R)){if(!pos[k])continue;for(const d of'nsew'){const b=E[k][d];if(!b||!S.has(b))continue;const R2=rg(b);if(placed[R2])continue;
+   const l=lc(b);let off=[pos[k][0]+WV[d][0]-l[0],pos[k][1]+WV[d][1]-l[1]];
+   /* 位置被佔：找離原本位置最近、而且偏向出口方向的空位 */
+   if(!fits(R2,off)){const C=[];for(let dx=-14;dx<=14;dx++)for(let dy=-14;dy<=14;dy++){const along=dx*WV[d][0]+dy*WV[d][1];C.push([Math.abs(dx)+Math.abs(dy)+(along<0?3:0),[off[0]+dx,off[1]+dy]])}C.sort((p,q)=>p[0]-q[0]);for(const[,o]of C)if(fits(R2,o)){off=o;break}}
+   place(R2,off)}}}
+  return got}
+ lay('青山城街',[0,0]);const xs=Object.values(pos).map(p=>p[0]),ys=Object.values(pos).map(p=>p[1]);
+ const B=new Set(lay('羅漢城',[Math.max(...xs)+2,Math.max(...ys)-2]));
+ return WL={E,regOf,pos,B}}
+let wBig=true;
+function worldGrid(b){const h=document.createElement('h3');h.textContent='神域全圖';b.append(h);
+ const wait=document.createElement('p');wait.className='mut';wait.textContent=WL?'':'正在拼全圖……';b.append(wait);
+ setTimeout(()=>{try{wdraw(b)}finally{wait.remove()}},WL?0:30)}
+function wdraw(b){const SEEN=G.seen||{};let here=G.map,n=0;while(here&&MAP[here]&&MAP[here].par&&n++<8)here=MAP[here].par;
+ const L=wlayout(),E=L.E,pos=L.pos;
+ /* 還沒開放的期數：那一期登記的區不畫 */const later=new Set();if(typeof Phase!='undefined'){const c=Phase.cur();for(const p in Phase.R)if(+p>c)for(const r of Phase.R[p])later.add(r)}
+ const ok=k=>pos[k]&&!later.has(L.regOf[k]);const vis=new Set();
+ for(const r of['青山城街','羅漢城'])if(ok(r)&&!vis.has(r)){vis.add(r);const q=[r];while(q.length){const k=q.shift();for(const d in E[k]){const b=E[k][d];if(ok(b)&&!vis.has(b)){vis.add(b);q.push(b)}}}}
+ const ks=[...vis];if(!ks.length)return;const CW=120,CH=90,PAD=34;
+ const X=ks.map(k=>pos[k][0]),Y=ks.map(k=>pos[k][1]),x0=Math.min(...X),y0=Math.min(...Y),W=(Math.max(...X)-x0+1)*CW+PAD*2,H=(Math.max(...Y)-y0+1)*CH+PAD*2;
+ const P=k=>[PAD+(pos[k][0]-x0)*CW,PAD+(pos[k][1]-y0)*CH],at={};for(const k of ks)at[pos[k]]=k;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#efe2c4';x.fillRect(0,0,W,H);
+ /* 霧：斜紋 */const fp=document.createElement('canvas');fp.width=fp.height=24;{const f=fp.getContext('2d');f.fillStyle='#e6d2a4';f.fillRect(0,0,24,24);f.strokeStyle='#d8bf88';f.lineWidth=8;f.beginPath();for(const o of[-24,0,24]){f.moveTo(o,24);f.lineTo(o+24,0)}f.stroke()}const fog=x.createPattern(fp,'repeat');
+ for(const k of ks){const[px,py]=P(k);if(SEEN[k]){try{x.drawImage(cell(k),px+1,py+1,CW-2,CH-2)}catch(e){}}else{x.fillStyle=fog;x.fillRect(px+1,py+1,CW-2,CH-2)}x.strokeStyle='#a88452';x.lineWidth=1;x.strokeRect(px+.5,py+.5,CW-1,CH-1)}
+ /* 區的外框 */const RS={};for(const k of ks){const r=L.regOf[k]||k;(RS[r]=RS[r]||[]).push(k)}
+ const box=r=>{const Q=RS[r].map(P);return[Math.min(...Q.map(p=>p[0])),Math.min(...Q.map(p=>p[1])),Math.max(...Q.map(p=>p[0]))+CW,Math.max(...Q.map(p=>p[1]))+CH]};
+ x.strokeStyle='#5a3a18';x.lineWidth=2;for(const r in RS){const[a,b2,a2,b3]=box(r);x.strokeRect(a+1,b2+1,a2-a-2,b3-b2-2)}
+ /* 每格地名（去過的才寫） */x.textAlign='center';x.textBaseline='bottom';x.font='700 13px "Noto Serif TC",serif';
+ for(const k of ks){if(!SEEN[k])continue;const[px,py]=P(k),nm=enm(k),w=x.measureText(nm).width+8;x.fillStyle='rgba(255,246,220,.88)';x.fillRect(px+CW/2-w/2,py+CH-19,w,17);x.fillStyle='#3a240e';x.fillText(nm,px+CW/2,py+CH-3)}
+ /* 貼在一起的兩格：走得過去畫一個路口，被牆擋住畫粗線（兩格都沒去過就不畫） */
+ for(const k of ks)for(const d of'es'){const bk=at[[pos[k][0]+WV[d][0],pos[k][1]+WV[d][1]]];if(!bk||!(SEEN[k]||SEEN[bk]))continue;const pass=E[k][d]==bk||E[bk][WOPP[d]]==k,[px,py]=P(k);
+  if(pass){x.fillStyle='#fff6dc';x.strokeStyle='#8a5a24';x.lineWidth=2;const r=d=='e'?[px+CW-7,py+CH*.22,14,16]:[px+CW-26,py+CH-7,16,14];x.fillRect(...r);x.strokeRect(...r)}
+  else{x.strokeStyle='#2a1a0c';x.lineWidth=5;x.beginPath();if(d=='e'){x.moveTo(px+CW,py+2);x.lineTo(px+CW,py+CH-2)}else{x.moveTo(px+2,py+CH);x.lineTo(px+CW-2,py+CH)}x.stroke()}}
+ /* 拉開的路：相通但貼不在一起，畫在最上層 */const rd=[],sn=new Set();
+ for(const k of ks)for(const d in E[k]){const bk=E[k][d];if(!vis.has(bk))continue;const id=[k,bk].sort().join('|');if(sn.has(id))continue;sn.add(id);
+  if(pos[k][0]+WV[d][0]==pos[bk][0]&&pos[k][1]+WV[d][1]==pos[bk][1])continue;if(SEEN[k]||SEEN[bk])rd.push([k,bk])}
+ x.lineCap='round';for(const[k,bk]of rd){const[a1,b1]=P(k),[a2,b2]=P(bk),p=[a1+CW/2,b1+CH/2],q=[a2+CW/2,b2+CH/2];
+  x.strokeStyle='#8a5a24';x.lineWidth=10;x.setLineDash([]);x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke();
+  x.strokeStyle='#e8cf98';x.lineWidth=5;x.setLineDash([12,8]);x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke()}
+ x.setLineDash([]);for(const[k,bk]of rd)for(const z of[k,bk]){const[a,b2]=P(z);x.fillStyle='#8a5a24';x.beginPath();x.arc(a+CW/2,b2+CH/2,7,0,7);x.fill()}
+ /* 區名：寫在區的上緣（這一區去過才寫） */x.textBaseline='top';x.font='900 18px "Noto Serif TC",serif';
+ for(const r in RS){if(RS[r].length<2||!RS[r].some(k=>SEEN[k]))continue;const[a,b2,a2]=box(r),nm=(REG[r]&&REG[r].n)||r,w=x.measureText(nm).width+14;x.fillStyle='#5a3a18';x.fillRect((a+a2)/2-w/2,b2+4,w,25);x.fillStyle='#fff6dc';x.fillText(nm,(a+a2)/2,b2+7)}
+ /* 羅漢城一帶：沒有路相連，要坐船 */const BK=ks.filter(k=>L.B.has(k));
+ if(BK.length&&BK.some(k=>SEEN[k])){const Q=BK.map(P),a=Math.min(...Q.map(p=>p[0]))-8,b2=Math.min(...Q.map(p=>p[1]))-8,a2=Math.max(...Q.map(p=>p[0]))+CW+8,b3=Math.max(...Q.map(p=>p[1]))+CH+8;
+  x.strokeStyle='#2f7fb5';x.lineWidth=3;x.setLineDash([14,8]);x.strokeRect(a,b2,a2-a,b3-b2);x.setLineDash([]);x.font='900 17px "Noto Serif TC",serif';x.fillStyle='#2f7fb5';x.textBaseline='bottom';x.fillText('羅漢城一帶：沒有路相連，要坐船',(a+a2)/2,b2-3)}
+ /* 你在這裡：紅框（畫在圖上）＋紅點（看整張時也看得到） */const me=vis.has(here)?P(here):null;if(me){x.strokeStyle='#c02a1a';x.lineWidth=5;x.strokeRect(me[0]+2.5,me[1]+2.5,CW-5,CH-5)}
+ const wrap=document.createElement('div');wrap.className='wmapw';const inn=document.createElement('div');inn.className='wsm';inn.append(c);
+ if(me){const pin=document.createElement('i');pin.className='wpin';pin.style.left=(me[0]+CW/2)/W*100+'%';pin.style.top=(me[1]+CH/2)/H*100+'%';inn.append(pin)}
+ wrap.append(inn);
+ const tg=document.createElement('button');tg.className='btn sm';
+ const zoom=(big,fx,fy)=>{wBig=big;inn.classList.toggle('big',big);/* 看整張：寬、高都塞得進框（框最高 62vh） */inn.style.width=big?W+'px':Math.min(wrap.clientWidth||W,Math.floor(innerHeight*.62-8)*W/H)+'px';inn.style.margin=big?'':'0 auto';tg.textContent=big?'看整張':'放大';if(big)requestAnimationFrame(()=>{wrap.scrollLeft=W*fx-wrap.clientWidth/2;wrap.scrollTop=H*fy-wrap.clientHeight/2});else wrap.scrollLeft=wrap.scrollTop=0};
+ const cx=me?(me[0]+CW/2)/W:.5,cy=me?(me[1]+CH/2)/H:.5;
+ tg.onclick=()=>zoom(!wBig,cx,cy);
+ /* 看整張時點一下圖：放大到點的地方 */c.onclick=e=>{if(wBig)return;const r=c.getBoundingClientRect();zoom(true,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
+ const bar=document.createElement('div');bar.className='row';bar.append(tg);b.append(bar,wrap);zoom(wBig,cx,cy);
+ const lg=document.createElement('p');lg.className='mut';lg.innerHTML='<b style="color:#c02a1a">紅點、紅框</b>：你所在的格子（在室內就標所在的室外格子）'+(me?'':'；你現在的位置不在全圖上')+'　斜紋：還沒去過　白色小方塊：兩格之間走得過去　黑粗線：貼在一起但被牆擋住　咖啡色虛線：兩格相通，但沒辦法貼在一起，用路連起來。看整張時點一下圖，就放大到那裡。';b.append(lg)}
 /* 地圖四邊通往哪裡（使用者 2026-12-06：小地圖要寫出上下左右往哪個地圖） */
 /* 這張圖哪幾邊走得出去：從主路起點往外漫開，碰得到最外一排（北 j=0、南 j=H-1、西 i=0、東 i=W-1）的才算
    （使用者 2026-12-06：地圖四邊只寫走得過去的，牆擋住的不寫） */
