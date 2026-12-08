@@ -299,7 +299,11 @@ DB.hook('B卵預設',()=>{if(!F('小白持有者'))set('小白持有者',B.lingM
 DB.hook('B處置預設',()=>{if(!F('方青陽下場'))set('方青陽下場',F('P1E05處置')||'送官')});
 DB.hook('B處置日',()=>set('P1E05處置日',G.cal.day));
 DB.hook('B礦難預設',()=>{B.closeNode('P1E05-b');if(!F('礦難'))set('礦難','發生');set('方青陽落網',1);set('王二落網',1);if(!F('方青陽下場'))set('方青陽下場','送官');if(!F('小白持有者'))set('小白持有者',B.lingMine()?'楊凌':'無');if(F('赤金監事')=='玩家'&&!F('P1E05'))World.addFav('徐青',-20)});
+/* 礦難排在方青陽的招攬、王二的油布包兩個機緣都結束之後（做完、推掉或過期的隔天）（使用者 2026-12-08：要改任務順序和前置，
+   原本三件同一天出現，白天一進赤金礦礦難就開演，兩個機緣做不到）；機緣還開著的話，先估在它最後一天的隔天 */
 DB.event({id:'P1E05-c',kind:'big',name:'赤金礦礦難',pre:'P1E01-e',gap:8,wait:1,len:1,
+ waitFor:()=>{if(!G)return 0;let m=0;for(const id of['P1E05-暗樁','P1E05-王二']){const c=(G.chance||{})[id];if(!c)return null;
+  if(c.s=='完成'||c.s=='沒機會'){m=Math.max(m,(c.day!=null?c.day:G.cal.day)+1);continue}if(c.s=='進行中'||c.to==null)return null;m=Math.max(m,c.to+1)}return m},
  where:{map:'赤金礦',npc:'徐青',area:'赤金礦（收礦廣場、1 號礦洞）'},when:'hour:6-20',whenText:'白天',
  join:'人在赤金礦（山河宗、礦幫直接派去；鐵衣司可以去護礦）',stances:['阻止礦難（要先盯上王二）','守卡口收拾','幫方青陽（楊志文的暗樁）','中立只挖礦'],
  start:'d_B礦難',def:'call B礦難預設; call B收礦難機緣',after:'call B收礦難機緣',

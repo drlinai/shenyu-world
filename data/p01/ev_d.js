@@ -107,7 +107,7 @@ DB.quest({id:'P1Q06',name:'失蹤者名單',tab:'支線',giver:'陳國慶',stage
 DB.quest({id:'P1Q07',name:'馬猴的礦位',tab:'支線',giver:'馬猴',stages:['馬猴要你去教訓占了他礦位的老礦工孫老蔫','事情了結'],reward:'孫老蔫簍子裡的礦，或礦工們的好感'});
 DB.quest({id:'P1Q10',name:'芸娘的舊契紙',tab:'支線',giver:'林言',stages:['夜裡（戌時 PM 07:00～卯時 AM 05:00）到青山城碼頭倉庫，把勒索芸娘的人找出來','拿回契紙了，回去告訴林言','事情了結'],reward:'林言好感'});
 DB.quest({id:'P1Q13',name:'世子幫的酒',tab:'支線',giver:'溫遊',stages:['和溫遊在武市起了衝突。過一天再去找他','事情了結'],reward:'溫遊好感，或溫空懸好感'});
-DB.quest({id:'P1Q14',name:'真正的好刀',tab:'支線',giver:'鐵牛',stages:['帶 20 個鐵刺蜘蛛毒囊（赤金 2 號礦洞的鐵刺蜘蛛）和五十兩赤金去州府武市找鐵牛','鐵牛在打刀，三天後去取','完成'],reward:'訂製精鋼刀，或打百鍊赤金鶴嘴鋤',prog:s=>F('P1Q14')=='接'?`鐵刺蜘蛛毒囊 ${Math.min(20,Inv.count('鐵刺蜘蛛毒囊')+Math.max(0,((G.stats.kills||{})['鐵刺蜘蛛']||0)-(+F('_P1Q14基準')||0)))}／20；赤金 ${Math.min(50,Inv.count('ore2'))}／50 兩`:F('P1Q14')=='刀'&&F('P1Q14取刀日')?/* 寫明哪天能取（測試總表 162） */`開服第 ${F('P1Q14取刀日')} 天起可以去武市找鐵牛取刀`:''});
+DB.quest({id:'P1Q14',name:'真正的好刀',tab:'支線',giver:'鐵牛',stages:['帶 20 個鐵刺蜘蛛毒囊（赤金 2 號礦洞的鐵刺蜘蛛）和五十兩赤金去州府武市找鐵牛','鐵牛在打刀（或鶴嘴鋤），三天後去取','完成'],reward:'訂製精鋼刀，或打百鍊赤金鶴嘴鋤',prog:s=>F('P1Q14')=='接'?`鐵刺蜘蛛毒囊 ${Math.min(20,Inv.count('鐵刺蜘蛛毒囊')+Math.max(0,((G.stats.kills||{})['鐵刺蜘蛛']||0)-(+F('_P1Q14基準')||0)))}／20；赤金 ${Math.min(50,Inv.count('ore2'))}／50 兩`:F('P1Q14')=='刀'&&F('P1Q14取刀日')?/* 寫明哪天能取（測試總表 162） */`開服第 ${F('P1Q14取刀日')} 天起可以去武市找鐵牛取刀`:''});
 DB.quest({id:'P1Q16',name:'黑水寨的水匪',tab:'支線',giver:'江伯',stages:['一個人打上水寨的快船（亭江城江邊沉船）、找總捕頭王世昌出兵，或跟水匪談分成','事情辦完了，回去告訴江伯','完成'],reward:'漁村好感、亭江捕快名額'});
 DB.quest({id:'P1Q17',name:'後山的狼群',tab:'支線',giver:'田老漢',stages:['到苦竹村的林子（獵戶小屋那邊）找狼窩殺狼王，或去苦覺寺武僧堂請覺忘堂主幫忙','狼的事解決了，回去告訴田老漢','完成'],reward:'田老漢好感；苦覺寺的人記功德 +10（自己殺狼王的另得狼皮）'});
 DB.quest({id:'P1Q18',name:'爛泥巷的孩子',tab:'支線',giver:'獨眼劉',stages:['追到州府西郊山谷，找人牙子的窩棚','孩子救回來了，帶回爛泥巷','完成'],reward:'州府名聲 +5；或 5 兩'});
@@ -557,15 +557,19 @@ DB.dialog('d_P1Q14交',`
 # ok
 鐵牛：（一個個捏過毒囊，又掂了掂赤金）好料。說吧，要刀，還是要鋤？
 ? 訂製精鋼刀（力量 +6、攻擊 +28，三天後取） {item 鐵刺蜘蛛毒囊 -20; item ore2 -50; flag P1Q14=刀; call dLaterDay 3 P1Q14取刀日; quest P1Q14 stage 1} -> blade
-? 我要百鍊赤金鶴嘴鋤（料不用交，到鍛造台付兩千兩全包，三天出爐） {flag P1Q14=鶴嘴鋤; quest P1Q14 stage 2; quest P1Q14 done} -> pick
+? 打百鍊赤金鶴嘴鋤（料交給他抵一半，再付一千兩，三天後取；鍛造台上買要兩千兩） [money>=1000000] {item 鐵刺蜘蛛毒囊 -20; item ore2 -50; money -1000000; flag P1Q14=鶴嘴鋤; call dLaterDay 3 P1Q14取刀日; quest P1Q14 stage 1} -> pick
 # blade
 鐵牛：三天。三天後來拿，少一天都不給。
 -> end
 # pick
-鐵牛：鋤頭用不上這些，料你留著，拿去換錢也好。兩千兩全包、三天出爐，到鋪子裡的鍛造台下單。
-! forge 鐵牛
+鐵牛：毒囊拿來淬火，赤金摻進鋤刃，這些料抵掉一半。再收你一千兩工錢，三天後來拿。
 `);
 DB.hook('dLaterDay',(n,k)=>{World.set(k,G.cal.day+(+n||1))});
+/* 選鶴嘴鋤：材料抵一半、再付一千兩（使用者 2026-12-08；原本材料退回、要另外付兩千兩，等於沒有獎勵） */
+DB.dialog('d_P1Q14取鋤',`
+鐵牛：（把一柄鋤頭往桌上一放，鋤刃泛著赤金色）拿去。鋤刃淬過毒囊的汁，礦石一鋤就開。
+! item 百鍊赤金鶴嘴鋤; flag P1Q14=完成; quest P1Q14 stage 2; quest P1Q14 done; fav 鐵牛 +20
+`);
 DB.dialog('d_P1Q14取',`
 鐵牛：（從牆上取下一把刀，刀身泛著暗青色的光）拿去。這是我這輩子打得最好的一把。
 ! item 精鋼刀; flag P1Q14=完成; quest P1Q14 stage 2; quest P1Q14 done; fav 鐵牛 +20
@@ -1054,7 +1058,7 @@ opt('陳國慶','? 你們在找什麼人？ [?d後:P1E02+9,!flag:P1Q06,qlv:P1Q06
 opt('馬猴','? 「一直朝我使眼色，找我有事？」 [?!flag:P1Q07,qlv:P1Q07] {dialog d_P1Q07} -> end');
 opt('林言','? 林捕頭今天心不在焉 [?d後:P1E06-c+6,!flag:P1Q10,!flag:P1Q10進度,qlv:P1Q10] {dialog d_P1Q10} -> end','? 芸娘的事辦好了 [?flag:P1Q10進度=2] {dialog d_P1Q10回報} -> end');
 opt('溫遊','? 頂回去：「路是你家開的？」（會跟他的兩個打手打起來；打輸會昏過去，被搜走身上一成的錢） [?!flag:頂撞世子幫,!flag:P1Q13,qlv:P1Q13] {dialog d_P1Q13衝突} -> end');
-opt('鐵牛','? 你說的「真正的好刀」是什麼？ [?!flag:P1Q14,qlv:P1Q14] {dialog d_P1Q14} -> end','? 毒囊和赤金帶來了 [?flag:P1Q14=接] {dialog d_P1Q14交} -> end','? 來取刀 [?flag:P1Q14=刀,d到:P1Q14取刀日] {dialog d_P1Q14取} -> end');
+opt('鐵牛','? 你說的「真正的好刀」是什麼？ [?!flag:P1Q14,qlv:P1Q14] {dialog d_P1Q14} -> end','? 毒囊和赤金帶來了 [?flag:P1Q14=接] {dialog d_P1Q14交} -> end','? 來取刀 [?flag:P1Q14=刀,d到:P1Q14取刀日] {dialog d_P1Q14取} -> end','? 來取鶴嘴鋤 [?flag:P1Q14=鶴嘴鋤,d到:P1Q14取刀日] {dialog d_P1Q14取鋤} -> end');
 opt('江伯','? 江伯，你在發什麼愁？ [?!flag:P1Q16進度,qlv:P1Q16] {dialog d_P1Q16} -> end','? 黑水寨的事辦完了 [?flag:P1Q16進度=2] {dialog d_P1Q16回報} -> end');
 opt('王世昌','? 請總捕頭出兵黑水寨 [?flag:P1Q16進度=1] {dialog d_P1Q16官兵} -> end');
 opt('田老漢','? 田大爺，怎麼愁眉苦臉的？ [?!flag:P1Q17進度,qlv:P1Q17] {dialog d_P1Q17} -> end','? 狼的事解決了 [?flag:P1Q17進度=2] {dialog d_P1Q17回報} -> end');
