@@ -12,7 +12,7 @@ const Pet=(()=>{
  const def=id=>Object.assign({kind:'靈獸',egg:'靈獸卵',hatch:3,look:{beast:'mantis',col:'#ece6d6',s:.42},str:3,agi:5,spi:3},DB.T.pet[id]||{});
  async function egg(id){if(!id){console.warn('pet egg 要寫名字');return}if(G.pet&&!G.pet.gone){UI.toast('你已經有一隻靈寵了');return}const d=def(id);
   G.pet={id,name:id,kind:d.kind,egg:1,got:G.cal.day,hatch:G.cal.day+d.hatch,lv:1,str:d.str,agi:d.agi,spi:d.spi};
-  await UI.ask('系統',`<p class="systx">獲得：${esc(d.egg)}</p><p class="systx">是否綁定？</p><p class="mut">卵已經和你綁定，只有你能孵化。帶在身上約 ${d.hatch} 天會孵出來。</p>`,[['綁定',1]]);UI.hud()}
+  await UI.ask('系統',`<p class="systx">獲得：${esc(d.egg)}</p><p class="mut">這顆卵已經和你綁定，只有你能孵化。帶在身上約 ${d.hatch} 天會孵出來。</p>`,[['知道了',1]]);UI.hud()}
  let hatching=false;
  async function hatch(){const p=G.pet;if(!p||!p.egg||hatching)return;hatching=true;try{const d=def(p.id);
   Snd.play('level');await UI.ask('孵化',`<p>懷裡的${esc(d.egg)}一陣發燙，殼上裂開一道細縫……</p><p>一隻${esc(d.kind)}的幼崽鑽了出來，歪著頭看你。</p>`,[['……',1]]);

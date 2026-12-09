@@ -257,8 +257,8 @@ DB.event({id:'P1Q12-前夜',kind:'chance',name:'錢掌櫃對帳的那晚',pre:'P
 DB.hook('cQianGone',()=>{if(P1C.F('錢掌櫃獲救'))return;World.set('錢掌櫃失蹤',1);World.set('錢掌櫃死',1);Ev.news('楚家帳房出事了：錢掌櫃對完帳就沒回家，帳房裡一片狼藉。','傳聞')});
 DB.event({id:'P1Q12-報案',kind:'notice',pre:'P1E06-c',gap:5,wait:1,waitFor:()=>{const c=G&&G.chance&&G.chance['P1Q12-前夜'];return c&&c.from!=null?c.from+3:null},req:'flag:錢掌櫃死',ch:'傳聞',popup:false,
  text:'楚家藥行的錢掌櫃已經三天沒回家。錢家娘子天天在楚家藥行門口哭著求人幫忙找。'});
-DB.map({id:'楚家帳房',points:[{id:'c帳桌',x:980,label:'錢掌櫃的帳桌',prop:'desk',cond:'flag:P1Q12進度=1,!flag:P1E09起日',act:'c_P1Q12帳桌'}]});
-DB.map({id:'西郊槐樹林',points:[{id:'c槐樹',x:820,label:'大槐樹下的新土',prop:'tree',cond:'flag:P1Q12進度=2,!flag:P1E09起日',act:'c_P1Q12挖'}]});
+DB.map({id:'楚家帳房',points:[{id:'c帳桌',x:980,label:'錢掌櫃的帳桌',prop:'desk',/* 藥幫成員正在走勢力主線「錢掌櫃失蹤」的帳房、槐樹林兩步時，這條查法的點不出現；任一條結案（P1Q12）後也不出現（代理回報 2026-12-08：屍體可以挖兩次） */cond:'flag:P1Q12進度=1,!flag:P1E09起日,!flag:P1Q12,!flag:步:P1F藥幫04>=2｜flag:P1Q12進度=1,!flag:P1E09起日,!flag:P1Q12,!ev:P1F藥幫04=待發生',act:'c_P1Q12帳桌'}]});
+DB.map({id:'西郊槐樹林',points:[{id:'c槐樹',x:820,label:'大槐樹下的新土',prop:'tree',cond:'flag:P1Q12進度=2,!flag:P1E09起日,!flag:P1Q12,!flag:步:P1F藥幫04>=2｜flag:P1Q12進度=2,!flag:P1E09起日,!flag:P1Q12,!ev:P1F藥幫04=待發生',act:'c_P1Q12挖'}]});
 
 DB.dialog('c_錢掌櫃求助',`
 # start
@@ -304,11 +304,13 @@ DB.dialog('c_P1Q12前夜',`
 ! battle P1Q12_護院
 @if flag:_勝=1 -> win
 旁白：等你醒來，帳房裡空無一人。油燈翻倒在地，帳本被撕得一頁不剩。
+旁白：你想起倒下前護院那句話：「二少爺請你去西郊走一趟。」
+! flag 錢掌櫃埋屍線索
 ! chance P1Q12-前夜 taken 沒能護住錢掌櫃，他被人帶走了
 旁白：（你沒能護住錢掌櫃。他被人帶走了，這一去，人是救不回來了。）
 -> end
 # hide
-旁白：兩個護院一左一右架起錢掌櫃，捂著他的嘴拖出門去。你遠遠跟了一段，看見他們出了西城門，往西郊去了。
+旁白：兩個護院一左一右架起錢掌櫃，捂著他的嘴拖出門去。你遠遠跟了一段，看見他們出了西城門，穿過藥行街，從藥幫公所往北，進了西郊。
 ! flag 錢掌櫃埋屍線索; mem 錢掌櫃 見死不救
 ! chance P1Q12-前夜 taken 錢掌櫃被人帶走了
 旁白：（錢掌櫃就這樣被帶走了。這一去，人是救不回來了。）
@@ -328,6 +330,7 @@ DB.dialog('c_P1Q12前夜',`
 DB.dialog('c_錢家娘子',`
 # start
 ! call cSync
+@if flag:P1Q12 -> closed
 @if flag:P1Q12進度>=1 -> going
 錢家娘子：（眼睛哭得紅腫）這位{公子姑娘}，你見過我家老錢嗎？三天了，他一句話都沒捎回來……
 錢家娘子：他走那晚還說帳房的帳不對，要連夜理清楚。我勸他別管閒事，他不聽……
@@ -340,10 +343,13 @@ DB.dialog('c_錢家娘子',`
 @if flag:錢掌櫃埋屍線索 -> know
 -> end
 # know
-? 告訴她：那晚我看見他被人拖往西郊 {flag P1Q12進度=2; quest P1Q12 stage 1} -> know2
+? 告訴她：那晚楚家護院說要帶他去西郊 {flag P1Q12進度=2; quest P1Q12 stage 1} -> know2
 ? 先不說 -> end
 # know2
 錢家娘子：（身子一晃）西郊……那一帶只有荒地，和那棵老槐樹……
+-> end
+# closed
+錢家娘子：老錢的事，總算有人替他出頭了。……多謝你們。
 -> end
 # going
 錢家娘子：有老錢的消息了嗎？……
@@ -366,10 +372,15 @@ DB.dialog('c_P1Q12挖',`
 # dig
 旁白：挖到三尺深，鍬尖碰到了一塊布。……是錢掌櫃。他手上還戴著那枚玉扳指。
 ! item 錢掌櫃遺物; flag 錢掌櫃屍體=尋獲; flag 錢掌櫃埋屍線索; flag P1Q12進度=3; quest P1Q12 stage 2
-? 連夜報給州府治安處 -> gov
+? 報給州府治安處 -> gov
 ? 先去告訴楚華天 -> chu
 # gov
+@if hour:7-20 -> govday
 旁白：你連夜敲開治安處的門。雲若披著外衣出來，聽完臉色一沉，當場派人去西郊收屍。
+-> gov2
+# govday
+旁白：你趕到州府治安處。雲若聽完臉色一沉，當場派人去西郊收屍。
+# gov2
 雲若：……這案子，治安處接了。你做得對。
 ! flag P1Q12=治安處; fav 雲若 +5; fav 錢家娘子 +30; flag P1Q12結; quest P1Q12 stage 3; quest P1Q12 done; karma +20
 -> end
@@ -463,7 +474,7 @@ DB.dialog('c_P1E09',`
 ? 夜裡潛進楚家帳房找帳本 -> sneak
 ? 我知道錢掌櫃被帶去哪裡了 [?flag:錢掌櫃埋屍線索] -> knowdig
 # knowdig
-旁白：你想起那晚看到的——兩個護院架著錢掌櫃，出了西城門。
+旁白：你想起那晚的事——楚家護院要把錢掌櫃帶去西郊。從藥行街的藥幫公所往北，就是西郊。
 ! flag _P1E09段=挖屍; quest P1E09查案 stage 1; call cHold P1E09
 -> end
 # already
@@ -1069,7 +1080,8 @@ DB.hook('cGreet',async id=>{DB.T.hook.cSync();const F=P1C.F,L=(n,t)=>Dlg.line(n,
  if(id=='湯告'){if(G.p.sex=='女'&&F('山河監事')){
    const d=+F('c湯告輕視')||0;
    if(d&&G.cal.day>d&&Ev.isDone('P1E05-c')&&!F('c湯告賠罪')){World.set('c湯告賠罪',1);World.addFav('湯告',20);
-    await L('湯告','（搓著手，不敢抬頭）{姓}監事，昨天是我嘴賤。那一千多隻螳螂的事，我聽說了……您要我做什麼，吩咐一聲就是。');return}
+    /* 「昨天」改「那天」，礦難有沒有發生各一句（代理回報 2026-12-08：擋下礦難、或過了好幾天，他還是說昨天、一千多隻螳螂） */
+    await L('湯告',F('礦難')=='阻止'?'（搓著手，不敢抬頭）{姓}監事，那天是我嘴賤。王二那個油布包，是您當場按住的……要不是您，礦上不知道要死多少人。您要我做什麼，吩咐一聲就是。':'（搓著手，不敢抬頭）{姓}監事，那天是我嘴賤。礦難那天的事，我聽說了……您要我做什麼，吩咐一聲就是。');return}
    if(!d){World.set('c湯告輕視',G.cal.day);await L('湯告','徐師兄派個姑娘來管礦？礦洞裡的赤金螳，可不看你長得俊不俊。');await L('我','那你帶頭下去。');await L('湯告','我是管事，管事不下礦。');await L('我','那從今天起，你不是管事了。');World.set('湯告免職',1);return}
    if(F('c湯告賠罪'))return L('湯告','{姓}監事，三號洞今天又出了兩百斤，都記在帳上了。');
    return L('湯告','（悶著頭）……監事有什麼吩咐？')}

@@ -51,11 +51,16 @@ const Travel=(()=>{
  document.addEventListener('keydown',e=>{if((e.key=='r'||e.key=='R')&&typeof App!='undefined'&&App.mode=='game'&&G&&!UI.modal()&&!Ex.busy&&hasHorse())ride()});
  /* ── 世界圖（地圖分頁下方）：各站的相對位置 ── */
  function worldMap(b){const L=all().filter(s=>s.pos&&ok(s));if(!L.length)return;const h=document.createElement('h3');h.textContent='長河州一帶（驛車、碼頭）';b.append(h);
-  const W=560,H=420,xs=L.map(s=>s.pos[0]),ys=L.map(s=>s.pos[1]),x0=Math.min(...xs)-40,x1=Math.max(...xs)+40,y0=Math.min(...ys)-40,y1=Math.max(...ys)+40,k=Math.min(W/(x1-x0),H/(y1-y0));
+  /* 四邊留固定的像素邊（代理回報 2026-12-08：最上面的名字被上緣切掉） */const W=560,H=420,PD=34,xs=L.map(s=>s.pos[0]),ys=L.map(s=>s.pos[1]),x0=Math.min(...xs),x1=Math.max(...xs)+1,y0=Math.min(...ys),y1=Math.max(...ys)+1,k=Math.min((W-PD*2)/(x1-x0),(H-PD*2)/(y1-y0));
   const c=document.createElement('canvas');c.width=W;c.height=H;c.style.cssText='width:100%;max-width:560px;background:#efe2c2;border-radius:8px;display:block';const x=c.getContext('2d');const P=s=>[(s.pos[0]-x0)*k+(W-(x1-x0)*k)/2,(s.pos[1]-y0)*k+(H-(y1-y0)*k)/2];
   /* 驛車點彼此都通，馬車、商隊的線不畫（會滿版）；只畫船線 */const seen=new Set();x.lineWidth=2;for(const a of L)for(const kk of a.kinds||[]){if(kk!='船')continue;for(const q of dests(a,kk)){const key=[a.id,q.id].sort().join('|')+kk;if(seen.has(key))continue;seen.add(key);const[p1,q1]=P(a),[p2,q2]=P(q);x.strokeStyle=kk=='船'?'#4a86b5':kk=='商'?'#a07a3a':'#8a6a4a';x.setLineDash(kk=='船'?[6,4]:kk=='商'?[2,4]:[]);x.beginPath();x.moveTo(p1,q1);x.lineTo(p2,q2);x.stroke()}}
   x.setLineDash([]);const here=all().filter(s=>s.map==G.map).map(s=>s.id);const done=new Set();
-  for(const s of L){const[p,q]=P(s);const nm=s.region||s.name;if(done.has(nm+Math.round(p/30)+Math.round(q/30)))continue;done.add(nm+Math.round(p/30)+Math.round(q/30));x.fillStyle=here.includes(s.id)?'#c02a1a':'#5a3a1a';x.beginPath();x.arc(p,q,6,0,7);x.fill();x.font='700 14px serif';x.textAlign='center';x.lineWidth=4;x.strokeStyle='#fff6dc';x.strokeText(nm,p,q-10);x.fillStyle='#3a2410';x.fillText(nm,p,q-10)}
+  /* 名字錯開放（代理回報 2026-12-08：雲紋省府、文昌鎮、觀星書院疊在一起）：先畫點，再替每個名字挑上、下、右、左裡第一個不跟別的名字、點重疊的位置 */
+  const grp={};for(const s of L){const[p,q]=P(s);const nm=s.region||s.name;const g=grp[nm]||(grp[nm]={p:0,q:0,n:0,h:0});g.p+=p;g.q+=q;g.n++;if(here.includes(s.id))g.h=1}/* 同一個地方的幾個車站只畫一個點、一個名字（放在平均位置） */
+  const pts=Object.entries(grp).map(([nm,g])=>[g.p/g.n,g.q/g.n,nm,g.h]);for(const[p,q,,h]of pts){x.fillStyle=h?'#c02a1a':'#5a3a1a';x.beginPath();x.arc(p,q,6,0,7);x.fill()}
+  x.font='700 14px serif';x.textAlign='center';x.textBaseline='alphabetic';const box=[];for(const[p,q]of pts)box.push([p-6,q-6,p+6,q+6]);
+  const ov=r=>box.reduce((a,b)=>a+Math.max(0,Math.min(r[2],b[2])-Math.max(r[0],b[0]))*Math.max(0,Math.min(r[3],b[3])-Math.max(r[1],b[1])),0)+(r[0]<2||r[2]>W-2||r[1]<2||r[3]>H-2?1e6:0);
+  for(const[p,q,nm]of pts){const w=x.measureText(nm).width,hh=15;const C=[[p,q-10],[p,q+22],[p+10+w/2,q+5],[p-10-w/2,q+5],[p+8+w/2,q-9],[p-8-w/2,q-9],[p+8+w/2,q+19],[p-8-w/2,q+19],[p,q-26],[p,q+38]];let at=null,best=1e9;for(const c of C){const r=[c[0]-w/2-2,c[1]-hh+2,c[0]+w/2+2,c[1]+3],o=ov(r);if(o<best){best=o;at=c}if(o==0)break}box.push([at[0]-w/2-2,at[1]-hh+2,at[0]+w/2+2,at[1]+3]);x.lineWidth=4;x.strokeStyle='#fff6dc';x.strokeText(nm,at[0],at[1]);x.fillStyle='#3a2410';x.fillText(nm,at[0],at[1])}
   b.append(c);const lg=document.createElement('p');lg.className='mut';lg.innerHTML='有驛車的地方都能互相坐馬車、商隊（每個城村兩個驛車點）。虛線：船　紅點：你所在的車站。步行、騎馬就走官道和野外地圖，越遠的地方中間的地圖越多。';b.append(lg)}
  DB.hook('travel',id=>menu(id));
  const num=(v,d)=>typeof v=='string'||typeof v=='number'?+v:d;

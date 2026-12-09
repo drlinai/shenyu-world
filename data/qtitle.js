@@ -22,4 +22,6 @@ const QT={
  'P1E05-暗樁':'方青陽的邀約','P1E05-王二':'王二的行蹤','P1E07-c':'石窟更深處','P1Q02':'張偉的定額',
  'P2E02':'溫遊來訪','P2E05':'覺明下山','P2E09a':'夜市長街的聚會','P2C觀星贓物':'三袋贓物'};
 for(const id in QT){const e=DB.T.event[id];if(e)e.qt=QT[id];else console.warn('任務標題：沒有事件 '+id)}
+/* 赤金礦礦難：從方青陽、王二那裡聽說了（彈窗已經寫「赤金礦礦難」），日誌也改叫礦難（代理回報 2026-12-08：彈窗叫礦難、日誌叫上工，對不上） */
+{const e=DB.T.event['P1E05-c'];if(e)Object.defineProperty(e,'qt',{configurable:true,get(){return G&&(World.flag('盯上王二')||World.flag('知道礦難'))?null:QT['P1E05-c']}})}
 })();

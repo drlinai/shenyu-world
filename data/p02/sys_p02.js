@@ -135,7 +135,7 @@ const Sys2=(()=>{
   /* 每時辰寒冷（已含篝火、鯰魚血、熊心）；罹難谷另算 */
   function rate(z,T=G.t){const c=C();if(!z)return-30;if(z.under&&!z.rate)return 0;if(c.blood>T)return 0;let r=z.rate;
    if(z.valley){const t=warmStart();if(warm(T))r=0;else if(t!=null&&T>=t+120)r=80*(z.deep?1.5:1);else r=0}
-   if(z.fire||z.camp&&flag('營地篝火'))r=0;if(z.snow&&storm(G.map))r=10;if(c.heart)r*=.5;return r}
+   if(z.fire||z.camp&&flag('營地篝火'))r=0;if(z.snow&&storm(G.map))r=10;if(c.heart)r*=.5;/* 防寒藥（陳家預支）：服下 1 時辰內寒冷累積少兩成（設計書第 2 期；使用者 2026-12-09：確定的直接改） */if(r>0&&(+flag('_防寒至')||0)>T)r*=.8;return r}
   /* 冰天雪原：九塊裡每天隨機三塊暴風雪 */
   let stormDay=-1,stormSet=new Set();
   function storm(id){if(stormDay!=G.cal.day){stormDay=G.cal.day;const L=Object.keys(typeof MAP!='undefined'?MAP:{}).filter(k=>{const z=zone(k);return z&&z.snow});L.sort((a,b)=>Ink.hash(a+'@'+stormDay)-Ink.hash(b+'@'+stormDay));stormSet=new Set(L.slice(0,3))}return stormSet.has(id)}
@@ -433,9 +433,9 @@ const Sys2=(()=>{
 
  /* ════════ 10. 期數切換：第 1 期結束 → 第 2 期 ════════ */
  async function phaseIn(){World.set('_第2期開場',1);
-  const t='全服公告：神域開服的第一個階段結束了。趙國南方的雲紋省府、蘇洋州府、天元河一帶陸續有玩家抵達；大衍劍宗、觀星書院雲紋分院、羅漢寺開始接納從長河州府南下的玩家。';
+  const t='全服公告：神域開服的第一個階段結束了。長河州府北邊的雲紋省府、東邊的蘇洋州府、天元河一帶陸續有玩家抵達；大衍劍宗、觀星書院雲紋分院、羅漢寺開始收新弟子。';
   Ev.news(t,'公告');Snd.play('gong');await UI.ask('全服公告',`<p class="systx">${esc(t)}</p>`,[['知道了',1]]);
-  await UI.ask('第 2 期開放',`<p><b>新地區</b>：雲紋省府（行宮）、蘇洋州府、天元河（水麒麟洞八十年開一次）</p><p><b>新勢力</b>：大衍劍宗（劍客）、觀星書院雲紋分院（童生）、羅漢寺（狂僧，門檻很高）</p><p><b>接下來</b>：主線在長河州府展開，時間、地點寫在任務日誌的主線分頁；想加入新勢力，到雲紋省府一帶打聽</p><p><b>擂台比武</b>：擊倒、認輸、出界判負，禁止殺人；場與場之間可以加點</p><p><b>秘境</b>：水麒麟洞要名額、避水丹，洞裡有寒冷值；十天後冰封，死了就是真死</p><p><b>功勞簿</b>：辦案的功勞結案後才一次發經驗（角色分頁）</p><p><b>收購約</b>：預支丹藥、到期交貨的合約（角色分頁）</p><p><b>戰力評估</b>：角色分頁顯示「上七品／新晉六品」；跨入六品會失去水麒麟洞資格，加點前會提醒</p><p class="mut">全服的大事會跳「全服公告」；各地的消息多半從酒樓、告示牆和熟人口中聽到，都記在「傳聞」分頁。</p>`,[['開始第 2 期',1]]);
+  await UI.ask('第 2 期開放',`<p><b>新地區</b>：雲紋省府（行宮）、蘇洋州府、天元河（水麒麟洞八十年開一次）</p><p><b>新勢力</b>：大衍劍宗（劍客）、觀星書院雲紋分院（童生）、羅漢寺（狂僧，門檻很高）</p><p><b>接下來</b>：主線在長河州府展開，時間、地點寫在任務日誌的主線分頁；想加入新勢力：大衍劍宗在蘇洋州府往南；觀星書院在雲紋省府北邊的文昌鎮；羅漢寺在東南方羅漢城北邊的山上（羅漢城不通陸路，要坐船或驛馬到羅漢城碼頭）</p><p><b>擂台比武</b>：擊倒、認輸、出界判負，禁止殺人；場與場之間可以加點</p><p><b>秘境</b>：水麒麟洞要名額、避水丹，洞裡有寒冷值；十天後冰封，死了就是真死</p><p><b>功勞簿</b>：辦案的功勞結案後才一次發經驗（角色分頁）</p><p><b>收購約</b>：預支丹藥、到期交貨的合約（角色分頁）</p><p><b>戰力評估</b>：角色分頁顯示「上七品／新晉六品」；跨入六品會失去水麒麟洞資格，加點前會提醒</p><p class="mut">全服的大事會跳「全服公告」；各地的消息多半從酒樓、告示牆和熟人口中聽到，都記在「傳聞」分頁。</p>`,[['開始第 2 期',1]]);
   UI.hud();Save.auto()}
  let pin=0,calm=0;setInterval(()=>{try{if(pin||!G||!G.flags||!G.flags.第1期結束||G.flags._第2期開場)return;if(!idle()){calm=0;return}if(++calm<3)return;calm=0;pin=1;Ex.busy=true;phaseIn().catch(e=>console.error('第2期開場',e)).finally(()=>{pin=0;Ex.busy=false})}catch(e){console.error(e)}},1500);
 

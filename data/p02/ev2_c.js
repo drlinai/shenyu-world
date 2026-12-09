@@ -266,10 +266,10 @@ C2B('P2E11_伏擊強',{title:'冰山下・南宮越的伏兵（循著追蹤散�
 DB.hook('c2Waves',async()=>{const f=World.flag('蕭晨'),id=f=='反用'?'P2E11_伏擊弱':f=='放'?'P2E11_伏擊強':'P2E11_伏擊';const per=C2.tdBlade()?10:5;let k=+World.flag('_C2殺敵')||0;
  for(let w=1;w<=3;w++){await DB.T.hook.c2Fight(id);if(!G)return;if(!World.flag('_勝')){await Dlg.line('旁白','你被天狼衛的刀網逼退，退回陣中喘氣。');break}k+=per;World.set('_C2殺敵',k);
   if(w<3){const c=await UI.ask('混戰',`<p>這一波你殺了 ${per} 人（共 ${k} 人）。熊吼聲和刀光還沒停。</p><p class="mut">殺敵最多的人得冰霜靈芝（升 2 級）；再殺進去要再打一場，打輸就退回陣中。</p>`,[['再殺進去',1],['退回四皇子身邊（不再殺敵）',0]]);if(!c)break}}});
-/* 冰霜靈芝：殺敵比楊凌多就歸玩家（楊凌有天意神刀 30 人；沒有 15 人；已死 0） */
+/* 冰霜靈芝：殺敵不少於楊凌就歸玩家（楊凌有天意神刀 30 人；沒有 15 人；已死 0）。平手算你贏（使用者 2026-12-09：原本平手算楊凌，有一種情況怎麼打都拿不到） */
 DB.hook('c2Lingzhi',async()=>{const k=+World.flag('_C2殺敵')||0,y=C2.ylBlade()?30:C2.yl()?15:0;
  if(!C2.yl()){World.set('四皇子重傷',1);await Dlg.line('旁白','混戰中一支冷箭射穿了四皇子的肩甲。他咬著牙沒倒下，臉色卻白得嚇人。')}
- if(k>y&&k>0){World.set('冰霜靈芝','玩家');await Dlg.line('四皇子',`今天殺敵最多的是${G.p.sur+G.p.name}。冰霜靈芝，賞你。`);
+ if(k>=y&&k>0){World.set('冰霜靈芝','玩家');await Dlg.line('四皇子',`今天殺敵最多的是${G.p.sur+G.p.name}。冰霜靈芝，賞你。`);
   await DB.T.hook.c2Arts(2,500,4,500);G.p.qimax=(G.p.qimax||0)+200;UI.toast('氣血上限 +200','gold');await DB.T.hook.c2Lv(2)}
  else if(C2.yl()){World.set('冰霜靈芝','楊凌');await Dlg.line('旁白',C2.ylBlade()?'楊凌的冰刀在雪原上劃出一道道白線，倒在他刀下的七品數也數不清。四皇子把冰霜靈芝賞給了他。':'楊凌用手弩和鶴嘴鋤殺出一條血路。四皇子把冰霜靈芝賞給了他。')}
  else World.set('冰霜靈芝','無')});

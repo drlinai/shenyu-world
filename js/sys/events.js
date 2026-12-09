@@ -104,7 +104,7 @@ const Ev=(()=>{
   if(e.elig&&!Cond.ok(e.elig)){if(e.kind=='fac'&&e.by)return;auto(e,day,false);if(e.autoPop)UI.sysQueue(e.line||'世界主線',Txt.fill(e.autoPop));return}
   s.s='待發生';s.since=day;if(isLim(e)){Ex.dirty();return}const L=e.kind=='fac'?'勢力主線':(e.line||'世界主線');{const z=lastDay(e),w=whenTxt(e);UI.sysQueue(L,`「${qt(e)}」：${placeName(e)}有事在等你前往。`+(z!=null?`
 日期：${z==day?'只有今天':'到開服第 '+z+' 天為止（還剩 '+(z-day)+' 天）'}，過了就照預設結果發展。`:'')+(w?`
-時段：${w}，其他時間去不會開始。`:''))}Idle.stop(`${L}「${qt(e)}」可以開始了`,1)}
+時段：${w}，其他時間去不會開始。`:''),/* 跳之前已經開始或做完（例如走進地點就自動開演）、或勢力主線已經換到下一步，就不跳（代理回報 2026-12-08：開荒做完才叫你前往；錢掌櫃那一步做完才跳、還跳兩次） */((k0)=>()=>st(e.id).s=='待發生'&&World.flag('步:'+e.id)===k0)(World.flag('步:'+e.id)))}Idle.stop(`${L}「${qt(e)}」可以開始了`,1)}
  /* 自動完成（沒資格、過期）：照原長度走完 */
  async function auto(e,day,quiet){const s=st(e.id);s.s='自動';s.day=Math.max(day,(s.due||day)+(e.len||1)-1);if(e.def)await Fx.run(e.def,{ev:e.id});if(!quiet&&!e.noNews)news(Txt.fill(e.autoText||e.defText||`「${e.name}」照原本的樣子發展了。`),'傳聞');Ex.dirty();UI.hud()}
  /* 世界節點因為勢力主線而等待：勢力主線處理完，就放行 */

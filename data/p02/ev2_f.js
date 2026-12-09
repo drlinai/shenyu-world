@@ -84,8 +84,8 @@ DB.hook('f2jmTrain',async()=>{if(!World.flag('覺明陪練')||World.flag('第2�
  if(G.p.stam<10){UI.toast('體力不夠');return}
  const id=await UI.choose('陪覺明練功（1 個時辰，熟練度 ×1.3）',L.map(a=>[`${a.d.name}（${a.realmName}）`,a.id]));if(!id)return;
  const v=Arts.rate(id,'')*(Idle.SH/60)*1.3;G.daily.f2覺明=1;Arts.gain(id,v);Pl.stamina(-10);Clock.advance(Idle.SH,'陪覺明練功');UI.toast(`陪覺明練了一個時辰：熟練度 +${v.toFixed(1)}`,'gold')});
-/* 防寒藥（陳家預支）：寒冷值系統還沒讀 _防寒至，效果沒做，說明先不寫（使用者 2026-12-07：程式沒做的效果從台詞拿掉） */
-DB.hook('f2fanghan',()=>{World.set('_防寒至',G.t+60);UI.toast('服下防寒藥')});
+/* 防寒藥（陳家預支）：服下 1 時辰（120 分鐘）內寒冷累積少兩成，效果在 sys_p02 的寒冷速率裡算 */
+DB.hook('f2fanghan',()=>{World.set('_防寒至',G.t+120);UI.toast('服下防寒藥：1 個時辰內，寒冷值漲得慢兩成')});
 
 /* 過期處理（不是「某節點開始前」的期限） */
 DB.on('day',()=>{if(!G)return;for(const id in F2.UNTIL){const e=DB.T.event[id];if(!e||!Fac.member(e.fac))continue;const s=Ev.st(id);if({完成:1,放棄:1,自動:1,進行中:1}[s.s])continue;let x=false;try{x=F2.UNTIL[id]()}catch(err){}if(!x)continue;
@@ -100,7 +100,7 @@ DB.on('month',()=>{if(!G)return;const L=[];
 
 /* ── 物品、敵人、戰鬥（別人已經登記的就不重複）── */
 if(!DB.T.item['水麒麟洞通行牒'])DB.item({id:'水麒麟洞通行牒',name:'水麒麟洞通行牒',price:0,desc:'朝廷發的水麒麟洞名額。登記了姓名、所屬、品級，出航時憑牒上船、領避水丹。'});
-if(!DB.T.item['防寒藥'])DB.item({id:'防寒藥',name:'防寒藥',unit:'帖',price:3000,desc:'陳家的方子，聞起來一股辛辣味。',use:{fx:'call f2fanghan'}});
+if(!DB.T.item['防寒藥'])DB.item({id:'防寒藥',name:'防寒藥',unit:'帖',price:3000,desc:'陳家的方子，聞起來一股辛辣味。服下後 1 個時辰內，寒冷值漲得慢兩成。',use:{fx:'call f2fanghan'}});
 if(!DB.T.item['巨靈門令牌'])DB.item({id:'巨靈門令牌',name:'巨靈門令牌',price:0,desc:'黑鐵令牌，一面刻著巨人，一面是戎文。從曲衡身上搜出來的。'});
 if(!DB.T.item['礦幫暗帳'])DB.item({id:'礦幫暗帳',name:'礦幫的暗帳',price:0,desc:'賀東風別院暗室裡抽出來的帳：礦幫賣給賀東風的每一筆礦，都記在上面。'});
 if(!DB.T.item['戴懷瑾投資冊'])DB.item({id:'戴懷瑾投資冊',name:'戴懷瑾的投資冊',price:0,desc:'死人谷戴懷瑾的小冊子，記著他送過培元丹的人。'});
@@ -1212,7 +1212,8 @@ DB.dialog('d_P2F藥01',`
 `);
 
 /* 藥幫名額的收購約（2.8.8；交付物：奇花異草 3 株，出洞後交給掛名的那一家） */
-const F2約=(id,name,adv)=>{if(!DB.T.contract||DB.T.contract[id])return;DB.contract({id,name,who:'藥幫',adv,give:{cat:'奇花異草',n:3,price:20000},days:60,black:30})};
+/* 奇花異草每株照市價兩千兩（使用者 2026-12-09：跟死人谷的約、搶摘的市價統一，原本只賠二十兩）；一株都沒交就三株全額賠（不然全不交比少交一株還便宜） */
+const F2約=(id,name,adv)=>{if(!DB.T.contract||DB.T.contract[id])return;DB.contract({id,name,who:'藥幫',adv,give:{cat:'奇花異草',n:3,price:2000000},pen:6000000,days:60,black:30})};
 if(typeof DB.contract=='function'){F2約('P2F藥約楚家3','楚家收購約（預支培元丹 3 顆）',{peiyuan:3});F2約('P2F藥約楚家2','楚家收購約（預支培元丹 2 顆）',{peiyuan:2});
  F2約('P2F藥約楚家1','楚家收購約（預支培元丹 1 顆）',{peiyuan:1});F2約('P2F藥約公所','楚家席收購約（公所代管，沒有預支）',{});
  F2約('P2F藥約白馬','白馬藥行收購約（預支殘次蘊靈丹 10 顆）',{yunling2:10});F2約('P2F藥約陳家','陳家收購約（預支防寒藥 5 帖）',{'防寒藥':5})}
@@ -1227,7 +1228,7 @@ DB.dialog('d_P2F藥02',`
 @if facr:藥幫<1 -> kid
 公所管事：簽約的人比名額多。楚家、白馬藥行、陳家各推人，你要掛哪一家，就簽哪一家的約。
 公所管事：約是這樣的：預支的東西先給你，簽約起六十天內，交三株奇花異草給那一家。進不進得了洞、試藥過不過，貨都得交。
-公所管事：少一株補二十兩；一株都沒交，賠預支東西市價的兩倍，三十天內藥幫不跟你做生意。
+公所管事：少一株，照市價每株補兩千兩；一株都沒交，三株全額賠六千兩，三十天內藥幫不跟你做生意。
 @if flag:P1E09=冤殺 -> c_dead
 @if flag:_楊凌死=1 -> c_dead
 ? 掛楚家 -> chu

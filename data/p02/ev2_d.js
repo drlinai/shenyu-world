@@ -849,7 +849,7 @@ const CH=[
  {id:'P2C冰刀',key:'冰刀',name:'冰刀（天意神刀「冰」層）',area:'水麒麟洞・冰天雪原',need:'先有天意神刀，在洞內冰原修到融會貫通',
   cave:1,until:'進洞第 2 天開始',open:()=>done('P2E10'),mine:()=>isMe(F('冰刀'))||(!!G.p.arts['天意神刀']&&Arts.realm('天意神刀')>=2&&cday()>=1&&inCave()),lost:()=>cday()>=2||done('P2E11'),
   alt:()=>`${yl()}在冰原沒能把飛刀練出冰意，洞日 2 改用手弩和鶴嘴鋤迎敵。`},
- {id:'P2C冰霜靈芝',key:'冰霜靈芝',name:'冰霜靈芝（299 年）',area:'水麒麟洞・冰山冰室',need:'進洞第 2 天，殺敵數超過楊凌',
+ {id:'P2C冰霜靈芝',key:'冰霜靈芝',name:'冰霜靈芝（299 年）',area:'水麒麟洞・冰山冰室',need:'進洞第 2 天，殺敵數不少於楊凌',
   cave:1,until:'進洞第 3 天開始（只有進洞第 2 天這一天）',open:()=>done('P2E10'),mine:()=>isMe(F('冰霜靈芝')),lost:()=>(!!F('冰霜靈芝')&&!isMe(F('冰霜靈芝')))||cday()>=3||done('P2E11'),alt:()=>`${yl()}沒吃到冰霜靈芝，等級停在三十八。`},
  {id:'P2C麒麟靴',key:'麒麟靴',name:'七品麒麟靴（首位 40 級金箱）',area:'全服',need:'先到 40 級',
   until:'有人先開出首位 40 級金箱、或出洞',open:()=>done('P2E10'),mine:()=>isMe(F('麒麟靴')),lost:()=>(!!F('首位40')&&!isMe(F('首位40')))||done('P2E11'),alt:()=>`首位四十級的金箱不是${yl()}開的。他沒拿到那雙加二十點敏捷的麒麟靴。`},
@@ -1275,7 +1275,7 @@ if(typeof TDGEN!='undefined')TDGEN.after(()=>{
 Cond.add(/^d2今天未:(.+)$/,m=>+World.flag(m[1])!==G.cal.day);
 const INJ={};
 const opt=(id,...L)=>{(INJ[id]=INJ[id]||[]).push(...L)};
-opt('羅宇','? 互助會的事 [?node:P2E02,!flag:P2Q02,qlv:P2Q02｜d後:P1E11+3,!flag:P2Q02,qlv:P2Q02] {dialog d2_P2Q02} -> end','? 護場 [?flag:P2Q02=護場,d2今天未:_d2護場日] {dialog d2_P2Q02護場} -> end');
+/* 附和溫遊打羅宇的人，羅宇不會來找你辦互助會（使用者 2026-12-09：前後矛盾） */opt('羅宇','? 互助會的事 [?node:P2E02,!flag:P2Q02,qlv:P2Q02,!flag:P2E02羅宇=被打｜d後:P1E11+3,!flag:P2Q02,qlv:P2Q02,!flag:P2E02羅宇=被打] {dialog d2_P2Q02} -> end','? 護場 [?flag:P2Q02=護場,d2今天未:_d2護場日] {dialog d2_P2Q02護場} -> end');
 opt('溫遊','? 溫遊好像有話要說 [?flag:溫遊結交,!node:P2E04a,!flag:P2Q03,qlv:P2Q03] {dialog d2_P2Q03} -> end','? 替世子幫出頭 [?flag:P2Q03=接受,!flag:P2Q03出頭>=3,d2今天未:_d2出頭日] {dialog d2_P2Q03出頭} -> end');
 opt('賀翔','? 賀翔請你進屋談 [?flag:第1期結束,!flag:P2Q04,!node:P2E04d,!flag:賀東風落網,qlv:P2Q04] {dialog d2_P2Q04} -> end');
 opt('溫空懸','? 藥幫的收購約 [?node:P2E04a,!node:P2E11,!flag:P2Q05,qlv:P2Q05] {dialog d2_P2Q05} -> end','? 交收購約的貨 [?flag:P2Q05=簽] {contract deliver P2Q05} -> start','? 還藥幫的欠款 [?flag:欠款:藥幫] {call d2還藥幫} -> start');

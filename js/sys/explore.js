@@ -46,7 +46,12 @@ function applyMarks(){mkT=performance.now();for(const s of sp)s.mk=s.mk0||0;if(t
  for(const t of Track.on(G.map)){if(t.chance)continue;const s=t.npc?sp.find(o=>o.npc==t.npc):t.pt?sp.find(o=>o.id=='p_'+t.pt):null;if(s)setMk(s,t.todo?4:t.wait?2:t.main?7:6)}/* todo：委託要去做的打工點掛藍！（使用者 2026-12-07：風箱上面要有藍！，做完規定時辰公告牆才有藍？） */
  /* 灰色？（做到一半的發任務人、要回報的人、接了委託的公告牆）、新任務！ */
  for(const t of Track.grayOn(G.map)){const s=t.npc?sp.find(o=>o.npc==t.npc):t.pt?sp.find(o=>o.id=='p_'+t.pt):null;if(s)setMk(s,2)}
- for(const t of Track.offers(G.map)){const s=sp.find(o=>o.npc==t.npc);if(s)setMk(s,t.main?5:4)}}
+ for(const t of Track.offers(G.map)){const s=sp.find(o=>o.npc==t.npc);if(s)setMk(s,t.main?5:4)}
+ /* 目標在屋裡（子地圖、子地圖的子地圖）時，標記也掛在通往它的那扇門上（代理回報 2026-12-08：楚家大宅、西郊槐樹林門口沒有標記，玩家站在門口找不到入口） */
+ const here=inner(G.map);for(const s of sp){if(!s.door||here.includes(s.door))continue;for(const c of kids(s.door)){for(const t of Track.on(c))setMk(s,t.todo?4:t.wait?2:t.main?7:6);for(const t of Track.grayOn(c))setMk(s,2)}}}
+/* 地圖往上的父地圖鏈（自己、父、祖父…）；某張地圖底下所有的子地圖（含自己） */
+const inner=k=>{const L=[];let q=k,n=0;while(q&&n++<8){L.push(q);q=MAP[q]&&MAP[q].par}return L};
+let KIDS=null;const kids=d=>{if(!KIDS){KIDS={};for(const k in MAP)for(const a of inner(k))(KIDS[a]=KIDS[a]||[]).push(k)}return KIDS[d]||[d]};
 async function bigHere(id){const s=Ev.st(id).s;if(s=='待發生')return Ev.startBig(id);const e=DB.T.event[id];const d=Ev.due(e);UI.toast(d==null?`「${e.name}」要等前一段主線完成後才會排定`:`「${e.name}」約在開服第 ${d} 天發生`)}
 async function runAct(a,p){if(!a)return;if(typeof a=='function')return a(p);if(DB.T.dialog[a])return Dlg.run(a);return Fx.run(a)}
 /* ── 跟 NPC 說話：先看有沒有掛在他身上的事件 ── */
