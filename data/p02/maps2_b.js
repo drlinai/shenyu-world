@@ -442,7 +442,7 @@ function wire(){
 /* 自訂門：在 a 圖 pa 位置開一扇門到 b 圖 pb 位置（雙向） */
 const midOf=(t,f)=>{const L=t.line;const p=L[Math.min(L.length-1,Math.max(0,Math.round((L.length-1)*f)))];return[p[0],p[1]]};
 function door(a,pa,la,b,pb,lb,show){const A=MAP[a]&&MAP[a].td,B=MAP[b]&&MAP[b].td;if(!A||!B){console.warn('地圖B：自訂門失敗 '+a+'⇄'+b);return}
- A.doors.push([pa[0],pa[1],b,la,()=>[pb[0],pb[1]+1.2],show||0]);B.doors.push([pb[0],pb[1],a,lb,()=>[pa[0],pa[1]+1.2],0]);delete A._sc;delete B._sc}
+ A.doors.push([pa[0],pa[1],b,la,()=>[pb[0],pb[1]+1.2],show||0]);B.doors.push([pb[0],pb[1],a,lb,()=>[pa[0],pa[1]+1.2],0]);/* b 圖這一側畫一個地洞，看得出這裡能往下走（自動檢查 2026-12-09：雪原冰窟、罹難谷口營地的門看不出來） */(B.objs=B.objs||[]).push(['dug',pb[0],pb[1]+.1,1.6]);delete A._sc;delete B._sc}
 TDGEN.after(()=>{
  /* 入口寒潭（出水）⇄ 雪原冰窟 */
  door('入口寒潭',midOf(MAP['入口寒潭'].td,1),'出水：冰天雪原','雪原冰窟',midOf(MAP['雪原冰窟'].td,.5),'入口寒潭');
