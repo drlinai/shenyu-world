@@ -144,7 +144,7 @@ for(const id of['雲若','沈荷','石紅姑','阿禾','江小魚','紅英','芸
  DB.shop({id:'武市丹藥鋪',name:'武市丹藥鋪',items:L,cond:C,open:'hour:8-20',closed:'丹藥鋪打烊了'});
  DB.shop({id:'武市丹藥鋪_貴',name:'武市丹藥鋪（貴兩成）',items:L.map(k=>[k,Math.round(((DB.T.item[k]||{}).price||0)*1.2)]),cond:C,open:'hour:8-20',closed:'丹藥鋪打烊了'});
  /* 楚家翻案後：楚家成了你的丹藥供應商（九折） */
- DB.shop({id:'楚家藥櫃',name:'楚家藥行（自己人價）',items:[['peiyuan',4500],['yunling',450000],['yunling2',180000],['jcy',27],['yangqi',270]]})})();
+ DB.shop({id:'楚家藥櫃',name:'楚家藥行（自己人價）',items:[['peiyuan',4500000],['yunling',450000],['yunling2',180000],['jcy',27],['yangqi',270000]]})})();
 
 /* ─────────────── P1E08 造冊考核（臨時加開＝小機緣；常態場＝每月初一、十五） ─────────────── */
 DB.event({id:'P1E08-加開',kind:'notice',pre:'P1E06-e',gap:0,ch:'傳聞',fx:'chance P1E08 heard',

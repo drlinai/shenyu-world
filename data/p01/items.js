@@ -16,9 +16,9 @@ DB.item({id:'caifan',name:'客棧飯菜',price:20,desc:'一葷一素一碗飯。
 DB.item({id:'haocai',name:'酒樓好菜',price:100,desc:'醉仙樓的招牌菜，有魚有肉。吃一頓體力 +20、生命 +20。一天最多吃三頓。',use:{stam:20,hp:20,meal:1}});
 DB.item({id:'jcy',name:'金瘡藥',price:30,desc:'恢復 30 點生命。戰鬥中也能用。',use:{hp:30}});
 DB.item({id:'jdw',name:'解毒丸',price:20,desc:'解除毒傷。',use:{cleanse:1}});
-DB.item({id:'yangqi',name:'養氣丸',price:300,desc:'內功經驗 +50，不算每日上限。',use:{artxp:'內功',n:50}});
-DB.item({id:'xuyuan',name:'蓄元丸',price:300,desc:'武技熟練度 +50，不算每日上限。',use:{artxp:'武技',n:50}});
-DB.item({id:'peiyuan',name:'培元丹',price:5000,desc:'服下後靜坐 3 天（36 個時辰），內功經驗 +500。中途不能停。',use:{pill:'培元丹'}});
+/* 價格照小說與設計書附錄：培元丹 5000 兩〔189、261〕、養氣丸 300 兩〔622〕、蓄元丸 30 兩〔628〕；原本少寫三個零（使用者 2026-12-09） */DB.item({id:'yangqi',name:'養氣丸',price:300000,desc:'內功經驗 +50，不算每日上限。',use:{artxp:'內功',n:50}});
+DB.item({id:'xuyuan',name:'蓄元丸',price:30000,desc:'武技熟練度 +50，不算每日上限。',use:{artxp:'武技',n:50}});
+DB.item({id:'peiyuan',name:'培元丹',price:5000000,desc:'服下後靜坐 3 天（36 個時辰），內功經驗 +500。中途不能停。',use:{pill:'培元丹'}});
 DB.item({id:'map5',name:'礦洞地圖',price:200,desc:'火晶岩礦 1～5 號礦洞的地圖。'});
 DB.item({id:'herb',name:'草藥',price:5,desc:'路邊採的草藥，藥房收。'});
 DB.item({id:'moss',name:'岩苔',price:8,desc:'石縫、礦坡上長的苔，藥房收。'});
