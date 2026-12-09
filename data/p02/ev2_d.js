@@ -63,15 +63,15 @@ DB.hook('d2Warp',async(map,x)=>{if(mapOk(map)&&DB.T.hook.warp)await DB.T.hook.wa
 const IT=o=>{if(!DB.T.item[o.id])DB.item(o)};
 const ENM=o=>{if(!DB.T.enemy[o.id])DB.enemy(o)};
 const BT=o=>{if(!DB.T.battle[o.id])DB.battle(o)};
-IT({id:'百鍊赤金飛刀',name:'百鍊赤金飛刀',unit:'把',price:50000,desc:'百鍊赤金打的飛刀，薄而沉。'});
-IT({id:'飛刀',name:'飛刀',unit:'把',price:500,desc:'鐵牛打的普通飛刀，練手、救急都夠用。'});
+IT({id:'百鍊赤金飛刀',name:'百鍊赤金飛刀',unit:'把',price:50000,knife:80,desc:'百鍊赤金打的飛刀，薄而沉。攻擊 80。學了飛刀術（流星飛刀、天意神刀）才用得上：不用裝備，身上有就能出手，每次用掉一把，先用攻擊最高的那種。'});
+IT({id:'飛刀',name:'飛刀',unit:'把',price:500,knife:30,desc:'鐵牛打的普通飛刀，練手、救急都夠用。攻擊 30。學了飛刀術（流星飛刀、天意神刀）才用得上：不用裝備，身上有就能出手，每次用掉一把，先用攻擊最高的那種。'});
 IT({id:'百格腰帶',name:'百格腰帶',price:5000,desc:'一百個皮格子的腰帶，飛刀一把一格，抽刀不用找。敏捷 +2。',eq:{slot:'acc',agi:2}});
 IT({id:'鯰魚血',name:'鯰魚血',unit:'份',price:0,desc:'大鯰魚的血。喝下後一段時間不累積寒冷。'});
 IT({id:'鯰魚肉',name:'鯰魚肉',unit:'塊',price:0,desc:'大鯰魚的肉，又腥又韌。'});
 IT({id:'蟲蛹',name:'礦蟲蛹',unit:'個',price:3000,desc:'雲紋省府礦洞母巢裡掏出來的蟲蛹，藥鋪收來入藥。'});
 IT({id:'省府通行令',name:'雲紋省府礦洞通行令',price:0,desc:'省府鐵衣司發的令牌，礦洞深層隨你進出。'});
 IT({id:'火油帳',name:'崔濤的火油帳',price:0,desc:'一本油漬斑斑的帳冊：火油三十桶，從哪個碼頭上岸、存在誰的倉庫、交給誰，寫得清清楚楚。'});
-IT({id:'寒蟬',name:'名劍「寒蟬」',price:0,desc:'大衍劍宗劍冢的名劍，劍身薄得能透光。照規矩要還給大衍劍宗。'});
+IT({id:'寒蟬',name:'名劍「寒蟬」',price:0,desc:'大衍劍宗劍冢的名劍，劍身薄得能透光。二流輕劍：敏捷 +25、力量 +5、攻擊 60。照規矩要還給大衍劍宗；留著用，大衍劍宗就當你是同夥。',eq:{slot:'wield',str:5,agi:25,atk:60,look:'sword'}});/* 留下的寒蟬做成能裝備的二流劍（使用者 2026-12-09 D6） */
 IT({id:'密信',name:'營地密信',price:0,desc:'上司交代要送到另一座營地的信，封蠟還熱著。'});
 IT({id:'純陽花配方',name:'三百年純陽花丹方',price:0,desc:'死人谷秦長老拿修羅蛙毒腺換給你的丹方。寫明了三百年純陽花怎麼配藥、火候幾分。'});
 IT({id:'百鍊赤金',name:'百鍊赤金',unit:'斤',price:50000,desc:'反覆鍛打過的赤金。'});
@@ -799,7 +799,7 @@ W({id:'P2W01',name:'賀翔（黑榜第 98）',rank:'九品',crime:'巨靈門餘�
 /* 結案以後寫實際是開服第幾天離開（測試總表 148） */{const b=DB.T.bounty.P2W01,w0=b.where;Object.defineProperty(b,'where',{get(){const e=G&&G.ev&&G.ev.P2E04e;return e&&e.day!=null&&Ev.isDone('P2E04e')?w0.replace('巨靈門案結案後第 6 天','開服第 '+(e.day+6)+' 天'):w0},configurable:true})}
 W({id:'P2W02',name:'「狂刀」劉武（黑榜第 99）',rank:'九品',crime:'巨靈門武者，崔濤的結拜兄弟',where:'長河貧民巷（爛泥巷）、蛇幫舊址',money:650000,city:'長河州府',
  cond:'node:P2E04e,!flag:巨靈門=生擒,'+notGone('P2W02'),battle:{id:'bounty_P2W02',title:'通緝犯：劉武',enemies:['劉武','巨靈門外圍武者'],flee:true,lethal:false},meet:'劉武把刀往地上一插：「崔大哥的仇，正愁沒處報！」'});
-W({id:'P2W03',name:'曾權（黑榜第 91）',rank:'八品',crime:'收受崔濤私運的火油；西郊伏擊主使之一',where:'長河南郊倉庫（州府碼頭貨棧）、亭江城碼頭',money:1950000,city:'長河州府',
+W({id:'P2W03',name:'曾權（黑榜第 91）',rank:'八品',crime:'收受崔濤私運的火油；西山伏擊主使之一',where:'長河南郊倉庫（州府碼頭貨棧）、亭江城碼頭',money:1950000,city:'長河州府',
  cond:'node:P2E04e,'+notGone('P2W03')+'｜flag:P2Q06=交官,'+notGone('P2W03'),battle:{id:'bounty_P2W03',title:'通緝犯：曾權',enemies:['曾權','曾權打手','曾權打手'],flee:true,lethal:false},meet:'曾權慢慢放下算盤：「帳本是你交出去的吧？我就知道。」'});
 W({id:'P2W04',name:'「水鬼」祁三（黑榜第 82）',rank:'下七品',crime:'天元河水匪，劫漕船、溺殺船工',where:'天元河下游蘆葦盪、鯰魚灣',money:2600000,city:'長河州府',
  cond:'node:P2E03,'+notGone('P2W04')+'｜d後:P1E11+3,'+notGone('P2W04'),battle:{id:'bounty_P2W04',title:'通緝犯：祁三',enemies:['祁三','祁三水匪'],flee:true,lethal:false},meet:'蘆葦裡冒出一顆濕淋淋的腦袋：「官府的狗，也敢下水？」',
@@ -1134,7 +1134,7 @@ END({id:'P2S07',kind:'小結局',name:'漕上人家',text:'你上了曹俊雄的
 END({id:'P2S08',kind:'小結局',name:'國之功臣',text:'一頂沒有標記的轎子，在夜裡把你抬進了京都。四皇子在燈下等你：「人仙的事，朝廷記你一功。往後，你就在這裡替我做事。」',cont:'你在京都鐵衣司的中樞裡步步高升。'});
 END({id:'P2S09',kind:'小結局',name:'塔林永鎮',text:'羅漢寺的戒律院判了你。後山塔林多了一間石室，一盞青燈，一部經。鐘聲一天響兩次，你再也沒走出過那扇門。'});
 END({id:'P2S10',kind:'小結局',name:'青山歸隱',text:'你辭了官，和雲若回到青山城，在街角開了一家小鐵匠鋪。她打鐵比你還狠，客人都怕她。日子很慢，慢得剛剛好。'});
-END({id:'D-西郊',kind:'死亡',name:'西郊',text:'火油燒完的時候，西郊的山道上只剩焦黑的車架。'});
+END({id:'D-西郊',kind:'死亡',name:'西山',text:'火油燒完的時候，西山的山道上只剩焦黑的車架。'});
 END({id:'D-賀府',kind:'死亡',name:'賀府',text:'賀東風收回拳頭，連看都沒再看你一眼。'});
 END({id:'D-拒捕',kind:'死亡',name:'拒捕',text:'夜市的長街上，捕快的刀一把接一把落下。和張寧一樣。'});
 END({id:'D-行宮',kind:'死亡',name:'行宮',text:'擂台上殺了人。四皇子只說了兩個字：「處置。」'});

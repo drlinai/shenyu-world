@@ -154,9 +154,9 @@ const Ev=(()=>{
  /* 任務日誌用的欄位：{k 標籤, v 內容, h 小字補充}／{n 底部小字} */
  /* 資格（使用者 2026-12-06：「參加：人在火晶岩礦」看不懂）：標籤改叫「資格」，後來使用者要求跟小機緣的「條件」統一，名字叫「資格」；只寫「人在某地」的跟地點重複，不列；「人在某地（誰誰）」只留括號裡的人 */
  function joinTxt(e){const j=e&&e.join;if(!j)return'';if(/^人在(火晶岩礦|赤金礦|長河州府|青山城)$/.test(j))return'';const m=j.match(/^人在[^（）；，、]+（([^（）]+)）$/);return m?m[1]:j}
- function limRows(e,W){const ch=e.kind=='chance',v=ch?variant(e.id):e,L=[];L.push({k:'地點',v:(v.where||{}).area||placeName(v),h:dirTxt(v)});L.push({k:'日期',v:limDate(e,W,true)});L.push({k:'時段',v:limWhen(e)});const nd=ch?v.need:joinTxt(e);if(nd)L.push({k:'資格',v:nd});if(W.B!=null)L.push({n:limAfter(e,W)+'。'});return L}
+ function limRows(e,W){const ch=e.kind=='chance',v=ch?variant(e.id):e,L=[];/* bg：兩句背景，交代人和事（使用者 2026-12-09 E11） */if(v.bg)L.push({n:Txt.fill(v.bg)});L.push({k:'地點',v:(v.where||{}).area||placeName(v),h:dirTxt(v)});L.push({k:'日期',v:limDate(e,W,true)});L.push({k:'時段',v:limWhen(e)});const nd=ch?v.need:joinTxt(e);if(nd)L.push({k:'資格',v:nd});if(W.B!=null)L.push({n:limAfter(e,W)+'。'});return L}
  /* 提示視窗用的文字 */
- function limLines(e,W){const ch=e.kind=='chance',v=ch?variant(e.id):e,L=[];L.push('地點：'+((v.where||{}).area||placeName(v)));L.push('日期：'+limDate(e,W));L.push('時段：'+limWhen(e));const nd=ch?v.need:joinTxt(e);if(nd)L.push('資格：'+nd);if(W.B!=null)L.push(limAfter(e,W)+'。');return L}
+ function limLines(e,W){const ch=e.kind=='chance',v=ch?variant(e.id):e,L=[];if(v.bg)L.push(Txt.fill(v.bg));L.push('地點：'+((v.where||{}).area||placeName(v)));L.push('日期：'+limDate(e,W));L.push('時段：'+limWhen(e));const nd=ch?v.need:joinTxt(e);if(nd)L.push('資格：'+nd);if(W.B!=null)L.push(limAfter(e,W)+'。');return L}
  function limTick(){if(!G)return;const L0=LIM();
   for(const e of Object.values(E())){if(!isLim(e))continue;const W=limWin(e);if(!W)continue;
    const ch=e.kind=='chance',c=ch?cs(e.id):null,s=ch?null:st(e.id);

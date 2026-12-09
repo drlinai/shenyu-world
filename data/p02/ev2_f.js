@@ -59,6 +59,12 @@ DB.hook('f2favor',who=>{const P=G.p2||(G.p2={});const F=P.favor||(P.favor={});F[
 /* 礦股 +n（每月初一照每股 20 兩分紅，見下方 month） */
 DB.hook('f2share',n=>{World.set('礦股加成',Math.max(0,(+World.flag('礦股加成')||0)+(+n)));UI.toast(`礦股 ${+n>=0?'+':''}${n}`,'gold')});
 /* 藥幫份例 +n */
+/* 份例換配給（使用者 2026-12-09 D3）：份例（立功加、坐堂每月 +10、掌櫃每月 +50）在州府藥幫公所的份例房換蘊靈丹，每 10 點換 1 顆，換了就扣掉 */
+DB.hook('f2fenGet',async()=>{const s=Fac.st('藥幫');if(!s||!Fac.member('藥幫')){await UI.sys('份例房的帳房先生：「份例是給幫裡兄弟的。」');return}
+ const n=Math.floor((s.fen||0)/10);
+ if(!n){await UI.sys(`帳房先生：「你的份例才 ${s.fen||0}，滿 10 才換得到一顆蘊靈丹。替幫裡多辦幾件事，或升上坐堂，每個月都有份例。」`);return}
+ s.fen-=n*10;Inv.give('yunling',n,true);await UI.sys(`帳房先生撥了撥算盤：「份例換蘊靈丹 ${n} 顆，剩下的份例 ${s.fen}。」（每 10 點換 1 顆）`)});
+DB.map({id:'藥幫份例房',points:[{x:900,label:'用份例換蘊靈丹',prop:'desk',act:'call f2fenGet',cond:'fac:藥幫'}]});
 DB.hook('f2fen',n=>{const s=Fac.st('藥幫');if(!s||!Fac.member('藥幫'))return;s.fen=Math.max(0,(s.fen||0)+(+n));UI.toast(`份例 ${+n>=0?'+':''}${n}`,+n>=0?'gold':'')});
 /* 升一階（最高到 max；已到頂改給貢獻 bonus） */
 DB.hook('f2up',(id,max,bonus)=>{if(!Fac.member(id))return;const r=Fac.rank(id);if(r<+max)Fx.run(`call facRank ${id} ${r+1}`);else if(+bonus)Fx.run(`call facContrib ${id} +${bonus} 已是最高職位`)});
@@ -1213,6 +1219,11 @@ DB.dialog('d_P2F藥01',`
 
 /* 藥幫名額的收購約（2.8.8；交付物：奇花異草 3 株，出洞後交給掛名的那一家） */
 /* 奇花異草每株照市價兩千兩（使用者 2026-12-09：跟死人谷的約、搶摘的市價統一，原本只賠二十兩）；一株都沒交就三株全額賠（不然全不交比少交一株還便宜） */
+/* 簽收購約前先跳條款，按「簽約」才算數（使用者 2026-12-09 D4） */
+DB.hook('f2Sign',async id=>{const c=DB.T.contract&&DB.T.contract[id];if(!c){World.set('_約ok',1);return}const g=c.give||{},nm=k=>(DB.T.item[k]||{}).name||k;
+ const adv=Object.entries(c.adv||{}).map(([k,v])=>nm(k)+' '+v).join('、')||'沒有';
+ const r=await UI.ask('收購約條款',`<p><b>${c.name}</b></p><p>・交貨：${g.n} 株${g.cat}，簽約後 ${c.days} 天內交給藥幫公所</p><p>・預支：${adv}（簽約當場拿到）</p><p>・少交：每少一株照市價補 ${Pl.fmtMoney(g.price)}</p><p>・一株都沒交：全額賠 ${Pl.fmtMoney(c.pen)}，藥幫 ${c.black} 天不跟你做生意</p>`,[['簽約',1],['再想想',0]]);
+ World.set('_約ok',r?1:0)});
 const F2約=(id,name,adv)=>{if(!DB.T.contract||DB.T.contract[id])return;DB.contract({id,name,who:'藥幫',adv,give:{cat:'奇花異草',n:3,price:2000000},pen:6000000,days:60,black:30})};
 if(typeof DB.contract=='function'){F2約('P2F藥約楚家3','楚家收購約（預支培元丹 3 顆）',{peiyuan:3});F2約('P2F藥約楚家2','楚家收購約（預支培元丹 2 顆）',{peiyuan:2});
  F2約('P2F藥約楚家1','楚家收購約（預支培元丹 1 顆）',{peiyuan:1});F2約('P2F藥約公所','楚家席收購約（公所代管，沒有預支）',{});
@@ -1243,6 +1254,8 @@ DB.dialog('d_P2F藥02',`
 ? 再想想 -> later
 # chu0
 公所管事：楚家那一席歸公所管，預支的東西是沒有的。約照簽。
+! call f2Sign P2F藥約公所
+@if !flag:_約ok=1 -> later
 ! contract sign P2F藥約公所
 -> chuok
 # later
@@ -1257,14 +1270,20 @@ DB.dialog('d_P2F藥02',`
 @if flag:P1E09=救錢 -> chu3
 @if flag:P1E09=兩吃 -> chu1
 楚華天：楚家推你。預支兩顆培元丹。
+! call f2Sign P2F藥約楚家2
+@if !flag:_約ok=1 -> later
 ! contract sign P2F藥約楚家2
 -> chuok
 # chu3
 楚華天：楚家欠你的。預支三顆培元丹，洞裡的事，我們信你。
+! call f2Sign P2F藥約楚家3
+@if !flag:_約ok=1 -> later
 ! contract sign P2F藥約楚家3; fav 楚華天 +10
 -> chuok
 # chu1
 楚華天：……楚家不太信你。預支一顆，夠意思了。
+! call f2Sign P2F藥約楚家1
+@if !flag:_約ok=1 -> later
 ! contract sign P2F藥約楚家1
 # chuok
 ! flag 藥幫收購約=楚家; flag 藥幫報名
@@ -1272,10 +1291,14 @@ DB.dialog('d_P2F藥02',`
 # bai
 黃四海：白馬推你。殘次蘊靈丹十顆，先拿去用。
 沈荷：洞裡冷，記得多帶件衣服。
+! call f2Sign P2F藥約白馬
+@if !flag:_約ok=1 -> later
 ! contract sign P2F藥約白馬; fav 沈荷 +10; flag 藥幫收購約=白馬; flag 藥幫報名
 -> fin
 # chen
 陳老爺子（信上）：陳家推你。防寒藥五帖，先拿去。
+! call f2Sign P2F藥約陳家
+@if !flag:_約ok=1 -> later
 ! contract sign P2F藥約陳家; flag 藥幫收購約=陳家; flag 藥幫報名
 # fin
 系統：試藥在巨靈門案結案隔天，地點藥幫公所。二十株樣本，要認對十四株才擠得進前八，前八名拿名額。

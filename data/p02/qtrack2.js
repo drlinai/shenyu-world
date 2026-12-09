@@ -3,7 +3,7 @@
 (()=>{
 const D=Track.def;
 /* 第 1 階段照案情走到哪一段，只標下一個地方 */
-D('P2E04查案',[()=>{const k=G.flags['_a2段:P2E04a'];return k=='04c'?{map:'溫府宴廳',x:800,label:'溫府晚宴（第 2 天晚上）'}:k=='04b'?{map:'西郊山道',x:900,label:'西郊山道（第 2 天 11～15 點）'}:{map:'降龍幫總舵',x:800,label:'降龍幫大堂（第 1 天）'}},()=>{/* 宴會當晚還不能報案，隔天才指向雲若（測試總表 129） */const e=G.ev.P2E04a;return e&&e.day!=null&&G.cal.day<=e.day?null:{npc:'雲若',label:'雲若（治安處報案）'}},{map:'賀府屋頂',x:900,label:'夜探賀府（20～4 點）'},[{npc:'梁嶽'},{npc:'雲若'}]]);
+D('P2E04查案',[()=>{const k=G.flags['_a2段:P2E04a'];return k=='04c'?{map:'溫府宴廳',x:800,label:'溫府晚宴（第 2 天晚上）'}:k=='04b'?{map:'西郊山道',x:900,label:'西山山道（第 2 天 11～15 點）'}:{map:'降龍幫總舵',x:800,label:'降龍幫大堂（第 1 天）'}},()=>{/* 宴會當晚還不能報案，隔天才指向雲若（測試總表 129） */const e=G.ev.P2E04a;return e&&e.day!=null&&G.cal.day<=e.day?null:{npc:'雲若',label:'雲若（治安處報案）'}},{map:'賀府屋頂',x:900,label:'夜探賀府（20～4 點）'},[{npc:'梁嶽'},{npc:'雲若'}]]);
 D('P2Q01',[{npc:'張妍'}]);
 D('P2Q02',[{npc:'羅宇'},{npc:'羅宇',label:'羅宇（護場）'}]);
 D('P2Q03',[{npc:'溫遊'},{npc:'溫遊',label:'溫遊（出頭）'}]);

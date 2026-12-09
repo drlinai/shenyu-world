@@ -1337,7 +1337,9 @@ DB.dialog('d_P1F礦幫06',`
 /* ═══════════════════════ 1.5.5 藥幫 ═══════════════════════ */
 
 /* 主線 1 入行（不擋）：錢掌櫃（州府）或黃四海（青山城）帶你　旗標：藥幫引路=錢掌櫃|黃四海 */
-const P1F藥幫01_W=()=>!G||World.flag('錢掌櫃死')||World.fav('黃四海')>=World.fav('錢掌櫃')?{map:'白馬藥行',npc:'黃四海',area:'青山城・白馬藥行'}:{map:'楚家藥倉一',npc:'錢掌櫃',area:'藥行街・楚家藥倉（甲）'};
+/* 入行的地方在「有事在等你前往」跳出來那一刻定下，之後好感再變也不換（代理回報 2026-12-08：彈窗寫楚家藥倉、左上角寫白馬藥行） */
+const P1F藥幫01_BAI={map:'白馬藥行',npc:'黃四海',area:'青山城・白馬藥行'},P1F藥幫01_CHU={map:'楚家藥倉一',npc:'錢掌櫃',area:'藥行街・楚家藥倉（甲）'};
+const P1F藥幫01_W=()=>{if(!G)return P1F藥幫01_BAI;let k=World.flag('_藥幫入行地');if(!k){k=World.flag('錢掌櫃死')||World.fav('黃四海')>=World.fav('錢掌櫃')?'白馬':'楚家';const s=G.ev&&G.ev['P1F藥幫01'];if(s&&s.s=='待發生')World.set('_藥幫入行地',k)}if(k=='楚家'&&World.flag('錢掌櫃死'))k='白馬';return k=='白馬'?P1F藥幫01_BAI:P1F藥幫01_CHU};
 E5.N({id:'P1F藥幫01',fac:'藥幫',name:'入行：藥行的規矩',get where(){return P1F藥幫01_W()},join:'藥幫成員',start:'d_P1F藥幫01',def:'flag 藥幫引路=預設'});
 DB.dialog('d_P1F藥幫01',`
 # start

@@ -74,7 +74,7 @@ item({id:'羅漢僧衣',name:'羅漢僧衣',price:1500,desc:'羅漢寺外院武�
 item({id:'薦書',name:'薦書',price:0,desc:'六品以上官員或書院先生寫的薦書。憑書考觀星書院春試，免筆試。'});
 item({id:'劫來的藥草',name:'劫來的藥草',unit:'包',price:20000,cat:'奇花異草',desc:'從洞裡散人身上劫來的奇花異草。藥鋪收，可是來路說不清。'});
 item({id:'掛單牒',name:'羅漢寺掛單牒',price:0,desc:'戒海親筆的掛單牒。持牒免火工院苦役，直接闖十八銅人巷（羅漢寺路線乙）。'});
-item({id:'寒蟬',name:'名劍「寒蟬」',price:0,desc:'大衍劍宗劍冢的名劍，劍身薄得能透光。照規矩要還給大衍劍宗。'});
+item({id:'寒蟬',name:'名劍「寒蟬」',price:0,desc:'大衍劍宗劍冢的名劍，劍身薄得能透光。二流輕劍：敏捷 +25、力量 +5、攻擊 60。照規矩要還給大衍劍宗；留著用，大衍劍宗就當你是同夥。',eq:{slot:'wield',str:5,agi:25,atk:60,look:'sword'}});/* 留下的寒蟬做成能裝備的二流劍（使用者 2026-12-09 D6） */
 
 /* ════════ 招式、功法 ════════ */
 S('k_e2qingfeng','青鋒劍',{t:'劍',pw:1.35,cd:1,fx:'slash',d:'大衍劍宗的入門劍法，劍走輕靈。'});
@@ -836,7 +836,7 @@ DB.dialog('d_P2F衍05',`
 # win
 旁白：柳十七倒在爐灰裡。寒蟬落在你腳邊，劍身映著爐火，一點聲音都沒有。
 ? 帶劍回山，交給聞人長老 -> back
-? 這把劍……留給自己（等於背叛大衍劍宗，會被追捕） -> keep
+? 這把劍……留給自己（二流輕劍，留下就能用；等於背叛大衍劍宗，會被追捕） -> keep
 # back
 ! flag 柳十七落網; flag 寒蟬劍=歸還; call facContrib 大衍劍宗 800 追回寒蟬; fav 聞人折 +15
 聞人折：（接過寒蟬，對著光看了很久）……劍回來了。
@@ -857,7 +857,7 @@ DB.dialog('d_P2F衍05',`
 # caught_k
 聞人折：寒蟬在你身上。交出來。
 ? 交還 {call e2eReturnHanchan} -> end
-? 不交（等於背叛大衍劍宗，會被追捕） {flag 寒蟬劍=玩家; call facBetray 大衍劍宗 私吞名劍} -> end
+? 不交（留著自己用；等於背叛大衍劍宗，會被追捕） {flag 寒蟬劍=玩家; call facBetray 大衍劍宗 私吞名劍} -> end
 `);
 DB.hook('e2eLiu',async()=>{const d=DB.T.enemy['柳十七'];const o=Object.assign({},d);if(World.flag('柳十七傷'))o.hp=Math.round((d.hp||1500)*.7);
  const r=await Fight.start({id:'e2柳十七',title:'鐵匠巷：柳十七'+(World.flag('柳十七傷')?'（挨過聞人折一掌，生命七成）':''),enemies:[o],lethal:false,flee:true,lose:'call e2eNoop',loseText:'柳十七的劍貼著你的脖子劃過去，留下一道血線。'});World.set('_勝',r.win?1:0)});

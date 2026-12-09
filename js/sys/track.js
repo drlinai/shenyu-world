@@ -20,12 +20,16 @@ const Track=(()=>{
   const V={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]},reg={};
   for(const R in REG)REG[R].grid.forEach((r,j)=>r.forEach((k,i)=>{if(k)reg[k]=[R,i,j]}));
   const put=(k,p)=>{if(GP[k])return 0;const q=reg[k];if(q)REG[q[0]].grid.forEach((r,j)=>r.forEach((c,i)=>{if(c&&!GP[c])GP[c]=[p[0]+i-q[1],p[1]+j-q[2]]}));else GP[k]=p;return 1};
-  WORLD.forEach((r,wy)=>r.forEach((n,wx)=>{if(n&&REG[n])REG[n].grid.forEach((rr,j)=>rr.forEach((c,i)=>{if(c)GP[c]=[wx*3+i,wy*3+j]}))}));
+  /* WORLD 寫「長河州府」，地圖區叫「長河州府內城」：對不上時州府被連線推到西北，雲紋省府就變成在州府東南（使用者 2026-12-09 F1） */
+  const RN=n=>!n?null:REG[n]?n:REG[n+'內城']?n+'內城':null;
+  WORLD.forEach((r,wy)=>r.forEach((n0,wx)=>{const n=RN(n0);if(n)REG[n].grid.forEach((rr,j)=>rr.forEach((c,i)=>{if(c)GP[c]=[wx*3+i,wy*3+j]}))}));
+  /* 沒有陸路相連的區（羅漢城只能坐船或騎驛馬）：直接釘在世界上的位置——長河州府東南方、天元河再往南 */
+  for(const[n,p]of[['羅漢城',[13,13]]])if(REG[n]){const c=REG[n].grid.flat().find(Boolean);if(c&&!GP[c])put(c,p)}
   const L=TDGEN.links||{};let ch=1,it=0;
   while(ch&&it++<60){ch=0;for(const a in L){const[A,d]=a.split(':'),b=L[a];if(GP[A]&&!GP[b[0]]&&V[d])ch|=put(b[0],[GP[A][0]+V[d][0],GP[A][1]+V[d][1]])}
    for(const k in MAP){const M=MAP[k];if(!GP[k]&&M.par&&GP[M.par]){GP[k]=GP[M.par].slice();ch=1}if(GP[k])for(const e of M.exit||[])if(MAP[e[1]]&&!GP[e[1]])ch|=put(e[1],[GP[k][0]+(e[0]<(M.w||0)/2?-1:1),GP[k][1]])}}
   /* 夾在兩個大區中間的小區（例如青山城外荒野）：照所有連線取平均位置，整區一起移 */
-  const anc={};WORLD.forEach(r=>r.forEach(n=>{if(n&&REG[n])REG[n].grid.forEach(rr=>rr.forEach(c=>{if(c)anc[c]=1}))}));
+  const anc={};WORLD.forEach(r=>r.forEach(n0=>{const n=RN(n0);if(n)REG[n].grid.forEach(rr=>rr.forEach(c=>{if(c)anc[c]=1}))}));if(REG['羅漢城'])REG['羅漢城'].grid.flat().forEach(c=>{if(c)anc[c]=1});
   const grp=k=>reg[k]?reg[k][0]:'@'+k,mem={};for(const k in GP)if(!anc[k]&&!MAP[k].par)(mem[grp(k)]=mem[grp(k)]||[]).push(k);
   for(let r=0;r<6;r++)for(const g in mem){let sx=0,sy=0,n=0;for(const k of mem[g])for(const d of'nsew'){const b=L[k+':'+d];if(!b||!GP[b[0]]||grp(b[0])==g)continue;sx+=GP[b[0]][0]-V[d][0]-GP[k][0];sy+=GP[b[0]][1]-V[d][1]-GP[k][1];n++}
    if(n>1&&(sx||sy))for(const k of mem[g]){GP[k][0]+=sx/n;GP[k][1]+=sy/n}}

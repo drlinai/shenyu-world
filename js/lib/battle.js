@@ -30,8 +30,8 @@ class Battle{
  pw(u,s){const k=SK[s];let v=k.pw*(1+.12*((u.rank[s]||1)-1));if(u.side==0&&k.sh=='single'&&!k.kind&&k.pw>0)v*=1.5;return v}
  mpc(u,s){return Qi.cost(u,s)}
  /* 為何不能放 */
- why(u,s){return u.cd[s]>0?'還要緩 '+u.cd[s]+' 回合':u.mp<this.mpc(u,s)?'氣血不足（需要 '+this.mpc(u,s)+'）':'效果還在'}
- can(u,s){const k=SK[s];return u.mp>=this.mpc(u,s)&&!(u.cd[s]>0)&&!(/^q_/.test(s)&&k.free&&u.st[k.eff[0][0]])&&!(k.kind=='summon'&&(!u.sum||this.friends(u).length>=6||(u.sumN||0)>=2))}
+ why(u,s){return SK[s].knife&&u.kn!=null&&u.kn<=0?'身上沒有飛刀':u.cd[s]>0?'還要緩 '+u.cd[s]+' 回合':u.mp<this.mpc(u,s)?'氣血不足（需要 '+this.mpc(u,s)+'）':'效果還在'}
+ can(u,s){const k=SK[s];/* 飛刀術要身上有飛刀（不用裝備；使用者 2026-12-09 D5） */if(k.knife&&u.kn!=null&&u.kn<=0)return false;return u.mp>=this.mpc(u,s)&&!(u.cd[s]>0)&&!(/^q_/.test(s)&&k.free&&u.st[k.eff[0][0]])&&!(k.kind=='summon'&&(!u.sum||this.friends(u).length>=6||(u.sumN||0)>=2))}
  // 可指定的格子
  cells(u,s,x=u.x,y=u.y){const k=SK[s];if(k.sh=='self'||k.rg[1]==0)return[[x,y]];const o=[];if(k.sh=='line'||k.sh=='cone'||k.sh=='arc'){for(const[dx,dy]of D4){const n=k.sh=='line'?k.n2:1;for(let i=1;i<=n;i++){const a=x+dx*i,b=y+dy*i;if(!this.in(a,b)||this.tiles[b][a]==1)break;o.push([a,b])}}return o}
   for(let b=0;b<this.H;b++)for(let a=0;a<this.W;a++){const d=mhd(x,y,a,b);if(d<k.rg[0]||d>k.rg[1]||this.tiles[b][a]==1)continue;if(k.rg[1]>1&&d>1&&!k.kind&&k.t!='暗'&&!k.dash&&!this.los(x,y,a,b))continue;o.push([a,b])}return o}
@@ -48,7 +48,7 @@ class Battle{
  isAlly(k){return k.kind=='buff'||k.kind=='heal'}
  targets(u,s,cx,cy,x=u.x,y=u.y){const k=SK[s];let ar=this.area(u,s,cx,cy,x,y);const o=[];for(const[a,b]of ar){const t=(a==x&&b==y)?u:(this.at(a,b)===u?null:this.at(a,b));if(!t)continue;if(this.isAlly(k)?t.side==u.side:t.side!=u.side)o.push(t)}return o}
  sideMod(x,y,t){const[vx,vy]=this.dir(x,y,t.x,t.y),d=vx*t.f[0]+vy*t.f[1];return d>0?1.3:d==0?1.12:1}
- est(u,s,t,x=u.x,y=u.y){const k=SK[s];const raw=this.pw(u,s)*(this.eff(u,'atk')*k.sa+this.eff(u,'int')*k.si);let def=u.st.qing?0:this.eff(t,'def')*(1-(k.pierce||0));let d=Math.max(1,raw-def*.5);let m=this.sideMod(x,y,t);const n=this.friends(u).filter(q=>q!==u&&mhd(q.x,q.y,t.x,t.y)==1).length;m*=1+Math.min(.2,n*.08);if(t.rock&&k.vsRock)m*=k.vsRock;if(t.boss&&k.vsBoss)m*=k.vsBoss;if(t.st.bleed&&k.vsBleed)m*=k.vsBleed;if(t.st.mark)m*=1.15;if(t.gd)m*=.65;if(this.tiles[t.y][t.x]==2)m*=.94;if(u.st.taxu&&k.t=='腿')m*=1.3;return d*m}
+ est(u,s,t,x=u.x,y=u.y){const k=SK[s];/* 飛刀術的攻擊照飛刀上的數字（換掉武器那一份，見 Units.player 的 atkK） */const raw=this.pw(u,s)*((k.knife&&u.atkK?this.eff(u,'atk')*u.atkK/u.atk:this.eff(u,'atk'))*k.sa+this.eff(u,'int')*k.si);let def=u.st.qing?0:this.eff(t,'def')*(1-(k.pierce||0)-(k.knife&&u.kpierce||0));let d=Math.max(1,raw-def*.5);let m=this.sideMod(x,y,t);const n=this.friends(u).filter(q=>q!==u&&mhd(q.x,q.y,t.x,t.y)==1).length;m*=1+Math.min(.2,n*.08);if(t.rock&&k.vsRock)m*=k.vsRock;if(t.boss&&k.vsBoss)m*=k.vsBoss;if(t.st.bleed&&k.vsBleed)m*=k.vsBleed;if(t.st.mark)m*=1.15;if(t.gd)m*=.65;if(this.tiles[t.y][t.x]==2)m*=.94;if(u.st.taxu&&k.t=='腿')m*=1.3;return d*m}
  hitC(u,t){return Math.max(.35,Math.min(1,(u.hit-this.eff(t,'eva'))/100))}
  addSt(t,k,n,v,ev){if(k=='burn'&&t.st.imm)return;/* 精神抵抗昏迷、恐懼、被挑釁（使用者 2026-12-07）：機率＝精神÷(精神＋150)，最多 50%；沒擋住的持續回合也短一點（精神 300 減半） */if(k=='stun'||k=='fear'||k=='taunt'){const m=t.int||0;if(m>0&&this.rnd()<Math.min(.5,m/(m+150))){ev.push({k:'txt',u:t,s:'精神抵抗',c:'#7a5a9a'});return}n=Math.max(1,Math.round(n*(1-Math.min(.5,m/300))))}if(k=='mpup'){t.mp=Math.min(t.mmp,t.mp+v);ev.push({k:'txt',u:t,s:'+'+v+' 內力',c:'#3a8aa0'});return}if(k=='stun'){if(t.st.stun||t.stunIm>0)return;if(t.boss&&this.rnd()<.55){ev.push({k:'txt',u:t,s:'抵抗',c:'#888'});return}t.stunIm=3}
   const o=t.st[k];if(k=='shield'){const val=Math.round(t.max*(v||.2));t.st.shield={n,v:Math.max(val,o?o.v:0)}}else t.st[k]={n:Math.max(n,o?o.n:0),v:v||0};ev.push({k:'st',u:t,s:k})}
@@ -65,7 +65,7 @@ class Battle{
  end(u,wait){u.t+=1000/this.eff(u,'spd')*(wait?.8:1);this.check()}
  guard(u){u.gd=1;let g=0;if(u.qi){g=Math.min(u.mmp-u.mp,Math.max(2,Math.round(u.mmp*.2)));u.mp+=g}return[...(g?[{k:'txt',u,s:'氣血 +'+g,c:'#e8a08a'}]:[]),{k:'st',u,s:'guard'},{k:'txt',u,s:'調息',c:'#4d7a62'}]}
  // 蓄力招式：先宣告
- use(u,s,cx,cy){const k=SK[s];u.mp-=this.mpc(u,s);if(k.cd)u.cd[s]=k.cd+1;if(cx!=u.x||cy!=u.y)u.f=this.dir(u.x,u.y,cx,cy);if(k.tele&&u.side==1){u.pend={s,cells:this.area(u,s,cx,cy),cx,cy};return[{k:'tele',u,s,cells:u.pend.cells}]}return this.fire(u,s,cx,cy)}
+ use(u,s,cx,cy){const k=SK[s];u.mp-=this.mpc(u,s);if(k.knife&&u.onKnife)u.onKnife();if(k.cd)u.cd[s]=k.cd+1;if(cx!=u.x||cy!=u.y)u.f=this.dir(u.x,u.y,cx,cy);if(k.tele&&u.side==1){u.pend={s,cells:this.area(u,s,cx,cy),cx,cy};return[{k:'tele',u,s,cells:u.pend.cells}]}return this.fire(u,s,cx,cy)}
  firePend(u){const p=u.pend;u.pend=null;return this.fire(u,p.s,p.cx,p.cy,p.cells)}
  fire(u,s,cx,cy,fixed){const k=SK[s],ev=[];let tg=fixed?this.units.filter(t=>!t.dead&&t.side!=u.side&&fixed.some(c=>c[0]==t.x&&c[1]==t.y)):this.targets(u,s,cx,cy);const ar=fixed||this.area(u,s,cx,cy);
   if(k.sh=='single'&&!this.isAlly(k))tg=tg.slice(0,1);

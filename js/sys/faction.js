@@ -149,7 +149,7 @@ const Fac=(()=>{
  function infoHtml(id){const d=D(id),s=st(id);const rows=d.ranks.map((r,i)=>`<tr${i==s.r?' style="color:#c0392b;font-weight:700"':''}><td>${i==s.r?'▶ ':''}${UI.esc(r.name)}</td><td class="mut">${UI.esc(r.need||(r.c?(d.cname||'貢獻')+' '+r.c:'入門'))}</td><td class="mut">${UI.esc(r.perk||'')}</td></tr>`).join('');
   const P=post(id);
   return`<p>${UI.esc(d.name)}　${s.keqing?'客卿':UI.esc(rankName(id))}${s.monk?'（'+s.monk+'）':''}${P?'　職缺：'+UI.esc(P.name)+'（'+UI.esc(P.perk||'')+'）':''}　${UI.esc(d.cname||'貢獻')} <b>${s.c}</b>${s.fen?'　份例 '+s.fen:''}</p><table>${rows}</table>`+
-   (d.duty?`<p class="mut">門內功課：${UI.esc(d.duty.name)}（${UI.esc(d.duty.desc||'')}）　今天${G.daily['duty_'+id]?'做過了':'還沒做'}</p>`:'')+(d.rules?`<p class="mut">門規：${d.rules.map(r=>UI.esc(r[0]+'→'+r[1])).join('；')}</p>`:'')}
+   (d.duty?`<p class="mut">門內功課：${UI.esc(d.duty.name)}（${UI.esc(d.duty.desc||'')}）　今天${G.daily['duty_'+id]?'做過了':'還沒做'}</p>`:'')+/* 門規平常不會自動罰，標成劇情規矩（使用者 2026-12-09 D8） */(d.rules?`<p class="mut">門規（劇情規矩，犯了由劇情處理，平常不會自動罰）：${d.rules.map(r=>UI.esc(r[0]+'→'+r[1])).join('；')}</p>`:'')}
  async function artsMenu(id){const d=D(id),s=st(id);const L=(d.arts||[]).map(a=>{const A=DB.T.art[a.art];const have=!!G.p.arts[a.art]||Inv.has(Arts.bookOf(a.art));const ok=!have&&s.r>=(a.r||0)&&s.c>=(a.c||0)&&(!a.cond||Cond.ok(a.cond))&&!(s.keqing&&!a.out);
    return[`${A?A.name:a.art}　<small>${A?A.tier+'・'+A.type:''}　${have?(G.p.arts[a.art]?'已學會':'秘笈已經在身上（還沒學）'):`要「${d.ranks[a.r||0].name}」以上`+(a.c?`、${d.cname||'貢獻'} ${a.c}`:'')+(a.need?'、'+a.need:'')+(s.keqing&&!a.out?'（客卿不能學）':'')}</small>`,a.art,!ok]});
   const k=await UI.choose('兌換功法',L);if(!k)return;const a=d.arts.find(x=>x.art==k);if(a.c)addC(id,-a.c,'兌換'+((DB.T.art[k]||{}).name||k));Arts.learn(k)}

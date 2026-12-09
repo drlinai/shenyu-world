@@ -15,7 +15,11 @@ const Units={
    max:Pl.hpMax(),hp:Math.max(1,p.hp),mmp:1,mp:1,atk:Math.round(str*2+Gear.atk()+bs*2),int:Math.round(Pl.st('spi')*tired),def:Math.round((str+agi)/2+Gear.def()),
    /* 精神（使用者 2026-12-07：提高精神在戰鬥的效果；小說靠精神感知預判）：命中 ＋精神×0.5、閃避 ＋精神×0.3、暴擊率 ＋精神÷10（最多 40%） */
    spd:Math.max(1,agi+ba),...spiCombat(Math.round(Pl.st('spi')*tired),agi+ba)};
-  if(Pl.qiMax()>0)Object.assign(u,{qi:1,mmp:Pl.qiMax(),mp:Math.max(0,p.qi)});return u},
+  if(Pl.qiMax()>0)Object.assign(u,{qi:1,mmp:Pl.qiMax(),mp:Math.max(0,p.qi)});
+  /* 飛刀（使用者 2026-12-09 D5）：身上有飛刀才能用飛刀術，不用裝備；攻擊照飛刀上的數字（取代武器那一份）；每出手一次用掉一把，先用攻擊最高的那種 */
+  const KN=Object.values(DB.T.item).filter(i=>i.knife).sort((a,b)=>b.knife-a.knife);
+  const setK=()=>{const b=KN.find(i=>Inv.count(i.id)>0);u.kn=KN.reduce((n,i)=>n+Inv.count(i.id),0);u.atkK=b?Math.round(str*2+b.knife+bs*2):0;u.kpierce=b&&b.pierce||0};
+  setK();u.onKnife=()=>{const b=KN.find(i=>Inv.count(i.id)>0);if(b)Inv.take(b.id,1);setK()};return u},
  enemy(id,mod){const d=typeof id=='object'?id:DB.T.enemy[id]||EN[id];if(!d){console.warn('沒有敵人 '+id);return null}const k=mod||1;
   const str=Math.round((d.str||5)*k),agi=Math.round((d.agi||5)*k),hp=Math.round((d.hp||str*10)*k);
   const lk=d.look||'thug';return{n:d.name||d.n,eid:d.id,side:1,look:LOOK[lk]||(typeof lk=='object'?lk:LOOK.thug),sk0:typeof lk=='string'?lk:'thug',lv:d.lv||0,mov:Math.min(6,3+Math.floor(agi/100))+(d.mov0||0),sk:['basic',...(d.skills||d.sk||['e_hit'])].filter(s=>SK[s]),rank:{},boss:d.boss?1:0,
