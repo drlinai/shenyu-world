@@ -48,14 +48,14 @@ function box(title,html,fresh){const p=$('pickbox'),old=!p.hidden&&p.querySelect
  if(fresh)top=0;
  p.hidden=false;p.innerHTML='';p.onclick=null;const b=el('div','pbox',`<h2>${title}</h2>${html||''}`);b.dataset.t=title;p.append(b);if(top)queueMicrotask(()=>{b.scrollTop=top});return b}
 /* 疊在目前視窗上面的確認框：底下的視窗不重畫，捲動位置不動。按外面＝否 */
-function sure(title,html,yes,no){return new Promise(r=>{const o=el('div','');o.id='cfm';const b=el('div','pbox',`<h2>${title}</h2>${html||''}`);o.append(b);
- const done=v=>{o.remove();Snd.play('click');r(v)};for(const[t,v]of[[yes||'是',1],[no||'否',0]]){const x=el('button','card','<b>'+t+'</b>');x.onclick=e=>{e.stopPropagation();done(v)};b.append(x)}
+function sure(title,html,yes,no){logPop(title,html);return new Promise(r=>{const o=el('div','');o.id='cfm';const b=el('div','pbox',`<h2>${title}</h2>${html||''}`);o.append(b);
+ const done=(v,t)=>{o.remove();Snd.play('click');logLine('opt','',plain(t||(v?yes||'是':no||'否')));r(v)};for(const[t,v]of[[yes||'是',1],[no||'否',0]]){const x=el('button','card','<b>'+t+'</b>');x.onclick=e=>{e.stopPropagation();done(v,t)};b.append(x)}
  o.onclick=e=>{if(e.target==o)done(0)};document.body.append(o)})}
 const shut=()=>{$('pickbox').hidden=true;$('pickbox').innerHTML=''};
 function pick(t,opts){const b=box(t);opts.forEach(([n,d,f])=>{const c=el('button','card',`<b>${n}</b>${d?`<small>${d}</small>`:''}`);c.onclick=()=>{shut();Snd.play('click');f()};b.append(c)});if(!opts.length)b.append(el('p','mut','沒有可用項目'));const x=el('button','btn ln','返回');x.onclick=shut;b.append(x);$('pickbox').onclick=e=>{if(e.target==$('pickbox'))shut()}}
-function confirm(t,f){pick(t,[['確定','',f]])}
+function confirm(t,f){logPop('',t);pick(t,[['確定','',()=>{logLine('opt','','確定');f()}]])}
 /* ask：一定要選一個；choose：可以取消（回 null） */
-function ask(title,html,btns){return new Promise(r=>{const b=box(title,html);btns.forEach(([t,v,off])=>{const x=el('button','card'+(off?' dis':''),'<b>'+t+'</b>');x.disabled=!!off;x.onclick=()=>{shut();Snd.play('click');r(v)};b.append(x)})})}
+function ask(title,html,btns){logPop(title,html);return new Promise(r=>{const b=box(title,html);btns.forEach(([t,v,off])=>{const x=el('button','card'+(off?' dis':''),'<b>'+t+'</b>');x.disabled=!!off;x.onclick=()=>{shut();Snd.play('click');if(btns.length>1)logLine('opt','',plain(t));r(v)};b.append(x)})})}
 function choose(title,list,note){return new Promise(r=>{const b=box(esc(title),note?`<p class="warn">${esc(note)}</p>`:'');list.forEach(([t,v,off])=>{const x=el('button','card'+(off?' dis':''),'<b>'+t+'</b>');x.disabled=!!off;x.onclick=()=>{shut();Snd.play('click');r(v)};b.append(x)});const c=el('button','btn ln','取消');c.onclick=()=>{shut();r(null)};b.append(c);$('pickbox').onclick=e=>{if(e.target==$('pickbox')){shut();r(null)}}})}
 /* 系統視窗（20.2）：await UI.sys(文字) */
 const sys=t=>ask('系統',`<p class="systx">${esc(t)}</p>`,[['確定',1]]);
@@ -142,12 +142,15 @@ const Dot=(()=>{
    G.log 存進存檔，最多 500 筆；照「第 N 天・時辰」分段，最新的在最下面，打開時捲到底。
    右下角「回看」：平常打開選單的回看頁；對話進行到一半按，疊一層視窗在對話上面，關掉回到原本的對話。 */
 function logLine(k,n,t){if(!G||!t)return;const L=G.log||(G.log=[]);L.push({m:Math.floor(G.t||0),k:k||'say',n:n||'',t});if(L.length>500)L.splice(0,L.length-500)}
+/* 彈出視窗也寫進回看（使用者 2026-12-10：所有彈出視窗、所有小提醒通知都要出現在回看）：標題＋內文（去掉標籤），連續兩則一樣的只記一次 */
+function plain(h){const d=document.createElement('div');d.innerHTML=String(h||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li|h\d|small|b)>/gi,'$&\n');return d.textContent.replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,'\n').trim()}
+function logPop(title,html){if(!G||typeof App=='undefined'||App.mode!='game')return;const n=plain(title),t=plain(html)||n;if(!t)return;const L=G.log||[],z=L[L.length-1];if(z&&z.k=='pop'&&z.n==n&&z.t==t)return;logLine('pop',t==n?'':n,t)}
 function logGot(s){if(!G||!s||typeof App=='undefined'||App.mode!='game')return;s=String(s);const L=G.log||[],z=L[L.length-1];if(z&&z.k=='got'&&z.t==s)return;logLine('got','',s)}
 function logFill(b){const L=(G&&G.log)||[];if(!L.length){b.append(el('p','mut','還沒有紀錄。'));return}
  b.append(el('p','mut',`最近 ${L.length} 筆紀錄（最多留 500 筆）・最新的在最下面`));let card=null,key=null;
  for(const e of L){const d=Math.floor(e.m/1440)+1,h=Math.floor(e.m%1440/60),k=d+':'+h;
   if(k!==key){key=k;card=el('div','card',`<small class="mut">第 ${d} 天・${Clock.tm(e.m)}</small>`);b.append(card)}
-  card.append(el('div','logl',e.k=='got'?`<span class="logg">◆ ${esc(e.t)}</span>`:e.k=='opt'?`<span style="color:var(--cin)">▶ 你選了：${esc(e.t)}</span>`:e.k=='nar'||!e.n?`<span style="color:#6b5a45">${esc(e.t)}</span>`:`<b style="color:var(--deep)">${esc(e.n)}</b>：${esc(e.t)}`))}}
+  card.append(el('div','logl',e.k=='pop'?`<span class="logg">◇ ${e.n?'【'+esc(e.n)+'】':''}${esc(e.t).replace(/\n/g,'<br>')}</span>`:e.k=='got'?`<span class="logg">◆ ${esc(e.t)}</span>`:e.k=='opt'?`<span style="color:var(--cin)">▶ 你選了：${esc(e.t)}</span>`:e.k=='nar'||!e.n?`<span style="color:#6b5a45">${esc(e.t)}</span>`:`<b style="color:var(--deep)">${esc(e.n)}</b>：${esc(e.t)}`))}}
 function tLog(b){logFill(b);queueMicrotask(()=>{b.scrollTop=b.scrollHeight})}
 /* 對話中：疊在對話上面的回看視窗（ESC、✕、點外面都會關） */
 function logBox(){if($('logov'))return;const o=el('div','');o.id='logov';const b=el('div','pbox','<h2>回看</h2>');const x=el('button','pbx','✕');x.setAttribute('aria-label','關閉');b.prepend(x);logFill(b);o.append(b);document.body.append(o);
@@ -294,7 +297,7 @@ function creation(){const c=$('create');c.hidden=false;$('title').hidden=true;co
   s=sec('現實牽掛');s.append(el('p','mut','你在現實最放不下的人或事。之後會出現在現實世界的支線裡。'));const rc=el('div','row');for(const k of CONCERN){const x=el('button','opt sm'+(o.concern==k?' on':''),k);x.onclick=()=>{o.concern=k;draw()};rc.append(x)}s.append(rc);
   const ft=el('div','row end');const bk=el('button','btn ln','返回');bk.onclick=()=>{c.hidden=true;title()};const go=el('button','btn red','進入神域');go.onclick=()=>{const bad=!o.sur||!o.name||[...o.sur].length>2||[...o.name].length>2;if(bad){toast('姓和名各要 1～2 個字');return}c.hidden=true;App.newGame(o)};ft.append(bk,go);w.append(ft);c.append(w)};draw()}
 /* ── 開場字卡：黑畫面浮現冰涼的系統字 ── */
-function card(lines){return new Promise(r=>{const c=$('chap');c.hidden=false;c.innerHTML='';const d=el('div','');for(const l of lines)d.append(el('b','',esc(l)));d.append(el('small','','點擊繼續'));c.append(d);Snd.play('gong');const go=()=>{removeEventListener('keydown',kd,true);c.onclick=null;c.hidden=true;r()};const kd=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();e.stopPropagation();go()}};addEventListener('keydown',kd,true);c.onclick=go})}
+function card(lines){logPop('',lines.join('\n'));return new Promise(r=>{const c=$('chap');c.hidden=false;c.innerHTML='';const d=el('div','');for(const l of lines)d.append(el('b','',esc(l)));d.append(el('small','','點擊繼續'));c.append(d);Snd.play('gong');const go=()=>{removeEventListener('keydown',kd,true);c.onclick=null;c.hidden=true;r()};const kd=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();e.stopPropagation();go()}};addEventListener('keydown',kd,true);c.onclick=go})}
 function bind(){if(!$('hcol')){const c=document.createElement('div');c.id='hcol';$('hstat').before(c);c.append($('hstat'),$('clock'))}$('hmenu').onclick=()=>open('角色');$('mmap').onclick=()=>open('地圖');$('hface').onclick=()=>open('角色');$('hobj').onclick=e=>{const mn=$('hobj').classList.contains('min'),hx=e.target.closest&&e.target.closest('.hx');if((mn||hx)&&getComputedStyle($('hobj').querySelector('.hx')||$('hobj')).display!='none'){if(G){G.set.hobjMin=!mn;hud()}return}open('任務')};$('pclose').onclick=close;$('panel').onclick=e=>{if(e.target==$('panel'))close()};$('say').onclick=()=>{Snd.init();if(sayRes)sayRes()};
  $('sayskip').onclick=e=>{e.stopPropagation();skip=!skip;$('sayskip').classList.toggle('on',skip);if(skip&&sayRes){sayRes();sayRes&&sayRes()}};
  /* 鍵盤選項（使用者 2026-12-07）：對話選項、彈出視窗、標題畫面、Tab 選單都能用 WASD＋Space 操作。
@@ -329,4 +332,4 @@ function bind(){if(!$('hcol')){const c=document.createElement('div');c.id='hcol'
    if(!$('say').hidden){e.preventDefault();const L=[...$('sayopt').children].filter(x=>!x.disabled);const hit=L.find(x=>/^(\d+[.、．]\s*)?(離開|再說吧|算了|告辭|不了|沒事了?|取消|節哀|先不用|改天再說|返回|走了)/.test(x.textContent.trim()));if(hit)hit.click();return}
    if(!$('idle').hidden&&$('istop')){e.preventDefault();$('istop').click();return}
    if(App.mode=='game'&&G&&$('chap').hidden&&(BV.active||!Ex.busy)){e.preventDefault();pauseMenu()}}})}
-return{Dot,hours5,autoBtns,addTab,addChar,toast,banner,hud,clock,expFlash,say,options,hideSay,box,sure,pick,confirm,ask,choose,sys,sysPop,sysQueue,lvQueue,shop,idleShow,idleHide,idleUpdate,idleResult,trainMenu,open,close,get tab(){return $('panel').hidden?null:tab},render,title,hideTitle,drawTitle,creation,card,bind,modal,get skipping(){return false},esc}})();
+return{Dot,hours5,autoBtns,addTab,addChar,logPop,toast,banner,hud,clock,expFlash,say,options,hideSay,box,sure,pick,confirm,ask,choose,sys,sysPop,sysQueue,lvQueue,shop,idleShow,idleHide,idleUpdate,idleResult,trainMenu,open,close,get tab(){return $('panel').hidden?null:tab},render,title,hideTitle,drawTitle,creation,card,bind,modal,get skipping(){return false},esc}})();

@@ -37,7 +37,7 @@ const Ending=(()=>{
  function stats(){if(!G||!G.p)return'';const p=G.p,r=Pl.rank(),k=Object.values(G.stats.kills||{}).reduce((a,c)=>a+c,0);const f=p.fame||{};let top='';for(const l of['州府','城'])for(const pl in f[l]||{})if(!top||f[l][pl]>top[1])top=[pl,f[l][pl]];
   return`開服第 ${G.cal.day} 天　Lv${p.lv}　${Pl.rankTxt()}${World.flag('造冊品級')?'（造冊 '+esc(World.flag('造冊品級'))+'）':''}<br>職業 ${esc(typeof Fac!='undefined'?Fac.jobTxt():p.job||'無')}　擊殺 ${k}　善惡 ${p.karma}<br>名聲：${top?esc(top[0])+' '+top[1]+'　':''}全國 ${f.全國||0}`}
  /* 結局畫面：回傳按下的按鈕值 */
- function screen(e,btns){return new Promise(res=>{let d=$('endsc');if(d)d.remove();d=document.createElement('div');d.id='endsc';if(isDeath(e.id))d.className='dead';
+ function screen(e,btns){/* 結局畫面也寫進回看（使用者 2026-12-10） */UI.logPop((isDeath(e.id)?'死亡結局':'小結局')+'・'+e.name,e.text?Txt.fill(e.text):e.name);return new Promise(res=>{let d=$('endsc');if(d)d.remove();d=document.createElement('div');d.id='endsc';if(isDeath(e.id))d.className='dead';
   d.innerHTML=`<div class="eb"><small class="k">${isDeath(e.id)?'死亡結局':'小結局'}・${esc(e.id)}</small><h1>${esc(e.name)}</h1>${e.text?`<p class="tx">${esc(Txt.fill(e.text))}</p>`:''}<div class="st">${stats()}</div><div class="bt"></div></div>`;
   const bt=d.querySelector('.bt');for(const[t,v,off]of btns){const b=document.createElement('button');b.className='btn '+(v==btns[0][1]?'red':'ln');b.textContent=t;b.disabled=!!off;b.onclick=()=>{Snd.play('click');d.classList.remove('on');setTimeout(()=>d.remove(),600);res(v)};bt.append(b)}
   document.body.append(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')));Snd.play('gong')})}
