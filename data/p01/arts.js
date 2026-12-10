@@ -14,7 +14,7 @@ DB.art({id:'擒賊刀法',name:'擒賊刀法',tier:'不入流',type:'武技',sub
 DB.art({id:'鐵衣心法',name:'鐵衣心法',tier:'三流',type:'內功',req:'str>=10,spi>=8',boost:{both:[5,10,20,30,45]},pts:[1,2,4,8,15],qi:[10,30,60,100,200],qi0:5,desc:'九品鐵衣的入門心法。'});
 DB.art({id:'開碑手',name:'開碑手',tier:'不入流',type:'武技',sub:'掌',req:'str>=6',boost:{str:[3,6,9,12,20]},skill:'k_kaibei',desc:'苦覺寺記名弟子可學。'});
 DB.art({id:'疾風步',name:'疾風步',tier:'三流',type:'身法',req:'agi>=8',boost:{agi:[3,6,12,18,30]},skill:'k_jifeng',desc:'苦覺寺招牌身法。'});
-DB.art({id:'金剛明王功',name:'金剛明王功',tier:'一流',type:'內功',req:'str>=10,spi>=10',realms:['未入層','第一層','第二層','第三層','登堂入室','出神入化'],boost:{all:[15,30,60,60,100]},pts:[5,10,20,40,100],hp:[100,200,500,0,0],qi:[0,50,100,1000,0],desc:'一流內功，分層計算。'});
+DB.art({id:'金剛明王功',name:'金剛明王功',tier:'一流',type:'內功',req:'str>=10,spi>=10',realms:['未入層','第一層','第二層','第三層','登堂入室','出神入化'],boost:{all:[15,30,60,60,100]},pts:[5,10,20,40,100],hp:[100,200,500,0,0],qi:[30,50,100,1000,0],desc:'一流內功，分層計算。'});
 DB.art({id:'黑虎拳',name:'黑虎拳',tier:'不入流',type:'武技',sub:'拳',req:'str>=5',boost:{str:[3,6,9,12,20]},skill:'k_heihu',desc:'山河宗准許外傳的拳法。'});
 DB.art({id:'鐵皮功',name:'鐵皮功',tier:'不入流',type:'外功',req:'str>=8',desc:'物理減傷 2／4／6／8／12%（減傷之後的期數接上戰鬥）。'});
 DB.art({id:'山河拔刀術',name:'山河拔刀術',tier:'不入流',type:'武技',sub:'刀',req:'agi>=6',boost:{agi:[4,8,12,16,25]},skill:'k_baodao',desc:'山河宗外門刀法。'});

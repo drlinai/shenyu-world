@@ -58,9 +58,11 @@ const set=(k,v)=>World.set(k,v);
 /* ═══ 物品、功法、敵人、戰鬥 ═══ */
 DB.item({id:'蛟骨刀',name:'蛟骨刀',price:0,desc:'抄蛇幫時從暗室搜出的骨白長刀。力量 +10、敏捷 +10、攻擊 +50。',eq:{slot:'wield',str:10,agi:10,atk:50,look:'blade'}});
 DB.item({id:'隱身符',name:'隱身符',price:0,desc:'霸王鬼蛛首殺的銀箱開出來的符。捏碎後一段時間旁人看不見你（效果之後的期數接上）。'});
-DB.item({id:'百年火人參',name:'百年火人參',price:0,desc:'母蛛巢裡長出來的火紅人參。服下後氣血上限 +50、氣血回滿。',use:{fx:'call B火人參'}});
+DB.item({id:'百年火人參',name:'百年火人參',price:0,desc:'母蛛巢裡長出來的火紅人參。服下後升 2 級、每門功法熟練 +100、氣血上限 +100、氣血回滿。',use:{fx:'call B火人參'}});
 DB.item({id:'戎文密信',name:'戎文密信',price:0,desc:'城外破廟神像後面搜到的信，滿紙戎文，蓋著狼頭火漆。裡面反覆出現「吳缺」「齊大龍」兩個名字。'});
-DB.hook('B火人參',()=>{G.p.qimax=(G.p.qimax||0)+50;G.p.qi=G.p.qimax;UI.toast('氣血上限 +50','gold')});
+/* 照設計書附錄 B-4（小說 93 章）：升 2 級、各內功各武技 +100、氣血上限 +100（使用者 2026-12-10） */
+DB.hook('B火人參',()=>{for(const a of Arts.list())Arts.gain(a.id,100);G.p.qimax=(G.p.qimax||0)+100;G.p.qi=G.p.qimax;UI.toast('每門功法熟練 +100、氣血上限 +100','gold');
+ const p=G.p;let s=Math.max(0,Pl.need(p.lv)-p.exp)+Pl.need(p.lv+1);Pl.gainExp(s,'其他');UI.hud()});
 S('k_shedao','蛇幫刀法',{t:'刀',pw:1.4,cd:1,fx:'slash',d:'碼頭刀手的砍法，又狠又髒。'});
 S('k_jingang12','十二路金剛腿',{t:'腿',pw:1.9,cd:2,push:1,fx:'fist',d:'十二路腿法連環踢出，一腿重過一腿。'});
 DB.art({id:'混鐵功',name:'混鐵功',tier:'不入流',type:'內功',req:'str>=10',boost:{str:[7,9,11,14,18]},qi:[10,20,40,60,100],qi0:5,desc:'戎族巨靈門的入門內功：運功時力量 +7 起。'});

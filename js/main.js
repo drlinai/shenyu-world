@@ -16,11 +16,11 @@ input(){const c=this.cv;const P=new Map();let st=null,mv=0,pd=0,joy=0;const poke
  {const fix=()=>{if(window.scrollX||window.scrollY)window.scrollTo(0,0)};addEventListener('resize',fix);addEventListener('pageshow',fix);if(window.visualViewport)visualViewport.addEventListener('scroll',fix)}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)Clock.pause('hidden');else{Clock.resume('hidden');if(window.scrollX||window.scrollY)window.scrollTo(0,0)}})},
 /* 新遊戲：開場字卡 → 出生地開場 */
-async newGame(o){State.fresh(o);const b=DB.T.birth[o.birth];G.map=b.map;/* 出生帶的衣服、帽子這類防具直接穿上（測試總表 143） */for(const k in G.inv){const t=DB.T.item[k];const sl=t&&t.eq&&t.eq.slot;if(sl&&sl!='wield'&&sl!='acc'&&!G.p[sl])G.p[sl]=k}Pl.syncHp(true);await UI.card(b.cards||['歡迎進入神域','身份判定：流民']);
+async newGame(o){State.fresh(o);G.p.qiFix=1;const b=DB.T.birth[o.birth];G.map=b.map;/* 出生帶的衣服、帽子這類防具直接穿上（測試總表 143） */for(const k in G.inv){const t=DB.T.item[k];const sl=t&&t.eq&&t.eq.slot;if(sl&&sl!='wield'&&sl!='acc'&&!G.p[sl])G.p[sl]=k}Pl.syncHp(true);await UI.card(b.cards||['歡迎進入神域','身份判定：流民']);
  await this.begin(()=>Ex.enter(b.map,b.x||300,false,b.pos?[b.pos[0]*TD.TS,b.pos[1]*TD.TS]:null));
  Ev.check(true);if(b.open){Ex.busy=true;try{await(DB.T.dialog[b.open]?Dlg.run(b.open):Fx.run(b.open))}finally{Ex.busy=false}}Save.auto();UI.hud()},
 /* 拿掉的地圖：舊存檔剛好站在裡面，就放回外面那張圖 */
-resume(){const GONE={筆墨鋪:'文昌書坊街'};if(!MAP[G.map]&&GONE[G.map]){G.map=GONE[G.map];G.x=300;G.px=G.py=null}this.begin(()=>Ex.enter(G.map,G.x,true,G.px!=null?[G.px,G.py]:null)).then(()=>{if(G.idle)UI.idleShow();Ev.check(false)})},
+resume(){Arts.fixQi();const GONE={筆墨鋪:'文昌書坊街'};if(!MAP[G.map]&&GONE[G.map]){G.map=GONE[G.map];G.x=300;G.px=G.py=null}this.begin(()=>Ex.enter(G.map,G.x,true,G.px!=null?[G.px,G.py]:null)).then(()=>{if(G.idle)UI.idleShow();Ev.check(false)})},
 async begin(f){Ex.busy=true;await Ex.fadeOut();this.mode='game';UI.hideTitle();document.getElementById('create').hidden=true;Clock.resume('title');f();await Ex.reveal();Ex.busy=false;UI.hud()},
 cont(s){if(!Save.load(s))return UI.toast('讀檔失敗');UI.hideSay();this.resume()},
 toTitle(){if(G&&!Ex.busy&&!BV.active)Save.auto();if(G&&G.idle)G.idle=null;UI.idleHide();UI.hideSay();this.mode='title';Ex.stop();Ex.busy=false;UI.title()},

@@ -117,6 +117,12 @@ const Arts=(()=>{
  const NEED=[100,1000,1e4,1e5,1e6,1e7,1e8,1e9];
  const list=()=>Object.keys(G.p.arts).filter(k=>DB.T.art[k]).map(k=>({id:k,d:DB.T.art[k],s:G.p.arts[k],realmName:(DB.T.art[k].realms||RN)[G.p.arts[k].r]}));
  const inner=()=>list().find(a=>a.d.type=='內功');
+ /* 氣血規則（使用者 2026-12-10）：學會第一門主修內功的起始氣血照內功等級（不入流 5、三流 10、二流 20、一流 30；資料寫得更高的照資料），精神類內功不給 */
+ const QI0={不入流:5,三流:10,二流:20,一流:30,絕世:50};const qi0=d=>d.spirit?0:Math.max(d.qi0||0,QI0[d.tier]||5);
+ /* 舊存檔補差額（只做一次）：第一門內功的起始量改照等級；四門內功第一境界原本加 0，補上新數字；補完氣血回滿 */
+ function fixQi(){const p=G&&G.p;if(!p||p.qiFix)return;p.qiFix=1;const NEW1={苦覺心經:20,金剛明王功:30,焚岳心經:30,青囊心法:5,山河心法:10};let add=0;
+  const L=list().filter(a=>a.d.type=='內功'&&!a.d.spirit);if(L.length&&!p.qi0){p.qi0=L[0].id;add+=qi0(L[0].d)-(p.qimax?L[0].d.qi0||0:0)}
+  for(const a of L)if(a.s.r>=1&&NEW1[a.id])add+=NEW1[a.id];if(add>0){p.qimax=(p.qimax||0)+add;UI.toast('氣血規則調整：氣血上限 +'+add,'gold')}if(p.qimax)p.qi=p.qimax}
  /* 拿到武學＝拿到一本秘笈，放進行囊，點「學習」才學會；學了秘笈就消失（使用者 2026-12-06：小說裡武學能賣） */
  const bookOf=id=>'書:'+id;
  const BOOKP={不入流:2000,三流:10000,二流:50000,一流:200000};
@@ -132,7 +138,7 @@ const Arts=(()=>{
  function learnNow(id,quiet){const d=DB.T.art[id];if(!d){console.warn('沒有功法 '+id);return false}
   if(G.p.arts[id]){Arts.gain(id,100);UI.toast('重複的功法轉成經驗');return true}
   if(d.type=='內功'&&inner()&&!d.multi){UI.toast('早期一次只能修一門內功');return false}
-  G.p.arts[id]={xp:0,r:0};if(d.type=='內功'&&!G.p.qimax&&d.qi0)G.p.qimax=d.qi0;
+  G.p.arts[id]={xp:0,r:0};/* 第一門主修內功給起始氣血，照內功等級；學會當下補滿（使用者 2026-12-10） */if(d.type=='內功'&&!d.spirit&&!G.p.qi0){G.p.qi0=id;G.p.qimax=(G.p.qimax||0)+qi0(d)}if(Pl.qiMax())G.p.qi=Pl.qiMax();
   if(!quiet){Snd.play('level');UI.sysPop(`學會「${d.name}」`,`${d.tier}・${d.type}`)}UI.hud();return true}
  function req(id){const d=DB.T.art[id];return d&&d.req?Cond.ok(d.req):true}
  /* 加經驗／熟練度，滿了就升境界、發獎勵（9.2、9.6） */
@@ -142,7 +148,7 @@ const Arts=(()=>{
  function reward(id,r){const d=DB.T.art[id],i=r-1,got=[];const at=a=>a&&a[i]!=null?a[i]:0;
   const pts=at(d.pts);if(pts){G.p.pts+=pts;got.push('自由點 +'+pts)}
   const hp=at(d.hp);if(hp){G.p.hpx+=hp;G.p.hp+=hp;got.push('生命 +'+hp)}
-  const qi=at(d.qi);if(qi){G.p.qimax=(G.p.qimax||0)+qi;got.push('氣血 +'+qi)}
+  const qi=at(d.qi);if(qi){G.p.qimax=(G.p.qimax||0)+qi;got.push('氣血 +'+qi)}if(Pl.qiMax())G.p.qi=Pl.qiMax();/* 升境界氣血補滿（使用者 2026-12-10） */
   for(const k in d.perm||{}){const v=at(d.perm[k]);if(v){G.p[k]+=v;got.push(Pl.NM[k]+' +'+v)}}
   for(const k in d.boost||{}){const v=at(d.boost[k]);if(v)got.push('增幅'+(k=='all'?'三項':Pl.NM[k]||k)+' '+v)}
   if(d.onRealm)Fx.run(d.onRealm[i]||'');
@@ -154,7 +160,7 @@ const Arts=(()=>{
  function skills(){const o=[];for(const a of list()){if(a.d.skill&&!o.includes(a.d.skill))o.push(a.d.skill);for(const q of a.d.skills||[])if(a.s.r>=q[0]&&!o.includes(q[1]))o.push(q[1])}if(typeof Fac!='undefined')for(const k of Fac.battleSkills())if(!o.includes(k))o.push(k);return o}
  /* 修煉速度（9.3）：內功每小時 5 點；武技、外功每小時精神÷10 */
  function rate(id,room){const d=DB.T.art[id];const k=({閉關室:1.5,木人巷:1.5,演武場:1.2,練功房:1,靜室:1.1,隱修:1.2})[room]||1;/* 隱修＝精神隱藏靜修點（hidden.js），只用來練內功 */if(d.type=='內功')return 5*(room=='木人巷'||room=='演武場'?1:k);return Pl.st('spi')/10*(room=='靜室'?1:k)}
- return{RN,NEED,list,inner,learn,learnNow,study,bookOf,req,gain,boost,realm,skills,rate}})();
+ return{RN,NEED,qi0,fixQi,list,inner,learn,learnNow,study,bookOf,req,gain,boost,realm,skills,rate}})();
 
 /* ═══ 外觀：沒有膚色選項（3.1）。髮型 6 種、臉型 4 種，用水墨程序畫 ═══ */
 const Look=(()=>{
@@ -173,3 +179,5 @@ const Look=(()=>{
  function portrait(o){const p=o||G.p;if(!p)return'';const k=key(p);if(typeof ART!='undefined'&&ART[k+'p'])return ART[k+'p'];if(typeof ART!='undefined'&&ART[pre(p).k+'p'])return ART[pre(p).k+'p'];const c='me_'+(p.hair|0)+'_'+(p.face|0)+'_'+p.sex+(bald(p)?'_b':'');return cache[c]||(cache[c]=Ink.portrait(c,of(p)))}
  function battleKey(){const k=key();return hasBody(k)?k:'me'}
  return{HAIR,FACE,PRE,of,drawMap,portrait,key,bald,battleKey}})();
+/* 氣血平常也會回（使用者 2026-12-10）：每過一小時回上限的 10%；練內功掛機時回 25%。睡覺回滿、戰鬥每回合 3%、調息 20% 照舊 */
+DB.on('hour',()=>{if(!G||!G.p)return;const m=Pl.qiMax(),p=G.p;if(!m||(p.qi||0)>=m)return;Pl.addQi(Math.max(1,Math.round(m*(G.idle&&G.idle.kind=='inner'?.25:.1))));if(typeof UI!='undefined'&&App.mode=='game')UI.hud()});

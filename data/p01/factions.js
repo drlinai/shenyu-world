@@ -37,12 +37,12 @@ S('k_bdz','拔刀斬',{t:'刀',pw:2.2,cd:3,fx:'slash',d:'刀衛專屬：刀在�
 DB.art({id:'擒拿手',name:'擒拿手',tier:'不入流',type:'武技',sub:'掌',req:'str>=6',boost:{str:[2,4,6,8,12]},skill:'k_qinna',desc:'空手擒拿，擒住的人不會死。鐵衣司功勞 30 換。'});
 DB.art({id:'擒虎刀法',name:'擒虎刀法',tier:'三流',type:'武技',sub:'刀',req:'agi>=12',boost:{both:[3,6,9,12,20]},skill:'k_qinhu',desc:'八品鐵衣配發。'});
 DB.art({id:'羅漢拳',name:'羅漢拳',tier:'不入流',type:'武技',sub:'拳',req:'str>=5',boost:{str:[3,6,9,12,20]},skill:'k_luohan',desc:'苦覺寺入寺就教。'});
-DB.art({id:'苦覺心經',name:'苦覺心經',tier:'二流',type:'內功',req:'str>=8,spi>=10',realms:['未入層','第一層','第二層','第三層','登堂入室','出神入化'],boost:{both:[10,20,40,40,60]},hp:[100,200,0,0,0],qi:[0,50,50,100,200],desc:'苦覺寺武僧堂的內功。武僧堂弟子＋功德 150 才能學。'});
+DB.art({id:'苦覺心經',name:'苦覺心經',tier:'二流',type:'內功',req:'str>=8,spi>=10',realms:['未入層','第一層','第二層','第三層','登堂入室','出神入化'],boost:{both:[10,20,40,40,60]},hp:[100,200,0,0,0],qi:[20,50,50,100,200],desc:'苦覺寺武僧堂的內功。武僧堂弟子＋功德 150 才能學。'});
 DB.art({id:'山河十二拳',name:'山河十二拳',tier:'三流',type:'武技',sub:'拳',req:'str>=15',boost:{str:[4,8,12,16,25]},skill:'k_shanhe12',desc:'山河宗內門拳法。'});
-DB.art({id:'山河心法',name:'山河心法',tier:'三流',type:'內功',req:'str>=10,spi>=6',boost:{both:[8,16,30,30,45]},hp:[80,0,0,0,0],qi:[0,30,60,100,200],qi0:5,desc:'山河宗內門心法，天花板七品。私傳會被廢。'});
+DB.art({id:'山河心法',name:'山河心法',tier:'三流',type:'內功',req:'str>=10,spi>=6',boost:{both:[8,16,30,30,45]},hp:[80,0,0,0,0],qi:[10,30,60,100,200],qi0:5,desc:'山河宗內門心法，天花板七品。私傳會被廢。'});
 DB.art({id:'開山掌',name:'開山掌',tier:'不入流',type:'武技',sub:'掌',req:'str>=8',boost:{str:[3,6,9,12,20]},skill:'k_kaishan',desc:'礦幫的掌法。'});
 DB.art({id:'猿攀步',name:'猿攀步',tier:'不入流',type:'身法',req:'agi>=5',boost:{agi:[3,6,9,12,20]},skill:'k_yuanpan',desc:'藥幫採藥人的身法。'});
-DB.art({id:'青囊心法',name:'青囊心法',tier:'不入流',type:'內功',req:'spi>=6',hp:[30,30,30,30,30],qi:[0,10,20,40,80],desc:'藥幫的內功：每層生命 +30，生命回復變快。'});
+DB.art({id:'青囊心法',name:'青囊心法',tier:'不入流',type:'內功',req:'spi>=6',hp:[30,30,30,30,30],qi:[5,10,20,40,80],desc:'藥幫的內功：每層生命 +30，生命回復變快。'});
 DB.art({id:'百草拳',name:'百草拳',tier:'不入流',type:'武技',sub:'拳',req:'str>=5',boost:{str:[2,4,6,8,12]},skill:'k_baicao',desc:'命中時有機會帶藥毒。'});
 
 /* ── 勢力 ── */

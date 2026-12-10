@@ -51,7 +51,7 @@ DB.item({id:'精鋼刀',name:'精鋼刀',price:30000,desc:'鐵牛用毒囊淬火
 DB.item({id:'百毒譜殘卷',name:'《百毒譜》殘卷',price:0,desc:'苗三娘從藥幫偷出來的毒經殘卷，只剩幾十頁，看不出門道。'});
 DB.item({id:'孫瘸子帳簿',name:'孫瘸子的帳簿',price:0,desc:'吳缺的火晶岩怎麼從收購行地窖出去、交給哪些戎族人，一筆一筆都在上面。'});
 DB.item({id:'焚岳心經',name:'《焚岳心經》殘本',price:0,desc:'一本燒焦了邊角的內功經書。力量、精神都到 10 才參悟得了；參悟後書會化成灰。',use:{fx:'call dFenyue'}});
-DB.art({id:'焚岳心經',name:'焚岳心經',tier:'一流',type:'內功',req:'str>=10,spi>=10',boost:{all:[15,30,60,60,100]},pts:[5,10,20,40,100],hp:[100,200,500,0,0],qi:[0,50,100,1000,0],
+DB.art({id:'焚岳心經',name:'焚岳心經',tier:'一流',type:'內功',req:'str>=10,spi>=10',boost:{all:[15,30,60,60,100]},pts:[5,10,20,40,100],hp:[100,200,500,0,0],qi:[30,50,100,1000,0],
  desc:'一流內功。火晶岩礦底下埋了不知多少年的殘本，心法以火煉骨，和金剛明王功同一個層次。'});
 DB.hook('dFenyue',async mode=>{const fromItem=mode!=='now',back=()=>{if(fromItem)Inv.give('焚岳心經',1)};
  if(!(Pl.st('str')>=10&&Pl.st('spi')>=10)){await UI.ask('焚岳心經','<p>字都認得，連起來卻像一團火在紙上亂竄。</p><p class="mut">要力量、精神都到 10 才參悟得了。</p>',[['收起來',1]]);back();return}
