@@ -11,7 +11,7 @@
      4 寫死天數　對話、傳聞、委託文字裡的「明天」「後天」「N 天後」……（白名單 DAY_OK）
      8 開服天數　所有文字寫死開服第幾天、日期（「第 17 天」「開服第 30 天」「三月初五」）：等級制不看開服天數（使用者 2026-12-07；白名單 DATE_OK）
      5 重複的店　同一個城村同一種店兩間以上；裝飾房子（進不去的）畫成店
-     6 門與地點　門的目的地不存在、門沒畫房子或被別的房子蓋住、門畫在圖外；互動點、NPC 站位指到不存在的地圖；TD.audit（目前這張圖）
+     6 門與地點　門的目的地不存在、門沒畫房子或被別的房子蓋住、門畫在圖外；室內擺了房子圖；互動點、NPC 站位指到不存在的地圖；TD.audit（目前這張圖）
      7 跳轉　　　對話跳到不存在的標籤（-> xxx、@if … -> xxx、goto xxx）、入門路的 at（ctx.at）、dialog／shop 指到不存在的對話或商店
    用到但沒定義的 hook、物品、只寫不讀的旗標，先略過。
    載入順序：index.html 裡放在 track.js 之後、data 之前，才記得到每筆資料是哪一期登記的。 */
@@ -209,6 +209,10 @@ const Audit=(()=>{
     const cov=(t.objs||[]).find(x=>x!==o&&BLD.has(x[0])&&!/^(dug|mouth)$/.test(x[0])&&Math.abs(x[1]-o[1])<3&&Math.abs(x[2]-o[2])<1.4&&x[2]>=o[2]-.2);
     if(cov)add('6 門與地點',p,k,nm(k),`門「${d[3]||to}」的房子被另一個 ${cov[0]}${cov[4]?'「'+cov[4]+'」':''} 蓋住`)}
    if(t.skip&&t.pos)for(const i of t.skip){const q=t.pos[i];if(q&&(t.doors||[]).some(d=>Math.abs(d[0]-q[0])<1.5&&Math.abs(d[1]-q[1])<2))add('6 門與地點',p,k,nm(k),`門畫在被 td.skip 藏起來的房子上（prop ${i}）`)}}
+  /* 室內不能有房子（使用者 2026-12-10：鐵匠鋪裡面怎麼有房子，基本常識）：室內地圖的擺設、互動點不能用房子、帳篷、牌樓、驛車這類建築圖 */
+  {const IN=new Set([...BLD].filter(x=>!/^(mouth|dug)$/.test(x)).concat(['coach1','coach2','coach3']));for(const k in MAP){const t=MAP[k].td;if(!t||!t.room)continue;const p=pOf('map',k);
+   for(const o of t.objs||[])if(IN.has(o[0]))add('6 門與地點',p,k,nm(k),`室內擺了建築圖 ${o[0]}${o[4]?'「'+o[4]+'」':''}（房子裡不能有房子）`);
+   for(const q of(DB.T.map[k]||{}).points||[])if(IN.has(q.prop))add('6 門與地點',p,k,nm(k),`室內的互動點「${q.label||q.id}」用了建築圖 ${q.prop}（房子裡不能有房子）`)}}
   for(const[k,c,p]of SRC._door||[]){if(!MAP[k])add('6 門與地點',p,k,'',`TDGEN.addDoor 的地圖 ${k} 不存在`);if(!MAP[c])add('6 門與地點',p,k,nm(k),`TDGEN.addDoor 的子圖 ${c} 不存在`)}
   for(const k in DB.T.map)if(!MAP[k]&&(DB.T.map[k].points||[]).length)add('6 門與地點',pOf('map',k),k,'',`互動點掛在不存在的地圖 ${k}：${DB.T.map[k].points.map(q=>q.label).join('、')}`);
   for(const id in DB.T.npc){const n=DB.T.npc[id];for(const e of n.sched||[])if(e.map&&!MAP[e.map])add('6 門與地點',pOf('npc',id),id,e.map,`NPC ${n.name||id} 的作息站在不存在的地圖 ${e.map}`)}
