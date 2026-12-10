@@ -19,7 +19,9 @@ const Travel=(()=>{
  /* 馬車、商隊的目的地只列驛車點（data/p02/yiche.js，使用者 2026-12-07）；船照舊只在碼頭之間 */
  function dests(a,k){return all().filter(b=>b.id!=a.id&&ok(b)&&(b.kinds||[]).includes(k)&&MAP[b.map]&&(k=='船'||b.yiche))}
  /* ── 車馬行／碼頭選單 ── */
- async function menu(id){const a=S(id);if(!a){console.warn('沒有車站 '+id);return}
+ /* 不能坐車的情況（使用者 2026-12-10：押車要自己走）：Travel.block(()=>'原因'|'')，回傳字串就擋下並提示 */
+ const BLK=[];const block=f=>BLK.push(f);const blocked=()=>{for(const f of BLK){try{const m=f();if(m)return m}catch(e){}}return''};
+ async function menu(id){const a=S(id);if(!a){console.warn('沒有車站 '+id);return}{const m=blocked();if(m){UI.toast(m);return}}
   const K=(a.kinds||[]).filter(k=>k!='馬');let k=K[0];
   /* 使用者 2026-12-08：馬車、商隊一樣快，寫實際差別；商隊時段外灰掉 */const off=q=>q=='商'&&(Clock.hour()<6||Clock.hour()>=12);
   if(K.length>1){k=await UI.choose(a.name,K.map(q=>[KN[q]+(q=='商'?'<small>只在'+Clock.at(6)+'～'+Clock.at(12)+'發車，比馬車便宜'+(a.caravan?'；'+a.caravan+'的人免費':'')+(off(q)?'　現在沒有車':'')+'</small>':q=='車'?'<small>一里一文半，隨時發車</small>':''),q,off(q)]));if(!k)return}
@@ -27,7 +29,7 @@ const Travel=(()=>{
   /* 照遠近排；同一座城裡的寫「同城」 */const L=dests(a,k).map(b=>({b,d:dist(a,b)})).sort((x,y)=>x.d-y.d).map(({b,d})=>{const p=price(k,a,b);return[`${b.name}<small>${d<1?'同城':'約 '+d+' 里'}　${p?Pl.fmtMoney(p):'免費（自家商隊）'}${G.p.money<p?'　錢不夠':''}</small>`,b.id,G.p.money<p]});
   if(!L.length){UI.toast('這裡沒有車到別處');return}
   const t=await UI.choose(`${a.name}・${KN[k]}　身上 ${Pl.fmtMoney(G.p.money)}`,L);if(!t)return;go(k,a,S(t))}
- async function go(k,a,b){const p=price(k,a,b);if(G.p.money<p){UI.toast('錢不夠');return}G.p.money-=p;G.p.mount=0;G.stats.travel=(G.stats.travel||0)+1;
+ async function go(k,a,b){{const m=blocked();if(m){UI.toast(m);return}}const p=price(k,a,b);if(G.p.money<p){UI.toast('錢不夠');return}G.p.money-=p;G.p.mount=0;G.stats.travel=(G.stats.travel||0)+1;
   UI.toast(`${KN[k]}：${a.name} → ${b.name}${p?'，付了 '+Pl.fmtMoney(p):''}`,'gold');Snd.play(k=='船'?'page':'step');
   await Ex.fade(()=>{const M=MAP[b.map];if(b.at)Ex.enter(b.map,0,false,[b.at[0]*TS,b.at[1]*TS]);else Ex.enter(b.map,b.x==null?(M.td.in0==null?150:M.td.in0):b.x)});
   World.set('到過:'+b.id,1);DB.emit('travel',k,a.id,b.id);btn()}
@@ -67,4 +69,4 @@ const Travel=(()=>{
  DB.hook('buyHorse',c=>buyHorse(num(c,5000)));
  DB.hook('rentHorse',(p,d)=>rentHorse(num(p,100),num(d,0)));
  DB.hook('ride',()=>ride());
- return{menu,go,price,dist,dests,mounted,hasHorse,ride,buyHorse,rentHorse,worldMap,btn}})();
+ return{block,blocked,menu,go,price,dist,dests,mounted,hasHorse,ride,buyHorse,rentHorse,worldMap,btn}})();

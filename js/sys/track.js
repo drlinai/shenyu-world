@@ -93,7 +93,7 @@ const Track=(()=>{
  /* 給文字用：「目標：XX（在接任務處某地的東北方）」 */
  function lines(id){const s=G.quests[id];if(!s)return[];let sp=null;try{sp=specOf(id,s)}catch(e){}const t0=res(sp,s.from),t1=live(t0,id),tg=t1.length?t1:t0;
   return tg.slice(0,3).map(t=>{/* 方位一律從玩家現在的位置算（測試總表 142：「在接任務處的東方」，睡覺時接的任務玩家不知道接任務處是哪） */const d=dir(G.map,t.map,'你現在的位置');return`目標：${t.label}${t.label.includes(nm(t.map))?'':'・'+nm(t.map)}${d?'（'+d+'）':''}`})}
- function short(id){const s=G.quests[id];if(!s)return'';let sp=null;try{sp=specOf(id,s)}catch(e){}const t0=res(sp,s.from),t=live(t0,id)[0]||t0[0];if(!t)return'';
+ function short(id){const s=G.quests[id];if(!s)return'';let sp=null;try{sp=specOf(id,s)}catch(e){}const t0=res(sp,s.from),L=live(t0,id),c=L.length?L:t0;/* 好幾個目標任選一個（例：護送礦車兩個交車點）時，左上指離你最近的（使用者 2026-12-10） */const g=grid(),me=g[G.map],far=x=>{const b=g[x.map];return x.map==G.map?0:me&&b?Math.hypot(b[0]-me[0],b[1]-me[1]):1e9};const t=DB.T.bounty&&DB.T.bounty[id]?c.slice().sort((a,b)=>far(a)-far(b))[0]:c[0];/* 只有委託這樣排；任務的目標順序就是步驟順序，不動 */if(!t)return'';
   if(t.map==G.map)return/[（(]/.test(t.label)?`目標就在這張地圖：${t.label}`:`目標就在這張地圖（${t.label}）`;const d=dir(G.map,t.map,'你這裡'),m=d.match(/的(.+?)方/);return m?`往${m[1]}走到${nm(t.map)}`:`目標在${nm(t.map)}`}
  /* 這張地圖上的目標 */
  function on(map){const o=[];for(const q of all())for(const t of q.tg)if(t.map==map)o.push(Object.assign({qid:q.id,qn:q.name,main:q.main,chance:q.chance},t));return o}

@@ -786,8 +786,8 @@ DB.hook('dMarkReset',()=>{for(const m of MARKS)delete G.flags['_D標點:'+m]});
 for(const m of MARKS)DB.map({id:m,points:[{id:'d標點:'+m,x:1250,label:'可疑的岩紋',prop:'crystal',cond:`bounty:P1委-標礦點=接下,!flag:_D標點:${m}`,act:'call dMark '+m}]});
 DB.hook('dMark',async m=>{if(!(Cond.ok('skill:勘脈')||Pl.st('spi')>=12)){UI.toast(`看不出哪條是新礦脈（要勘脈技能，或精神 12；你平時精神 ${Pl.st('spi')}${Pl.boost('spi')?'，功法加的只在戰鬥中算':''}）`);return}
  Clock.advance(60,'標礦點');World.set('_D標點:'+m,1);UI.toast(`在岩壁上刻下記號（已標 ${Math.min(3,markN(G))}／3 處）`,'gold');Ex.dirty()});
-C({id:'P1委-護送礦車',name:'護送礦車',giver:'礦幫・山河宗',board:['赤金礦'],level:'九品',desc:'把一車赤金從赤金礦送到青山城運輸行，或州府會館街的車隊大院。路上可能遇劫。',
- need:{cond:'flag:_D礦車到',text:'把礦車送到青山城運輸行或會館街車隊大院'},reward:{money:10000,exp:'1.5h',fac:['礦幫',3]},onTake:'unflag _D礦車到; toast 礦車套好了，送到青山城運輸行或會館街車隊大院就算交差'});
+C({id:'P1委-護送礦車',name:'護送礦車',giver:'礦幫・山河宗',board:['赤金礦'],level:'九品',desc:'把一車赤金從赤金礦送到青山城運輸行，或州府會館街的車隊大院。押車要自己走過去，不能坐馬車、坐船。青山城外官道常有流寇劫車。',
+ need:{cond:'flag:_D礦車到',text:'把礦車送到青山城運輸行或會館街車隊大院'},reward:{money:10000,exp:'1.5h',fac:['礦幫',3]},onTake:'unflag _D礦車到; unflag _D礦車劫; sys 礦車跟在你身後了。自己走到青山城運輸行，或州府會館街的車隊大院，找「交礦車」交車就算交差。押著車不能坐馬車、坐船。青山城外官道上常有流寇劫車。'});
 C({id:'P1委-巡街',name:'巡街',giver:'鐵衣司',board:['青山城','長河州府內城'],cond:'fac:鐵衣司',desc:'今天巡街一個時辰（衙門的「巡街」出力），月俸外每次另給十文。',
  need:{cond:workH('巡街'),get text(){return'今天巡街一個時辰'}},reward:{money:10,fac:['鐵衣司',1,'功勞']}});
 DB.T.bounty['P1委-巡街'].need.cond=G=>workH('巡街')(G)>=1;
@@ -800,8 +800,8 @@ C({id:'P1委-尋人',name:'尋人・城外走失的人',giver:'青山府衙',boa
 DB.hook('dSeekPick',()=>{const L=Object.keys(SEEK1).filter(k=>k!=G.flags._D尋人誰);World.set('_D尋人誰',L[Math.floor(Math.random()*L.length)])});
 C({id:'P1委-採藥',name:'採藥・草藥',giver:'藥幫',board:['藥行街','槐陰鎮','青山城'],desc:'藥幫收草藥，交十把。',need:{item:['herb',10]},reward:{money:300,fac:['藥幫',2]}});
 C({id:'P1委-採岩苔',name:'採藥・岩苔',giver:'藥幫',board:['藥行街','青山礦區'],desc:'岩苔做外傷藥用，交五片。',need:{item:['moss',5]},reward:{money:300,fac:['藥幫',2]}});
-C({id:'P1委-押藥',name:'押藥',giver:'藥幫',board:['藥行街'],level:'九品',desc:'押一車藥材從州府藥行街送到槐陰鎮的藥材市場。路上有盜匪。',
- need:{cond:'flag:_D藥車到',text:'把藥車送到槐陰鎮藥材市場'},reward:{money:10000,exp:'2h',fac:['藥幫',5]},onTake:'unflag _D藥車到; toast 藥車套好了，送到槐陰鎮的藥材市場'});
+C({id:'P1委-押藥',name:'押藥',giver:'藥幫',board:['藥行街'],level:'九品',desc:'押一車藥材從州府藥行街送到槐陰鎮的藥材市場。押車要自己走過去，不能坐馬車、坐船。西郊山谷有盜匪劫車。',
+ need:{cond:'flag:_D藥車到',text:'把藥車送到槐陰鎮藥材市場'},reward:{money:10000,exp:'2h',fac:['藥幫',5]},onTake:'unflag _D藥車到; unflag _D藥車劫; sys 藥車跟在你身後了。往北出城，經過西郊走到槐陰鎮的藥材市場，找「交藥車」交車就算交差。押著車不能坐馬車、坐船。西郊山谷有盜匪劫車。'});
 C({id:'P1委-挑水',name:'挑水',giver:'苦覺寺',board:['苦覺山','苦竹村'],desc:'寺裡缺水，今天挑三擔上山（「挑水上山」出力三個時辰）。',need:{cond:'flag:_D不用',text:'今天挑水三擔'},reward:{money:3,fac:['苦覺寺',3,'功德']}});
 DB.T.bounty['P1委-挑水'].need.cond=G=>workH('挑水')(G)>=3;
 C({id:'P1委-法會',name:'法會幫手',giver:'苦覺寺',board:['苦覺山'],desc:'大雄寶殿要辦法會，缺人搬供桌、點燈、引香客，要兩個時辰。',need:{cond:'flag:_D法會',text:'到大雄寶殿幫忙兩個時辰'},reward:{fac:['苦覺寺',5,'功德'],fx:'karma +5',text:'善惡 +5'},onTake:'unflag _D法會'});
@@ -826,9 +826,28 @@ C({id:'P1委-交魚',name:'釣魚交貨',giver:'陳家藥行',board:['亭江城'
 DB.map({id:'青山運輸行',points:[{id:'d交礦車1',x:600,label:'交礦車',prop:'cart',cond:'bounty:P1委-護送礦車=接下,!flag:_D礦車到',act:'call dCart 礦車'}]});
 DB.map({id:'車隊大院',points:[{id:'d交礦車2',x:600,label:'交礦車',prop:'cart',cond:'bounty:P1委-護送礦車=接下,!flag:_D礦車到',act:'call dCart 礦車'}]});
 DB.map({id:'藥材市場',points:[{id:'d交藥車',x:1700,label:'交藥車',prop:'cart',cond:'bounty:P1委-押藥=接下,!flag:_D藥車到',act:'call dCart 藥車'}]});
+/* 交車：劫車改在路上（使用者 2026-12-10），交車點不再遇劫 */
 DB.hook('dCart',async kind=>{const drug=kind=='藥車';
- if(drug||Math.random()<.2){await Dlg.line('旁白',drug?'藥車剛停穩，幾個蒙面盜匪就從巷子裡竄了出來！':'快到地方時，路邊竄出兩個流寇，要劫礦車！');await Fight.start(drug?'委_押藥':'委_劫礦車')}
  World.set(drug?'_D藥車到':'_D礦車到',1);UI.toast((drug?'藥車':'礦車')+'送到了，'+Bounty.backTxt(drug?'P1委-押藥':'P1委-護送礦車'),'gold');Ex.dirty()});
+/* ═══ 押車（使用者 2026-12-10：身邊看不到車，玩家不知道自己走過去就可以）═══
+   接下委託後車跟在身後（跟靈寵同一套寫法），進屋時停在門口、出門再跟上；交車或放棄就消失。
+   押車時不能坐馬車、坐船（Travel.block）。劫車在路上：第一次走進 robMap 時擲一次（礦車兩成、藥車一定），每趟最多一次。 */
+const ESC=[{id:'P1委-護送礦車',done:'_D礦車到',rob:'_D礦車劫',prop:'cart',name:'礦車',robMap:'青山城外官道',p:.2,battle:'委_劫礦車',line:'官道旁的樹叢裡竄出兩個流寇，要劫礦車！'},
+ {id:'P1委-押藥',done:'_D藥車到',rob:'_D藥車劫',prop:'coach3',name:'藥車',robMap:'西郊山谷',p:1,battle:'委_押藥',line:'山谷裡幾個蒙面盜匪從坡上衝下來，要劫藥車！'}];
+const escNow=()=>G&&typeof Bounty!='undefined'?ESC.find(e=>Bounty.state(e.id)=='接下'&&!World.flag(e.done)):null;
+if(typeof Travel!='undefined'&&Travel.block)Travel.block(()=>{const e=escNow();return e?`押著${e.name}沒辦法坐車、坐船，要自己走過去（放棄委託就能坐）`:''});
+(()=>{let spr=null,last=0;
+ function tick(t){requestAnimationFrame(tick);const dt=Math.min(60,t-last);last=t;try{
+  const e=escNow(),sp=typeof Ex!='undefined'?Ex.sp:null;
+  if(!e||App.mode!='game'||!Ex.map||!Ex.map.td||Ex.map.td.room){if(spr&&sp){const i=sp.indexOf(spr);if(i>=0)sp.splice(i,1)}spr=null;return}
+  if(!spr||spr.prop!=e.prop)spr={id:'escort',prop:e.prop,s:e.prop=='cart'?.9:.62,X:G.px-80,Y:G.py+10};
+  if(!sp.includes(spr)){spr.X=G.px-80;spr.Y=G.py+10;sp.push(spr)}
+  const o={d:[0,-76],u:[0,70],l:[92,4],r:[-92,4]}[TD.dir]||[-80,8],tx=G.px+o[0],ty=G.py+o[1],k=Math.min(1,dt*.005),dx=tx-spr.X,dy=ty-spr.Y,m=Math.hypot(dx,dy);
+  if(m>4){spr.X+=dx*k;spr.Y+=dy*k}if(m>360){spr.X=tx;spr.Y=ty}}catch(x){}}
+ requestAnimationFrame(tick)})();
+DB.on('enter',id=>{const e=escNow();if(!e||id!=e.robMap||World.flag(e.rob))return;World.set(e.rob,1);if(Math.random()>=e.p)return;
+ const go=async()=>{if(Ev.running||Ex.busy||UI.modal()||BV.active){setTimeout(go,400);return}if(!escNow()||G.map!=id)return;Ev.running=true;try{await Dlg.line('旁白',e.line);await Fight.start(e.battle)}finally{Ev.running=false}Ex.dirty()};
+ setTimeout(go,900)});
 DB.map({id:'蛇幫宅邸門前',points:[{id:'d扒手',x:1500,label:'鬼鬼祟祟的人',look:'thug',cond:'bounty:P1委-抓小偷=接下,!bountyok:P1委-抓小偷',act:'call dFightPt 委_小偷 扒手撞了你一下，轉身就跑——就是他！'}]});
 DB.map({id:'州府南門碼頭',points:[{id:'d鬥毆',x:1300,label:'打成一團的力工',look:'m2',cond:'bounty:P1委-平鬥毆=接下,!bountyok:P1委-平鬥毆',act:'call dFightPt 委_鬥毆 兩個力工打紅了眼，誰勸就打誰。'}]});
 DB.hook('dFightPt',async(id,...t)=>{const s=t.filter(x=>typeof x=='string').join(' ');if(s)await Dlg.line('旁白',s);await Fight.start(id);if(typeof Ex!='undefined')Ex.build()/* 打完馬上重畫：目標達成的人當場消失（使用者 2026-12-06） */});
