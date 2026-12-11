@@ -19,3 +19,7 @@ DB.enemy({id:'b_eagle',name:'斷崖金雕',look:'鷹主',str:24,agi:22,hp:700,ex
 DB.battle({id:'新人稅_動手',title:'新人稅：動手',enemies:['五哥手下','五哥手下'],lethal:false,flee:false,loseText:'兩個手下把你按在地上揍了一頓，五哥拿走了你身上的礦。'});
 DB.battle({id:'P1E01a_反抗',title:'五哥勒索：拒絕',enemies:['五哥手下','五哥手下'],lethal:false,flee:false,loseText:'你被打倒在礦渣裡。醒來時，身上的礦全沒了。'});
 DB.battle({id:'P1Q04_流寇',title:'翻倒的貨車',enemies:['w_bandit'],lethal:false,flee:true});
+/* 地圖上用到、之前沒登記的兩種小怪（使用者 2026-12-11 首領檢查時補上） */
+DB.enemy({id:'手弩盜匪',name:'手弩盜匪',look:'手弩盜匪',str:22,agi:14,hp:220,exp:300,skills:['e_arrow','e_cut']});
+if(typeof LOOK!='undefined'&&!LOOK['骷髏戰士'])LOOK['骷髏戰士']={robe:'#d9d3c2',acc:'#8f8676',hair:'bald',evil:1,weapon:'blade',h:1.05,bulk:.9};
+DB.enemy({id:'骷髏戰士',name:'骷髏戰士',look:'骷髏戰士',str:60,agi:45,hp:600,exp:500,skills:['e_cut','e_stab']});

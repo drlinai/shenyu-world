@@ -125,7 +125,7 @@ function close(){$('panel').hidden=true;hud();Dot.paint(true)}
    排行：前十名的名次順序變了、有人上榜或掉出榜（等級數字變不算），打開看過就消失。
    右上的選單按鈕：上面任何一個亮就亮。其他分頁不放紅點。已讀紀錄存在 G.unread（G.seen 是舊引擎的地圖已探索，不能用）。 */
 const Dot=(()=>{
- const QT=()=>typeof Quest!='undefined'?Quest.TABS:[];
+ const QT=()=>typeof Quest!='undefined'?Quest.TABS.filter(t=>t!='首領'):[];/* 首領分頁不掛紅點（使用者 2026-12-11） */
  const qsig=t=>{try{return Quest.entries(t).map(e=>e.title+'|'+e.state+'|'+(e.lines||[]).map(l=>l&&l.d||'').join('')).sort().join('|')}catch(x){return''}};
  const nsig=()=>{const n=G.news&&G.news[0];return n?n.day+'|'+n.ch+'|'+n.t:''};
  const rsig=()=>{try{return typeof Rank!='undefined'&&Rank.open()?Rank.board().slice(0,10).map(e=>e.name).join('|'):''}catch(x){return''}};
@@ -217,15 +217,15 @@ function icat(k){const it=DB.T.item[k]||{},u=it.use||{};if(ICAT_FIX[k]||ICAT_FIX
  if(!it.price)return'任務道具';if(/礦|草|藥材|殼|毒囊|皮|骨|鐵|晶|苔|竹|石|精|血|筋/.test(it.name||''))return'材料';return'其他'}
 function tInv(b){const n=el('div','who');for(const c of ICAT){const k=c=='全部'?Object.keys(G.inv).length:Object.keys(G.inv).filter(x=>icat(x)==c).length;if(c!='全部'&&!k)continue;const x=el('button',c==itab?'on':'',`${c} ${k}`);x.onclick=()=>{itab=c;render()};n.append(x)}b.append(n);if(itab!='全部'&&!Object.keys(G.inv).some(x=>icat(x)==itab))itab='全部';b.append(el('p','',`身上 <b>${Pl.fmtMoney(G.p.money)}</b>　手持 ${['wield','wield2'].map(x=>G.p[x]&&DB.T.item[G.p[x]]?esc(DB.T.item[G.p[x]].name):'').filter(Boolean).join('、')||'空手'}`));const g=el('div','grid');for(const k in G.inv){const it=DB.T.item[k];if(!it)continue;if(itab!='全部'&&icat(k)!=itab)continue;const on=Gear.worn(k)>0;const c=el('div','card'+(on?' on':''),`<b>${esc(it.name)}</b>${G.inv[k]>1||it.unit?' ×'+G.inv[k]+(it.unit||''):''}${on?'　<span class="mut">（裝備中）</span>':''}<small>${esc(it.desc||'')}</small>`);
  if(it.use){const x=el('button','btn sm red',it.book?'學習':'使用');x.onclick=async()=>{const u=it.use;if(u.pill||u.artxp||u.fx){close();await Inv.use(k);return}await Inv.use(k);render()};c.append(x)}if(it.eq){/* 有兩個以上（例如兩枚指環、兩把刀）時，還有空格就能再裝一件 */const fr=Gear.worn(k)<Inv.count(k)&&Gear.slotsOf(k).find(x=>!G.p[x]);if(!on||fr){const x=el('button','btn sm',on?'再裝一件':'裝備');x.onclick=()=>{fr?Gear.put(k,fr):Inv.equip(k);render()};c.append(x)}if(on){const x=el('button','btn sm','卸下');x.onclick=()=>{Inv.equip(k);render()};c.append(x)}}g.append(c)}if(!Object.keys(G.inv).length)g.append(el('p','mut','空空如也'));b.append(g)}
-function tQuest(b){const n=el('div','who'),DC=Dot.calc();for(const k of Quest.TABS){const x=el('button',(k==qtab?'on':'')+(k!=qtab&&DC.q[k]?' dot':''),k);x.onclick=()=>{qtab=k;render()};n.append(x)}b.append(n);const E=Quest.entries(qtab);if(!E.length)b.append(el('p','mut',qtab=='主線'?'目前沒有可以做的主線。能做的時候會出現在這裡。':qtab=='機緣'?'目前沒有機緣。開始前 3 天會出現在這裡。':'沒有'));
+function tQuest(b){const n=el('div','who'),DC=Dot.calc();for(const k of Quest.TABS){const x=el('button',(k==qtab?'on':'')+(k!=qtab&&DC.q[k]?' dot':''),k);x.onclick=()=>{qtab=k;render()};n.append(x)}b.append(n);const E=Quest.entries(qtab);if(!E.length)b.append(el('p','mut',qtab=='主線'?'目前沒有可以做的主線。能做的時候會出現在這裡。':qtab=='機緣'?'目前沒有機緣。開始前 3 天會出現在這裡。':qtab=='首領'?'還沒發現首領。走到有首領盤踞的地方，就會記在這裡。':'沒有'));
  /* 排序（使用者 2026-12-06：新的、沒完成的在最上面，舊的、完成的在最下面，完成的淡一點）：
     進行中的照時間新到舊；完成、放棄、失敗、錯過的收到最下面「已完成」，卡片變淡 */
  const DONE=/^(完成|放棄|自動|失敗|支線失敗|錯過|沒機會|放走|沒發生)$/,ord=L=>L.sort((a,b)=>(b[0].t||0)-(a[0].t||0)||b[1]-a[1]).map(x=>x[0]);
  const IX=E.map((q,i)=>[q,i]),LIVE=ord(IX.filter(([q])=>!DONE.test(q.state))),FIN=ord(IX.filter(([q])=>DONE.test(q.state)));
  /* 卡片排版（使用者 2026-12-06：顏色、字大小都一樣，不易讀；參考其他遊戲）：
     標題列＝分類標籤（顏色分類）＋標題＋右上狀態徽章；內容＝左欄小標籤、右欄內容（換行對齊右欄）；補充說明小灰字；已結束的縮成一行，點了才展開 */
- const TC={主線:'#a8322a',勢力主線:'#9a6b1f',機緣:'#c0582a',支線:'#4f7a3a',委託:'#3f6a86'};
- const BC=t=>/^(完成)$/.test(t)?'#4f7a3a':/失敗|錯過|沒機會/.test(t)?'#a8322a':/^(放棄|自動|放走)$/.test(t)?'#7a6a52':/後開始|先處理/.test(t)?'#8a6a3a':'#a8322a';
+ const TC={主線:'#a8322a',勢力主線:'#9a6b1f',機緣:'#c0582a',支線:'#4f7a3a',委託:'#3f6a86',首領:'#5d3f6e'};
+ const BC=t=>/^(完成)$/.test(t)?'#4f7a3a':/失敗|錯過|沒機會/.test(t)?'#a8322a':/^(放棄|自動|放走|等待出現)$/.test(t)?'#7a6a52':/後開始|先處理/.test(t)?'#8a6a3a':'#a8322a';
  const tm=x=>esc(x).replace(/([子丑寅卯辰巳午未申酉戌亥]時 [AP]M \d\d:\d\d)/g,'<span class="nw">$1</span>');
  const body=q=>{let h='',kv='',nt='';for(const l of q.lines){const o=typeof l=='string'?((m=>m?{k:m[1],v:m[2]}:{d:l})(l.match(/^(.{1,4})：(.+)$/))):l;
    if(o.k)kv+=`<span class="qk">${esc(o.k)}</span><span>${tm(o.v)}${o.h?`<span class="qhint">${tm(o.h)}</span>`:''}</span>`;else if(o.d)h+=`<div class="qd">${tm(o.d)}</div>`;else if(o.n)nt+=`<div class="qhint">${tm(o.n)}</div>`}

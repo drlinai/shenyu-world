@@ -270,7 +270,7 @@ const Quest=(()=>{
     主線：世界主線、勢力主線——一定等你，只列「現在就能做」的（地點、時段），不寫日期、不提前列。
     限時：小機緣＋有期限的支線大事——開始前 3 天出現，寫開服第 A～B 天、時段；過了算「支線失敗」。
     支線：NPC 交給你的支線，和沒有期限、會等你的支線大事。　委託：公告牆。 */
- const TABS=['主線','支線','機緣','委託'];/* 使用者 2026-12-06：「限時」改叫「機緣」，順序 主線 支線 機緣 委託 */
+ const TABS=['主線','支線','機緣','委託','首領'];/* 首領（使用者 2026-12-11）：地圖首領一隻一張卡，見 boss.js *//* 使用者 2026-12-06：「限時」改叫「機緣」，順序 主線 支線 機緣 委託 */
  /* 條目格式：{title, tag 分類, org 勢力, state, badge 右上徽章, lines:[{k,v,h}｜{d 說明}｜{n 底部小字}｜字串], btns, t} */
  /* 會等你的節點（主線、勢力主線、沒有期限的支線大事） */
  /* 不參加會怎樣：有寫預設結果就照實講出來（使用者 2026-12-08） */
@@ -303,7 +303,7 @@ const Quest=(()=>{
   /* 使用者 2026-12-06「太破梗了」：還沒結束的機緣用不劇透的標題（data/qtitle.js），完成、失敗、放棄之後才顯示原本的名字 */
   return{title:/^(完成|支線失敗|錯過|放棄|沒發生)$/.test(state)?e.name:Ev.qt(e),tag:ch?'機緣':'支線',org:ch?'':'支線大事',state,badge,lines:L,btns:btn,track:ch&&c.track,t:W?W.A:0}}
  /* 給面板用：分頁 → 條目 [{title, sub, lines[], state, buttons[]}] */
- function entries(tab){const o=[],EV=Object.values(DB.T.event);
+ function entries(tab){if(tab=='首領')return typeof Boss!='undefined'?Boss.entries():[];const o=[],EV=Object.values(DB.T.event);
   if(tab=='主線'){
    {const r=idleLv();/* 自由活動時間（使用者 2026-12-07：不寫要達到幾級；2026-12-10：不要「下一步目標」，等級、天數在等都只寫這一則） */if(r)o.push({title:'自由活動時間',tag:'主線',org:'',state:'',lines:[{d:'可以去做任何你想做的事，或是練功升級以解鎖更多任務。'}],btns:[],t:1e9})}
    /* 使用者 2026-12-06：第一天引導是主線第 1 則、活下去是第 2 則，再來才是世界主線 */

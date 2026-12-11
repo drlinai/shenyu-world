@@ -201,7 +201,7 @@ function loot_old(t,how){const L=(typeof t=='string'?LOOT[t]:t)||LOOT.common;con
 /* ── 傳送石 ── */
 function stone(){const f='st_'+id;if(!G.flags[f]){G.flags[f]=1;Snd.play('level');UI.banner('傳送石已啟用',m.n);Ex.build();Save.auto();return}for(const k in MAP)if(MAP[k].td&&G.flags['st_'+k])prep(k);const L=Object.keys(MAP).filter(k=>MAP[k].td&&MAP[k].td.stone&&G.flags['st_'+k]&&k!=id);UI.pick('傳送石',L.length?L.map(k=>[MAP[k].n,'',()=>{const s=MAP[k].td.stone;go(k,[s[0],s[1]+1.4])}]):[['還沒有啟用其他傳送石','',()=>{}]])}
 /* ── 首領 ── */
-const bossUp=b=>{const t=(G.bossk=G.bossk||{})[b.id];return!t||G.day>t[0]&&G.hour>=6&&G.clk-t[1]>=1200||G.day>t[0]+1};
+const bossUp=b=>{if(typeof Boss!='undefined')return Boss.up(b);const t=(G.bossk=G.bossk||{})[b.id];return!t||G.day>t[0]&&G.hour>=6&&G.clk-t[1]>=1200||G.day>t[0]+1};
 async function fightBoss(b){if(Ex.busy)return;const c=await UI.ask2('首領：'+b.n,b.d,'挑戰','離開');if(!c)return;Ex.busy=true;const sk=Ex.fieldSk();const r=await Ex.battle({title:'首領：'+b.n,en:[b.en,...(b.adds||[])],pet:1,sk,boss:1,W:11,H:8,seed:b.id.length*7+3,flee:1,raw:1,bgk:m.bg});if(!r.win&&!r.flee){Side.newDay();Ex.enter('hut',360)}await Ex.reveal();if(r.win){G.bossk[b.id]=[G.day,G.clk];const first=!G.flags['bk_'+b.id];G.flags['bk_'+b.id]=1;loot(first?b.first:b.loot,first?'首次擊倒 '+b.n:'擊倒 '+b.n)}else if(r.flee){G.py+=60;if(!free(G.px,G.py))[G.px,G.py]=near2(G.px,G.py)}else UI.toast('傷重不支，醒來已在木屋');Ex.busy=false;Ex.build();UI.hud();Save.auto()}
 /* ── 路怪 ── */
 function rpos(r,far){for(let t=0;t<200;t++){const X=(1.5+r()*(W-3))*TS,Y=(2+r()*(H-4))*TS;if(free(X,Y)&&(!far||Math.hypot(X-G.px,Y-G.py)>far)&&!(region()&&(X<90||Y<110||X>W*TS-90||Y>H*TS-90)))return[X,Y]}return null}
