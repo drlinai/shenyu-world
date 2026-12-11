@@ -62,8 +62,9 @@ const Boss=(()=>{
  const ADDN=b=>{const C={};for(const a0 of b.adds||[]){const a=addOf(a0);const e=DB.T.enemy[a]||EN[a];if(!e)continue;const n=e.name||e.n;C[n]=(C[n]||0)+1}return Object.entries(C).map(([n,c])=>n+' ×'+c).join('、')};
  const power=b=>`跟著你的等級（${G.p.lv} 級）調整；同級的一般角色大約七成能贏`;
  function reward(b,first){const lv=G.p.lv,items=[];
-  if(first)items.push(['money',800+lv*40],['yangqi',1],['jcy',3],['exp',200]);
-  else items.push(['money',[lv*20,lv*30]],['jcy',1,.6]);
+  /* 藥（使用者 2026-12-11）：首殺蘊靈丹、培元丹各一顆；之後三成機會掉其中一顆（各半） */
+  if(first)items.push(['money',800+lv*40],['yunling',1],['peiyuan',1],['exp',200]);
+  else{items.push(['money',[lv*20,lv*30]]);if(Math.random()<.3)items.push([Math.random()<.5?'yunling':'peiyuan',1])}
   DB.loot({id:'_boss',items});Ex.loot('_boss',(first?'首次擊倒 ':'擊倒 ')+b.n)}
  async function fight(b){const ad=ADDN(b);
   const c=await UI.ask('首領：'+UI.esc(b.n),`<p>${UI.esc(b.d||'盤踞此地的首領。')}</p><p class="mut">強度：${UI.esc(power(b))}${ad?'<br>跟班：'+UI.esc(ad):''}</p>`,[['挑戰',1],['離開',0]]);if(!c)return null;
