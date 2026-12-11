@@ -93,6 +93,7 @@ DB.dialog('d_王鐵匠',`
 # start
 王鐵匠：要打什麼？貨都在牆上，自己挑。
 ? 看看貨 {shop smith} -> start
+? 改裝備（拆解、洗詞綴、升品質） {refine 王鐵匠} -> start
 ? 閒聊 {call chat 王鐵匠} -> chat
 ? 洞察 [?skill:洞察] {call insight 王鐵匠} -> start
 ? 偷看面板 {call view 王鐵匠} -> start

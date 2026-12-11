@@ -15,7 +15,7 @@ const Pl=(()=>{
  /* 面板屬性＝基礎＋裝備（運功增幅另計，只在戰鬥生效） */
  const st=k=>base(k)+gearOf(k);
  const boost=k=>Arts.boost(k);
- const hpMax=()=>base('str')*10+(G.p.hpx||0)+gearOf('hp');
+ /* 寒淵套 2 件：生命 +10%（使用者 2026-12-11） */const hpMax=()=>Math.round((base('str')*10+(G.p.hpx||0)+gearOf('hp'))*(1+(typeof GearX!='undefined'?GearX.bonus().hpP:0)));
  const qiMax=()=>G.p.qimax||0;
  function syncHp(full){const p=G.p;if(full)p.hp=hpMax();p.hp=Math.max(0,Math.min(p.hp,hpMax()));p.qi=Math.min(p.qi||0,qiMax())}
  /* 戰力（6.2）：全力狀態的力量＋敏捷 */

@@ -8,13 +8,14 @@ const spiCombat=(spi,agi)=>({crit:Math.min(40,5+spi/10),eva:agi+spi*.3,hit:90+ag
 const Units={
  player(){const p=G.p,tired=G.p.stam<=0?.85:1,/* 餓肚子（使用者定案）：體力 0 時戰鬥中力量、敏捷、精神 −15% */wd=Gear.weapon();
   const str=Math.round(Pl.st('str')*tired),agi=Math.round(Pl.st('agi')*tired),bs=Pl.boost('str'),ba=Pl.boost('agi');
+  /* 裝備詞綴與套裝（使用者 2026-12-11，js/sys/gearx.js）：攻擊、防禦、速度、暴擊，以及戰鬥中的吸血、對首領傷害、減傷、套裝招牌效果 */const gx=typeof GearX!='undefined'?GearX.combat():{atkx:0,atkP:0,defP:0,spd:0,crit:0};
   /* 普通攻擊依武器（使用者 2026-12-06）：刀橫斬、劍直刺、棍周身，空手、鎬、短兵單體；招式在 data/skillrange.js */
-  const bw=Gear.blade()||wd,bn=bw?(bw.name||''):'',bl=bw?bw.eq.look:'',bsk=!bw?'b_fist':bl=='staff'?'b_staff':bl=='pick'?'b_pick':/短刀|匕|牙|刃|扇|尺/.test(bn)?'b_dagger':/劍/.test(bn)?'b_sword':'b_blade';
+  const bw=Gear.blade()||wd,bn=bw?(bw.name||''):'',bl=bw?bw.eq.look:'',bsk=!bw||/掌套|拳套/.test(bn)?'b_fist':bl=='staff'?'b_staff':bl=='pick'?'b_pick':/短刀|匕|牙|刃|扇|尺/.test(bn)?'b_dagger':/劍/.test(bn)?'b_sword':'b_blade';
   const sk=[SK[bsk]?bsk:'basic','kick',!Gear.blade()&&wd&&wd.eq.look=='pick'?'zao':'punch',...Arts.skills()].filter((v,i,a)=>SK[v]&&a.indexOf(v)==i);
   const u={uid:'me',cid:'me',n:p.sur+p.name,side:0,look:Look.of(),sk0:Look.battleKey(),lv:p.lv,mov:Math.min(6,3+Math.floor((agi+ba)/100)),sk,rank:{},
-   max:Pl.hpMax(),hp:Math.max(1,p.hp),mmp:1,mp:1,atk:Math.round(str*2+Gear.atk()+bs*2),int:Math.round(Pl.st('spi')*tired),def:Math.round((str+agi)/2+Gear.def()),
+   max:Pl.hpMax(),hp:Math.max(1,p.hp),mmp:1,mp:1,atk:Math.round((str*2+Gear.atk()+gx.atkx+bs*2)*(1+gx.atkP)),int:Math.round(Pl.st('spi')*tired),def:Math.round(((str+agi)/2+Gear.def())*(1+gx.defP)),gx,
    /* 精神（使用者 2026-12-07：提高精神在戰鬥的效果；小說靠精神感知預判）：命中 ＋精神×0.5、閃避 ＋精神×0.3、暴擊率 ＋精神÷10（最多 40%） */
-   spd:Math.max(1,agi+ba),...spiCombat(Math.round(Pl.st('spi')*tired),agi+ba)};
+   spd:Math.max(1,agi+ba+gx.spd),...spiCombat(Math.round(Pl.st('spi')*tired),agi+ba)};u.crit+=gx.crit;
   if(Pl.qiMax()>0)Object.assign(u,{qi:1,mmp:Pl.qiMax(),mp:Math.max(0,p.qi)});
   /* 飛刀（使用者 2026-12-09 D5）：身上有飛刀才能用飛刀術，不用裝備；攻擊照飛刀上的數字（取代武器那一份）；每出手一次用掉一把，先用攻擊最高的那種 */
   const KN=Object.values(DB.T.item).filter(i=>i.knife).sort((a,b)=>b.knife-a.knife);
@@ -46,10 +47,10 @@ const threat=(e,me)=>{const r=e/Math.max(1,me);return r<.1?0:Math.min(2,r)};
   const u=r.b&&r.b.units.find(q=>q.cid=='me');if(u)G.p.hp=Math.max(0,Math.round(u.hp));if(u&&u.qi)G.p.qi=Math.round(u.mp);
   const out={win:r.win,flee:r.flee,turns,dead:false};
   /* 經驗與掉落 */
-  if(r.win){G.stats.win++;const L=[];let tot=0;for(const e of(r.b.units||[]).filter(q=>q.side==1&&q.dead&&q.eid)){/* 擊殺經驗（設計書 6.2，使用者 2026-12-06 調高）＝時辰當量（普通 0.3、精英 0.8、首領 1.5（使用者 2026-12-07 從 3 改 1.5）；敵人資料的 xh 照舊值換算：未滿 1 乘 8/3、最少 0.3，1 以上乘 0.75）× 威脅係數 */const b0=Pl.hourExp(e.xh==null?.3:e.xh<1?Math.max(.3,e.xh*8/3):e.xh*.75),k=threat(e.pow,myPow),x=Math.round(b0*k);tot+=x;G.stats.kills[e.eid]=(G.stats.kills[e.eid]||0)+1;{const KA=G.stats.killsAt||(G.stats.killsAt={}),ka=KA[G.map]||(KA[G.map]={});ka[e.eid]=(ka[e.eid]||0)+1}L.push(`${e.n}　經驗 ${b0} × 威脅 ${k.toFixed(k<.1?3:2)} ＝ ${x}`);if(e.drop)for(const[it,n,p]of e.drop)if(Math.random()<(p==null?1:p)){if(it=='money'){G.p.money+=n;L.push(`掉落：${Pl.fmtMoney(n)}`)}else{Inv.give(it,n);L.push(`掉落：${(DB.T.item[it]||{}).name||it} ×${n}`)}}}
+  if(r.win){G.stats.win++;const L=[];let tot=0;for(const e of(r.b.units||[]).filter(q=>q.side==1&&q.dead&&q.eid)){/* 擊殺經驗（設計書 6.2，使用者 2026-12-06 調高）＝時辰當量（普通 0.3、精英 0.8、首領 1.5（使用者 2026-12-07 從 3 改 1.5）；敵人資料的 xh 照舊值換算：未滿 1 乘 8/3、最少 0.3，1 以上乘 0.75）× 威脅係數 */const b0=Pl.hourExp(e.xh==null?.3:e.xh<1?Math.max(.3,e.xh*8/3):e.xh*.75),k=threat(e.pow,myPow),x=Math.round(b0*k);tot+=x;G.stats.kills[e.eid]=(G.stats.kills[e.eid]||0)+1;{const KA=G.stats.killsAt||(G.stats.killsAt={}),ka=KA[G.map]||(KA[G.map]={});ka[e.eid]=(ka[e.eid]||0)+1}L.push(`${e.n}　經驗 ${b0} × 威脅 ${k.toFixed(k<.1?3:2)} ＝ ${x}`);if(e.drop)for(const[it,n,p]of e.drop)if(Math.random()<(p==null?1:p)){if(it=='money'){/* 打怪掉錢詞綴 */const m=Math.round(n*(typeof GearX!='undefined'?GearX.goldK():1));G.p.money+=m;L.push(`掉落：${Pl.fmtMoney(m)}`)}else{Inv.give(it,n);L.push(`掉落：${(DB.T.item[it]||{}).name||it} ×${n}`)}}}
    if(typeof GearDrop!='undefined')GearDrop.kill((r.b.units||[]).filter(q=>q.side==1&&q.dead&&q.eid),L);/* 掉裝備（使用者 2026-12-06） */
    if(quick)for(const l of L)if(/掉落/.test(l))UI.toast(l.replace(/<[^>]+>/g,''),'gold');/* 快速結算沒有結算畫面：掉到的東西用提示顯示 */
-   if(tot)Pl.gainExp(tot,'戰鬥');if(cfg.win)await Fx.run(cfg.win);if(!quick)await UI.ask('戰鬥結束',`<p>${L.join('<br>')||'勝利'}</p><p class="mut">經過 ${turns} 次行動，遊戲時間 ${Math.round(Math.max(15,Math.min(45,15+turns*1.5)))} 分鐘</p>`,[['好',1]])}
+   {/* 打怪經驗詞綴 */const k=typeof GearX!='undefined'?GearX.expK():1;if(tot&&k>1){const add=Math.round(tot*(k-1));tot+=add;L.push(`裝備加成：經驗 +${Math.round((k-1)*100)}%（+${add}）`)}}if(tot)Pl.gainExp(tot,'戰鬥');if(cfg.win)await Fx.run(cfg.win);if(!quick)await UI.ask('戰鬥結束',`<p>${L.join('<br>')||'勝利'}</p><p class="mut">經過 ${turns} 次行動，遊戲時間 ${Math.round(Math.max(15,Math.min(45,15+turns*1.5)))} 分鐘</p>`,[['好',1]])}
   else if(r.flee){UI.toast('你撤退了');if(cfg.fleeFx)await Fx.run(cfg.fleeFx)}
   else{if(lethal){out.dead=true;await App.death(cfg.title||'戰鬥');return out}
    /* 不致命：昏迷（5.2：生命 10 點以下昏迷）。醒來已過 2 個時辰，生命剩一成 */

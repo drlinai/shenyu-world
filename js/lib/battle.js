@@ -52,9 +52,10 @@ class Battle{
  hitC(u,t){return Math.max(.35,Math.min(1,(u.hit-this.eff(t,'eva'))/100))}
  addSt(t,k,n,v,ev){if(k=='burn'&&t.st.imm)return;/* 精神抵抗昏迷、恐懼、被挑釁（使用者 2026-12-07）：機率＝精神÷(精神＋150)，最多 50%；沒擋住的持續回合也短一點（精神 300 減半） */if(k=='stun'||k=='fear'||k=='taunt'){const m=t.int||0;if(m>0&&this.rnd()<Math.min(.5,m/(m+150))){ev.push({k:'txt',u:t,s:'精神抵抗',c:'#7a5a9a'});return}n=Math.max(1,Math.round(n*(1-Math.min(.5,m/300))))}if(k=='mpup'){t.mp=Math.min(t.mmp,t.mp+v);ev.push({k:'txt',u:t,s:'+'+v+' 內力',c:'#3a8aa0'});return}if(k=='stun'){if(t.st.stun||t.stunIm>0)return;if(t.boss&&this.rnd()<.55){ev.push({k:'txt',u:t,s:'抵抗',c:'#888'});return}t.stunIm=3}
   const o=t.st[k];if(k=='shield'){const val=Math.round(t.max*(v||.2));t.st.shield={n,v:Math.max(val,o?o.v:0)}}else t.st[k]={n:Math.max(n,o?o.n:0),v:v||0};ev.push({k:'st',u:t,s:k})}
- hurt(t,d,ev,o={}){d=Math.max(1,Math.round(d));let sh=0;if(t.st.shield){sh=Math.min(d,t.st.shield.v);t.st.shield.v-=sh;d-=sh;if(t.st.shield.v<=0)delete t.st.shield}t.hp-=d;ev.push(Object.assign({k:'dmg',u:t,d,sh},o));if(t.hp<=0&&!t.dead){t.hp=0;t.dead=true;ev.push({k:'die',u:t})}return d}
+ hurt(t,d,ev,o={}){d=Math.max(1,Math.round(d));let sh=0;if(t.st.shield){sh=Math.min(d,t.st.shield.v);t.st.shield.v-=sh;d-=sh;if(t.st.shield.v<=0)delete t.st.shield}t.hp-=d;ev.push(Object.assign({k:'dmg',u:t,d,sh},o));
+  /* 寒淵套 6 件「不死」：受到致命傷害時留 1 點生命並回 30%（每場一次） */if(t.hp<=0&&!t.dead&&t.gx&&t.gx.undying&&!t.gxU){t.gxU=1;t.hp=1;ev.push({k:'txt',u:t,s:'不死',c:'#2f5f9e'});this.cure(t,t.max*.3,ev)}if(t.hp<=0&&!t.dead){t.hp=0;t.dead=true;ev.push({k:'die',u:t})}return d}
  move(u,x,y){if(u.x!=x||u.y!=y){u.f=this.dir(u.x,u.y,x,y);u.x=x;u.y=y}}
- begin(u){const ev=[];u.gd=0;if(u.stunIm>0)u.stunIm--;for(const s in u.cd)if(u.cd[s]>0)u.cd[s]--;if(u.qi){if(u.st.jgb||u.st.qing){if(u.st.jgb)this.spend(u,u.mmp*.05,ev);if(u.st.qing)this.spend(u,500,ev)}else u.mp=Math.min(u.mmp,u.mp+Math.max(1,Math.round(u.mmp*.03)))}
+ begin(u){const ev=[];u.gd=0;u.gxC=0;if(u.gx&&u.gx.regen&&!u.dead&&u.hp<u.max)this.cure(u,u.max*u.gx.regen,ev);if(u.stunIm>0)u.stunIm--;for(const s in u.cd)if(u.cd[s]>0)u.cd[s]--;if(u.qi){if(u.st.jgb||u.st.qing){if(u.st.jgb)this.spend(u,u.mmp*.05,ev);if(u.st.qing)this.spend(u,500,ev)}else u.mp=Math.min(u.mmp,u.mp+Math.max(1,Math.round(u.mmp*.03)))}
   for(const[k,p,c]of[['poison',.05,'#5a8a3a'],['bleed',.04,'#b5322a'],['burn',.045,'#d8622a']])if(u.st[k]&&!u.dead)this.hurt(u,u.boss?u.max*p*.3:u.max*p,ev,{c,dot:1});
   if(u.st.regen&&!u.dead)this.cure(u,u.max*.07,ev);
   const st=!!u.st.stun;for(const k in u.st){if(k=='shield'){if(--u.st[k].n<=0)delete u.st[k];continue}if(--u.st[k].n<0||(k=='stun'))delete u.st[k]}
@@ -64,6 +65,13 @@ class Battle{
  cure(t,v,ev){v=Math.min(t.max-t.hp,Math.round(v));t.hp+=v;ev.push({k:'heal',u:t,d:v})}
  end(u,wait){u.t+=1000/this.eff(u,'spd')*(wait?.8:1);this.check()}
  guard(u){u.gd=1;let g=0;if(u.qi){g=Math.min(u.mmp-u.mp,Math.max(2,Math.round(u.mmp*.2)));u.mp+=g}return[...(g?[{k:'txt',u,s:'氣血 +'+g,c:'#e8a08a'}]:[]),{k:'st',u,s:'guard'},{k:'txt',u,s:'調息',c:'#4d7a62'}]}
+ /* 裝備詞綴與套裝（使用者 2026-12-11）：對首領傷害、血戰、減傷 */
+ gxMod(u,t,d){if(u.gx){if(t.boss&&u.gx.bossd)d*=1+u.gx.bossd;if(u.gx.rage&&u.hp<u.max*.5)d*=1.3}if(t.gx&&t.gx.dr)d*=1-t.gx.dr;return d}
+ /* 打中之後：吸血、靈性、追擊（嘯林 6）、反震（地脈 6） */
+ gxHit(u,t,s,dd,cr,ev){if(u.gx){if(u.gx.ls&&!u.dead)this.cure(u,dd*u.gx.ls,ev);
+   if(!t.dead)for(const q of u.gx.sp||[])if(this.rnd()<.15)this.addSt(t,q,q=='stun'?1:3,0,ev);
+   if(cr&&u.gx.chase&&!u.gxC&&!t.dead&&!u.dead){u.gxC=1;ev.push({k:'txt',u,s:'追擊',c:'#3d7a2e'});const d2=this.gxMod(u,t,this.est(u,s,t)*(.93+this.rnd()*.14)),d3=this.hurt(t,d2,ev,{});if(u.gx.ls)this.cure(u,d3*u.gx.ls,ev)}}
+  if(t.gx&&t.gx.thorn&&!u.dead&&mhd(u.x,u.y,t.x,t.y)<=1){ev.push({k:'txt',u:t,s:'反震',c:'#7a5a2a'});this.hurt(u,dd*.2,ev,{});if(!u.dead)this.addSt(u,'poison',2,0,ev)}}
  // 蓄力招式：先宣告
  use(u,s,cx,cy){const k=SK[s];u.mp-=this.mpc(u,s);if(k.knife&&u.onKnife)u.onKnife();if(k.cd)u.cd[s]=k.cd+1;if(cx!=u.x||cy!=u.y)u.f=this.dir(u.x,u.y,cx,cy);if(k.tele&&u.side==1){u.pend={s,cells:this.area(u,s,cx,cy),cx,cy};return[{k:'tele',u,s,cells:u.pend.cells}]}return this.fire(u,s,cx,cy)}
  firePend(u){const p=u.pend;u.pend=null;return this.fire(u,p.s,p.cx,p.cy,p.cells)}
@@ -75,7 +83,7 @@ class Battle{
   for(const t of tg){if(t.dead)continue;
    if(k.kind=='heal'){this.cure(t,this.pw(u,s)*(this.eff(u,'int')*k.si+20),ev);if(k.cleanse)for(const q in t.st)if(!ST[q][2])delete t.st[q]}
    else if(k.kind=='buff'){if(k.cleanse)for(const q in t.st)if(!ST[q][2])delete t.st[q]}
-   else if(k.pw>0){if(this.rnd()>this.hitC(u,t)){ev.push({k:'miss',u:t});continue}let d=this.est(u,s,t)*(.93+this.rnd()*.14),cr=this.rnd()*100<this.eff(u,'crit');if(cr)d*=1.55;if(t.st.imm&&k.hot){this.spend(t,t.mmp*.05,ev);ev.push({k:'txt',u:t,s:'火焰免疫',c:'#ffb04a'});continue}if(t.st.jgb){const q=t.st.jgb;delete t.st.jgb;const d0=this.est(u,s,t);t.st.jgb=q;this.spend(t,Math.max(0,d0-this.est(u,s,t))/t.max*t.mmp*.5,ev)}const back=this.sideMod(u.x,u.y,t)>1.2;const dd=this.hurt(t,d,ev,{cr,back});if(k.drain)this.cure(u,dd*k.drain,ev);
+   else if(k.pw>0){if(this.rnd()>this.hitC(u,t)){ev.push({k:'miss',u:t});continue}let d=this.est(u,s,t)*(.93+this.rnd()*.14),cr=this.rnd()*100<this.eff(u,'crit');if(cr)d*=1.55;if(t.st.imm&&k.hot){this.spend(t,t.mmp*.05,ev);ev.push({k:'txt',u:t,s:'火焰免疫',c:'#ffb04a'});continue}if(t.st.jgb){const q=t.st.jgb;delete t.st.jgb;const d0=this.est(u,s,t);t.st.jgb=q;this.spend(t,Math.max(0,d0-this.est(u,s,t))/t.max*t.mmp*.5,ev)}const back=this.sideMod(u.x,u.y,t)>1.2;d=this.gxMod(u,t,d);const dd=this.hurt(t,d,ev,{cr,back});if(k.drain)this.cure(u,dd*k.drain,ev);this.gxHit(u,t,s,dd,cr,ev);
     if(!t.dead&&k.push&&!(t.boss&&t.max>400)){const[dx,dy]=this.dir(u.x,u.y,t.x,t.y);for(let i=0;i<k.push;i++){const x=t.x+dx,y=t.y+dy;if(!this.in(x,y)||this.tiles[y][x]==1||this.at(x,y)){this.hurt(t,d*.22,ev,{wall:1});break}ev.push({k:'push',u:t,from:[t.x,t.y],to:[x,y]});t.x=x;t.y=y}}
     if(!t.dead&&k.pull&&!(t.boss&&t.max>400)){const[dx,dy]=this.dir(t.x,t.y,u.x,u.y);for(let i=0;i<k.pull&&mhd(t.x,t.y,u.x,u.y)>1;i++){const x=t.x+dx,y=t.y+dy;if(!this.in(x,y)||this.tiles[y][x]==1||this.at(x,y))break;ev.push({k:'push',u:t,from:[t.x,t.y],to:[x,y]});t.x=x;t.y=y}}
     if(!t.dead&&t.pend&&cr&&!t.boss){t.pend=null;ev.push({k:'txt',u:t,s:'打斷',c:'#b5322a'})}}

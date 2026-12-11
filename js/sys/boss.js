@@ -63,8 +63,10 @@ const Boss=(()=>{
  const power=b=>`跟著你的等級（${G.p.lv} 級）調整；同級的一般角色大約七成能贏`;
  function reward(b,first){const lv=G.p.lv,items=[];
   /* 藥（使用者 2026-12-11）：首殺蘊靈丹、培元丹各一顆；之後三成機會掉其中一顆（各半） */
-  if(first)items.push(['money',800+lv*40],['yunling',1],['peiyuan',1],['exp',200]);
-  else{items.push(['money',[lv*20,lv*30]]);if(Math.random()<.3)items.push([Math.random()<.5?'yunling':'peiyuan',1])}
+  const gk=typeof GearX!='undefined'?GearX.goldK():1;/* 打怪掉錢詞綴 */
+  if(first)items.push(['money',Math.round((800+lv*40)*gk)],['yunling',1],['peiyuan',1],['exp',200]);
+  else{items.push(['money',[Math.round(lv*20*gk),Math.round(lv*30*gk)]]);if(Math.random()<.3)items.push([Math.random()<.5?'yunling':'peiyuan',1])}
+  /* 精血（使用者 2026-12-11）：異獸類首領首殺必掉、之後 15%，拿去注靈 */const el=typeof GearX!='undefined'&&GearX.BLOOD[b.id];if(el&&(first||Math.random()<.15))items.push(['xue_'+el,1]);
   DB.loot({id:'_boss',items});Ex.loot('_boss',(first?'首次擊倒 ':'擊倒 ')+b.n)}
  async function fight(b){const ad=ADDN(b);
   const c=await UI.ask('首領：'+UI.esc(b.n),`<p>${UI.esc(b.d||'盤踞此地的首領。')}</p><p class="mut">強度：${UI.esc(power(b))}${ad?'<br>跟班：'+UI.esc(ad):''}</p>`,[['挑戰',1],['離開',0]]);if(!c)return null;

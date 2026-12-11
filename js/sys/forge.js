@@ -27,6 +27,7 @@ const Forge=(()=>{
   else{F().n[r.id]=times(r.id)+1;await UI.ask('鍛造',`<p>火候差了一點，材料燒成了廢渣……</p><p class="mut">熟練了一些，下次比較有把握。</p>`,[['唉',1]])}}
  function open(at){return new Promise(res=>{const sm=DB.T.smithy[at]?UI.hours5(DB.T.smithy[at]):{id:at,name:at};if(sm.open&&!Cond.ok(sm.open)){UI.toast(sm.closed||'鋪子打烊了');res();return}
   const draw=()=>{const b=UI.box(esc(sm.name||at),`<p>身上 <b>${Pl.fmtMoney(G.p.money)}</b></p>`);const add=(h,btn)=>{const c=document.createElement('div');c.className='card';c.innerHTML=h;if(btn){const x=document.createElement('button');x.className='btn sm '+(btn[2]?'ln':'red');x.textContent=btn[0];x.disabled=!!btn[2];x.onclick=async()=>{await btn[1]();draw()};c.append(x)}b.append(c)};
+   /* 改裝備（使用者 2026-12-11，js/sys/gearx.js） */if(typeof GearX!='undefined')add('<b>改裝備</b>　<span class="mut">拆解、洗詞綴、升品質、注靈</span>',['改裝備',()=>GearX.refine(at)]);
    /* 取貨 */
    for(const o of F().orders.filter(o=>o.at==at)){const r=DB.T.recipe[o.r];if(!r)continue;const left=o.ready-G.cal.day;add(`<b>訂單：${esc(r.name)}</b>　<span class="mut">${left>0?`還要 ${left} 天（第 ${o.ready} 天取貨）`:'可以取貨了'}</span>`,['取貨',async()=>{F().orders.splice(F().orders.indexOf(o),1);give(r);await UI.ask('取貨',`<p>${esc(sm.name||at)}把東西交給你：${esc(list(r.out))}</p>`,[['好',1]])},left>0])}
    const R=Object.values(DB.T.recipe).filter(r=>[].concat(r.at||[]).includes(at)&&(!r.cond||Cond.ok(r.cond)||r.show));
